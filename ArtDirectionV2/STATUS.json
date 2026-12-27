@@ -1,8 +1,8 @@
 {
   "status": "in_progress",
-  "ready": false,
-  "checkpoint": "13 verified model GLBs, full creature and world generators. Remaining assets, validation and interface pending. Do not integrate.",
-  "creaturesPublished": 13,
-  "requiredCreatures": 33,
-  "requiredWorlds": 24
+  "phase": "world_asset_upload",
+  "creatureModelsPublished": 33,
+  "worldsPublished": 0,
+  "localValidation": "passed",
+  "ready": false
 }

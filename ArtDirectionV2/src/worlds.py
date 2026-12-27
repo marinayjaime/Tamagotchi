@@ -438,6 +438,10 @@ def garden(b):
   elif typ=='pine':E('snow_rock',(x,y,.18),(.22,.18,.16),'snow',root,nseg=12)
   elif typ=='crystal':crystals(root,(x,y,.11),.38)
   else:flower(root,(x,y,.32),.11,'petal' if typ=='coral' else 'flower')
+ if not A:
+  for j in range(5):
+   g=animated('ambient_glimmer_'+str(j),(-2.2+j*.94,2.1,1.02+.18*sin(j)),root,'float',.12,j*.68)
+   E('floating_mote',(0,0,0),(.032,.032,.041),'pearl' if typ=='cloud' else 'light',g,nseg=10)
  marks(root,{'anchor_spawn':(0,-2.55,.18),'anchor_photo':(0,-.55,.18),'anchor_fountain':(1.22,.44,.18),'anchor_bench':(-1.82,1.06,.18),'anchor_garden_bed_1':(-1.63,-.52,.18),'anchor_garden_bed_2':(-1.55,-1.63,.18),'anchor_garden_bed_3':(1.70,-1.44,.18),'anchor_exit':(0,-2.91,.18),'anchor_camera':(.30,-5.0,2.65),'anchor_play':(0,-.25,.18)})
  return root
 

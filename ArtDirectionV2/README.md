@@ -26,3 +26,7 @@ La propuesta anterior era correcta a nivel de técnica 3D, pero no alcanzaba el 
 8. No integrar automáticamente esta rama ni sustituir los modelos funcionales previos. Los conceptos se usan solo después de aprobarlos y verificar rendimiento/animaciones.
 
 La ilustración marca una intención artística, no una promesa de que el nivel de detalle cinematográfico pueda ejecutarse idéntico en el móvil. La producción requiere optimización y pruebas reales.
+
+## Producción Cozy V2
+
+Esta rama de producción desarrolla la propuesta aprobada como recursos reales para la versión web. Consulta [CLAUDE_INTEGRATION.md](CLAUDE_INTEGRATION.md), el manifiesto y los informes de validación. Solo se debe integrar cuando exista READY.json con estado ready. La referencia conceptual se conserva arriba para comparar el resultado; no confundirla con un render de los recursos definitivos.

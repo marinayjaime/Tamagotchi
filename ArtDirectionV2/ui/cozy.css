@@ -1,0 +1,58 @@
+/* NIDO Cozy V2: additive visual skin. Load AFTER Web/style.css, and set
+   document.documentElement.dataset.art='cozy-v2' only when V2 is active. */
+html[data-art="cozy-v2"] {
+  --linen:#f5e8ca;--linen-2:#e8d5ae;--thread:#a98960;--ink:#392f23;--bark:#644e37;
+  --moss:#596f3d;--honey:#c18c40;--clay:#9f523c;--button:#596b38;
+  --nido-paper:radial-gradient(ellipse at 38% 0%,#fff5dc 0%,transparent 65%),repeating-linear-gradient(3deg,rgb(116 79 38/.035) 0 1px,transparent 1px 5px),#f1e4c8;
+  --nido-edge:#b29564;--nido-shadow:0 6px 18px rgb(34 24 12/.28),inset 0 1px 1px #fff3d3;
+}
+html[data-art="cozy-v2"] #hud{top:calc(var(--top) + 10px);left:max(12px,env(safe-area-inset-left));right:max(12px,env(safe-area-inset-right))}
+html[data-art="cozy-v2"] .tag,
+html[data-art="cozy-v2"] .round {border:1px solid #c8b086;background:var(--nido-paper);box-shadow:var(--nido-shadow)}
+html[data-art="cozy-v2"] .tag {padding:7px 13px 7px 10px;min-height:44px;border-radius:22px}
+html[data-art="cozy-v2"] .tag b{font-size:18px;font-weight:650;letter-spacing:-.012em}
+html[data-art="cozy-v2"] .tag small{font-size:12px}
+html[data-art="cozy-v2"] .round{width:44px;height:44px;color:#564a31}
+html[data-art="cozy-v2"] #dock{
+  width:min(440px,calc(100% - 24px));padding:5px;border:1px solid #bc9c66;border-radius:24px;
+  background:var(--nido-paper);box-shadow:0 1px 0 2px #61482c,0 10px 24px #25180752;
+  bottom:calc(var(--bottom) + 12px)
+}
+html[data-art="cozy-v2"] #dock::before{inset:3px;border:1px dashed #c3a77a;border-radius:20px}
+html[data-art="cozy-v2"] #dock>button{min-height:55px;gap:3px;border-radius:18px;font-size:12px;color:#5a4833}
+html[data-art="cozy-v2"] #dock>button svg.i{width:22px;height:22px;stroke-width:1.75}
+html[data-art="cozy-v2"] #dock>button.wish,html[data-art="cozy-v2"] #dock>button[aria-expanded=true]{background:#dfdcb1;box-shadow:inset 0 0 0 1px #a5a36d;color:#384229}
+html[data-art="cozy-v2"] .tray,html[data-art="cozy-v2"] .panel,html[data-art="cozy-v2"] .page{background:var(--nido-paper);border-color:#a88555;box-shadow:0 -4px 26px #2719065c}
+html[data-art="cozy-v2"] .tray button,html[data-art="cozy-v2"] .tile{background:#e8d8ba;border:1px solid #d5be96}
+html[data-art="cozy-v2"] #bubble{
+  max-width:min(282px,calc(100vw - 24px));padding:11px 15px 12px;
+  background:#fff3d9;border:1px solid #dbc29b;border-radius:20px 20px 20px 8px;
+  color:#3e3426;box-shadow:0 4px 16px #21160a38;font:500 clamp(16px,4.4vw,19px)/1.34 var(--story)
+}
+html[data-art="cozy-v2"] #bubble::after{width:13px;height:13px;bottom:-6px;border-bottom:1px solid #dbc29b;border-right:1px solid #dbc29b}
+html[data-art="cozy-v2"] .replies button{background:#e4d3ad;border:1px solid #cdb58b;color:#403521;font-size:14px;min-height:44px}
+html[data-art="cozy-v2"] .primary,html[data-art="cozy-v2"] .replies button.main{
+ background:linear-gradient(#73874c,#50643a);border:1px solid #495d30;color:#fff8e4;box-shadow:inset 0 1px 0 #9eac6c,0 2px 6px #493b2345;font-weight:650
+}
+html[data-art="cozy-v2"] .primary.danger{background:#a64b37;border-color:#873d2e;color:#fff}
+html[data-art="cozy-v2"] .primary:active{box-shadow:inset 0 2px 5px #303f24a0}
+html[data-art="cozy-v2"] #egg,html[data-art="cozy-v2"] .moment>div{
+  background:var(--nido-paper);border:1px solid #bca176;outline:1px dashed #bda172;outline-offset:-6px;
+  border-radius:24px;box-shadow:0 8px 26px #28180e4f
+}
+html[data-art="cozy-v2"] #egg{padding:13px 16px;width:min(318px,calc(100% - 24px));bottom:calc(var(--bottom) + 12px)}
+html[data-art="cozy-v2"] .moment{padding-bottom:calc(var(--bottom) + 86px)}
+html[data-art="cozy-v2"] .moment>div{padding:16px 19px}
+html[data-art="cozy-v2"] .moment h2{font-size:21px}
+html[data-art="cozy-v2"] .meter{height:8px;background:#d2ba92}
+html[data-art="cozy-v2"] .meter i{background:linear-gradient(90deg,#6a7442,#91a25e)}
+html[data-art="cozy-v2"] .page .scroll{padding:27px 25px 20px}
+html[data-art="cozy-v2"] .page h1{font-size:clamp(23px,6.6vw,30px);letter-spacing:-.02em;color:#3b3023}
+html[data-art="cozy-v2"] .page .tale{font-size:clamp(17px,4.7vw,21px)}
+html[data-art="cozy-v2"] .choice{background:#fbefd8;border:1px solid #cdb78f}
+html[data-art="cozy-v2"] .choice[aria-pressed=true]{border:2px solid #61733b;background:#e8e8ca}
+html[data-art="cozy-v2"] .cover h1{letter-spacing:.085em;text-shadow:0 2px 16px #372511}
+html[data-art="cozy-v2"] .panel .body{scrollbar-color:#b8a47a transparent}
+html[data-art="cozy-v2"] :focus-visible{outline:3px solid #a85825;outline-offset:3px}
+@media (max-width:360px){html[data-art="cozy-v2"] #dock>button{font-size:11px;min-height:52px}html[data-art="cozy-v2"] .round{width:44px;height:44px}html[data-art="cozy-v2"] #hud .group{gap:4px}}
+@media (prefers-reduced-motion:reduce){html[data-art="cozy-v2"] *,html[data-art="cozy-v2"] *::before,html[data-art="cozy-v2"] *::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
