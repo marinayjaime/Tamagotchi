@@ -2,9 +2,9 @@
   "status": "in_progress",
   "phase": "world_asset_upload",
   "creatureModelsPublished": 33,
-  "worldsPublished": 0,
+  "worldsPublished": 7,
   "previewsPublished": 8,
-  "eggPublished": false,
+  "eggPublished": true,
   "localValidation": "passed",
   "ready": false
 }
