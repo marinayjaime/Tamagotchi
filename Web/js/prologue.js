@@ -174,7 +174,7 @@ export class Prologue {
     fit();
     const petName = h('input', { type: 'text', id: 'pet-name', maxlength: '24', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'next', oninput: () => { sign.textContent = petName.value; fit(); sign.hidden = !petName.value.trim(); } });
     petName.value = state.petName;
-    const caretaker = h('input', { type: 'text', id: 'caretaker-name', maxlength: '40', autocomplete: 'off', autocapitalize: 'words' });
+    const caretaker = h('input', { type: 'text', id: 'caretaker-name', maxlength: '24', autocomplete: 'off', autocapitalize: 'words' });
     caretaker.value = state.caretakerName;
     this.compose('names' + language, { name: place, extra: [sign], accent, back, next: () => {
       const reply = step('names', { pet: petName.value.normalize('NFC').trim(), caretaker: caretaker.value.normalize('NFC').trim() });

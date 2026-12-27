@@ -52,6 +52,12 @@ function send(op, args = {}, { silent = false } = {}) {
 function command(name, args = {}, options = {}) {
   const reply = send('cmd', { name, ...args }, options);
   if (reply.ok) haptic(state.save.settings.hapticsEnabled);
+  else if (sheetName) {
+    // El motor no aceptó el cambio: el control vuelve a mostrar lo que de verdad está guardado.
+    const field = document.activeElement;
+    if (field?.type === 'time') field.blur();
+    if (field?.type !== 'text') { const body = $('sheet').querySelector('.body'); if (body) body.dataset.key = ''; renderSheet(); }
+  }
   return reply;
 }
 
@@ -147,7 +153,7 @@ function speak(say) {
   node.replaceChildren(h('p', {}, say.text), replies.length ? h('div', { class: 'replies' }, replies) : '');
   node.hidden = overlayName !== null || sheetName !== null;
   bubble = { until: performance.now() + (replies.length ? 90000 : Math.min(11000, 3200 + say.text.length * 60)) };
-  if (say.nonverbal || Math.random() < .5) sound.play(['sad', 'sick'].includes(say.mood) ? 'sad' : 'chirp', .3);
+  if (say.nonverbal || Math.random() < .5) sound.play(['sad', 'sick'].includes(say.mood) ? 'sad' : 'chirp');
   scheduleTalk();
 }
 
@@ -284,14 +290,14 @@ function renderDock() {
   const wish = asleep() ? null : WISH[state.snapshot?.suggestion];
   const canPlay = STAGES.indexOf(pet().stage) >= STAGES.indexOf(gameMinStage);
   const dirty = (state.snapshot?.roomDirt ?? 0) > 5;
-  setChildren($('dock'), [language, wish, asleep(), trayName, canPlay, dirty, state.save.home.lampOn].join('|'), () => {
+  setChildren($('dock'), [language, wish, asleep(), trayName, canPlay, !!state.save.pause, dirty, state.save.home.lampOn].join('|'), () => {
     const item = (id, label, action, tray) => h('button', { id: 'dock-' + id, class: wish === id ? 'wish' : '', 'aria-expanded': tray ? String(trayName === tray) : null,
       onclick: () => { sound.play('tap'); action(); } }, drawing(id === 'sleep' && asleep() ? 'wake' : id, 34), h('span', {}, label));
     const pick = (id, iconName, label, action, extra = {}) => h('button', { id, ...extra, onclick: () => { closeTray(); action(); } }, drawing(iconName, 34), h('span', {}, label, extra.hint ? h('small', {}, extra.hint) : null));
     const trays = {
       play: () => [
         pick('do-toy', 'yarn', t('dock.toy'), () => command('playWithToy', { toyID: state.basicToy })),
-        pick('do-game', 'rain', t('game.rain.title'), startGame, !canPlay ? { disabled: true, hint: t('dock.game.locked', t('stage.' + gameMinStage)) } : asleep() ? { disabled: true, hint: t('mood.asleep') } : {}),
+        pick('do-game', 'rain', t('game.rain.title'), startGame, !canPlay ? { disabled: true, hint: t('dock.game.locked', t('stage.' + gameMinStage)) } : asleep() ? { disabled: true, hint: t('mood.asleep') } : state.save.pause ? { disabled: true, hint: t('settings.pause') } : {}),
       ],
       care: () => [
         pick('do-caress', 'hand', t('action.caress'), () => command('caress')), pick('do-bath', 'bath', t('action.bath'), () => command('bath')),
@@ -375,7 +381,7 @@ function settingsBody() {
   const range = (label, key) => h('label', { class: 'row' }, h('span', {}, label), h('input', { type: 'range', min: '0', max: '1', step: '0.05', value: String(s[key]), onchange: e => updateSettings({ [key]: Number(e.target.value) }) }));
   const choose = (label, value, options, change) => h('label', { class: 'row' }, h('span', {}, label), h('select', { onchange: e => { e.target.blur(); change(e.target.value); } }, options.map(([id, text]) => h('option', { value: id, selected: id === value }, text))));
   const time = (label, key, other) => h('label', { class: 'row' }, h('span', {}, label), h('input', { type: 'time', value: clock(s[key]), onchange: e => {
-    if (e.target.value) command('setSleepSchedule', { [key]: minutesOf(e.target.value), [other]: s[other] }); } }));
+    if (e.target.value) command('setSleepSchedule', { [key]: minutesOf(e.target.value), [other]: state.save.settings[other] }); } }));
   const rename = h('input', { type: 'text', value: pet().name, maxlength: '24', 'aria-label': t('settings.rename'), autocomplete: 'off' });
   return [
     h('h3', {}, t('settings.game')),

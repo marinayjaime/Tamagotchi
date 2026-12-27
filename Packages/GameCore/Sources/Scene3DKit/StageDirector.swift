@@ -71,6 +71,10 @@ public struct StageDirector: Sendable {
         }
         focus = nil
         nav = nil
+        // Al vaciar la cola se pierde el aviso de cambio de modelo: la evolución pendiente se completa aquí.
+        if let next = pendingForm {
+            if models[next] != nil { install(next) } else { swapWaiting = next; missingForm = next }
+        }
     }
 
     /// Mapa de suelo libre del escenario actual. Recoloca a la criatura si estaba encima de un mueble.
@@ -115,6 +119,9 @@ public struct StageDirector: Sendable {
             swapWaiting = nil
             missingForm = nil
             tint = nil
+            // El navegador también suelta sus modelos: si la próxima criatura usa uno, hay que volver a pedirlo.
+            models.removeAll()
+            radii.removeAll()
             showsEgg = pet != nil
             return
         }
@@ -123,7 +130,16 @@ public struct StageDirector: Sendable {
         looks[formID] = form.look
         let base = PetChoreography.base(for: snapshot?.mood ?? .content)
         if shownForm == nil || immediate {
+            pendingForm = nil
+            swapWaiting = nil
             guard models[formID] != nil, layout != nil else {
+                if immediate, shownForm != nil, shownForm != formID {
+                    // Partida restaurada con otra forma: no es una evolución, así que no se representa como tal.
+                    actor = nil
+                    shownForm = nil
+                    showsEgg = false
+                    appearanceRevision += 1
+                }
                 missingForm = formID
                 return
             }

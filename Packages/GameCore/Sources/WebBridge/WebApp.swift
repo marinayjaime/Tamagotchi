@@ -259,6 +259,8 @@ public final class WebApp {
     /// Ajusta el prólogo y el estado de diálogo a la partida real, de forma conservadora.
     private func reconcileNarrative() {
         guard let session else { return }
+        // Con la partida ilegible no se toca nada hasta que la persona decida.
+        if case .corrupted = session.state { return }
         let save = session.save
         let before = WorldFile(onboarding: onboarding, profile: profile)
         if let profile, profile.gameID != save.gameID.uuidString || profile.petID != save.pet?.id.uuidString { self.profile = nil }

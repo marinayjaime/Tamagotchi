@@ -325,6 +325,7 @@ export class Stage {
     this.eggVisible = !!stage.egg;
     if (stage.missing) this.onMissing?.(stage.missing);
     const record = stage.form ? this.creatures.get(stage.form) : null;
+    if (stage.form && !record && stage.missing !== stage.form) this.onMissing?.(stage.form);
     this.showEgg(!!stage.egg);
     if (this.shown !== record) {
       if (this.shown) this.petHolder.remove(this.shown.root);
@@ -470,11 +471,13 @@ export class Stage {
     }
     if (record.blink) {
       if (overlay === 'Blink') {
-        if (!record.blink.isRunning()) record.blink.reset().play();
+        // Con timeScale 0, isRunning() es siempre falso: se lleva la cuenta aparte.
+        if (!record.blinking) { record.blinking = true; record.blink.reset().play(); }
         record.blink.timeScale = 0;
         record.blink.setEffectiveWeight(40);   // manda sobre los ojos del clip de fondo
         record.blink.time = overlayTime;
-      } else if (record.blink.isRunning()) {
+      } else if (record.blinking) {
+        record.blinking = false;
         record.blink.stop();
       }
     }

@@ -155,6 +155,8 @@ enum DialogueBridge {
             case .pauseEnded: intent = "pause_return"; priority = 94
             default: return nil
             }
+            // Dormida no comenta lo que pasó antes; solo el momento de dormirse y la luz.
+            if context.sleeping, !["sleep_started", "lamp_on", "lamp_off"].contains(intent) { return nil }
             let eventID = actionID.uuidString + ":" + String(index)
             return Reaction(request: .event(DialogueEvent(id: eventID, intent: intent)), context: c, priority: priority)
         }.sorted { $0.priority > $1.priority }

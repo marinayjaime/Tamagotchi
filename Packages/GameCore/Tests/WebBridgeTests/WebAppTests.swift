@@ -332,4 +332,87 @@ final class WebAppTests: XCTestCase {
         XCTAssertEqual(restored["biome"], .str("amberwood"))
         XCTAssertNotNil(restored["persist"]["dialogo.json"].string)
     }
+
+    // MARK: Cambios de escena en momentos incómodos
+
+    private func load(_ app: WebApp, place: String) throws {
+        XCTAssertEqual(try JSONDecoder().decode(J.self, from: app.call(request("world", ["place": .str(place)]), binary: try glb("world/\(place)_diorama.glb")).json)["ok"], .bool(true))
+    }
+
+    @discardableResult private func load(_ app: WebApp, form: String) throws -> J {
+        try JSONDecoder().decode(J.self, from: app.call(request("creature", ["form": .str(form)]), binary: try glb("models/\(form).glb")).json)
+    }
+
+    /// Partida con la criatura en escena y la siguiente evolución ya concedida por el motor.
+    private func evolving() throws -> (WebApp, before: String, after: String, backup: String) {
+        let (app, _) = try boot()
+        try load(app, place: "home")
+        hatch(app)
+        let before = try XCTUnwrap(call(app, "state")["stage"]["missing"].string)
+        XCTAssertEqual(try load(app, form: before)["stage"]["form"], .str(before))
+        let backup = try XCTUnwrap(call(app, "export")["extra"]["text"].string)
+        for _ in 0..<20 {
+            let reply = call(app, "timeTravel", ["seconds": .num(21600)])
+            if let form = reply["state"]["save"]["pet"]["formID"].string, form != before { return (app, before, form, backup) }
+        }
+        throw XCTSkip("no ha evolucionado")
+    }
+
+    func testChangingPlaceDuringEvolutionStillSwapsTheModel() throws {
+        for loadedBefore in [true, false] {
+            let (app, _, after, _) = try evolving()
+            if loadedBefore { try load(app, form: after) }
+            for _ in 0..<10 { app.advance(0.05) }
+            try load(app, place: "garden")
+            if !loadedBefore {
+                XCTAssertEqual(call(app, "state")["stage"]["missing"], .str(after))
+                try load(app, form: after)
+            }
+            XCTAssertEqual(call(app, "state")["stage"]["form"], .str(after), "modelo cargado antes: \(loadedBefore)")
+        }
+    }
+
+    func testImportDuringEvolutionDoesNotBlockTheNextOne() throws {
+        let (app, before, after, backup) = try evolving()
+        XCTAssertEqual(call(app, "import", ["text": .str(backup)])["ok"], .bool(true))
+        // La copia restaurada vuelve a crecer; en algún momento evoluciona y debe pedir y mostrar el modelo nuevo.
+        for _ in 0..<20 where call(app, "state")["state"]["save"]["pet"]["formID"] == .str(before) { call(app, "timeTravel", ["seconds": .num(21600)]) }
+        let form = try XCTUnwrap(call(app, "state")["state"]["save"]["pet"]["formID"].string)
+        XCTAssertNotEqual(form, before)
+        XCTAssertEqual(call(app, "state")["stage"]["missing"], .str(form))
+        try load(app, form: form)
+        for _ in 0..<400 { app.advance(0.05) }
+        XCTAssertEqual(call(app, "state")["stage"]["form"], .str(form))
+        XCTAssertEqual(form, after)
+    }
+
+    func testStartingOverAsksAgainForTheModel() throws {
+        let (app, _) = try boot()
+        try load(app, place: "home")
+        hatch(app)
+        let form = try XCTUnwrap(call(app, "state")["stage"]["missing"].string)
+        try load(app, form: form)
+        XCTAssertEqual(call(app, "startOver")["stage"]["form"], .null)
+        hatch(app)
+        XCTAssertEqual(call(app, "state")["stage"]["missing"], .str(form), "el navegador ya no conserva el modelo")
+    }
+
+    func testUnreadableSaveKeepsDialogueAndHome() throws {
+        let (app, _) = try boot()
+        for _ in 0..<3 { call(app, "onboarding", ["action": .str("next")]) }
+        call(app, "onboarding", ["action": .str("selectBiome"), "id": .str("pearlcove")])
+        call(app, "onboarding", ["action": .str("selectLineage"), "id": .str("nacar")])
+        call(app, "onboarding", ["action": .str("names"), "pet": .str("Perla"), "caretaker": .str("")])
+        let created = call(app, "onboardingCreate", ["careMode": .str("serene")])
+        XCTAssertEqual(created["biome"], .str("pearlcove"))
+        var slots = try XCTUnwrap(created["persist"].object)
+        let extras = slots.filter { !$0.key.hasPrefix("partida") && !$0.key.hasPrefix("archivo") }
+        XCTAssertFalse(extras.isEmpty)
+        for key in slots.keys where key.hasPrefix("partida") { slots[key] = .str("basura") }
+        let (_, reply) = try boot(saves: slots)
+        XCTAssertEqual(reply["state"]["session"], .str("corrupted"))
+        if let written = reply["persist"].object {
+            for (key, value) in extras { XCTAssertEqual(written[key], value, key) }
+        }
+    }
 }
