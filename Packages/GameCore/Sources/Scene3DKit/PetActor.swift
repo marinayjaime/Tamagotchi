@@ -351,9 +351,9 @@ public enum PetChoreography {
                     .play(.happy, seconds: nil), .move(to: rest, run: false)]
         case .usedToilet:
             return [.move(to: layout.exit, run: true), .play(.curious, seconds: nil), .move(to: rest, run: false)]
-        case .accident, .needBecameCritical:
+        case .accident, .needBecameCritical, .fellIll:
             return [.play(.sad, seconds: nil)]
-        case .roomCleaned, .needRecovered:
+        case .roomCleaned, .needRecovered, .recovered, .brushed, .caredAtClinic, .checkupDone, .treated(_, effective: true):
             return [.play(.happy, seconds: nil)]
         case let .miniGameRewarded(_, _, _, newRecord):
             return [.play(.dance, seconds: 2.6)] + (newRecord ? [.play(.jump, seconds: nil)] : [])
@@ -365,7 +365,9 @@ public enum PetChoreography {
             return [.play(.evolve, seconds: nil), .signal("swap:\(to)"), .play(.happy, seconds: nil)]
         case let .movedRoom(room):
             return [.move(to: layout.rest(for: room), run: false)]
-        case .lampChanged:
+        case .treated(_, effective: false):
+            return [.play(.reject, seconds: nil)]
+        case .lampChanged, .examined:
             return [.play(.curious, seconds: nil)]
         default:
             return []

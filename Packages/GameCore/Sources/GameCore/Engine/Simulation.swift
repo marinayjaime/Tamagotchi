@@ -63,7 +63,7 @@ extension GameEngine {
 
     /// Reduce la lista de sucesos de una ausencia a un máximo de cinco, por relevancia y sin repetir tipo.
     static func summarize(_ items: [AwayItem]) -> [AwayItem] {
-        let priority = ["hatched", "evolved", "sheltered", "caretaker", "stage", "accident", "critical",
+        let priority = ["hatched", "evolved", "sheltered", "caretaker", "stage", "accident", "critical", "unwell", "recovered",
                         "toiletAuto", "sleptNight", "selfPlay", "napped", "woke"]
         var byKind: [String: (item: AwayItem, count: Int)] = [:]
         for item in items {
@@ -125,6 +125,7 @@ extension GameEngine {
         for kind in NeedKind.allCases where kind != .health {
             var decay = (balance.needs.decayPerHour[kind.rawValue] ?? 0) * stageMult * modeMult * absenceMult
             if let perk, perk.need == kind { decay *= perk.decayMultiplier }
+            decay *= ailmentDrain(pet, kind)
             var rate = -decay
             if pet.sleep.isAsleep {
                 rate = -decay * (balance.needs.sleepDecayMultiplier[kind.rawValue] ?? 0.3)
@@ -199,6 +200,7 @@ extension GameEngine {
             consider(riskSince.addingTimeInterval((balance.health.riskGraceHours[mode.rawValue] ?? 3) * 3600))
         }
         for event in pet.digestion { consider(event.dueAt) }
+        for date in clinicBoundaries(pet) { consider(date) }
         if mode != .serene {
             consider(save.lastInteractionAt.addingTimeInterval(balance.absence.shelterMinAbsenceHours * 3600))
         }
@@ -224,6 +226,7 @@ extension GameEngine {
             let value = pet.needs[kind]
             var thresholds: [Double] = [0, 100, balance.needs.criticalThreshold, balance.needs.attentionThreshold,
                                         balance.needs.criticalThreshold + 5]
+            thresholds.append(contentsOf: clinicThresholds(kind))
             if mode == .serene {
                 thresholds.append(kind == .health ? balance.needs.sereneHealthFloor : balance.needs.sereneFloor)
             }
@@ -363,6 +366,7 @@ extension GameEngine {
             pet.sleep.since = nil
             pet.riskSince = nil
             pet.digestion = []
+            closeClinic(&pet, at: t)
             let level = balance.absence.shelterNeedsLevel
             for kind in NeedKind.allCases { pet.needs[kind] = max(pet.needs[kind], level) }
             for index in pet.careEvents.indices where pet.careEvents[index].resolvedAt == nil {
@@ -439,6 +443,9 @@ extension GameEngine {
             ctx.events.append(.playedAlone)
             return true
         }
+
+        // Malestares ficticios: aparecen y se pasan por causas visibles.
+        if settleClinic(&save, at: t, &ctx) { return true }
 
         // Factor de riesgo para la salud.
         let atRisk = GameEngine.basics.contains { pet.needs[$0] <= balance.needs.criticalThreshold + GameEngine.epsilon }

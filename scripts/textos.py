@@ -126,11 +126,40 @@ T = {
     "away.napped": ("Siesta", "Nap"), "away.selfPlay": ("Jugó por su cuenta", "Played alone"),
     "away.critical": ("Necesidad crítica: %2$@", "Critical need: %2$@"), "away.hatched": ("Nacimiento", "Hatched"),
     "away.evolved": ("Nueva forma: %2$@", "New form: %2$@"), "away.stage": ("Nueva etapa: %2$@", "New stage: %2$@"),
+    "away.unwell": ("No se encuentra bien", "Feeling unwell"), "away.recovered": ("Se ha recuperado", "Has recovered"),
+    # Clínica ficticia: malestares inventados, sin relación con diagnósticos ni medicinas reales
+    "clinic.title": ("Clínica", "Clinic"),
+    "clinic.tooYoung": ("Las revisiones empiezan en la etapa: %@", "Checkups start at stage: %@"),
+    "clinic.healthy": ("Está bien", "All well"), "clinic.healthy.detail": ("Los tres instrumentos sirven también para una revisión.", "You can use the three tools for a checkup too."),
+    "clinic.checked": ("Revisión de hoy hecha", "Today's checkup is done"),
+    "clinic.unwell": ("Tiene un malestar", "Something is off"), "clinic.unwell.detail": ("Usa los tres instrumentos para averiguar cuál es.", "Use the three tools to find out what it is."),
+    "clinic.diagnosed.detail": ("Elige un cuidado. Si no es el suyo, no pasa nada.", "Choose a treatment. A wrong guess does no harm."),
+    "clinic.recovering": ("Recuperándose", "Recovering"), "clinic.recovering.detail": ("%1$@. Estará bien en %2$@.", "%1$@. Will be fine in %2$@."),
+    "clinic.tools": ("Instrumentos", "Tools"), "clinic.remedies": ("Cuidados", "Treatments"), "clinic.tried": ("No era este", "Not this one"),
+    "clinic.watch": ("Conviene vigilar", "Worth watching"), "clinic.prevention": ("Prevención", "Prevention"),
+    "clinic.brush": ("Cepillar los dientes", "Brush teeth"), "clinic.brush.done": ("Dientes limpios", "Teeth are clean"),
+    "clinic.care": ("Cuidado de la clínica", "Clinic care"), "clinic.care.detail": ("Gratis. Sube la salud.", "Free. Raises health."),
+    "clinic.history": ("Historial", "History"), "clinic.history.treated": ("Con cuidados", "Treated"), "clinic.history.alone": ("Se pasó con el tiempo", "Passed with time"),
+    "tool.stethoscope": ("Estetoscopio", "Stethoscope"), "tool.magnifier": ("Lupa", "Magnifier"), "tool.thermometer": ("Termómetro", "Thermometer"),
+    "remedy.rest": ("Descanso", "Rest"), "remedy.warmth": ("Manta tibia", "Warm blanket"), "remedy.drink": ("Infusión templada", "Warm infusion"),
+    "remedy.brush": ("Cepillado suave", "Gentle brushing"), "remedy.calm": ("Rato en silencio", "Quiet time"), "remedy.air": ("Aire fresco", "Fresh air"),
+    "ailment.tired": ("Cansancio", "Tiredness"), "ailment.tired.cause": ("Lleva horas con poca energía.", "Low on energy for hours."),
+    "ailment.mistCold": ("Resfriado de bruma", "Mist cold"), "ailment.mistCold.cause": ("Lleva mucho tiempo sin un baño.", "No bath for a long while."),
+    "ailment.tummy": ("Barriga revuelta", "Upset tummy"), "ailment.tummy.cause": ("Muchos dulces en pocas horas.", "Many sweets in a few hours."),
+    "ailment.teeth": ("Molestia en los dientes", "Tooth discomfort"), "ailment.teeth.cause": ("Varios dulces sin cepillado.", "Several sweets without brushing."),
+    "ailment.overwhelm": ("Demasiado estímulo", "Overstimulation"), "ailment.overwhelm.cause": ("Mucho juego seguido, sin pausas.", "A lot of play without breaks."),
+    "ailment.dust": ("Picor de polvo", "Dust itch"), "ailment.dust.cause": ("La casa lleva horas sin limpiar.", "The home has gone hours without cleaning."),
+    "clue.healthy": ("Todo normal", "All normal"), "clue.slow": ("Latido lento", "Slow heartbeat"), "clue.heavyEyes": ("Párpados pesados", "Heavy eyelids"),
+    "clue.sneeze": ("Estornudos", "Sneezes"), "clue.mistNose": ("Nariz con bruma", "Misty nose"), "clue.cool": ("Un poco de frío", "A little cool"),
+    "clue.gurgle": ("La barriga suena", "Rumbling tummy"), "clue.roundBelly": ("Barriga redonda", "Round tummy"), "clue.sugarSpot": ("Azúcar en un diente", "Sugar on a tooth"),
+    "clue.fast": ("Latido rápido", "Fast heartbeat"), "clue.wideEyes": ("Ojos muy abiertos", "Wide-open eyes"), "clue.warm": ("Algo de calor", "A little warm"),
+    "clue.tickle": ("Cosquillas al respirar", "Tickly breathing"), "clue.dustSpecks": ("Motas de polvo", "Specks of dust"),
     # Diario
     "journal.title": ("Diario", "Journal"), "journal.empty": ("Sin entradas", "No entries"), "journal.favorite": ("Favorito", "Favorite"),
     "journal.born": ("Nacimiento: %1$@ (%2$@)", "Hatched: %1$@ (%2$@)"), "journal.evolved": ("Nueva forma: %@", "New form: %@"),
     "journal.stage": ("Nueva etapa: %@", "New stage: %@"), "journal.level": ("Nivel %@", "Level %@"),
     "journal.bondTier": ("Vínculo: %@", "Bond: %@"), "journal.favoriteFood": ("Comida favorita: %@", "Favorite food: %@"),
+    "journal.recovered": ("Se ha recuperado: %@", "Recovered: %@"),
     "journal.renamed": ("Cambio de nombre: %1$@ → %2$@", "Renamed: %1$@ → %2$@"),
     "journal.firstBath": ("Primer baño", "First bath"), "journal.firstCaress": ("Primera caricia", "First caress"),
     "journal.firstGame": ("Primer minijuego", "First minigame"), "journal.firstMeal": ("Primera comida", "First meal"),
@@ -165,6 +194,7 @@ T = {
     "error.asleep": ("Está durmiendo", "It is asleep"), "error.paused": ("La partida está en pausa", "The game is paused"),
     "error.sheltered": ("Está en el refugio", "It is in the shelter"), "error.tooTired": ("Demasiado cansancio", "Too tired"),
     "error.notSleepy": ("No tiene sueño", "Not sleepy"), "error.notNeeded": ("Ahora no hace falta", "Not needed right now"),
+    "error.notDiagnosed": ("Primero hay que terminar la revisión", "Finish the checkup first"),
     "error.notAsleep": ("No está durmiendo", "It is not asleep"), "error.invalidName": ("Nombre no válido", "Invalid name"),
     "error.invalidSchedule": ("Horario no válido", "Invalid schedule"),
     "error.stageTooYoung": ("Disponible desde la etapa: %@", "Available from stage: %@"),
@@ -251,6 +281,11 @@ def check():
     for food in catalog["foods"]:
         if "food." + food["id"] not in T: problems.append(f"falta food.{food['id']}")
         if "food.category." + food["category"] not in T: problems.append(f"falta food.category.{food['category']}")
+    clinic = json.loads((core / "Resources/balance.json").read_text(encoding="utf-8"))["clinic"]
+    wanted = ["tool." + x for x in clinic["tools"]] + ["remedy." + x for x in clinic["remedies"]]
+    for item in clinic["ailments"]:
+        wanted += [f"ailment.{item['id']}", f"ailment.{item['id']}.cause"] + ["clue." + x for x in item["clues"].values()]
+    problems += [f"falta {key}" for key in sorted(set(wanted)) if key not in T]
     for problem in problems: print("ERROR:", problem)
     print(f"{len(T)} claves, {len(problems)} problemas")
     return 1 if problems else 0

@@ -28,7 +28,8 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Modos de cuidado, horarios, rasgos, gustos, vínculo, diario | hecho |
 | 33 formas y evolución ramificada según el cuidado | hecho |
 | Diálogos ligados a sucesos, recuerdos y personalidad | hecho |
-| Clínica ficticia, malestares y tratamientos | pendiente |
+| Clínica ficticia: 6 malestares con causa, revisión, cuidados, prevención e historial | hecho (Swift y navegador) |
+| Baño y cepillado arrastrando, orden de juguetes y cama | pendiente |
 | Hábitos y escenas emergentes | pendiente (solo juego en solitario) |
 | Notificaciones con la app cerrada | fuera sin servidor |
 
@@ -53,5 +54,5 @@ Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vec
 | Entornos propios de los 8 hogares | pendiente de arte; la app ya los carga si aparecen |
 
 ## Siguiente tarea
-**F2-01, clínica ficticia**: malestares leves con causa visible, diagnóstico jugando y tratamiento, sin muerte ni culpa (§6 del prompt).
+**F2-02, hábitos y escenas emergentes**: rutinas que aprende y pequeñas situaciones que surgen de sus necesidades, rasgos y entorno.
 Antes, si es posible: probar en un iPhone la fluidez, el sonido y el teclado.

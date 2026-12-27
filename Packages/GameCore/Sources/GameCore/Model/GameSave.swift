@@ -162,6 +162,8 @@ public struct Pet: Codable, Equatable, Sendable, Identifiable {
     public var evolutionHistory: [EvolutionRecord]
     public var room: RoomID
     public var lastSelfPlayAt: Date?
+    /// Opcional: las partidas anteriores a la clínica no lo traen.
+    public var clinic: ClinicState?
 
     public var hasHatched: Bool { stage != .egg }
 

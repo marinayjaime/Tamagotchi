@@ -415,4 +415,30 @@ final class WebAppTests: XCTestCase {
             for (key, value) in extras { XCTAssertEqual(written[key], value, key) }
         }
     }
+
+    func testClinicTravelsToTheBrowserWithoutRevealingTheAilment() throws {
+        let (app, _) = try boot()
+        hatch(app)
+        call(app, "timeTravel", ["seconds": .num(10800)])
+        call(app, "cmd", ["name": .str("wake")])
+        var reply = J.null
+        for _ in 0..<12 {
+            call(app, "cmd", ["name": .str("debugSetNeed"), "need": .str("energy"), "value": .num(90)])
+            reply = call(app, "cmd", ["name": .str("playWithToy"), "toyID": reply["state"]["basicToy"].string.map { .str($0) }
+                ?? call(app, "cmd", ["name": .str("checkIn")])["state"]["basicToy"]])
+            XCTAssertEqual(reply["ok"], .bool(true))
+        }
+        XCTAssertEqual(reply["state"]["clinic"]["status"], .str("unwell"))
+        XCTAssertEqual(reply["state"]["clinic"]["ailment"], .null)
+        XCTAssertEqual(reply["state"]["snapshot"]["suggestion"], .str("clinic"))
+        XCTAssertEqual(call(app, "cmd", ["name": .str("treat"), "remedy": .str("calm")])["error"]["code"], .str("notDiagnosed"))
+        XCTAssertEqual(call(app, "cmd", ["name": .str("examine"), "tool": .str("nada")])["ok"], .bool(false))
+        for tool in ["stethoscope", "magnifier", "thermometer"] {
+            reply = call(app, "cmd", ["name": .str("examine"), "tool": .str(tool)])
+            XCTAssertEqual(reply["ok"], .bool(true))
+        }
+        XCTAssertEqual(reply["state"]["clinic"]["ailment"], .str("overwhelm"))
+        reply = call(app, "cmd", ["name": .str("treat"), "remedy": .str("calm")])
+        XCTAssertEqual(reply["state"]["clinic"]["status"], .str("recovering"))
+    }
 }

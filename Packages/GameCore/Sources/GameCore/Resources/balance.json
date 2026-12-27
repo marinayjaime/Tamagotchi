@@ -203,5 +203,146 @@
     "selfPlayStimulation": 22,
     "selfPlayHappiness": 6,
     "selfPlayMinStage": "baby"
+  },
+  "clinic": {
+    "minStage": "baby",
+    "tools": [
+      "stethoscope",
+      "magnifier",
+      "thermometer"
+    ],
+    "remedies": [
+      "rest",
+      "warmth",
+      "drink",
+      "brush",
+      "calm",
+      "air"
+    ],
+    "sweetCategories": [
+      "snack",
+      "dessert"
+    ],
+    "treatmentHealth": 12,
+    "treatmentComfort": 8,
+    "treatmentBondXP": 4,
+    "brushHygiene": 4,
+    "brushEveryHours": 8,
+    "careBelow": 55,
+    "careHealth": 30,
+    "careEveryHours": 6,
+    "historyMax": 12,
+    "ailments": [
+      {
+        "id": "tired",
+        "cause": {
+          "kind": "need",
+          "need": "energy",
+          "limit": 30,
+          "hours": 2
+        },
+        "lastsHours": 6,
+        "recoveryHours": 1,
+        "remedy": "rest",
+        "clues": {
+          "stethoscope": "slow",
+          "magnifier": "heavyEyes",
+          "thermometer": "healthy"
+        },
+        "drains": "happiness",
+        "drainMultiplier": 1.3
+      },
+      {
+        "id": "mistCold",
+        "cause": {
+          "kind": "need",
+          "need": "hygiene",
+          "limit": 30,
+          "hours": 10
+        },
+        "lastsHours": 14,
+        "recoveryHours": 3,
+        "remedy": "warmth",
+        "clues": {
+          "stethoscope": "sneeze",
+          "magnifier": "mistNose",
+          "thermometer": "cool"
+        },
+        "drains": "energy",
+        "drainMultiplier": 1.3
+      },
+      {
+        "id": "tummy",
+        "cause": {
+          "kind": "sweets",
+          "limit": 3,
+          "hours": 4
+        },
+        "lastsHours": 8,
+        "recoveryHours": 1.5,
+        "remedy": "drink",
+        "clues": {
+          "stethoscope": "gurgle",
+          "magnifier": "roundBelly",
+          "thermometer": "healthy"
+        },
+        "drains": "happiness",
+        "drainMultiplier": 1.3
+      },
+      {
+        "id": "teeth",
+        "cause": {
+          "kind": "plaque",
+          "limit": 8,
+          "hours": 0
+        },
+        "lastsHours": 12,
+        "recoveryHours": 1,
+        "remedy": "brush",
+        "clues": {
+          "stethoscope": "healthy",
+          "magnifier": "sugarSpot",
+          "thermometer": "healthy"
+        },
+        "drains": "comfort",
+        "drainMultiplier": 1.5
+      },
+      {
+        "id": "overwhelm",
+        "cause": {
+          "kind": "play",
+          "limit": 12,
+          "hours": 1
+        },
+        "lastsHours": 4,
+        "recoveryHours": 1,
+        "remedy": "calm",
+        "clues": {
+          "stethoscope": "fast",
+          "magnifier": "wideEyes",
+          "thermometer": "warm"
+        },
+        "drains": "energy",
+        "drainMultiplier": 1.3
+      },
+      {
+        "id": "dust",
+        "cause": {
+          "kind": "dirt",
+          "limit": 60,
+          "hours": 6
+        },
+        "lastsHours": 8,
+        "recoveryHours": 1.5,
+        "remedy": "air",
+        "clues": {
+          "stethoscope": "tickle",
+          "magnifier": "dustSpecks",
+          "thermometer": "healthy"
+        },
+        "drains": "comfort",
+        "drainMultiplier": 1.5
+      }
+    ]
   }
 }

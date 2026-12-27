@@ -127,6 +127,7 @@ public final class WebApp {
         var debug: Bool
         var save: GameSave
         var snapshot: SnapshotDTO?
+        var clinic: ClinicReport?
         var phase: String
         var eggProgress: Double?
         var eggRemaining: Double?
@@ -199,6 +200,7 @@ public final class WebApp {
                             secondsToNextStage: $0.secondsToNextStage, affectionCharge: $0.affectionCharge,
                             playCharge: $0.playCharge, roomDirt: $0.roomDirt)
             },
+            clinic: session.engine.clinicReport(of: save, at: now, timeZone: timeZone),
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
             eggRemaining: save.pet?.egg.map { max(0, $0.hatchDueAt.timeIntervalSince(now)) },
@@ -693,6 +695,10 @@ public final class WebApp {
             guard let id = uuid("id"), let note = s("note") else { return nil }
             return .setJournalNote(entryID: id, note: note)
         case "markTutorial": return s("id").map { .markTutorial($0) }
+        case "examine": return s("tool").map { .examine(tool: $0) }
+        case "treat": return s("remedy").map { .treat(remedy: $0) }
+        case "brushTeeth": return .brushTeeth
+        case "clinicCare": return .clinicCare
         case "checkIn": return .checkIn
         case "debugSetNeed":
             guard let need = s("need").flatMap(NeedKind.init(rawValue:)), let value = d("value") else { return nil }

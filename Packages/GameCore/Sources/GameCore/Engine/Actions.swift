@@ -48,13 +48,13 @@ extension GameEngine {
         return pet
     }
 
-    private func awakePet(_ save: GameSave) throws -> Pet {
+    func awakePet(_ save: GameSave) throws -> Pet {
         let pet = try carePet(save)
         if pet.sleep.isAsleep { throw GameError.asleep }
         return pet
     }
 
-    private func touch(_ save: inout GameSave, now: Date, tz: TimeZone) {
+    func touch(_ save: inout GameSave, now: Date, tz: TimeZone) {
         save.lastInteractionAt = now
         refreshAutoCare(&save)
         if var pet = save.pet, pet.hasHatched {
@@ -64,7 +64,7 @@ extension GameEngine {
     }
 
     /// XP de cuidado: recompensa completa solo si la necesidad se atendió de verdad.
-    private func careXP(_ save: inout GameSave, category: String, meaningful: Bool, now: Date, tz: TimeZone,
+    func careXP(_ save: inout GameSave, category: String, meaningful: Bool, now: Date, tz: TimeZone,
                         events: inout [GameEvent]) {
         guard meaningful else { return }
         var amount = balance.xp.careMeaningful
@@ -188,6 +188,7 @@ extension GameEngine {
             if newFood { pet.careProfile.foodsTried.append(foodID) }
             let discovered = pet.foodPreferences[foodID] == nil
             pet.foodPreferences[foodID] = level
+            noteSweet(&pet, category: food.category, at: now)
             if discovered { pet.traits.nudge(.curiosity, by: 0.3) }
             var rng = pet.rng
             let delay = rng.nextDouble(in: balance.feeding.digestionMinMinutes...balance.feeding.digestionMaxMinutes) * 60
@@ -272,6 +273,7 @@ extension GameEngine {
             pet.needs.social += balance.play.social * strength
             pet.needs.energy = spendEnergy(pet.needs.energy, balance.play.energyCost * max(0.3, strength))
             if strength > 0.2 { pet.careProfile.bump("play", by: strength) }
+            notePlay(&pet, at: now)
             pet.traits.nudge(.vigor, by: 0.08 * strength)
             pet.traits.nudge(.humor, by: 0.06 * strength)
             save.pet = pet
@@ -396,6 +398,7 @@ extension GameEngine {
             pet.needs.stimulation += game.stimulation * factor
             pet.needs.energy = spendEnergy(pet.needs.energy, game.energyCost)
             pet.careProfile.bump("play", by: factor)
+            notePlay(&pet, at: now)
             pet.traits.nudge(.perseverance, by: 0.12)
             pet.traits.nudge(.curiosity, by: 0.06)
             save.pet = pet
@@ -496,6 +499,9 @@ extension GameEngine {
         case let .markTutorial(flag):
             if !save.tutorialFlags.contains(flag) { save.tutorialFlags.append(flag) }
 
+        case .examine, .treat, .brushTeeth, .clinicCare:
+            try applyClinic(command, now: now, tz: tz, &save, &events)
+
         case .checkIn:
             save.lastInteractionAt = now
             refreshAutoCare(&save)
@@ -530,7 +536,7 @@ extension GameEngine {
         pet.hasHatched && pet.status == .active && !pet.sleep.isAsleep && pet.needs.energy >= balance.play.minEnergy
     }
 
-    private func claimPeek(_ save: GameSave, _ key: String) -> Bool {
+    func claimPeek(_ save: GameSave, _ key: String) -> Bool {
         !save.claimedKeys.contains(key)
     }
 }

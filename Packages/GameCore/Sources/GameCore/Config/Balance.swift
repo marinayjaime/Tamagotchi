@@ -146,6 +146,46 @@ public struct Balance: Codable, Sendable {
         public var sellRatio: Double
     }
 
+    /// Un malestar ficticio: qué lo causa, qué se nota, cuánto dura y cómo se cuida.
+    public struct AilmentRules: Codable, Sendable {
+        public struct Cause: Codable, Sendable {
+            /// `need`: necesidad en `limit` o menos durante `hours`. `dirt`: desorden de `limit` o más durante `hours`.
+            /// `sweets` y `play`: `limit` veces en `hours`. `plaque`: `limit` dulces sin cepillar los dientes.
+            public enum Kind: String, Codable, Sendable { case need, dirt, sweets, play, plaque }
+            public var kind: Kind
+            public var need: NeedKind?
+            public var limit: Double
+            public var hours: Double
+        }
+        public var id: String
+        public var cause: Cause
+        /// Si no se cuida, se pasa solo tras este tiempo cuando la causa ya no está.
+        public var lastsHours: Double
+        public var recoveryHours: Double
+        public var remedy: String
+        public var clues: [String: String]
+        public var drains: NeedKind
+        public var drainMultiplier: Double
+    }
+
+    /// Clínica ficticia. Solo hay un malestar a la vez: ninguno es compatible con otro.
+    public struct ClinicRules: Codable, Sendable {
+        public var minStage: LifeStage
+        public var tools: [String]
+        public var remedies: [String]
+        public var sweetCategories: [String]
+        public var treatmentHealth: Double
+        public var treatmentComfort: Double
+        public var treatmentBondXP: Double
+        public var brushHygiene: Double
+        public var brushEveryHours: Double
+        public var careBelow: Double
+        public var careHealth: Double
+        public var careEveryHours: Double
+        public var historyMax: Int
+        public var ailments: [AilmentRules]
+    }
+
     public struct EvolutionRules: Codable, Sendable {
         public var weights: [String: Double]
         public var jitter: Double
@@ -163,6 +203,7 @@ public struct Balance: Codable, Sendable {
     public var sleep: SleepRules
     public var health: HealthRules
     public var absence: AbsenceRules
+    public var clinic: ClinicRules
     public var stages: StageRules
     public var incubation: IncubationRules
     public var feeding: FeedingRules
@@ -264,6 +305,14 @@ public struct Balance: Codable, Sendable {
         for mode in CareMode.allCases where health.riskGraceHours[mode.rawValue] == nil {
             problems.append("health.riskGraceHours sin \(mode.rawValue)")
         }
+        for item in clinic.ailments {
+            if !clinic.remedies.contains(item.remedy) { problems.append("clinic: \(item.id) sin cuidado válido") }
+            if Set(item.clues.keys).subtracting(clinic.tools).isEmpty == false || item.clues.isEmpty { problems.append("clinic: \(item.id) con pistas inválidas") }
+            if (item.cause.kind == .need) != (item.cause.need != nil) { problems.append("clinic: \(item.id) con causa incompleta") }
+            if !(item.cause.limit > 0 && item.cause.hours >= 0 && item.lastsHours > 0 && item.recoveryHours > 0
+                && item.drainMultiplier >= 1 && item.drainMultiplier <= 2) { problems.append("clinic: \(item.id) con números inválidos") }
+        }
+        if Set(clinic.ailments.map(\.id)).count != clinic.ailments.count { problems.append("clinic: malestares repetidos") }
         let all = Array(needs.decayPerHour.values) + Array(needs.stageMultiplier.values) + Array(needs.modeMultiplier.values)
         if all.contains(where: { !$0.isFinite || $0 < 0 }) { problems.append("tasas negativas o no finitas") }
         if !(needs.criticalThreshold < needs.attentionThreshold && needs.attentionThreshold < needs.goodThreshold

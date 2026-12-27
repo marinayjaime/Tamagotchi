@@ -7,6 +7,8 @@ module.exports.open=async(opt={})=>{
  if(opt.init)await c.addInitScript(opt.init);
  await p.goto('http://localhost:8123/Web/'+(opt.q??'?debug=1'));
  await p.waitForSelector('body[data-ready]',{timeout:90000});
+ // Sin dibujar la escena, las comprobaciones de lógica van mucho más deprisa (aquí no hay GPU).
+ if(opt.quick)await p.evaluate(()=>Object.defineProperty(nido.stage,'covered',{get:()=>true,set(){}}));
  return {b,c,p,errors};
 };
 module.exports.onboard=async(p,{biome=0,lineage='brumal',name='Miga',shot=async()=>{}}={})=>{

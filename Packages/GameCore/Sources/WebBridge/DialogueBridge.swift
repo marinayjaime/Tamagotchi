@@ -69,6 +69,8 @@ enum DialogueBridge {
                 }
                 c.need = DialogueNeed(wish.rawValue, severity)
             }
+            // Con malestar habla de cómo se encuentra; una necesidad crítica sigue teniendo prioridad.
+            if snapshot.suggestion == .clinic { c.need = DialogueNeed(NeedKind.health.rawValue, .low) }
             if snapshot.bondTier == .deepBond { c.facts.insert("deepBond") }
             if snapshot.level == 42 { c.facts.insert("level42") }
         }
@@ -149,7 +151,7 @@ enum DialogueBridge {
             case .bondTierReached: intent = "bond_up"; priority = 89
             case .stageChanged: intent = "stage_changed"; priority = 92
             case .evolved: intent = "evolved"; priority = 95
-            case .needRecovered: intent = "need_recovered"; priority = 50
+            case .needRecovered, .recovered: intent = "need_recovered"; priority = 50
             case .caretakerHelped: intent = "caretaker_helped"; priority = 35; c.facts.insert("caretakerConfirmed")
             case .leftShelter: intent = "shelter_return"; priority = 95
             case .pauseEnded: intent = "pause_return"; priority = 94

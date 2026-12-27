@@ -20,7 +20,7 @@ public enum PetMood: String, CaseIterable, Sendable {
 }
 
 public enum CareSuggestion: String, Sendable {
-    case feed, water, sleep, bath, toilet, caress, play, rest, clean
+    case feed, water, sleep, bath, toilet, caress, play, rest, clean, clinic
 }
 
 /// Lectura del estado de la criatura para la interfaz. No guarda nada: se calcula a partir de la partida.
@@ -105,9 +105,13 @@ extension GameEngine {
         }
         let wish = ordered.first { (bands[$0]?.order ?? 9) <= NeedBand.attention.order }
 
+        // Una necesidad crítica pasa por delante; si no, lo que más pesa es el malestar.
+        let unwell = pet.clinic?.current?.isUnwell == true && wish.flatMap { bands[$0] } != .critical
         let mood: PetMood
         if pet.sleep.isAsleep {
             mood = .asleep
+        } else if unwell {
+            mood = .sick
         } else if let wish, (bands[wish]?.order ?? 9) <= NeedBand.low.order {
             mood = GameEngine.mood(for: wish)
         } else {
@@ -127,7 +131,7 @@ extension GameEngine {
             secondsLeft = max(0, next.threshold - pet.developmentSeconds)
         }
         return PetSnapshot(
-            mood: mood, wish: wish, suggestion: wish.map(GameEngine.suggestion(for:)), bands: bands,
+            mood: mood, wish: wish, suggestion: unwell ? .clinic : wish.map(GameEngine.suggestion(for:)), bands: bands,
             level: info.level, levelProgress: info.needed > 0 ? Double(info.intoLevel) / Double(info.needed) : 1,
             xpIntoLevel: info.intoLevel, xpNeeded: info.needed,
             bondPercent: balance.bondPercent(for: pet.bondXP), bondTier: balance.bondTier(for: pet.bondXP),

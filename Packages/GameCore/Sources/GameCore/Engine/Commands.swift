@@ -35,6 +35,11 @@ public enum GameCommand: Equatable, Sendable {
     case setJournalFavorite(entryID: UUID, favorite: Bool)
     case setJournalNote(entryID: UUID, note: String)
     case markTutorial(String)
+    /// Clínica ficticia: usar un instrumento, probar un cuidado, cepillar los dientes y cuidado gratuito.
+    case examine(tool: String)
+    case treat(remedy: String)
+    case brushTeeth
+    case clinicCare
     /// El cuidador ha abierto la app: cuenta como presencia.
     case checkIn
     case debugSetNeed(NeedKind, Double)
@@ -74,6 +79,7 @@ public enum GameError: Error, Equatable, Sendable {
     case sheltered
     case notSheltered
     case notNeeded
+    case notDiagnosed
     case tooTired
     case invalidResult
     case unknownMoment
@@ -113,6 +119,15 @@ public enum GameEvent: Equatable, Sendable {
     case needBecameCritical(NeedKind)
     case needRecovered(NeedKind)
     case caretakerHelped
+    /// Sin nombre a propósito: se averigua en la clínica.
+    case fellIll
+    case examined(tool: String, clue: String)
+    case diagnosed(ailment: String)
+    case checkupDone
+    case treated(remedy: String, effective: Bool)
+    case recovered(ailment: String)
+    case brushed
+    case caredAtClinic
     case sheltered
     case leftShelter
     case pauseStarted

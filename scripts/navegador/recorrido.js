@@ -1,6 +1,6 @@
 // Recorrido funcional completo con toques reales
 const L=require('./lib.js'),fs=require('fs');let bad=0;const ok=(c,m)=>{console.log((c?'  bien  ':'  FALLA ')+m);if(!c)bad++};
-(async()=>{const {b,ctx,p,errors}=await L.open({vp:{width:390,height:844}});const st=f=>p.evaluate(f);const tap=async s=>{await p.click(s,{timeout:8000});await p.waitForTimeout(250)};
+(async()=>{const {b,ctx,p,errors}=await L.open({vp:{width:390,height:844},quick:true});const st=f=>p.evaluate(f);const tap=async s=>{await p.click(s,{timeout:8000});await p.waitForTimeout(250)};
 await L.onboard(p,{biome:'coralcove',lineage:'nacar',name:'Ñandú'});
 ok(await st(()=>nido.state.save.pet.stage)==='egg','huevo creado');ok(await st(()=>nido.state.save.pet.name)==='Ñandú','nombre con ñ y tilde');
 await tap('#warm');await p.reload();await p.waitForFunction(()=>document.body.dataset.ready==='1',null,{timeout:60000});await p.waitForTimeout(800);

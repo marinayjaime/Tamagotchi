@@ -434,7 +434,7 @@ export class Stage {
     this.camera.position.set(this.focus.x + o.x * c + o.z * s, this.focus.y + o.y, this.focus.z - o.x * s + o.z * c);
     this.camera.lookAt(this.focus);
     this.sink += (this.sinkGoal - this.sink) * Math.min(1, dt * 5);
-    if (this.sink > .5) this.camera.setViewOffset(innerWidth, innerHeight, 0, -this.sink, innerWidth, innerHeight);
+    if (Math.abs(this.sink) > .5) this.camera.setViewOffset(innerWidth, innerHeight, 0, -this.sink, innerWidth, innerHeight);
     else if (this.camera.view?.enabled) this.camera.clearViewOffset();
     this.key.target.position.copy(this.focus);
     this.key.position.set(this.focus.x - 4.5, this.focus.y + 8, this.focus.z + 5.5);

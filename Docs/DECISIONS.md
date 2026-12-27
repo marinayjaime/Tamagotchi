@@ -21,3 +21,11 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Activar GitHub Pages.
 - Borrar o conservar la app nativa congelada. Sus pruebas en macOS pasan, pero ya no se desarrolla y cada subida las repite.
 - Nombre definitivo.
+
+## Clínica (27-12-2026)
+- Ningún malestar aparece por azar: cada uno sale de una causa que se ve en la clínica («Conviene vigilar») antes de que ocurra. Los números están en `balance.json` → `clinic`.
+- Solo hay uno a la vez. Sin cuidados se pasa solo cuando la causa desaparece; nunca lleva a una pérdida ni cuesta semillas.
+- No está en recién nacidos. En modo sereno, la ausencia no puede causar ninguno.
+- El nombre del malestar no llega a la interfaz hasta terminar la revisión.
+- `DialogueSystem` no tiene frases propias para la clínica. Se usan `need_health` y `need_recovered`, que encajan. **Pendiente de Codex**, si se quieren: malestar, revisión, cuidado equivocado, cuidado acertado y cepillado.
+- Los dibujos de los instrumentos son iconos de interfaz; Cozy V2 puede sustituirlos.
