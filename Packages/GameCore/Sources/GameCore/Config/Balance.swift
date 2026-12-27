@@ -1,0 +1,301 @@
+import Foundation
+
+/// Reglas de balance versionadas. Viven en `Resources/balance.json`, no dispersas por las vistas.
+public struct Balance: Codable, Sendable {
+    public struct NeedsRules: Codable, Sendable {
+        public var decayPerHour: [String: Double]
+        public var sleepDecayMultiplier: [String: Double]
+        public var stageMultiplier: [String: Double]
+        public var modeMultiplier: [String: Double]
+        public var absenceSlowdownAfterHours: Double
+        public var absenceDecayMultiplier: Double
+        public var attentionThreshold: Double
+        public var criticalThreshold: Double
+        public var goodThreshold: Double
+        public var greatThreshold: Double
+        public var sereneFloor: Double
+        public var sereneHealthFloor: Double
+    }
+
+    public struct SleepRules: Codable, Sendable {
+        public var nightEnergyPerHour: Double
+        public var napEnergyPerHour: Double
+        public var comfortPerHour: Double
+        public var napWakeEnergy: Double
+        public var autoNapThreshold: [String: Double]
+        public var manualWakeOverrideMinutes: Double
+        public var earlyNightWindowMinutes: Double
+        public var minEnergyToRefuseSleep: Double
+    }
+
+    public struct HealthRules: Codable, Sendable {
+        public var riskGraceHours: [String: Double]
+        public var decayPerHour: Double
+        public var recoveryPerHour: Double
+        public var developmentRateWhenCritical: Double
+    }
+
+    public struct AbsenceRules: Codable, Sendable {
+        public var autoCareAfterHours: Double
+        public var autoCareRestoreTo: Double
+        public var shelterAfterHours: [String: Double]
+        public var shelterNeedsLevel: Double
+        public var shelterHealthBelow: Double
+        public var shelterMinAbsenceHours: Double
+        public var awayReportMinMinutes: Double
+    }
+
+    public struct StageRules: Codable, Sendable {
+        public var thresholdSeconds: [String: Double]
+    }
+
+    public struct IncubationRules: Codable, Sendable {
+        public var minSeconds: Double
+        public var maxSeconds: Double
+        public var secondsPerWarmTouch: Double
+        public var maxWarmReduction: Double
+    }
+
+    public struct FeedingRules: Codable, Sendable {
+        public var fullThreshold: Double
+        public var hydrationFullThreshold: Double
+        public var digestionMinMinutes: Double
+        public var digestionMaxMinutes: Double
+        public var digestionCostPerPortion: Double
+        public var boredomRepeatCount: Int
+        public var recentMealsWindow: Int
+        public var meaningfulBelow: Double
+        public var favoriteBonus: Double
+        public var dislikedPenalty: Double
+        public var waterAmount: Double
+    }
+
+    public struct ToiletRules: Codable, Sendable {
+        public var accidentThreshold: Double
+        public var signalThreshold: Double
+        public var usableBelow: Double
+        public var trainingPerUse: Double
+        public var accidentHygieneCost: Double
+        public var accidentRoomDirt: Double
+        public var autoUseTraining: Double
+    }
+
+    public struct AffectionRules: Codable, Sendable {
+        public var rechargeMinutes: Double
+        public var costPerStroke: Double
+        public var happiness: Double
+        public var social: Double
+        public var comfort: Double
+        public var bondXP: Double
+        public var eggComfortBondXP: Double
+    }
+
+    public struct PlayRules: Codable, Sendable {
+        public var rechargeMinutes: Double
+        public var costPerPlay: Double
+        public var happiness: Double
+        public var stimulation: Double
+        public var social: Double
+        public var energyCost: Double
+        public var bondXP: Double
+        public var minEnergy: Double
+    }
+
+    public struct AutonomyRules: Codable, Sendable {
+        public var selfPlayThreshold: Double
+        public var selfPlayCooldownHours: Double
+        public var selfPlayStimulation: Double
+        public var selfPlayHappiness: Double
+        public var selfPlayMinStage: LifeStage
+    }
+
+    public struct HygieneRules: Codable, Sendable {
+        public var bathRestore: Double
+        public var bathComfort: Double
+        public var bathMeaningfulBelow: Double
+        public var cleanRoomRestore: Double
+    }
+
+    public struct XPRules: Codable, Sendable {
+        public var base: Double
+        public var linear: Double
+        public var powerCoefficient: Double
+        public var powerExponent: Double
+        public var maxLevel: Int
+        public var careMeaningful: Int
+        public var careMinor: Int
+        public var firstCareOfDay: Int
+        public var milestone: Int
+        public var evolution: Int
+        public var discovery: Int
+        public var levelUpSeeds: Int
+    }
+
+    public struct BondRules: Codable, Sendable {
+        public var tierThresholds: [String: Double]
+    }
+
+    public struct EconomyRules: Codable, Sendable {
+        public var startingSeeds: Int
+        public var sellRatio: Double
+    }
+
+    public struct EvolutionRules: Codable, Sendable {
+        public var weights: [String: Double]
+        public var jitter: Double
+    }
+
+    public struct Limits: Codable, Sendable {
+        public var ledgerMax: Int
+        public var processedActionsMax: Int
+        public var journalMax: Int
+        public var anomaliesMax: Int
+    }
+
+    public var version: Int
+    public var needs: NeedsRules
+    public var sleep: SleepRules
+    public var health: HealthRules
+    public var absence: AbsenceRules
+    public var stages: StageRules
+    public var incubation: IncubationRules
+    public var feeding: FeedingRules
+    public var toilet: ToiletRules
+    public var affection: AffectionRules
+    public var play: PlayRules
+    public var autonomy: AutonomyRules
+    public var hygiene: HygieneRules
+    public var xp: XPRules
+    public var bond: BondRules
+    public var economy: EconomyRules
+    public var evolution: EvolutionRules
+    public var limits: Limits
+
+    // MARK: Consultas derivadas
+
+    public func band(for value: Double) -> NeedBand {
+        if value < needs.criticalThreshold { return .critical }
+        if value < needs.attentionThreshold { return .low }
+        if value < needs.goodThreshold { return .attention }
+        if value < needs.greatThreshold { return .good }
+        return .great
+    }
+
+    public func stageThreshold(_ stage: LifeStage) -> Double? {
+        stages.thresholdSeconds[stage.rawValue]
+    }
+
+    /// Etapa que corresponde a unos segundos de desarrollo efectivo.
+    public func stage(forDevelopment seconds: Double) -> LifeStage {
+        var result = LifeStage.newborn
+        for stage in LifeStage.allCases where stage != .egg {
+            if let threshold = stageThreshold(stage), seconds >= threshold { result = stage }
+        }
+        return result
+    }
+
+    public func nextStage(after stage: LifeStage) -> (stage: LifeStage, threshold: Double)? {
+        let later = LifeStage.allCases.filter { $0 > stage }
+        for candidate in later {
+            if let threshold = stageThreshold(candidate) { return (candidate, threshold) }
+        }
+        return nil
+    }
+
+    // MARK: Experiencia
+
+    /// XP necesaria para pasar de `level` a `level + 1`.
+    public func xpToAdvance(from level: Int) -> Int {
+        let l = Double(level)
+        return Int((xp.base + xp.linear * l + xp.powerCoefficient * pow(l, xp.powerExponent)).rounded(.up))
+    }
+
+    /// Nivel y progreso a partir de la XP total (única fuente de verdad).
+    public func levelInfo(totalXP: Int) -> (level: Int, intoLevel: Int, needed: Int) {
+        var remaining = max(0, totalXP)
+        var level = 1
+        while level < xp.maxLevel {
+            let needed = xpToAdvance(from: level)
+            if remaining < needed { return (level, remaining, needed) }
+            remaining -= needed
+            level += 1
+        }
+        return (xp.maxLevel, 0, 0)
+    }
+
+    public func totalXP(toReach level: Int) -> Int {
+        guard level > 1 else { return 0 }
+        return (1..<min(level, xp.maxLevel)).reduce(0) { $0 + xpToAdvance(from: $1) }
+    }
+
+    public func bondTier(for bondXP: Double) -> BondTier {
+        var result = BondTier.strangers
+        for tier in BondTier.allCases {
+            if let threshold = bond.tierThresholds[tier.rawValue], bondXP >= threshold { result = tier }
+        }
+        return result
+    }
+
+    /// Vínculo 0–100 para la representación gráfica.
+    public func bondPercent(for bondXP: Double) -> Double {
+        let top = bond.tierThresholds[BondTier.deepBond.rawValue] ?? 4500
+        return (100 * (1 - exp(-3 * max(0, bondXP) / top)) / (1 - exp(-3))).clamped(0, 100)
+    }
+
+    // MARK: Validación
+
+    public func validate() -> [String] {
+        var problems: [String] = []
+        for kind in NeedKind.allCases where needs.decayPerHour[kind.rawValue] == nil {
+            problems.append("needs.decayPerHour sin \(kind.rawValue)")
+        }
+        for stage in LifeStage.allCases where needs.stageMultiplier[stage.rawValue] == nil {
+            problems.append("needs.stageMultiplier sin \(stage.rawValue)")
+        }
+        for mode in CareMode.allCases where needs.modeMultiplier[mode.rawValue] == nil {
+            problems.append("needs.modeMultiplier sin \(mode.rawValue)")
+        }
+        for mode in CareMode.allCases where health.riskGraceHours[mode.rawValue] == nil {
+            problems.append("health.riskGraceHours sin \(mode.rawValue)")
+        }
+        let all = Array(needs.decayPerHour.values) + Array(needs.stageMultiplier.values) + Array(needs.modeMultiplier.values)
+        if all.contains(where: { !$0.isFinite || $0 < 0 }) { problems.append("tasas negativas o no finitas") }
+        if !(needs.criticalThreshold < needs.attentionThreshold && needs.attentionThreshold < needs.goodThreshold
+            && needs.goodThreshold < needs.greatThreshold) {
+            problems.append("umbrales de necesidad desordenados")
+        }
+        if incubation.minSeconds <= 0 || incubation.maxSeconds < incubation.minSeconds {
+            problems.append("incubación inválida")
+        }
+        var previous = -1.0
+        for stage in LifeStage.allCases where stage != .egg {
+            if let t = stageThreshold(stage) {
+                if t <= previous && stage != .newborn { problems.append("umbral de etapa no creciente: \(stage.rawValue)") }
+                previous = t
+            }
+        }
+        if xp.maxLevel < 2 { problems.append("xp.maxLevel inválido") }
+        let weightSum = evolution.weights.values.reduce(0, +)
+        if abs(weightSum - 1) > 0.001 { problems.append("los pesos de evolución no suman 1") }
+        return problems
+    }
+}
+
+public enum ResourceLoader {
+    public static func data(named name: String) throws -> Data {
+        guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
+            throw GameError.contentMissing(name)
+        }
+        return try Data(contentsOf: url)
+    }
+
+    public static func decode<T: Decodable>(_ type: T.Type, named name: String) throws -> T {
+        try JSONDecoder().decode(T.self, from: data(named: name))
+    }
+}
+
+extension Balance {
+    public static func load() throws -> Balance {
+        try ResourceLoader.decode(Balance.self, named: "balance")
+    }
+}

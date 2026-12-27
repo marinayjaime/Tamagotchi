@@ -1,0 +1,120 @@
+import Foundation
+
+public enum GameCommand: Equatable, Sendable {
+    case createEgg(lineage: Lineage, name: String, pronouns: String, caretakerName: String,
+                   careMode: CareMode, bedtimeMinutes: Int, wakeMinutes: Int)
+    case warmEgg
+    case renamePet(String)
+    case feed(foodID: String)
+    case giveWater
+    case caress
+    case playWithToy(toyID: String)
+    case bath(quality: Double)
+    case useToilet
+    case cleanRoom(RoomID)
+    case startSleep
+    case wake
+    case setLamp(on: Bool)
+    case moveToRoom(RoomID)
+    case completeMiniGame(gameID: String, score: Int, durationSeconds: Double)
+    case buy(itemID: String, quantity: Int)
+    case setCareMode(CareMode)
+    case setSleepSchedule(bedtimeMinutes: Int, wakeMinutes: Int)
+    case updateSettings(PlayerSettings)
+    case startPause(hours: Double?)
+    case endPause
+    case leaveShelter
+    case acknowledgeMoment(UUID)
+    case dismissAwayReport
+    case setJournalFavorite(entryID: UUID, favorite: Bool)
+    case setJournalNote(entryID: UUID, note: String)
+    case markTutorial(String)
+    /// El cuidador ha abierto la app: cuenta como presencia.
+    case checkIn
+    case debugSetNeed(NeedKind, Double)
+    case debugGrantXP(Int)
+    case debugGrantSeeds(Int)
+}
+
+public struct GameAction: Equatable, Sendable {
+    public var id: UUID
+    public var at: Date
+    public var command: GameCommand
+
+    public init(id: UUID = UUID(), at: Date, command: GameCommand) {
+        self.id = id
+        self.at = at
+        self.command = command
+    }
+}
+
+public enum GameError: Error, Equatable, Sendable {
+    case contentMissing(String)
+    case noPet
+    case petAlreadyExists
+    case notHatched
+    case alreadyHatched
+    case invalidName
+    case invalidSchedule
+    case unknownItem(String)
+    case stageTooYoung(required: LifeStage)
+    case notInInventory(String)
+    case insufficientSeeds(needed: Int, available: Int)
+    case invalidQuantity
+    case asleep
+    case notAsleep
+    case notSleepy
+    case paused
+    case sheltered
+    case notSheltered
+    case notNeeded
+    case tooTired
+    case invalidResult
+    case unknownMoment
+    case unknownEntry
+    case invalidValue
+    case debugOnly
+}
+
+/// Resultado visible de una acción: lo usa la interfaz para animar, sonar y vibrar. No otorga nada por sí mismo.
+public enum GameEvent: Equatable, Sendable {
+    case duplicateIgnored
+    case eggCreated
+    case eggWarmed(remainingSeconds: Double)
+    case hatched(formID: String)
+    case ate(foodID: String, preference: PreferenceLevel, newlyDiscovered: Bool)
+    case refusedFood(reason: FoodRefusal)
+    case drank
+    case refusedWater
+    case caressed(strength: Double)
+    case played(toyID: String, strength: Double)
+    case playedAlone
+    case bathed
+    case usedToilet
+    case accident(room: RoomID)
+    case roomCleaned(RoomID)
+    case fellAsleep(kind: SleepKind, automatic: Bool)
+    case wokeUp(automatic: Bool)
+    case lampChanged(on: Bool)
+    case movedRoom(RoomID)
+    case miniGameRewarded(gameID: String, seeds: Int, xp: Int, newRecord: Bool)
+    case bought(itemID: String, quantity: Int, cost: Int)
+    case xpGained(Int)
+    case leveledUp(level: Int)
+    case bondTierReached(BondTier)
+    case stageChanged(LifeStage)
+    case evolved(from: String?, to: String)
+    case needBecameCritical(NeedKind)
+    case needRecovered(NeedKind)
+    case caretakerHelped
+    case sheltered
+    case leftShelter
+    case pauseStarted
+    case pauseEnded
+    case settingsChanged
+    case clockAnomaly
+}
+
+public enum FoodRefusal: String, Equatable, Sendable {
+    case full, bored, asleep
+}

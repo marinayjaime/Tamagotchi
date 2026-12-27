@@ -1,0 +1,373 @@
+{
+ "version": 1,
+ "foods": [
+  {
+   "id": "papilla_valle",
+   "category": "basic",
+   "satiety": 26,
+   "hydration": 6,
+   "happiness": 0,
+   "energy": 0,
+   "comfort": 2,
+   "portion": 0.8,
+   "price": 0,
+   "minStage": "newborn",
+   "tags": [
+    "soft",
+    "warm"
+   ],
+   "basic": true,
+   "glyph": "bowl",
+   "color1": "#F1DDB0",
+   "color2": "#E0B878"
+  },
+  {
+   "id": "bayas_silvestres",
+   "category": "basic",
+   "satiety": 16,
+   "hydration": 8,
+   "happiness": 2,
+   "energy": 0,
+   "comfort": 0,
+   "portion": 0.5,
+   "price": 0,
+   "minStage": "baby",
+   "tags": [
+    "fruit",
+    "fresh"
+   ],
+   "basic": true,
+   "glyph": "berries",
+   "color1": "#B75C7E",
+   "color2": "#6E9A6B"
+  },
+  {
+   "id": "sopa_nube",
+   "category": "soup",
+   "satiety": 24,
+   "hydration": 22,
+   "happiness": 3,
+   "energy": 0,
+   "comfort": 6,
+   "portion": 1.0,
+   "price": 10,
+   "minStage": "newborn",
+   "tags": [
+    "soft",
+    "warm",
+    "mild"
+   ],
+   "basic": false,
+   "glyph": "bowl",
+   "color1": "#EEF3FA",
+   "color2": "#B9C8E0"
+  },
+  {
+   "id": "tostada_semilla_dorada",
+   "category": "cooked",
+   "satiety": 30,
+   "hydration": 0,
+   "happiness": 4,
+   "energy": 3,
+   "comfort": 0,
+   "portion": 1.0,
+   "price": 9,
+   "minStage": "child",
+   "tags": [
+    "crunchy",
+    "warm"
+   ],
+   "basic": false,
+   "glyph": "toast",
+   "color1": "#E3B062",
+   "color2": "#F6DE9A"
+  },
+  {
+   "id": "perlas_rocio",
+   "category": "fruit",
+   "satiety": 10,
+   "hydration": 26,
+   "happiness": 4,
+   "energy": 0,
+   "comfort": 0,
+   "portion": 0.4,
+   "price": 7,
+   "minStage": "newborn",
+   "tags": [
+    "fresh",
+    "sweet"
+   ],
+   "basic": false,
+   "glyph": "pearls",
+   "color1": "#BFE6F0",
+   "color2": "#F6FBFF"
+  },
+  {
+   "id": "crema_calabaza",
+   "category": "soup",
+   "satiety": 34,
+   "hydration": 12,
+   "happiness": 4,
+   "energy": 0,
+   "comfort": 5,
+   "portion": 1.1,
+   "price": 14,
+   "minStage": "baby",
+   "tags": [
+    "soft",
+    "warm",
+    "sweet"
+   ],
+   "basic": false,
+   "glyph": "bowl",
+   "color1": "#F0A04B",
+   "color2": "#F7C987"
+  },
+  {
+   "id": "bayas_lunares",
+   "category": "fruit",
+   "satiety": 14,
+   "hydration": 10,
+   "happiness": 8,
+   "energy": 2,
+   "comfort": 0,
+   "portion": 0.5,
+   "price": 12,
+   "minStage": "baby",
+   "tags": [
+    "fruit",
+    "sweet",
+    "rare"
+   ],
+   "basic": false,
+   "glyph": "berries",
+   "color1": "#8E86C8",
+   "color2": "#E6DDFF"
+  },
+  {
+   "id": "galletas_hojarasca",
+   "category": "snack",
+   "satiety": 18,
+   "hydration": 0,
+   "happiness": 7,
+   "energy": 2,
+   "comfort": 0,
+   "portion": 0.6,
+   "price": 8,
+   "minStage": "child",
+   "tags": [
+    "crunchy",
+    "sweet"
+   ],
+   "basic": false,
+   "glyph": "cookie",
+   "color1": "#C98B52",
+   "color2": "#8A5F1E"
+  },
+  {
+   "id": "infusion_petalo",
+   "category": "drink",
+   "satiety": 2,
+   "hydration": 30,
+   "happiness": 3,
+   "energy": 0,
+   "comfort": 6,
+   "portion": 0.3,
+   "price": 6,
+   "minStage": "baby",
+   "tags": [
+    "warm",
+    "floral"
+   ],
+   "basic": false,
+   "glyph": "cup",
+   "color1": "#F2B8C6",
+   "color2": "#FFF6F0"
+  },
+  {
+   "id": "brochetas_bosque",
+   "category": "cooked",
+   "satiety": 38,
+   "hydration": 4,
+   "happiness": 5,
+   "energy": 4,
+   "comfort": 0,
+   "portion": 1.2,
+   "price": 18,
+   "minStage": "juvenile",
+   "tags": [
+    "savory",
+    "warm"
+   ],
+   "basic": false,
+   "glyph": "skewer",
+   "color1": "#9CC08F",
+   "color2": "#C9785A"
+  },
+  {
+   "id": "compota_brumosa",
+   "category": "dessert",
+   "satiety": 20,
+   "hydration": 10,
+   "happiness": 9,
+   "energy": 0,
+   "comfort": 3,
+   "portion": 0.7,
+   "price": 11,
+   "minStage": "baby",
+   "tags": [
+    "soft",
+    "sweet",
+    "fruit"
+   ],
+   "basic": false,
+   "glyph": "jar",
+   "color1": "#E8A0B0",
+   "color2": "#F6EEDC"
+  },
+  {
+   "id": "ensalada_trebol",
+   "category": "vegetable",
+   "satiety": 22,
+   "hydration": 14,
+   "happiness": 2,
+   "energy": 2,
+   "comfort": 0,
+   "portion": 0.8,
+   "price": 8,
+   "minStage": "child",
+   "tags": [
+    "fresh",
+    "green"
+   ],
+   "basic": false,
+   "glyph": "salad",
+   "color1": "#9CC08F",
+   "color2": "#F4EBDD"
+  },
+  {
+   "id": "pudin_niebla",
+   "category": "dessert",
+   "satiety": 18,
+   "hydration": 8,
+   "happiness": 10,
+   "energy": 0,
+   "comfort": 4,
+   "portion": 0.7,
+   "price": 13,
+   "minStage": "child",
+   "tags": [
+    "soft",
+    "sweet",
+    "mild"
+   ],
+   "basic": false,
+   "glyph": "pudding",
+   "color1": "#F6F1FA",
+   "color2": "#B9A8E0"
+  },
+  {
+   "id": "arroz_lenteja_nube",
+   "category": "cooked",
+   "satiety": 36,
+   "hydration": 6,
+   "happiness": 3,
+   "energy": 3,
+   "comfort": 2,
+   "portion": 1.2,
+   "price": 15,
+   "minStage": "child",
+   "tags": [
+    "savory",
+    "warm",
+    "mild"
+   ],
+   "basic": false,
+   "glyph": "bowl",
+   "color1": "#F6EEDC",
+   "color2": "#9DB69A"
+  },
+  {
+   "id": "nectar_flor_papel",
+   "category": "drink",
+   "satiety": 4,
+   "hydration": 28,
+   "happiness": 6,
+   "energy": 2,
+   "comfort": 0,
+   "portion": 0.3,
+   "price": 9,
+   "minStage": "child",
+   "tags": [
+    "sweet",
+    "floral",
+    "fresh"
+   ],
+   "basic": false,
+   "glyph": "cup",
+   "color1": "#FFD98A",
+   "color2": "#FFF6E0"
+  },
+  {
+   "id": "rollito_alga_dulce",
+   "category": "snack",
+   "satiety": 16,
+   "hydration": 6,
+   "happiness": 5,
+   "energy": 1,
+   "comfort": 0,
+   "portion": 0.5,
+   "price": 9,
+   "minStage": "juvenile",
+   "tags": [
+    "savory",
+    "fresh",
+    "sea"
+   ],
+   "basic": false,
+   "glyph": "roll",
+   "color1": "#5E9FB0",
+   "color2": "#F4EBDD"
+  }
+ ],
+ "starterInventory": {
+  "sopa_nube": 2,
+  "perlas_rocio": 3,
+  "compota_brumosa": 2,
+  "crema_calabaza": 1,
+  "bayas_lunares": 1
+ },
+ "toys": [
+  {
+   "id": "ovillo_musgo",
+   "price": 0,
+   "basic": true,
+   "minStage": "baby",
+   "happiness": 1.0,
+   "stimulation": 1.0,
+   "color1": "#9DB69A",
+   "color2": "#6E9A6B"
+  }
+ ],
+ "miniGames": [
+  {
+   "id": "rocio_veloz",
+   "minStage": "baby",
+   "maxScorePerSecond": 4.0,
+   "minDurationSeconds": 8,
+   "maxDurationSeconds": 300,
+   "seedsBase": 5,
+   "seedsPerPoint": 0.12,
+   "seedsMax": 20,
+   "xpBase": 10,
+   "xpPerPoint": 0.25,
+   "xpMax": 40,
+   "happiness": 14,
+   "stimulation": 16,
+   "energyCost": 6,
+   "rechargeMinutes": 45,
+   "costPerSession": 0.25,
+   "bondXP": 2
+  }
+ ]
+}
