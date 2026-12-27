@@ -356,6 +356,25 @@
       "rechargeMinutes": 45,
       "costPerSession": 0.25,
       "bondXP": 2
+    },
+    {
+      "id": "latidos_luz",
+      "minStage": "child",
+      "maxScorePerSecond": 8.0,
+      "minDurationSeconds": 8,
+      "maxDurationSeconds": 300,
+      "seedsBase": 5,
+      "seedsPerPoint": 0.07,
+      "seedsMax": 20,
+      "xpBase": 10,
+      "xpPerPoint": 0.14,
+      "xpMax": 40,
+      "happiness": 14,
+      "stimulation": 16,
+      "energyCost": 5,
+      "rechargeMinutes": 45,
+      "costPerSession": 0.25,
+      "bondXP": 2
     }
   ]
 }

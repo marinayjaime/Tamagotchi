@@ -2,14 +2,23 @@
 
 ## 0.1.0 (sin publicar)
 
+### Cozy V2
+- Las 33 criaturas, los 8 hogares y sus jardines usan los modelos 3D de Codex; el arte anterior queda solo como reserva si el paquete nuevo no carga.
+- Lugar nuevo, «Cocina y baño»: al bañarla o llevarla al aseo va allí, y se baña dentro de la bañera.
+- El huevo se mueve al darle calor, tiembla cuando falta poco y se abre antes de que nazca la criatura.
+- Gestos nuevos: hablar, sentarse y mirar alrededor.
+- Cielo en 3D con las horas del día y estrellas; ya no hay una ilustración detrás de la escena. Faroles con luz propia que siguen a la lámpara.
+- Sin conexión se guarda solo lo de la partida (su hogar, su forma y las siguientes). El resto, unos 100 MB, a petición en Ajustes.
+
 ### Juego
+- Cuarto minijuego, «Latidos de luz», desde la infancia: tocar cada farol cuando se cierra su anillo; se juega igual sin sonido.
 - Prólogo ilustrado, elección de hogar y linaje, nombres, huevo, nacimiento y primeros cuidados.
 - 10 necesidades, 33 formas con evolución ramificada, rasgos, vínculo, XP, diario, tienda de comida y un minijuego.
 - Clínica ficticia: seis malestares con causa visible, revisión con tres instrumentos, cuidados sin penalización por equivocarse, cepillado, cuidado gratuito e historial.
 - Cinco habilidades que mejoran con cuidados reales y veinte talentos que cambian el juego, en la ficha de la criatura.
 - Tercer minijuego, «Jardín de colores», desde la infancia: cadenas de plantas iguales, tres encargos y semillas comodín.
 - Las semillas y la XP de los minijuegos salen de una recarga común; la lista avisa cuando el premio está reducido.
-- Misiones de primeros pasos, diarias y semanales, y 22 medallas con 61 peldaños, en el nuevo «Cuaderno».
+- Misiones de primeros pasos, diarias y semanales, y 25 medallas con 70 peldaños, en el nuevo «Cuaderno».
 - Segundo minijuego, «Bosque de memoria», y una lista de minijuegos con el récord de cada uno.
 - Costumbres que aprende por repetición espaciada, vínculo y edad, y que luego hace por su cuenta.
 - Escenas espontáneas: saluda, baila, curiosea, practica saltos o trae semillas, según su personalidad.

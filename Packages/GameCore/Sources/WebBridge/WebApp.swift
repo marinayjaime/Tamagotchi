@@ -117,6 +117,8 @@ public final class WebApp {
         var revision: Int
         var scale: Float
         var tint: [String: [Float]]
+        /// Mismos papeles con el color de catálogo: sirve para teñir sin borrar el degradado del modelo.
+        var reference: [String: [Float]]
         var signals: [String]
     }
 
@@ -227,10 +229,12 @@ public final class WebApp {
         if let roles = director.tint?.roles {
             for (role, color) in roles { tint[role] = color.map { GeneticTint.srgb($0) } }
         }
+        var reference: [String: [Float]] = [:]
+        for (role, color) in director.referenceTint?.roles ?? [:] { reference[role] = color.map { GeneticTint.srgb($0) } }
         let out = StageDTO(place: director.place.rawValue, form: director.shownForm, pending: director.pendingForm,
                            missing: director.missingForm, clip: director.actor?.clip.rawValue,
                            busy: director.actor?.isBusy ?? false, egg: director.showsEgg,
-                           revision: director.appearanceRevision, scale: director.tint?.scale ?? 1, tint: tint,
+                           revision: director.appearanceRevision, scale: director.tint?.scale ?? 1, tint: tint, reference: reference,
                            signals: drainSignals ? signals : [])
         if drainSignals { signals.removeAll() }
         return out
@@ -470,7 +474,7 @@ public final class WebApp {
             do {
                 let model = try Model3D.load(glb: Data(binary), geometry: false)
                 // Contrato mínimo de animación: sin estos clips la criatura no puede representarse.
-                let missing = PetClip.allCases.map(\.rawValue).filter { model.clips[$0] == nil }
+                let missing = PetClip.required.map(\.rawValue).filter { model.clips[$0] == nil }
                 guard missing.isEmpty else { return failure("badModel", ["faltan clips: " + missing.joined(separator: ", ")]) }
                 if let radius = args["radius"].double { director.setRadius(Float(radius), formID: form) }
                 director.addCreature(model, formID: form)
@@ -509,6 +513,11 @@ public final class WebApp {
                 game = garden
                 return encode(Reply(extra: gardenState(garden, events: events)))
             }
+            if var pulse = game as? PulseGame {
+                let events = pulse.step(dt)
+                game = pulse
+                return encode(Reply(extra: pulseState(pulse, events: events)))
+            }
             return failure("noGame")
         case "gameTouch":
             guard var garden = game as? GardenGame else { return failure("noGame") }
@@ -525,6 +534,11 @@ public final class WebApp {
             game = garden
             return encode(Reply(extra: gardenState(garden, events: events)))
         case "gameTap":
+            if var pulse = game as? PulseGame {
+                let events = pulse.tap(args["lane"].double.flatMap { Int(exactly: $0) } ?? -1)
+                game = pulse
+                return encode(Reply(extra: pulseState(pulse, events: events)))
+            }
             guard var memory = game as? MemoryGame else { return failure("noGame") }
             let events = memory.tap(args["card"].double.flatMap { Int(exactly: $0) } ?? -1)
             game = memory
@@ -640,7 +654,28 @@ public final class WebApp {
         if let rain = game as? RainGame { return rainState(rain, events: []) }
         if let memory = game as? MemoryGame { return memoryState(memory, events: []) }
         if let garden = game as? GardenGame { return gardenState(garden, events: []) }
+        if let pulse = game as? PulseGame { return pulseState(pulse, events: []) }
         return .null
+    }
+
+    private func pulseState(_ game: PulseGame, events: [PulseGame.Event]) -> J {
+        let out: [J] = events.map { event in
+            switch event {
+            case let .beat(strong): return .obj(["t": .str("beat"), "strong": .bool(strong)])
+            case let .hit(lane, grade, points): return .obj(["t": .str("hit"), "lane": .num(Double(lane)), "grade": .str(grade.rawValue), "points": .num(Double(points))])
+            case let .comboBonus(combo): return .obj(["t": .str("combo"), "combo": .num(Double(combo))])
+            case let .missed(lane): return .obj(["t": .str("missed"), "lane": .num(Double(lane))])
+            case let .stray(lane): return .obj(["t": .str("stray"), "lane": .num(Double(lane))])
+            case let .levelStarted(level): return .obj(["t": .str("level"), "level": .num(Double(level + 1))])
+            case .finished: return .obj(["t": .str("finished")])
+            }
+        }
+        // Cada anillo: identificador, farol y cuánto le falta para tocar la luz (1 al aparecer, 0 en su momento).
+        return .obj([
+            "rings": .arr(game.visible.map { .arr([.num(Double($0.id)), .num(Double($0.lane)), .num(($0.time - game.elapsed) / $0.lead)]) }),
+            "lanes": .num(Double(PulseGame.lanes)), "level": .num(Double(game.level + 1)), "levels": .num(Double(game.levelCount)), "combo": .num(Double(game.combo)),
+            "score": .num(Double(game.score)), "remaining": .num(game.remaining), "finished": .bool(game.isFinished), "events": .arr(out),
+        ])
     }
 
     private func gardenState(_ game: GardenGame, events: [GardenGame.Event]) -> J {

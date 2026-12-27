@@ -40,12 +40,13 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | --- | --- |
 | XP 1–100, monedas y registro sin duplicados | hecho |
 | Tienda e inventario | parcial: comida |
-| Misiones (inicio, día, semana) y 61 peldaños de medalla | hecho (Swift y navegador) |
+| Misiones (inicio, día, semana) y 70 peldaños de medalla | hecho (Swift y navegador) |
 | Misiones de historia por región y proyectos largos | pendiente: dependen de las zonas |
 | Tercer minijuego, «Jardín de colores», y premios compartidos | hecho (Swift y navegador) |
 | 5 habilidades (0–20) y 20 talentos | hecho (Swift y navegador) |
 | Las otras 11 habilidades | pendiente: llegan con su actividad (cocina, huerto, pesca…) |
-| 3 minijuegos más | pendiente |
+| Cuarto minijuego, «Latidos de luz» | hecho (Swift y navegador) |
+| 2 minijuegos más | pendiente |
 
 ## Fases 4 a 6 — pendientes
 Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vecinos, clima, generaciones y ampliación de contenido.
@@ -57,9 +58,9 @@ Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vec
 | Tarea | Estado |
 | --- | --- |
 | Kawaii 3D v1: 33 criaturas, casa y jardín | integrado y probado en navegador |
-| Cozy V2 | en producción en `art/nido-cozy-production-v2`; sin `READY.json` a 27-12-2026 |
-| Entornos propios de los 8 hogares | pendiente de arte; la app ya los carga si aparecen |
+| Cozy V2 (`ad270b6`): 33 criaturas, 8 hogares con casa, baño y jardín, huevo, hoja de estilo, tinte y partículas | integrado; probado en Chromium con tamaño de iPhone. **Sin probar en un iPhone real**: rendimiento, memoria y Safari |
+| Entornos propios de los 8 hogares | hecho |
 
 ## Siguiente tarea
-**F3-05, cuarto minijuego**.
+**F3-06, quinto minijuego**.
 Antes, si es posible: probar en un iPhone la fluidez, el sonido y el teclado.

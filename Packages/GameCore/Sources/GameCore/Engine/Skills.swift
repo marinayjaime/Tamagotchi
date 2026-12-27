@@ -11,7 +11,7 @@ public enum SkillID: String, Codable, CaseIterable, Sendable { case athletics, l
 
 /// Actividades que ejercitan una habilidad.
 public enum PracticeKind: String, Codable, CaseIterable, Sendable {
-    case play, rainGame, puzzle, caress, bath, brush, checkup, treatment, clean, toilet, bedtime
+    case play, rainGame, rhythm, puzzle, caress, bath, brush, checkup, treatment, clean, toilet, bedtime
 }
 
 /// Qué cambia un talento. `gardenMoves` suma; el resto multiplica.
@@ -126,7 +126,7 @@ extension GameEngine {
         func count(_ metric: GoalMetric) -> Int { counts[metric.rawValue] ?? 0 }
         let past: [(PracticeKind, Int)] = [
             (.play, count(.plays)), (.caress, count(.caresses)), (.bath, count(.baths)), (.brush, count(.brushings)), (.checkup, count(.checkups)),
-            (.clean, count(.tidies)), (.bedtime, count(.sleeps)), (.rainGame, games[RainGame.gameID]?.plays ?? 0),
+            (.clean, count(.tidies)), (.bedtime, count(.sleeps)), (.rainGame, games[RainGame.gameID]?.plays ?? 0), (.rhythm, games[PulseGame.gameID]?.plays ?? 0),
             (.puzzle, (games[MemoryGame.gameID]?.plays ?? 0) + (games[GardenGame.gameID]?.plays ?? 0)),
         ]
         var skills: [String: SkillState] = [:]
@@ -184,6 +184,7 @@ extension GameEngine {
         case RainGame.gameID: return RainGame(seed: seed, bowlScale: pet.map { talent(.rainBowl, $0) } ?? 1)
         case MemoryGame.gameID: return MemoryGame(seed: seed, previewScale: pet.map { talent(.memoryPreview, $0) } ?? 1)
         case GardenGame.gameID: return GardenGame(seed: seed, extraMoves: Int(pet.flatMap { talentValue(.gardenMoves, $0) } ?? 0))
+        case PulseGame.gameID: return PulseGame(seed: seed)
         default: return nil
         }
     }

@@ -20,17 +20,41 @@ function roleOf(name) {
   return cut < 0 ? name : name.slice(cut + 1);
 }
 
-function emberTexture() {
+function softDot(stops) {
   const canvas = document.createElement('canvas');
   canvas.width = canvas.height = 128;
   const c = canvas.getContext('2d'), g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
-  g.addColorStop(0, 'rgba(255,226,150,1)'); g.addColorStop(.3, 'rgba(255,180,84,.55)'); g.addColorStop(1, 'rgba(255,150,50,0)');
+  for (const [at, color] of stops) g.addColorStop(at, color);
   c.fillStyle = g;
   c.fillRect(0, 0, 128, 128);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   return texture;
 }
+
+/** Cielo en 3D: una cúpula con degradado y, de noche, estrellas. Se ve por la ventana y rodea el jardín. */
+function buildSky() {
+  const dome = new THREE.Mesh(new THREE.SphereGeometry(45, 32, 72), new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide, depthWrite: false, toneMapped: false, fog: false }));
+  dome.geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(dome.geometry.attributes.position.count * 3), 3));
+  const points = new Float32Array(220 * 3);
+  for (let i = 0; i < 220; i++) {
+    // Reparto fijo por la mitad superior: siempre es el mismo cielo.
+    const y = .03 + .9 * ((i * .7548777) % 1) ** 2, a = i * 2.39996, r = Math.sqrt(1 - y * y);
+    points.set([Math.cos(a) * r * 43, y * 43, Math.sin(a) * r * 43], i * 3);
+  }
+  const stars = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(points, 3)),
+    new THREE.PointsMaterial({ color: 0xfff1cf, size: 3, sizeAttenuation: false, transparent: true, opacity: .8, depthWrite: false, toneMapped: false, fog: false }));
+  dome.renderOrder = -2; stars.renderOrder = -1;
+  dome.frustumCulled = stars.frustumCulled = false;
+  const sky = new THREE.Group();
+  sky.add(dome, stars);
+  return { sky, dome, stars };
+}
+// Cuánto se acerca el color del cielo del bioma a cada tono, en lo alto y en el horizonte.
+const SKIES = {
+  dawn: { top: ['#8fa9cc', .8], low: ['#ffcf9e', .7] }, day: { top: ['#6fb0d6', .85], low: ['#cfe6ea', .55] },
+  dusk: { top: ['#6d66a0', .85], low: ['#f39a62', .75] }, night: { top: ['#0f1530', 1], low: ['#2b3463', .985] },
+};
 
 function dispose(root) {
   root.traverse(node => {
@@ -70,11 +94,16 @@ export class Stage {
     this.key.shadow.normalBias = 0.03;
     this.fill = new THREE.HemisphereLight(0xffffff, 0x888888, 0.8);
     this.scene.add(this.key, this.key.target, this.fill);
+    Object.assign(this, buildSky());
+    this.lantern = new THREE.PointLight(0xffb45e, 0, 7, 1.6);
+    this.scene.add(this.lantern);
+    this.scene.add(this.sky);
+    this.skyColor = '#dfe6cf';
     this.worldHolder = new THREE.Group();
     this.petHolder = new THREE.Group();
     this.petHolder.visible = false;
     this.scene.add(this.worldHolder, this.petHolder);
-    this.ember = new THREE.Sprite(new THREE.SpriteMaterial({ map: emberTexture(), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
+    this.ember = new THREE.Sprite(new THREE.SpriteMaterial({ map: softDot([[0, 'rgba(255,226,150,1)'], [.3, 'rgba(255,180,84,.55)'], [1, 'rgba(255,150,50,0)']]), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
     this.ember.visible = false;
     this.scene.add(this.ember);
     this.loader = new GLTFLoader();
@@ -132,7 +161,8 @@ export class Stage {
    * Acabado táctil. A los materiales lisos sin textura se les quita el brillo de plástico y se les da un borde
    * suave de fieltro; los que ya traen texturas (Cozy V2) se respetan tal cual vienen del GLB.
    */
-  finish(material, creature) {
+  finish(material, creature, crafted) {
+    if (crafted) return material;
     const textured = material.map || material.normalMap || material.roughnessMap;
     if (!material.isMeshStandardMaterial || material.isMeshPhysicalMaterial || textured) return material;
     if (material.transparent || material.metalness > .3 || material.roughness < .35) return material;
@@ -145,7 +175,7 @@ export class Stage {
     return felt;
   }
 
-  prepare(root, { shadows = true, receive = false, creature = false } = {}) {
+  prepare(root, { shadows = true, receive = false, creature = false, crafted = false } = {}) {
     const materials = [], done = new Map();
     root.traverse(node => {
       if (!node.isMesh) return;
@@ -153,7 +183,7 @@ export class Stage {
       node.receiveShadow = receive;
       node.frustumCulled = !node.isSkinnedMesh;
       const finished = [].concat(node.material).map(material => {
-        if (!done.has(material)) done.set(material, this.finish(material, creature));
+        if (!done.has(material)) done.set(material, this.finish(material, creature, crafted));
         return done.get(material);
       });
       node.material = Array.isArray(node.material) ? finished : finished[0];
@@ -172,7 +202,7 @@ export class Stage {
     if (!reply.ok) throw new Error('escenario no válido: ' + (reply.error?.args?.[0] || reply.error?.code));
     const gltf = await this.loader.parseAsync(buffer, '');
     if (this.world) { this.worldHolder.remove(this.world.root); dispose(this.world.root); }
-    const materials = this.prepare(gltf.scene, { shadows: true, receive: true });
+    const materials = this.prepare(gltf.scene, { shadows: true, receive: true, crafted: entry.pack === 'cozy-v2' });
     const mixer = new THREE.AnimationMixer(gltf.scene);
     const ambient = gltf.animations.find(clip => clip.name === 'AmbientLoop') || gltf.animations[0];
     if (ambient) mixer.clipAction(ambient).play();
@@ -183,22 +213,29 @@ export class Stage {
       for (let n = node; n && n !== gltf.scene; n = n.parent) if (moving.has(n.name)) return;
       solid.push(node);
     });
-    this.world = { root: gltf.scene, mixer, solid, duration: ambient ? ambient.duration : 0,
+    this.world = { root: gltf.scene, mixer, solid, crafted: entry.pack === 'cozy-v2', duration: ambient ? ambient.duration : 0,
                    glow: materials.filter(m => m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0)
                      .map(m => ({ material: m, base: m.emissiveIntensity })) };
     this.worldHolder.add(gltf.scene);
-    // Encuadre propio del escenario, si el arte lo trae: `anchor_camera` mirando a `anchor_spawn`.
+    // Encuadre propio del escenario, si el arte lo trae: `anchor_camera` mirando a donde descansa.
     gltf.scene.updateMatrixWorld(true);
-    const eye = gltf.scene.getObjectByName('anchor_camera'), spawn = gltf.scene.getObjectByName('anchor_spawn');
+    // En el jardín descansa en `anchor_photo`; `anchor_spawn` es la entrada.
+    const eye = gltf.scene.getObjectByName('anchor_camera'), spawn = place === 'garden' && gltf.scene.getObjectByName('anchor_photo') || gltf.scene.getObjectByName('anchor_spawn');
     this.offset = eye && spawn
       ? eye.getWorldPosition(new THREE.Vector3()).sub(spawn.getWorldPosition(new THREE.Vector3())).sub(new THREE.Vector3(0, 0.42, 0))
       : CAMERA_OFFSET;
+    // Al aire libre se abre un poco el plano para que se vean el banco, la fuente y los bancales.
+    if (place === 'garden' && this.world.crafted) this.offset.multiply(new THREE.Vector3(1.22, 1.02, 1.22));
+    // El farol del lado de la cama, un poco hacia dentro para que bañe la pared.
+    const lamp = gltf.scene.getObjectByName('right_lantern');
+    this.world.lamp = lamp ? lamp.getWorldPosition(new THREE.Vector3()).multiply(new THREE.Vector3(.82, .86, .55)) : null;
     this.placeEgg();
     this.worldKey = entry.id;
     this.place = place;
     this.engine.call('ground', this.walkable(gltf, solid));
     this.stats.loadMs = performance.now() - started;
     this.applyLighting();
+    this.applyMotes();
     return reply;
   }
 
@@ -253,7 +290,7 @@ export class Stage {
       const entry = this.art.creature(form);
       if (!entry) throw new Error('no hay modelo para ' + form);
       const buffer = await fetchModel(entry);
-      const record = await this.buildCreature(buffer, form);
+      const record = await this.buildCreature(buffer, form, entry.pack === 'cozy-v2');
       this.creatures.set(form, record);
       const reply = this.engine.call('creature', { form, immediate, radius: record.radius }, buffer);
       if (!reply.ok) {
@@ -266,9 +303,9 @@ export class Stage {
     return task;
   }
 
-  async buildCreature(buffer, form) {
+  async buildCreature(buffer, form, crafted) {
     const gltf = await this.loader.parseAsync(buffer, '');
-    const materials = this.prepare(gltf.scene, { shadows: true, receive: true, creature: true });
+    const materials = this.prepare(gltf.scene, { shadows: true, receive: true, creature: true, crafted });
     const lifts = this.measureGround(gltf);
     const mixer = new THREE.AnimationMixer(gltf.scene);
     const actions = new Map();
@@ -321,6 +358,7 @@ export class Stage {
     if (stage.missing) this.onMissing?.(stage.missing);
     const record = stage.form ? this.creatures.get(stage.form) : null;
     if (stage.form && !record && stage.missing !== stage.form) this.onMissing?.(stage.form);
+    this.petExpected = !!record;
     this.showEgg(!!stage.egg);
     if (this.shown !== record) {
       if (this.shown) this.petHolder.remove(this.shown.root);
@@ -334,31 +372,77 @@ export class Stage {
     if (record && record.tintRevision !== stage.revision) {
       record.tintRevision = stage.revision;
       for (const material of record.materials) {
-        const color = stage.tint[roleOf(material.name)];
-        if (color && material.color) material.color.setRGB(color[0], color[1], color[2], THREE.SRGBColorSpace);
+        const role = roleOf(material.name), color = stage.tint[role];
+        // El pelaje de Cozy V2 trae su degradado: se desplaza el tono sin taparlo.
+        if (role.startsWith('Coat')) { const of = role === 'CoatSoft' ? 'Soft' : 'Skin'; this.tintCoat?.(THREE, material, stage.tint[of], stage.reference[of]); }
+        else if (color && material.color) material.color.setRGB(color[0], color[1], color[2], THREE.SRGBColorSpace);
       }
     }
   }
 
-  /** Huevo: se dibuja en la cama si el paquete de arte trae el objeto `egg`. */
+  /** Huevo: se dibuja en la cama si el paquete de arte trae el objeto `egg`. Al nacer, se abre antes de irse. */
   async showEgg(on) {
     if (this.eggOn === on) return;
     this.eggOn = on;
-    const entry = on && this.art.prop('egg');
-    if (!entry) { if (this.egg) { this.scene.remove(this.egg); dispose(this.egg); this.egg = null; } return; }
+    if (!on) {
+      if (this.egg?.actions.Hatch && this.shown === null && this.petExpected) { this.playEgg('Hatch'); this.egg.until = 3.2; this.egg.opening = 1.7; }
+      else this.dropEgg();
+      return;
+    }
+    this.dropEgg();
+    const entry = this.art.prop('egg');
+    if (!entry) return;
     try {
       const gltf = await this.loader.parseAsync(await fetchModel(entry), '');
       if (!this.eggOn) return dispose(gltf.scene);
-      this.prepare(gltf.scene);
-      this.egg = gltf.scene;
-      this.scene.add(this.egg);
+      this.prepare(gltf.scene, { crafted: true });
+      const mixer = new THREE.AnimationMixer(gltf.scene), actions = {};
+      for (const clip of gltf.animations) {
+        actions[clip.name] = mixer.clipAction(clip);
+        if (clip.name !== 'Idle') { actions[clip.name].setLoop(THREE.LoopOnce); actions[clip.name].clampWhenFinished = clip.name === 'Hatch'; }
+      }
+      this.egg = { root: gltf.scene, mixer, actions, until: Infinity, opening: 0 };
+      mixer.addEventListener('finished', ({ action }) => { if (action !== actions.Hatch) actions.Idle?.reset().fadeIn(.2).play(); });
+      actions.Idle?.play();
+      this.scene.add(gltf.scene);
       this.placeEgg();
     } catch (error) { console.error(error); }
   }
 
+  /** `Warm` al darle calor, `Wiggle` cuando falta poco y `Hatch` una sola vez, al nacer. */
+  playEgg(name) {
+    const egg = this.egg, action = egg?.actions[name];
+    if (!action || egg.until < Infinity || action.isRunning()) return;
+    for (const other of Object.values(egg.actions)) if (other !== action) other.fadeOut(.15);
+    action.reset().setEffectiveWeight(1).fadeIn(.15).play();
+  }
+
+  dropEgg() {
+    if (!this.egg) return;
+    this.scene.remove(this.egg.root);
+    dispose(this.egg.root);
+    this.egg = null;
+  }
+
   placeEgg() {
     const bed = this.world?.root.getObjectByName('anchor_bed');
-    if (this.egg && bed) bed.getWorldPosition(this.egg.position);
+    if (this.egg && bed) bed.getWorldPosition(this.egg.root.position);
+  }
+
+  useCoatTint(tint) { this.tintCoat = tint; }
+  useMotes(create, still) {
+    const before = new Set(this.scene.children);
+    this.motes = create(THREE, this.scene, { reducedMotion: still, maxParticles: 60 });
+    // Motas redondas y suaves en lugar de los cuadrados que dibuja WebGL por defecto.
+    for (const node of this.scene.children) if (!before.has(node) && node.isPoints) { node.material.map = softDot([[0, '#fff'], [.45, 'rgba(255,255,255,.9)'], [1, 'rgba(255,255,255,0)']]); node.material.needsUpdate = true; }
+    this.applyMotes();
+  }
+
+  /** Partículas decorativas (polen, luciérnagas, hojas). No representan el tiempo: el juego no tiene meteorología. */
+  setMotes(motes) { this.moteKinds = motes || {}; this.applyMotes(); }
+  applyMotes() {
+    const dark = this.lighting.phase === 'night' || this.lighting.phase === 'dusk';
+    this.motes?.set(document.body.classList.contains('still') ? 'clear' : this.moteKinds?.[dark ? 'night' : 'day'] || 'clear', { indoors: this.place !== 'garden', intensity: this.place === 'garden' ? 1 : .55 });
   }
 
   setLighting(phase, lampOn) {
@@ -367,23 +451,37 @@ export class Stage {
   }
 
   /** Tinte de luz del bioma (data/biomes.json). */
-  setTint(tint) { this.tint = tint || [1, 1, 1]; this.applyLighting(); }
+  setTint(tint, sky) { this.tint = tint || [1, 1, 1]; this.skyColor = sky || this.skyColor; this.applyLighting(); }
 
   applyLighting() {
     const [r, g, b] = this.tint;
     const tinted = c => [c[0] * r, c[1] * g, c[2] * b];
     const { phase, lampOn } = this.lighting;
     const lit = lampOn || this.place === 'garden';
-    const look = LIGHTS[phase === 'night' && lit ? 'nightLit' : phase] || LIGHTS.day;
+    // Cozy V2 está pintado para una luz de relleno más alta, la de su visor (`ArtDirectionV2/preview.html`). Su jardín, de noche, a la luz de la luna.
+    const crafted = !!this.world?.crafted;
+    const look = LIGHTS[phase === 'night' && lit && !(crafted && this.place === 'garden') ? 'nightLit' : phase] || LIGHTS.day;
     this.key.color.setRGB(...tinted(look.key));
     this.key.intensity = look.keyPower;
     this.fill.color.setRGB(...tinted(look.sky));
     this.fill.groundColor.setRGB(...look.ground);
-    this.fill.intensity = look.fill;
-    this.scene.environmentIntensity = look.env;
+    this.fill.intensity = look.fill * (crafted ? 2 : 1);
+    this.scene.environmentIntensity = look.env * (crafted ? 1.6 : 1);
     const dark = phase === 'night' || phase === 'dusk';
     const glow = dark ? (lit ? 1.6 : 0.05) : 0.5;
     for (const item of this.world?.glow || []) item.material.emissiveIntensity = item.base * glow;
+    const paint = SKIES[phase] || SKIES.day, own = new THREE.Color(this.skyColor), mix = ([color, amount]) => own.clone().lerp(new THREE.Color(color), amount);
+    const top = mix(paint.top), low = mix(paint.low), at = this.dome.geometry.attributes, color = new THREE.Color();
+    for (let i = 0; i < at.position.count; i++) color.copy(low).lerp(top, Math.min(1, Math.max(0, at.position.getY(i) / 45) * 4)).toArray(at.color.array, i * 3);
+    at.color.needsUpdate = true;
+    // Bruma ligera en el jardín: el borde del terreno se funde con el horizonte.
+    this.scene.fog = this.place === 'garden' && crafted ? new THREE.Fog(low, 9.5, 17) : null;
+    this.stars.visible = phase === 'night';
+    // Farol: luz cálida de verdad, que sigue al interruptor. De día, con la lámpara encendida, apenas acompaña.
+    const lamp = crafted && this.place !== 'garden' && this.world.lamp;
+    this.lantern.intensity = !lamp || !lampOn ? 0 : dark ? 9 : 5;
+    if (lamp) this.lantern.position.copy(lamp);
+    this.applyMotes();
   }
 
   tick(time) {
@@ -393,7 +491,13 @@ export class Stage {
     if (!f) return;
     const visible = f[1] > 0 && !!this.shown && !this.preview;
     // Mientras está en el refugio no se la ve en casa.
-    this.petHolder.visible = visible && !this.away;
+    if (this.egg) {
+      this.egg.mixer.update(dt);
+      this.egg.opening -= dt;
+      this.egg.until -= dt;
+      if (this.egg.until <= 0) this.dropEgg();
+    }
+    this.petHolder.visible = visible && !this.away && !(this.egg?.opening > 0);
     if (this.shown && f[1] > 0) {
       this.petHolder.position.set(f[2], f[3], f[4]);
       this.petHolder.rotation.y = f[5];
@@ -409,8 +513,11 @@ export class Stage {
       this.ember.position.z += .3;
       const beat = .5 + .5 * Math.sin(time / 620);
       this.ember.scale.setScalar(1.3 + beat * .3);
-      this.ember.material.opacity = .3 + beat * .3;
+      // Con huevo de verdad la luz solo acompaña: no debe quemar la cáscara.
+      this.ember.material.opacity = (this.egg ? .1 : .3) + beat * (this.egg ? .12 : .3);
     }
+    this.motes?.update(dt);
+    this.sky.position.copy(this.camera.position);
     if (this.world && this.world.duration > 0) this.world.mixer.setTime(f[9] % this.world.duration);
     if (f[0] !== this.revision || f[14] > 0 !== this.missingFlag) {
       this.revision = f[0];
@@ -536,7 +643,7 @@ export class Stage {
     if (!this.preview || this.preview.form !== form) {
       const entry = this.art.creature(form);
       const started = performance.now();
-      const record = await this.buildCreature(await fetchModel(entry), form);
+      const record = await this.buildCreature(await fetchModel(entry), form, entry.pack === 'cozy-v2');
       this.hidePreview();
       record.loadMs = performance.now() - started;
       record.target = new THREE.Vector3(this.focus.x, this.focus.y, this.focus.z);

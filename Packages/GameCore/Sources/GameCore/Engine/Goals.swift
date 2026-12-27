@@ -11,7 +11,7 @@ public enum QuestKind: String, Codable, CaseIterable, Sendable { case starter, d
 /// Lo que se puede contar. Los de la segunda línea se leen del estado; el resto son acciones acumuladas.
 public enum GoalMetric: String, Codable, CaseIterable, Sendable {
     case meals, drinks, caresses, plays, baths, tidies, sleeps, games, checkups, brushings, purchases, gifts, evolutions, quests
-    case foods, habits, skill, level, bond, stage, days, rainRecord, memoryRecord, gardenRecord
+    case foods, habits, skill, level, bond, stage, days, rainRecord, memoryRecord, gardenRecord, pulseRecord
 }
 
 public struct QuestState: Codable, Equatable, Sendable {
@@ -87,6 +87,7 @@ extension GameEngine {
         case .rainRecord: return save.miniGames[RainGame.gameID]?.bestScore ?? 0
         case .memoryRecord: return save.miniGames[MemoryGame.gameID]?.bestScore ?? 0
         case .gardenRecord: return save.miniGames[GardenGame.gameID]?.bestScore ?? 0
+        case .pulseRecord: return save.miniGames[PulseGame.gameID]?.bestScore ?? 0
         default: return goals.counts[metric.rawValue] ?? 0
         }
     }

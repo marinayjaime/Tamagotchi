@@ -56,11 +56,15 @@ public struct ArtManifest: Decodable, Sendable {
     public func world(_ id: String) -> World? { worlds.first { $0.id == id } }
 }
 
-/// Los 19 clips que trae cada criatura.
+/// Clips de las criaturas. Los cuatro últimos solo vienen en Cozy V2: si el modelo no los tiene, el paso se salta.
 public enum PetClip: String, CaseIterable, Sendable {
     case idle = "Idle", walk = "Walk", run = "Run", happy = "Happy", sad = "Sad", sleep = "Sleep", eat = "Eat"
     case drink = "Drink", pet = "Pet", sick = "Sick", wave = "Wave", jump = "Jump", dance = "Dance", bathe = "Bathe"
     case curious = "Curious", evolve = "Evolve", wake = "Wake", blink = "Blink", reject = "Reject"
+    case birth = "Birth", talk = "Talk", sit = "Sit", lookAround = "LookAround"
+
+    /// Los que trae cualquier paquete de arte.
+    public static let required = allCases.filter { ![.birth, .talk, .sit, .lookAround].contains($0) }
 
     /// Clips pensados para repetirse, según el manifiesto.
     public var loops: Bool {

@@ -19,7 +19,10 @@ export async function loadArt(url) {
     }
     return null;
   };
+  /** Piezas de interfaz que trae el paquete principal: hoja de estilo, tinte de pelaje y partículas. */
+  const lead = packs[0], ui = Object.fromEntries(Object.entries(lead?.ui || {}).map(([name, file]) => [name, new URL(lead.base + file, document.baseURI).href]));
   return {
+    lead: lead?.id, ui,
     packs: packs.map(pack => pack.id),
     forms: [...new Set(packs.flatMap(pack => (pack.data.creatures || []).map(item => item.formID)))],
     creature: id => find('creatures', 'formID', id),
@@ -28,9 +31,16 @@ export async function loadArt(url) {
     /** Objeto suelto (por ahora, `egg`). */
     prop: id => find('props', 'id', id),
     hasBiome: biome => !!find('worlds', 'id', 'home_' + biome),
-    urls() {
+    hasCare: biome => !!find('worlds', 'id', 'care_' + biome),
+    /** Lo que hace falta para seguir jugando sin conexión: su hogar, su forma, las siguientes y el huevo. */
+    nearby(biome, form) {
+      const next = packs.flatMap(pack => (pack.data.creatures || []).filter(item => (item.from || []).includes(form)).map(item => item.formID));
+      return [this.world('home', biome), this.world('garden', biome), this.hasCare(biome) && this.world('care', biome), ...[...new Set([form, ...next])].map(id => id && this.creature(id)), this.prop('egg')].filter(Boolean);
+    },
+    /** Todos los modelos que puede llegar a usar la app, sin repetir archivos. */
+    all() {
       const worlds = [...new Set(packs.flatMap(pack => (pack.data.worlds || []).map(item => item.id)))].map(id => find('worlds', 'id', id));
-      return [...worlds, ...this.forms.map(id => find('creatures', 'formID', id))].map(item => item.url);
+      return [...worlds, ...this.forms.map(id => find('creatures', 'formID', id))].concat(this.prop('egg') || []).filter((item, index, list) => list.findIndex(other => other.url === item.url) === index);
     },
   };
 }

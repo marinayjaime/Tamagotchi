@@ -435,7 +435,7 @@ extension GameEngine {
             grantBond(game.bondXP * factor, &save, at: now, events: &events)
             grantXP(xp, &save, at: now, events: &events)
             // Salir perdiendo también es practicar; dejar el juego quieto, no.
-            if score > 0 { train(gameID == RainGame.gameID ? .rainGame : .puzzle, by: factor, &save, at: now, tz: tz, events: &events) }
+            if score > 0 { train(gameID == RainGame.gameID ? .rainGame : gameID == PulseGame.gameID ? .rhythm : .puzzle, by: factor, &save, at: now, tz: tz, events: &events) }
             firstTime(&save, "games", journalKind: "firstGame", now: now)
 
         case let .buy(itemID, quantity):

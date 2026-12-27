@@ -1,0 +1,405 @@
+{
+  "status": "pass",
+  "wasm": [
+    "brumin",
+    "nacarin",
+    "lucin",
+    "hojuelo",
+    "musguito",
+    "burbujel",
+    "perlina",
+    "chispin",
+    "velin",
+    "zarzal",
+    "helechin",
+    "cortezo",
+    "marejin",
+    "espumela",
+    "lagunel",
+    "brisel",
+    "cometin",
+    "nocturel",
+    "brumel",
+    "raizel",
+    "topazu",
+    "orelia",
+    "nacaro",
+    "ondel",
+    "lluviaz",
+    "coralin",
+    "nubel",
+    "alisca",
+    "sidera",
+    "luminza",
+    "aurorel",
+    "umbrio",
+    "floran",
+    "home_mistwood",
+    "garden_mistwood",
+    "home_dewmeadow",
+    "garden_dewmeadow",
+    "home_pearlcove",
+    "garden_pearlcove",
+    "home_starlitgrove",
+    "garden_starlitgrove",
+    "home_cloudisles",
+    "garden_cloudisles",
+    "home_amberwood",
+    "garden_amberwood",
+    "home_snowlantern",
+    "garden_snowlantern",
+    "home_crystaloasis",
+    "garden_crystaloasis"
+  ],
+  "three": [
+    {
+      "id": "brumin",
+      "meshes": 45,
+      "animations": 23,
+      "texturedMeshes": 33
+    },
+    {
+      "id": "nacarin",
+      "meshes": 61,
+      "animations": 23,
+      "texturedMeshes": 49
+    },
+    {
+      "id": "lucin",
+      "meshes": 47,
+      "animations": 23,
+      "texturedMeshes": 32
+    },
+    {
+      "id": "hojuelo",
+      "meshes": 49,
+      "animations": 23,
+      "texturedMeshes": 37
+    },
+    {
+      "id": "musguito",
+      "meshes": 55,
+      "animations": 23,
+      "texturedMeshes": 43
+    },
+    {
+      "id": "burbujel",
+      "meshes": 57,
+      "animations": 23,
+      "texturedMeshes": 43
+    },
+    {
+      "id": "perlina",
+      "meshes": 67,
+      "animations": 23,
+      "texturedMeshes": 55
+    },
+    {
+      "id": "chispin",
+      "meshes": 50,
+      "animations": 23,
+      "texturedMeshes": 34
+    },
+    {
+      "id": "velin",
+      "meshes": 53,
+      "animations": 23,
+      "texturedMeshes": 38
+    },
+    {
+      "id": "zarzal",
+      "meshes": 49,
+      "animations": 23,
+      "texturedMeshes": 37
+    },
+    {
+      "id": "helechin",
+      "meshes": 69,
+      "animations": 23,
+      "texturedMeshes": 57
+    },
+    {
+      "id": "cortezo",
+      "meshes": 63,
+      "animations": 23,
+      "texturedMeshes": 51
+    },
+    {
+      "id": "marejin",
+      "meshes": 63,
+      "animations": 23,
+      "texturedMeshes": 49
+    },
+    {
+      "id": "espumela",
+      "meshes": 71,
+      "animations": 23,
+      "texturedMeshes": 59
+    },
+    {
+      "id": "lagunel",
+      "meshes": 59,
+      "animations": 23,
+      "texturedMeshes": 47
+    },
+    {
+      "id": "brisel",
+      "meshes": 53,
+      "animations": 23,
+      "texturedMeshes": 38
+    },
+    {
+      "id": "cometin",
+      "meshes": 58,
+      "animations": 23,
+      "texturedMeshes": 42
+    },
+    {
+      "id": "nocturel",
+      "meshes": 70,
+      "animations": 23,
+      "texturedMeshes": 57
+    },
+    {
+      "id": "brumel",
+      "meshes": 67,
+      "animations": 23,
+      "texturedMeshes": 55
+    },
+    {
+      "id": "raizel",
+      "meshes": 61,
+      "animations": 23,
+      "texturedMeshes": 49
+    },
+    {
+      "id": "topazu",
+      "meshes": 50,
+      "animations": 23,
+      "texturedMeshes": 37
+    },
+    {
+      "id": "orelia",
+      "meshes": 69,
+      "animations": 23,
+      "texturedMeshes": 57
+    },
+    {
+      "id": "nacaro",
+      "meshes": 71,
+      "animations": 23,
+      "texturedMeshes": 59
+    },
+    {
+      "id": "ondel",
+      "meshes": 63,
+      "animations": 23,
+      "texturedMeshes": 49
+    },
+    {
+      "id": "lluviaz",
+      "meshes": 53,
+      "animations": 23,
+      "texturedMeshes": 39
+    },
+    {
+      "id": "coralin",
+      "meshes": 85,
+      "animations": 23,
+      "texturedMeshes": 73
+    },
+    {
+      "id": "nubel",
+      "meshes": 69,
+      "animations": 23,
+      "texturedMeshes": 54
+    },
+    {
+      "id": "alisca",
+      "meshes": 59,
+      "animations": 23,
+      "texturedMeshes": 44
+    },
+    {
+      "id": "sidera",
+      "meshes": 71,
+      "animations": 23,
+      "texturedMeshes": 57
+    },
+    {
+      "id": "luminza",
+      "meshes": 70,
+      "animations": 23,
+      "texturedMeshes": 54
+    },
+    {
+      "id": "aurorel",
+      "meshes": 77,
+      "animations": 23,
+      "texturedMeshes": 62
+    },
+    {
+      "id": "umbrio",
+      "meshes": 66,
+      "animations": 23,
+      "texturedMeshes": 53
+    },
+    {
+      "id": "floran",
+      "meshes": 70,
+      "animations": 23,
+      "texturedMeshes": 57
+    },
+    {
+      "id": "home_mistwood",
+      "meshes": 46,
+      "animations": 1,
+      "texturedMeshes": 39
+    },
+    {
+      "id": "garden_mistwood",
+      "meshes": 16,
+      "animations": 1,
+      "texturedMeshes": 16
+    },
+    {
+      "id": "care_mistwood",
+      "meshes": 45,
+      "animations": 1,
+      "texturedMeshes": 38
+    },
+    {
+      "id": "home_dewmeadow",
+      "meshes": 53,
+      "animations": 1,
+      "texturedMeshes": 40
+    },
+    {
+      "id": "garden_dewmeadow",
+      "meshes": 16,
+      "animations": 1,
+      "texturedMeshes": 15
+    },
+    {
+      "id": "care_dewmeadow",
+      "meshes": 51,
+      "animations": 1,
+      "texturedMeshes": 38
+    },
+    {
+      "id": "home_pearlcove",
+      "meshes": 35,
+      "animations": 1,
+      "texturedMeshes": 28
+    },
+    {
+      "id": "garden_pearlcove",
+      "meshes": 16,
+      "animations": 1,
+      "texturedMeshes": 10
+    },
+    {
+      "id": "care_pearlcove",
+      "meshes": 33,
+      "animations": 1,
+      "texturedMeshes": 26
+    },
+    {
+      "id": "home_starlitgrove",
+      "meshes": 55,
+      "animations": 1,
+      "texturedMeshes": 39
+    },
+    {
+      "id": "garden_starlitgrove",
+      "meshes": 23,
+      "animations": 1,
+      "texturedMeshes": 15
+    },
+    {
+      "id": "care_starlitgrove",
+      "meshes": 54,
+      "animations": 1,
+      "texturedMeshes": 38
+    },
+    {
+      "id": "home_cloudisles",
+      "meshes": 39,
+      "animations": 1,
+      "texturedMeshes": 32
+    },
+    {
+      "id": "garden_cloudisles",
+      "meshes": 15,
+      "animations": 1,
+      "texturedMeshes": 14
+    },
+    {
+      "id": "care_cloudisles",
+      "meshes": 37,
+      "animations": 1,
+      "texturedMeshes": 30
+    },
+    {
+      "id": "home_amberwood",
+      "meshes": 55,
+      "animations": 1,
+      "texturedMeshes": 44
+    },
+    {
+      "id": "garden_amberwood",
+      "meshes": 16,
+      "animations": 1,
+      "texturedMeshes": 16
+    },
+    {
+      "id": "care_amberwood",
+      "meshes": 54,
+      "animations": 1,
+      "texturedMeshes": 43
+    },
+    {
+      "id": "home_snowlantern",
+      "meshes": 45,
+      "animations": 1,
+      "texturedMeshes": 36
+    },
+    {
+      "id": "garden_snowlantern",
+      "meshes": 24,
+      "animations": 1,
+      "texturedMeshes": 17
+    },
+    {
+      "id": "care_snowlantern",
+      "meshes": 44,
+      "animations": 1,
+      "texturedMeshes": 35
+    },
+    {
+      "id": "home_crystaloasis",
+      "meshes": 46,
+      "animations": 1,
+      "texturedMeshes": 37
+    },
+    {
+      "id": "garden_crystaloasis",
+      "meshes": 16,
+      "animations": 1,
+      "texturedMeshes": 11
+    },
+    {
+      "id": "care_crystaloasis",
+      "meshes": 45,
+      "animations": 1,
+      "texturedMeshes": 36
+    },
+    {
+      "id": "egg",
+      "meshes": 3,
+      "animations": 4,
+      "texturedMeshes": 2
+    }
+  ],
+  "limitations": "Node tests use actual WebAssembly and Three.js GLTFLoader, but PNG image header stubs instead of a GPU/browser decoder; Safari visual and FPS test pending."
+}

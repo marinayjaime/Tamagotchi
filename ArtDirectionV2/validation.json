@@ -1,0 +1,31 @@
+{
+  "status": "pass",
+  "forms": 33,
+  "creatureClips": 759,
+  "biomes": 8,
+  "worlds": 24,
+  "props": 1,
+  "propClips": 4,
+  "totalBytes": 103616180,
+  "modelTriangleRange": [
+    25084,
+    43276
+  ],
+  "worldTriangleRange": [
+    18738,
+    124268
+  ],
+  "checks": [
+    "GLB headers and buffer bounds",
+    "exact form IDs",
+    "anchors and sockets",
+    "embedded PBR images and UVs",
+    "23 distinct named motions per creature",
+    "nontrivial transform channels and quaternion normalization",
+    "continuous loop endpoints",
+    "24 biome-specific worlds",
+    "egg shell parts",
+    "unique file hashes"
+  ],
+  "note": "Structural validation, not a measured FPS or visual approval."
+}

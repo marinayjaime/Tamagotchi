@@ -132,7 +132,7 @@ final class GoalTests: XCTestCase {
         for tool in h.engine.balance.clinic.tools { try h.run(.examine(tool: tool)) }
         h.save.pet?.clinic?.sweetsSinceBrushing = 2
         try h.run(.brushTeeth)
-        for game in [RainGame.gameID, MemoryGame.gameID, GardenGame.gameID] { try h.run(.completeMiniGame(gameID: game, score: 90, durationSeconds: 60)) }
+        for game in [RainGame.gameID, MemoryGame.gameID, GardenGame.gameID, PulseGame.gameID] { try h.run(.completeMiniGame(gameID: game, score: 90, durationSeconds: 60)) }
         h.save.pet?.needs[.energy] = 10
         try h.run(.startSleep)
         if let quest = report(h).starter.first(where: { $0.completed && !$0.claimed }) { try h.run(.claimQuest(quest.id)) }
@@ -144,13 +144,13 @@ final class GoalTests: XCTestCase {
         let counts = h.save.goals!.counts
         for metric in GoalMetric.allCases {
             switch metric {
-            case .foods, .habits, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .skill: break
+            case .foods, .habits, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .skill: break
             case .evolutions: XCTAssertGreaterThan(counts["evolutions"] ?? 0, 0)
             default: XCTAssertGreaterThan(counts[metric.rawValue] ?? 0, start[metric.rawValue] ?? 0, metric.rawValue)
             }
         }
         let medals = Dictionary(uniqueKeysWithValues: report(h).medals.map { ($0.id, $0) })
-        for id in ["foods", "level", "bond", "stage", "days", "rainRecord", "memoryRecord", "gardenRecord"] { XCTAssertGreaterThan(medals[id]!.tier, 0, id) }
+        for id in ["foods", "level", "bond", "stage", "days", "rainRecord", "memoryRecord", "gardenRecord", "pulseRecord"] { XCTAssertGreaterThan(medals[id]!.tier, 0, id) }
     }
 
     func testRecordMedalsAreWithinReach() throws {

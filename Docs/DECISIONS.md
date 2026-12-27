@@ -17,8 +17,12 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 | 11 | Sin notificaciones con la app cerrada | Exigen servidor; no se simulan |
 | 12 | `scripts/paquete.py` convierte los GLB a glTF en JSON | Hay alojamientos que no sirven archivos `.glb` |
 
+| 13 | El enlace del juego es GitHub Pages, no un artefacto (Jaime) | `https://marinayjaime.github.io/Tamagotchi/`, desde `claude/amazing-archimedes-5o7kr6` |
+| 14 | Las partículas de `weather.js` se usan solo como polen, hojas y luciérnagas | El juego no tiene meteorología; lluvia o nieve serían un dato falso |
+| 15 | Copia sin conexión por partida, no de todo el paquete | Cozy V2 pesa 104 MB; bajarlo entero sin pedirlo gastaría datos y espacio del teléfono |
+| 16 | Los modelos y materiales de Cozy V2 no se retocan; se ajustan luz y cámara | El color es de Codex. Las paredes de Mistwood y Starlit Grove son muy oscuras también en sus vistas previas |
+
 ## Pendientes de Jaime
-- Activar GitHub Pages.
 - Nombre definitivo.
 
 ## Clínica (27-12-2026)

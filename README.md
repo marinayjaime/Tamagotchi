@@ -4,9 +4,7 @@ Simulador de vida de una mascota virtual en 3D. Es una **app web**: se abre en S
 
 ## Abrirla
 
-Con GitHub Pages activado en este repositorio, la dirección es `https://marinayjaime.github.io/Tamagotchi/`.
-
-Para activarlo (una vez): **Settings → Pages → Deploy from a branch**, rama `claude/amazing-archimedes-5o7kr6`, carpeta `/ (root)`.
+**https://marinayjaime.github.io/Tamagotchi/** (GitHub Pages, desde la rama `claude/amazing-archimedes-5o7kr6`).
 
 En el iPhone: Safari → Compartir → Añadir a pantalla de inicio.
 

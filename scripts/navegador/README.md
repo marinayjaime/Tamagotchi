@@ -10,7 +10,9 @@ Necesitan Node y Playwright con Chromium. Simulan un iPhone por tamaño y tacto,
     node scripts/navegador/juegos.js              # Bosque de memoria, premio y récord
     node scripts/navegador/habilidades.js         # práctica, talentos, aviso y guardado
     node scripts/navegador/jardin.js              # Jardín de colores: arrastre, teclado, semilla y récord
+    node scripts/navegador/latidos.js             # Latidos de luz: partida a tiempo, teclado y récord
     node scripts/navegador/misiones.js            # misiones, medallas y cobro único
     node scripts/navegador/regresiones.js         # fallos ya corregidos
     node scripts/navegador/disposicion.js 390x844 # solapes, textos cortados y zonas táctiles
-    node scripts/navegador/caminos.js             # 33 criaturas sin atravesar muebles
+    node scripts/navegador/caminos.js [hogares]   # todos los tamaños por casa, baño y jardín sin atravesar muebles
+    node scripts/navegador/escenas.js <carpeta>   # capturas de cada lugar de cada hogar

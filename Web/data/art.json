@@ -1,7 +1,8 @@
 {
   "nota": "Paquetes de arte por orden de prioridad. Para cada criatura o escenario se usa el primer paquete que lo tenga. Contrato: Docs/CONTRATO_ARTE.md",
   "packs": [
-    { "id": "cozy-v2", "base": "../ArtDirectionV2/", "manifest": "manifest.json", "optional": true },
+    { "id": "cozy-v2", "base": "../ArtDirectionV2/", "manifest": "manifest.json", "optional": true,
+      "ui": { "style": "ui/cozy.css", "tint": "ui/coat-tint.js", "motes": "ui/weather.js" } },
     { "id": "kawaii-v1", "base": "../ArtDirection/", "manifest": "manifest.json" }
   ]
 }

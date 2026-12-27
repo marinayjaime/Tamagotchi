@@ -6,6 +6,7 @@ import { Sound, haptic } from './sound.js';
 import { Prologue } from './prologue.js';
 import { MemoryBoard } from './memory.js';
 import { GardenBoard } from './garden.js';
+import { PulseBoard } from './pulse.js';
 import { t, h, icon, drawing, setTexts, duration, clock, minutesOf, formName } from './ui.js';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -85,12 +86,14 @@ function accept(reply) {
   for (const event of reply.events || []) {
     const name = EVENT_SOUNDS[event.t];
     if (name && !voiced) { sound.play(name); voiced = true; }
+    if (event.t === 'eggWarmed') stage.playEgg('Warm');
   }
   if (engine.saveError && !accept.warned) { accept.warned = true; toast(t('app.saveFailed')); }
   if (!engine.saveError) accept.warned = false;
   if (biome !== previousBiome) enterPlace(place);
-  // Se duerme en su cama, no en mitad del jardín.
-  if (asleep() && place === 'garden') enterPlace('home');
+  restock();
+  // Se duerme en su cama, no en mitad del jardín ni en el baño.
+  if (asleep() && place !== 'home') enterPlace('home');
   render();
   if (reply.say) speak(reply.say);
 }
@@ -106,13 +109,11 @@ function atmosphere() {
   const look = ambience.biomes[biome] || null;
   document.documentElement.style.setProperty('--accent', look?.accent || '');
   if (!look) document.documentElement.style.removeProperty('--accent');
-  stage.setTint(look?.tint);
+  stage.setTint(look?.tint, look?.sky);
+  stage.setMotes(look?.motes);
   stage.setLighting(state.phase, state.save.home.lampOn);
-  // Detrás de la escena se ve, desenfocado, el paisaje del hogar elegido; se oscurece con la noche.
-  const root = document.documentElement.style, picture = `url("illustrations/${biome || 'mistwood'}.webp")`;
-  if ($('backdrop').dataset.of !== picture) { $('backdrop').dataset.of = picture; $('backdrop').style.backgroundImage = picture; }
-  root.setProperty('--dim', { dawn: '.95', day: '1', dusk: '.78', night: '.3' }[state.phase] ?? '1');
-  root.setProperty('--color', state.phase === 'night' ? '.7' : '1');
+  // Color que se ve un momento al cambiar de lugar.
+  document.documentElement.style.setProperty('--curtain', { dusk: '#8a6a63', night: '#2a2c47' }[state.phase] || '');
   sound.setBiome(look, state.phase === 'night' || state.phase === 'dusk');
 }
 
@@ -121,10 +122,21 @@ function enterPlace(next) {
   place = next;
   hideBubble();
   placing = placing.then(async () => {
+    $('stage').classList.add('away');
     try { const reply = await stage.setPlace(next, biome); if (reply) accept(reply); }
     catch (error) { console.error(error); toast(t('app.modelFailed')); }
+    $('stage').classList.remove('away');
   });
   return placing;
+}
+
+const places = () => ['home', ...(art.hasCare(biome) ? ['care'] : []), 'garden'];
+function go(next) { sound.play('soft'); enterPlace(next).then(render); render(); }
+
+/** Bañarse y asearse se hacen en su habitación: primero va allí y después lo hace. */
+async function careFor(name) {
+  if (art.hasCare(biome) && place !== 'care' && !asleep()) await enterPlace('care');
+  command(name);
 }
 
 async function needModel(form) {
@@ -245,7 +257,7 @@ function shield() {
 
 function render() {
   if (!state) return;
-  document.body.classList.toggle('still', state.save.settings.reduceMotion);
+  if (document.body.classList.contains('still') !== state.save.settings.reduceMotion) { document.body.classList.toggle('still', state.save.settings.reduceMotion); stage.applyMotes(); }
   sound.apply(state.save.settings);
   atmosphere();
   if (state.save.settings.language !== language && texts[state.save.settings.language]) {
@@ -286,14 +298,15 @@ const moodText = () => state.save.pause ? t('settings.pause') : sheltered() ? t(
 
 const skillNews = () => state.skills?.openSlots > 0;
 
+const PLACE_ART = { home: 'home', care: 'bath', garden: 'garden' };
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '';
-  setChildren($('hud'), [language, pet().name, moodText(), worst, place, hatched(), asleep(), sheltered(), !!state.goals, !!state.goals?.claimable, skillNews()].join('|'), () => [
+  setChildren($('hud'), [language, pet().name, moodText(), worst, place, trayName === 'places', hatched(), asleep(), sheltered(), !!state.goals, !!state.goals?.claimable, skillNews()].join('|'), () => [
     h('button', { class: 'tag' + (skillNews() ? ' news' : ''), id: 'open-needs', 'aria-label': skillNews() ? `${pet().name}, ${moodText()}. ${t('skills.pending')}` : null, onclick: () => { if (hatched()) { profileTab = 'state'; openSheet('needs'); } } },
       h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
     h('div', { class: 'group' },
-      hatched() && !asleep() && !sheltered() && h('button', { class: 'round', id: 'go-place', 'aria-label': t(place === 'home' ? 'dock.goGarden' : 'dock.goHome'),
-        onclick: () => { sound.play('soft'); enterPlace(place === 'home' ? 'garden' : 'home').then(render); render(); } }, drawing(place === 'home' ? 'garden' : 'home', 27)),
+      hatched() && !asleep() && !sheltered() && h('button', { class: 'round', id: 'go-place', 'aria-expanded': String(trayName === 'places'), 'aria-label': `${t('place.' + place)}. ${t('dock.places')}`,
+        onclick: () => trayName === 'places' ? closeTray() : openTray('places') }, drawing(PLACE_ART[place], 27)),
       h('button', { class: 'round' + (state.goals?.claimable ? ' news' : ''), id: 'open-journal', 'aria-label': t(state.goals ? 'goals.book' : 'journal.title') + (state.goals?.claimable ? '. ' + t('goals.pending') : ''), onclick: () => openSheet('journal') }, drawing('book', 27)),
       h('button', { class: 'round', id: 'open-settings', 'aria-label': t('settings.title'), onclick: () => openSheet('settings') }, drawing('gear', 27))),
   ]);
@@ -307,6 +320,8 @@ function renderEgg() {
     h('button', { class: 'primary', id: 'warm', onclick: () => command('warmEgg') }, t('egg.warm')),
   ]);
   $('egg-left').textContent = t('egg.remaining', duration(eggSeconds()));
+  // Cuando falta poco, se mueve solo de vez en cuando.
+  if (eggSeconds() < 30 && Math.floor(eggSeconds()) % 6 === 0) stage.playEgg('Wiggle');
   $('egg-bar').style.width = Math.round((state.eggProgress ?? 0) * 100) + '%';
 }
 
@@ -316,18 +331,19 @@ function renderDock() {
   const wish = asleep() ? null : WISH[state.snapshot?.suggestion];
   const canPlay = STAGES.indexOf(pet().stage) >= STAGES.indexOf(gameMinStage);
   const dirty = (state.snapshot?.roomDirt ?? 0) > 5;
-  setChildren($('dock'), [language, wish, asleep(), trayName, canPlay, !!state.save.pause, dirty, state.save.home.lampOn, state.snapshot?.suggestion === 'clinic'].join('|'), () => {
+  setChildren($('dock'), [language, place, wish, asleep(), trayName, canPlay, !!state.save.pause, dirty, state.save.home.lampOn, state.snapshot?.suggestion === 'clinic'].join('|'), () => {
     const item = (id, label, action, tray) => h('button', { id: 'dock-' + id, class: wish === id ? 'wish' : '', 'aria-expanded': tray ? String(trayName === tray) : null,
       onclick: () => { sound.play('tap'); action(); } }, drawing(id === 'sleep' && asleep() ? 'wake' : id, 34), h('span', {}, label));
     const pick = (id, iconName, label, action, extra = {}) => h('button', { id, ...extra, onclick: () => { closeTray(); action(); } }, drawing(iconName, 34), h('span', {}, label, extra.hint ? h('small', {}, extra.hint) : null));
     const trays = {
+      places: () => places().map(id => pick('go-' + id, PLACE_ART[id], t('place.' + id), () => go(id), { disabled: id === place, 'aria-current': id === place ? 'true' : null })),
       play: () => [
         pick('do-toy', 'yarn', t('dock.toy'), () => command('playWithToy', { toyID: state.basicToy })),
         pick('do-game', 'cards', t('game.list'), () => openSheet('games'), !canPlay ? { disabled: true, hint: t('dock.game.locked', t('stage.' + gameMinStage)) } : asleep() ? { disabled: true, hint: t('mood.asleep') } : state.save.pause ? { disabled: true, hint: t('settings.pause') } : {}),
       ],
       care: () => [
-        pick('do-caress', 'hand', t('action.caress'), () => command('caress')), pick('do-bath', 'bath', t('action.bath'), () => command('bath')),
-        pick('do-toilet', 'toilet', t('action.toilet'), () => command('useToilet')),
+        pick('do-caress', 'hand', t('action.caress'), () => command('caress')), pick('do-bath', 'bath', t('action.bath'), () => careFor('bath')),
+        pick('do-toilet', 'toilet', t('action.toilet'), () => careFor('useToilet')),
         pick('do-clinic', 'clinic', t('clinic.title'), () => openSheet('clinic'), { class: state.snapshot?.suggestion === 'clinic' ? 'wish' : '' }),
         pick('do-lamp', 'lamp', t('action.lamp'), () => command('setLamp', { on: !state.save.home.lampOn })),
         dirty && pick('do-clean', 'clean', t('action.clean'), () => command('cleanRoom', { room: pet().room })),
@@ -398,7 +414,7 @@ const SHEETS = {
     const tab = state.goals ? bookTab : 'diary', page = { goals: goalsPage, medals: medalsPage, diary: diaryPage }[tab]();
     return { title: t(state.goals ? 'goals.book' : 'journal.title'), key: tab + page.key, body: () => [state.goals && tabs([['goals', 'goals.tab'], ['medals', 'goals.medals'], ['diary', 'journal.title']], tab, id => { bookTab = id; }), ...page.body()] };
   },
-  settings: () => ({ title: t('settings.title'), key: JSON.stringify([state.save.settings, !!state.save.pause, pet().status, pet().name]), body: settingsBody }),
+  settings: () => ({ title: t('settings.title'), key: JSON.stringify([state.save.settings, !!state.save.pause, pet().status, pet().name, pantry]), body: settingsBody }),
   gallery: () => ({ title: 'Galería 3D', key: 'gallery' + gallery.form + gallery.clip + gallery.info, body: galleryBody }),
 };
 
@@ -443,7 +459,7 @@ const tabs = (items, current, choose) => h('div', { class: 'tabs', role: 'tablis
 let bookTab = 'goals';
 const quests = () => state.goals ? [...state.goals.starter, ...state.goals.daily, ...state.goals.weekly] : [];
 const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower',
-  evolutions: 'garden', quests: 'book', foods: 'meal', habits: 'toilet', skill: 'magnifier', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed' };
+  evolutions: 'garden', quests: 'book', foods: 'meal', habits: 'toilet', skill: 'magnifier', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed', pulseRecord: 'lamp' };
 const goalText = (metric, target) => metric === 'bond' ? t('goal.bond', t('bond.' + BONDS[target])) : metric === 'stage' ? t('goal.stage', t('stage.' + STAGES[target])) : texts[language][`goal.${metric}.one`] && target === 1 ? t(`goal.${metric}.one`) : t('goal.' + metric, target);
 const BONDS = ['strangers', 'firstTrust', 'companions', 'greatFriends', 'deepBond'];
 
@@ -537,6 +553,8 @@ function settingsBody() {
     h('h3', {}, t('settings.data')), h('p', { class: 'note' }, t('settings.storage')),
     h('button', { class: 'row', id: 'export', onclick: exportBackup }, t('settings.export')),
     h('button', { class: 'row', onclick: importBackup }, t('settings.import')),
+    'serviceWorker' in navigator && window.top === window && h('button', { class: 'row', id: 'save-offline', disabled: pantry.busy, onclick: saveEverything }, h('span', { class: 'grow' }, t('settings.offline')),
+      h('span', { class: 'value' }, pantry.busy ? t('settings.offline.progress', pantry.done, pantry.total) : t('settings.offline.size', Math.round(art.all().reduce((sum, item) => sum + (item.bytes || 0), 0) / 1e6)))),
     h('button', { class: 'row', id: 'start-over', onclick: () => ask(t('settings.reset'), t('settings.reset.confirm'), t('recovery.startOver'), () => { closeSheet(); startOver(); }) }, t('settings.reset')),
     toggle(t('settings.stats'), pref.get('stats') === '1', on => { pref.set('stats', on ? '1' : '0'); render(); }, 'show-stats'),
     DEBUG && h('h3', {}, 'Depuración'),
@@ -683,6 +701,7 @@ const GAMES = {
   rocio_veloz: { art: 'rain', text: 'rain' },
   bosque_memoria: { art: 'cards', text: 'memory', board: act => new MemoryBoard(card => act('gameTap', { card })), status: view => t('game.level', view.level, view.levels) + ' · ' + Math.ceil(view.remaining) + ' s' },
   jardin_colores: { art: 'flower', text: 'garden', board: act => new GardenBoard((kind, cell) => act('gameTouch', { kind, cell })), status: view => t('game.moves', view.moves) },
+  latidos_luz: { art: 'lamp', text: 'pulse', board: act => new PulseBoard(lane => act('gameTap', { lane })), status: view => t('game.level', view.level, view.levels) + ' · ' + Math.ceil(view.remaining) + ' s' },
 };
 function startGame(id) {
   hideBubble();
@@ -692,7 +711,7 @@ function startGame(id) {
   Object.assign(game, { canvas, score, left, root });
   if (GAMES[id].board) {
     const current = game;
-    game.board = GAMES[id].board((op, args) => { if (game === current && current.started && !current.view.finished) { current.view = engine.call(op, args).extra; gameEvents(); } });
+    game.board = GAMES[id].board((op, args) => { if (game === current && current.started && !current.view.finished) { current.view = engine.call(op, args).extra; gameEvents(); current.board.render(current.view); } });
     canvas.replaceWith(game.board.root);
   }
   const move = event => { game.bowl = event.clientX / innerWidth; };
@@ -709,11 +728,12 @@ function gameCard(title, detail, label, action) {
 }
 function endGame() { game = null; $('overlay').dataset.key = ''; render(); }
 
-const GAME_SOUNDS = { flipped: 'tap', matched: 'pop', missed: 'soft', cleared: 'sparkle', linked: 'tap', harvested: 'pop', seedGrown: 'chirp', orderDone: 'sparkle', shuffled: 'soft' };
+const GAME_SOUNDS = { flipped: 'tap', matched: 'pop', missed: 'soft', cleared: 'sparkle', linked: 'tap', harvested: 'pop', seedGrown: 'chirp', orderDone: 'sparkle', shuffled: 'soft', beat: 'beat', stray: 'soft', level: 'chime' };
 function gameEvents() {
   for (const event of game.view.events) {
     if (event.t === 'caught') { sound.play(event.kind === 'golden' ? 'sparkle' : event.kind === 'mud' ? 'soft' : 'pop'); if (event.kind !== 'clean') haptic(state.save.settings.hapticsEnabled); }
     else if (event.t === 'combo') sound.play('coin');
+    else if (event.t === 'hit') { sound.play('note' + event.lane); haptic(state.save.settings.hapticsEnabled); }
     else if (game.board && GAME_SOUNDS[event.t]) sound.play(GAME_SOUNDS[event.t]);
     if (event.t === 'matched' || event.t === 'harvested') haptic(state.save.settings.hapticsEnabled);
   }
@@ -900,11 +920,13 @@ async function main() {
   if (!reply.ok) throw new Error(reply.error.code + ' ' + (reply.error.args || []).join('; '));
   stage = new Stage($('stage'), engine, art, reply.extra.clips);
   stage.onMissing = needModel;
+  await dress();
   prologue = new Prologue($('overlay'), { worlds, ambience, art, draft, step, createEgg, importBackup, toast, neonatal: Object.fromEntries(JSON.parse(forms).forms.filter(form => form.tier === 'neonatal').map(form => [form.lineage, form.id])),
     preview: id => sound.setBiome(ambience.biomes[id], id === 'starlitgrove') });
   biome = reply.biome ?? null;
   accept(reply);
-  await enterPlace('home');
+  // Sin hogar elegido aún no hay escenario que cargar.
+  if (pet()) await enterPlace('home');
   bar.style.width = '92%';
   if (hatched()) await needModel(pet().formID);
   bindGestures();
@@ -941,19 +963,58 @@ async function main() {
   navigator.storage?.persist?.().catch(() => {});
   if ('serviceWorker' in navigator && !DEBUG && window.top === window) {
     await navigator.serviceWorker.register('sw.js').catch(error => console.warn(error));
-    navigator.serviceWorker.ready.then(() => setTimeout(warmCache, 6000));
+    navigator.serviceWorker.ready.then(() => { stock.ready = true; restock(); });
   }
 }
 
-/** Descarga con calma el resto de modelos para poder evolucionar sin conexión. */
+/** Aspecto que trae el paquete de arte: hoja de estilo, tinte del pelaje y partículas. Si algo falta, se sigue sin ello. */
+async function dress() {
+  if (!art.ui.style) return;
+  document.documentElement.dataset.art = art.lead;
+  const sheet = h('link', { rel: 'stylesheet', href: art.ui.style });
+  const part = (url, use) => url ? import(url).then(use) : null;
+  await Promise.allSettled([new Promise(done => { sheet.onload = sheet.onerror = done; document.head.append(sheet); }),
+    part(art.ui.tint, module => stage.useCoatTint(module.tintCoat)),
+    part(art.ui.motes, module => stage.useMotes(module.createCozyWeather, matchMedia('(prefers-reduced-motion: reduce)').matches))]);
+}
+
+/** Copia local de lo que usa esta partida: su hogar, su forma y las siguientes. El resto solo si se pide en Ajustes. */
+const stock = { ready: false, of: null, timer: 0 };
+function restock() {
+  const need = [biome, pet()?.formID].join('|');
+  if (!stock.ready || stock.of === need) return;
+  stock.of = need;
+  clearTimeout(stock.timer);
+  // Primero la partida: la copia espera a que la escena esté tranquila.
+  stock.timer = setTimeout(async () => { if (!await warmCache() && stock.of === need) stock.of = null; }, 6000);
+}
 async function warmCache() {
-  if (navigator.connection?.saveData) return;
+  if (navigator.connection?.saveData) return true;
   // La primera visita carga antes de que el modo sin conexión esté activo: se repasa todo lo ya usado.
   const seen = performance.getEntriesByType('resource').map(item => item.name).filter(url => url.startsWith(location.origin));
-  for (const url of new Set([location.href.split('?')[0], ...seen, ...['cover', 'prologue1', 'prologue2', 'prologue3', ...worlds.biomes.map(item => item.id)].map(name => new URL(`illustrations/${name}.webp`, location.href).href), ...art.urls().map(item => new URL(item, location.href).href)])) {
-    try { if (!await caches.match(url)) await (await fetch(url)).arrayBuffer(); } catch { return; }
+  for (const url of new Set([location.href.split('?')[0], ...seen, ...['cover', 'prologue1', 'prologue2', 'prologue3', ...worlds.biomes.map(item => item.id)].map(name => new URL(`illustrations/${name}.webp`, location.href).href), ...(pet() ? art.nearby(biome, pet().formID).map(item => new URL(item.url, location.href).href) : [])])) {
+    try { if (!await caches.match(url)) await (await fetch(url)).arrayBuffer(); } catch { return false; }
   }
-  document.body.dataset.offline = '1';
+  // El arte que este paquete ha sustituido deja de ocupar sitio en el teléfono.
+  const keep = new Set(art.all().map(item => new URL(item.url, location.href).pathname));
+  for (const name of await caches.keys()) { const box = await caches.open(name); for (const old of await box.keys()) if (old.url.includes('.glb') && !keep.has(new URL(old.url).pathname)) await box.delete(old); }
+  document.body.dataset.offline = stock.of;
+  return true;
+}
+
+/** Todo el arte guardado en el teléfono. Se pide a mano: son unos 100 MB. */
+const pantry = { total: 0, done: 0, busy: false };
+async function saveEverything() {
+  if (pantry.busy) return;
+  const items = art.all(), missing = [];
+  for (const item of items) if (!await caches.match(new URL(item.url, location.href).href)) missing.push(item);
+  const bytes = missing.reduce((sum, item) => sum + (item.bytes || 0), 0), room = await navigator.storage?.estimate?.().catch(() => null);
+  if (room?.quota && room.quota - room.usage < bytes * 1.1) return toast(t('settings.offline.space'));
+  Object.assign(pantry, { busy: true, total: items.length, done: items.length - missing.length });
+  try { for (const item of missing) { renderSheet(); const response = await fetch(item.url); if (!response.ok) throw new Error(item.file); await response.arrayBuffer(); pantry.done += 1; } toast(t('settings.offline.done')); }
+  catch { toast(t('settings.offline.failed')); }
+  pantry.busy = false;
+  renderSheet();
 }
 
 if (DEBUG) window.nido = { get state() { return state; }, get stage() { return stage; }, send: (...args) => send(...args), command: (...args) => command(...args), travel, speak };

@@ -8,7 +8,8 @@ import Foundation
 import GameCore
 
 public enum StagePlace: String, Sendable, CaseIterable {
-    case home, garden
+    /// `care` es la habitación de cocina y baño.
+    case home, garden, care
 }
 
 public enum StageTap: String, Sendable {
@@ -35,6 +36,8 @@ public struct StageDirector: Sendable {
     /// Sube cada vez que cambia el modelo o el tinte mostrado, para que el dibujo se actualice.
     public private(set) var appearanceRevision = 0
     public var restYaw: Float = 0.32
+    /// Segundos del clip `Hatch` hasta que la cáscara deja ver a la criatura.
+    public static let eggOpening: Float = 1.7
 
     private var models: [String: Model3D] = [:]
     private var room: RoomID = .den
@@ -46,6 +49,8 @@ public struct StageDirector: Sendable {
     public init() {}
 
     public func hasModel(_ formID: String) -> Bool { models[formID] != nil }
+    /// Color de catálogo de la forma, sin la variación del individuo.
+    public var referenceTint: GeneticTint? { shownForm.flatMap { looks[$0] }.map { GeneticTint(look: $0, genome: nil) } }
     public var shownModel: Model3D? { shownForm.flatMap { models[$0] } }
 
     /// Cambia de escenario. La criatura se recoloca en el punto de descanso del nuevo lugar.
@@ -58,7 +63,11 @@ public struct StageDirector: Sendable {
         var player = ClipPlayer(model: model)
         player.play("AmbientLoop", loop: true, fade: 0)
         worldPlayer = player
-        layout = place == .home ? SceneLayout.home(model) : SceneLayout.garden(model)
+        switch place {
+        case .home: layout = SceneLayout.home(model)
+        case .garden: layout = SceneLayout.garden(model)
+        case .care: layout = SceneLayout.care(model)
+        }
         if var current = actor, let layout {
             current.layout = layout
             current.nav = nil
@@ -97,7 +106,7 @@ public struct StageDirector: Sendable {
     private mutating func applyRadius() {
         guard let shownForm else { return }
         actor?.nav = nav
-        actor?.radius = max(0.12, min(0.55, (radii[shownForm] ?? 0.35) * (tint?.scale ?? 1)))
+        actor?.radius = { (size: Float) in max(0.12, min(0.55, size), size * 0.72 + 0.1) }((radii[shownForm] ?? 0.35) * (tint?.scale ?? 1))
     }
 
     /// Añade un modelo ya leído. Solo se conservan el que se muestra y el que se espera.
@@ -151,7 +160,11 @@ public struct StageDirector: Sendable {
                 current.restPoint = layout.rest(for: room)
                 if hatching, let bed = layout.bed, let approach = layout.bedApproach {
                     current.position = bed
-                    current.perform([.play(.wake, seconds: nil), .hop(to: approach), .move(to: current.restPoint, run: false),
+                    // Primero se abre el huevo; después nace la criatura. Con arte sin huevo ni `Birth`, solo despierta.
+                    let model = models[formID]
+                    let birth: [PetStep] = model?.clips[PetClip.birth.rawValue] == nil ? [.play(.wake, seconds: nil)]
+                        : [.play(.idle, seconds: StageDirector.eggOpening), .play(.birth, seconds: nil)]
+                    current.perform(birth + [.hop(to: approach), .move(to: current.restPoint, run: false),
                                      .play(.happy, seconds: nil), .play(.wave, seconds: nil)], replacing: true)
                 } else {
                     current.setBase(base, immediate: true)
@@ -202,6 +215,13 @@ public struct StageDirector: Sendable {
         appearanceRevision += 1
     }
 
+    /// Se entra y se sale de la bañera por un punto del suelo donde quepa la criatura.
+    private func standing(_ layout: SceneLayout, _ actor: PetActor) -> SceneLayout {
+        var out = layout
+        out.bathApproach = layout.bathApproach.map(actor.stand)
+        return out
+    }
+
     /// Representa los sucesos que el motor ya aplicó.
     public mutating func handle(_ events: [GameEvent]) {
         guard var current = actor, let layout, pendingForm == nil else { return }
@@ -209,18 +229,20 @@ public struct StageDirector: Sendable {
             switch event {
             case .evolved, .hatched, .fellAsleep, .wokeUp: continue
             // Dormida no se levanta a reaccionar: sigue durmiendo.
-            default: if current.base == .sleeping { continue }; current.perform(PetChoreography.steps(for: event, layout: layout, rest: layout.rest(for: room)))
+            default: if current.base == .sleeping { continue }; current.perform(PetChoreography.steps(for: event, layout: standing(layout, current), rest: layout.rest(for: room)))
             }
         }
         actor = current
     }
 
     /// Gesto que acompaña a una frase: la criatura mira al frente y hace el clip pedido.
-    /// No interrumpe lo que esté haciendo ni el sueño; si el clip no vale como gesto, no pasa nada.
+    /// No interrumpe lo que esté haciendo ni el sueño. Sin un gesto propio, habla.
     @discardableResult
     public mutating func gesture(_ name: String) -> Bool {
-        guard var current = actor, pendingForm == nil, !current.isBusy, current.base != .sleeping,
-              let clip = PetClip(rawValue: name), ![.idle, .sleep, .wake, .evolve, .walk, .run, .blink].contains(clip) else { return false }
+        guard var current = actor, pendingForm == nil, !current.isBusy, current.base != .sleeping else { return false }
+        var clip = PetClip(rawValue: name) ?? .talk
+        if [.idle, .sleep, .wake, .evolve, .walk, .run, .blink, .birth].contains(clip) { clip = .talk }
+        guard shownModel?.clips[clip.rawValue] != nil else { return false }
         let p = current.position
         current.perform([.turn(toward: V3(p.x + sin(restYaw) * 2, p.y, p.z + cos(restYaw) * 2)),
                          .play(clip, seconds: clip.loops ? 2.4 : nil)])
@@ -264,7 +286,7 @@ public struct StageDirector: Sendable {
 
     /// Qué hay en el punto del suelo tocado.
     public func tap(ground p: V3) -> StageTap {
-        guard place == .home, let layout else { return .floor }
+        guard place != .garden, let layout else { return .floor }
         var candidates: [(StageTap, V3)] = [(.food, layout.foodLook), (.water, layout.waterLook),
                                             (.toy, V3(layout.play.x - 0.42, layout.play.y, layout.play.z))]
         if let bed = layout.bed { candidates.append((.bed, bed)) }

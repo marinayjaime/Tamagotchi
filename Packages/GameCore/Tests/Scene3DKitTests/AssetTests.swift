@@ -39,12 +39,12 @@ final class ManifestTests: XCTestCase {
 
     func testEveryCreatureDeclaresThe19Clips() throws {
         let manifest = try Assets.manifest()
-        let expected = Set(PetClip.allCases.map(\.rawValue))
+        let expected = Set(PetClip.required.map(\.rawValue))
         XCTAssertEqual(expected.count, 19)
         var total = 0
         for creature in manifest.creatures {
             XCTAssertEqual(Set(creature.animations.keys), expected, creature.formID)
-            for clip in PetClip.allCases {
+            for clip in PetClip.required {
                 XCTAssertEqual(creature.animations[clip.rawValue]?.loop, clip.loops, "\(creature.formID) \(clip.rawValue)")
             }
             total += creature.animations.count
@@ -66,7 +66,7 @@ final class ModelLoadingTests: XCTestCase {
             XCTAssertLessThan(model.parts.count, entry.meshCount, "\(entry.formID): agrupar debe reducir lotes")
             XCTAssertEqual(model.markers(prefix: "socket_"), sockets, entry.formID)
             XCTAssertEqual(model.joints.first?.name, "\(entry.formID)_ROOT")
-            for clip in PetClip.allCases {
+            for clip in PetClip.required {
                 let loaded = try XCTUnwrap(model.clips[clip.rawValue], "\(entry.formID) \(clip.rawValue)")
                 let declared = try XCTUnwrap(entry.animations[clip.rawValue])
                 XCTAssertEqual(Double(loaded.duration), declared.durationSeconds, accuracy: 0.002)
@@ -87,7 +87,7 @@ final class ModelLoadingTests: XCTestCase {
         let manifest = try Assets.manifest()
         for entry in manifest.creatures {
             let model = try Assets.model(entry.file)
-            for clip in PetClip.allCases where clip.loops {
+            for clip in PetClip.required where clip.loops {
                 let data = try XCTUnwrap(model.clips[clip.rawValue])
                 var first = model.restPose, last = model.restPose
                 model.sample(data, at: 0, into: &first)
@@ -105,7 +105,7 @@ final class ModelLoadingTests: XCTestCase {
     func testClipsActuallyMoveTheBody() throws {
         let model = try Assets.cached("models/brumin.glb")
         let rest = model.restPose
-        for clip in PetClip.allCases {
+        for clip in PetClip.required {
             let data = try XCTUnwrap(model.clips[clip.rawValue])
             var moved = false
             for fraction in [0.25, 0.5, 0.75] as [Float] {

@@ -38,6 +38,10 @@ public struct SceneLayout: Equatable, Sendable {
     public var exit: V3
     public var kitchen: V3
     public var wander: [V3]
+    /// Interior de la bañera y punto del suelo desde el que se sube. Sin bañera, el baño se representa de pie.
+    public var bath: V3?
+    public var bathApproach: V3?
+    public var toilet: V3?
 
     /// Casa: `home_diorama.glb`.
     public static func home(_ model: Model3D) -> SceneLayout? {
@@ -52,6 +56,7 @@ public struct SceneLayout: Equatable, Sendable {
         let foodAnchor = anchor("anchor_food"), waterAnchor = anchor("anchor_water")
         let food = toward(foodAnchor, spawn, 0.5), water = toward(waterAnchor, spawn, 0.2)
         let play = anchor("anchor_play"), care = anchor("anchor_petting"), exit = anchor("anchor_exit")
+        let bath = model.restPosition(of: "anchor_bath")
         return SceneLayout(
             spawn: spawn, bed: bed,
             bedApproach: bed.map { V3($0.x, spawn.y, $0.z + 1.35) },
@@ -60,8 +65,18 @@ public struct SceneLayout: Equatable, Sendable {
             play: play, care: care, exit: toward(exit, spawn, 0.7),
             kitchen: V3((food.x + water.x) / 2 - 0.5, spawn.y, max(food.z, water.z) + 0.45),
             wander: [spawn, care, anchor("anchor_photo"), toward(play, spawn, 0.45), V3(spawn.x + 0.85, spawn.y, spawn.z + 0.5),
-                     V3(spawn.x - 0.8, spawn.y, spawn.z - 0.25)]
+                     V3(spawn.x - 0.8, spawn.y, spawn.z - 0.25)],
+            bath: bath, bathApproach: bath.map { toward(V3($0.x, spawn.y, $0.z), spawn, 1.15) },
+            toilet: model.restPosition(of: "anchor_toilet").map { toward($0, spawn, 0.3) }
         )
+    }
+
+    /// Cocina y baño. Es una habitación como la casa, pero sin cama: ahí no se duerme.
+    public static func care(_ model: Model3D) -> SceneLayout? {
+        guard var layout = home(model) else { return nil }
+        layout.bed = nil
+        layout.bedApproach = nil
+        return layout
     }
 
     /// Jardín: `garden_diorama.glb`.
@@ -293,9 +308,11 @@ public struct PetActor: Sendable {
                         let target = layout.wander[rng.nextInt(in: 0...(layout.wander.count - 1))]
                         if target.groundDistance(to: position) > 0.25 { perform([.move(to: target, run: false)]) }
                     } else if roll < 0.7 {
-                        perform([.play(.curious, seconds: nil)])
+                        perform([.play(roll < 0.58 ? .curious : .lookAround, seconds: nil)])
                     } else if roll < 0.8 {
                         perform([.play(.wave, seconds: nil)])
+                    } else if roll < 0.92 {
+                        perform([.play(.sit, seconds: nil)])
                     }
                 }
                 blinkTimer -= dt
@@ -367,10 +384,14 @@ public enum PetChoreography {
             return [.move(to: layout.play, run: true), .play(.dance, seconds: 2.6), .play(.happy, seconds: nil),
                     .move(to: rest, run: false)]
         case .bathed:
+            if let bath = layout.bath, let approach = layout.bathApproach {
+                return [.move(to: approach, run: false), .hop(to: bath), .turn(toward: V3(bath.x + 0.6, bath.y, bath.z + 2)), .signal("bath:on"),
+                        .play(.bathe, seconds: 4.2), .signal("bath:off"), .hop(to: approach), .play(.happy, seconds: nil), .move(to: rest, run: false)]
+            }
             return [.move(to: layout.care, run: false), .signal("bath:on"), .play(.bathe, seconds: 2.8), .signal("bath:off"),
                     .play(.happy, seconds: nil), .move(to: rest, run: false)]
         case .usedToilet:
-            return [.move(to: layout.exit, run: true), .play(.curious, seconds: nil), .move(to: rest, run: false)]
+            return [.move(to: layout.toilet ?? layout.exit, run: true), .play(.curious, seconds: nil), .move(to: rest, run: false)]
         case .accident, .needBecameCritical, .fellIll:
             return [.play(.sad, seconds: nil)]
         case .roomCleaned, .needRecovered, .recovered, .brushed, .caredAtClinic, .checkupDone, .treated(_, effective: true):

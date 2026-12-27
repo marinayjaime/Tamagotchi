@@ -103,6 +103,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
                 count(run(.completeMiniGame(gameID: "rocio_veloz", score: 70, durationSeconds: 60)))
                 count(run(.completeMiniGame(gameID: "bosque_memoria", score: 80, durationSeconds: 90)))
                 count(run(.completeMiniGame(gameID: "jardin_colores", score: 150, durationSeconds: 120)))
+                count(run(.completeMiniGame(gameID: "latidos_luz", score: 130, durationSeconds: 55)))
             }
         }
         for skill in engine.skillsReport(of: save, at: now, timeZone: tz)?.skills ?? [] {

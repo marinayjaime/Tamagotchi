@@ -1,0 +1,39 @@
+{
+  "status": "ready",
+  "ready": true,
+  "version": "cozy-v2",
+  "scope": "Complete art production package ready for selective integration into NIDO Web; not a deployed or visually approved game build.",
+  "assetCheckpoint": "56025fd2ed3af275697b2fce1647f0652b86b140",
+  "testedEngineCommits": [
+    "bf40bee",
+    "f59e1230435bd5f3feb28aca051abb79a91a9f63"
+  ],
+  "counts": {
+    "creatures": 33,
+    "creatureAnimationClips": 759,
+    "biomes": 8,
+    "homeScenes": 8,
+    "gardenScenes": 8,
+    "careScenes": 8,
+    "worldAnimationClips": 24,
+    "eggAnimationClips": 4,
+    "uniqueGlbFiles": 58,
+    "previewRenders": 8,
+    "assetBytes": 103616180
+  },
+  "verification": {
+    "structural": "pass",
+    "wasmCases": 49,
+    "threeLoaderCases": 58,
+    "artCatalog": "pass (33 forms, 24 scenes, 2 aliases, egg, all resolved from cozy-v2 with byte and SHA-256 verification)",
+    "remoteAssetCheckpoint": "85/85 recovered files matched Git blob SHA and size",
+    "previewModuleSyntaxAndImports": "pass",
+    "uiModuleSyntax": "pass",
+    "visualBrowserSmoke": "not run: local Chromium executable unavailable"
+  },
+  "remainingIntegrationAcceptance": [
+    "Apply CSS, visual coat tint, ambient weather and extra clips using CLAUDE_INTEGRATION.md; do not overwrite gameplay or dialogue.",
+    "Care scenes are assets only until their StagePlace and navigation are supported by the game.",
+    "Test integrated WebGL in real Safari/iPhone, including visual quality, camera, interaction, FPS, memory, offline cache and accessibility."
+  ]
+}

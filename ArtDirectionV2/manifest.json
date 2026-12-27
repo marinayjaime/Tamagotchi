@@ -1,0 +1,7382 @@
+{
+  "schemaVersion": 1,
+  "generator": "Blender 4.3.2, NIDO Cozy V2 workshop",
+  "coordinateSystem": "glTF right-handed +Y up, creature faces +Z; root at feet",
+  "creatures": [
+    {
+      "file": "models/brumin.glb",
+      "bytes": 896676,
+      "sha256": "3dbc20ee2b7c0ad2b5370eff040bd2425df4782baf30079b9f15dfa5abd46527",
+      "vertices": 15314,
+      "triangles": 25084,
+      "meshCount": 45,
+      "drawPrimitives": 45,
+      "nodes": 65,
+      "materials": 13,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "brumin",
+      "lineage": "brumal",
+      "tier": "neonatal",
+      "from": [],
+      "look": {
+        "body": "round",
+        "bodyWidth": 1.0,
+        "bodyHeight": 0.86,
+        "headSize": 1.18,
+        "ears": "leaf",
+        "earSize": 0.7,
+        "tail": "puff",
+        "arms": "paw",
+        "pattern": "none",
+        "extras": [
+          "cheekFluff"
+        ],
+        "eyes": "round",
+        "eyeSize": 1.12,
+        "base": "#A9C5A0",
+        "belly": "#F4EBDD",
+        "accent": "#6E9A6B",
+        "detail": "#4E6B4B",
+        "eye": "#3A2E2A",
+        "scale": 0.62
+      }
+    },
+    {
+      "file": "models/nacarin.glb",
+      "bytes": 1098916,
+      "sha256": "c8d75e8f730cee198c869982903c0185b170275580bce9a33737868b5e6f2719",
+      "vertices": 21781,
+      "triangles": 32888,
+      "meshCount": 61,
+      "drawPrimitives": 61,
+      "nodes": 81,
+      "materials": 12,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "nacarin",
+      "lineage": "nacar",
+      "tier": "neonatal",
+      "from": [],
+      "look": {
+        "body": "drop",
+        "bodyWidth": 0.96,
+        "bodyHeight": 0.9,
+        "headSize": 1.15,
+        "ears": "finEar",
+        "earSize": 0.7,
+        "tail": "fan",
+        "arms": "fin",
+        "pattern": "none",
+        "extras": [],
+        "eyes": "round",
+        "eyeSize": 1.12,
+        "base": "#A8D8E0",
+        "belly": "#F6F1FA",
+        "accent": "#F08A75",
+        "detail": "#5E9FB0",
+        "eye": "#2B3550",
+        "scale": 0.62
+      }
+    },
+    {
+      "file": "models/lucin.glb",
+      "bytes": 955408,
+      "sha256": "ad360040a53bad44ca36301f840a1da9f8906d281251dc60d76955d7a8049cc3",
+      "vertices": 17374,
+      "triangles": 27364,
+      "meshCount": 47,
+      "drawPrimitives": 47,
+      "nodes": 67,
+      "materials": 13,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "lucin",
+      "lineage": "lucero",
+      "tier": "neonatal",
+      "from": [],
+      "look": {
+        "body": "round",
+        "bodyWidth": 0.94,
+        "bodyHeight": 0.88,
+        "headSize": 1.16,
+        "ears": "antenna",
+        "earSize": 0.7,
+        "tail": "comet",
+        "arms": "wing",
+        "pattern": "none",
+        "extras": [
+          "glowTips"
+        ],
+        "eyes": "round",
+        "eyeSize": 1.12,
+        "base": "#7C86C9",
+        "belly": "#F4EBDD",
+        "accent": "#FFD98A",
+        "detail": "#4B5594",
+        "eye": "#232848",
+        "scale": 0.62,
+        "glow": "#FFE9A8"
+      }
+    },
+    {
+      "file": "models/hojuelo.glb",
+      "bytes": 911596,
+      "sha256": "0d6ea7c70faad89e97ddf906d381309fba98e6beab18f65ac0875f6c9ac743cb",
+      "vertices": 15693,
+      "triangles": 25564,
+      "meshCount": 49,
+      "drawPrimitives": 49,
+      "nodes": 69,
+      "materials": 13,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "hojuelo",
+      "lineage": "brumal",
+      "tier": "infantile",
+      "from": [
+        "brumin"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.0,
+        "bodyHeight": 1.0,
+        "headSize": 1.08,
+        "ears": "leafLong",
+        "earSize": 1.0,
+        "tail": "leaf",
+        "arms": "paw",
+        "pattern": "freckles",
+        "extras": [],
+        "eyes": "round",
+        "eyeSize": 1.05,
+        "base": "#9CC08F",
+        "belly": "#F6EEDC",
+        "accent": "#D98C5F",
+        "detail": "#4F7048",
+        "eye": "#3A2E2A",
+        "scale": 0.74
+      }
+    },
+    {
+      "file": "models/musguito.glb",
+      "bytes": 1014364,
+      "sha256": "90f9b0095341050298177a965b34eaa8fbe4323c3b7dba08d39c7f76090878d1",
+      "vertices": 18111,
+      "triangles": 28820,
+      "meshCount": 55,
+      "drawPrimitives": 55,
+      "nodes": 75,
+      "materials": 13,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "musguito",
+      "lineage": "brumal",
+      "tier": "infantile",
+      "from": [
+        "brumin"
+      ],
+      "look": {
+        "body": "round",
+        "bodyWidth": 1.08,
+        "bodyHeight": 0.96,
+        "headSize": 1.1,
+        "ears": "tuft",
+        "earSize": 0.9,
+        "tail": "puff",
+        "arms": "paw",
+        "pattern": "belly",
+        "extras": [
+          "cheekFluff",
+          "browTufts"
+        ],
+        "eyes": "sleepy",
+        "eyeSize": 1.0,
+        "base": "#7FA487",
+        "belly": "#EFE6CF",
+        "accent": "#C9B27A",
+        "detail": "#3F5F50",
+        "eye": "#2F2A26",
+        "scale": 0.74
+      }
+    },
+    {
+      "file": "models/burbujel.glb",
+      "bytes": 1085032,
+      "sha256": "51967715c2cf446d406671a6446eda145cdaeef0246500d136bdd2cd1ca85b8c",
+      "vertices": 21273,
+      "triangles": 32620,
+      "meshCount": 57,
+      "drawPrimitives": 57,
+      "nodes": 77,
+      "materials": 13,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "burbujel",
+      "lineage": "nacar",
+      "tier": "infantile",
+      "from": [
+        "nacarin"
+      ],
+      "look": {
+        "body": "drop",
+        "bodyWidth": 1.0,
+        "bodyHeight": 1.0,
+        "headSize": 1.08,
+        "ears": "finEar",
+        "earSize": 1.0,
+        "tail": "ribbon",
+        "arms": "fin",
+        "pattern": "spots",
+        "extras": [],
+        "eyes": "round",
+        "eyeSize": 1.06,
+        "base": "#8CCBD6",
+        "belly": "#F4F6FB",
+        "accent": "#F08A75",
+        "detail": "#4C8FA3",
+        "eye": "#2B3550",
+        "scale": 0.74
+      }
+    },
+    {
+      "file": "models/perlina.glb",
+      "bytes": 1176376,
+      "sha256": "0326b3390501e11ddc79d2af6af15f755360b8ec4feaac7387fdc4aea7926221",
+      "vertices": 23357,
+      "triangles": 35112,
+      "meshCount": 67,
+      "drawPrimitives": 67,
+      "nodes": 87,
+      "materials": 13,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "perlina",
+      "lineage": "nacar",
+      "tier": "infantile",
+      "from": [
+        "nacarin"
+      ],
+      "look": {
+        "body": "bean",
+        "bodyWidth": 0.98,
+        "bodyHeight": 1.02,
+        "headSize": 1.1,
+        "ears": "crest",
+        "earSize": 0.9,
+        "tail": "fan",
+        "arms": "fin",
+        "pattern": "scales",
+        "extras": [
+          "collar"
+        ],
+        "eyes": "almond",
+        "eyeSize": 1.0,
+        "base": "#D9D3F0",
+        "belly": "#FBF8FF",
+        "accent": "#B9A8E0",
+        "detail": "#8A7BC0",
+        "eye": "#3A3358",
+        "scale": 0.74,
+        "glow": "#FFFFFF"
+      }
+    },
+    {
+      "file": "models/chispin.glb",
+      "bytes": 988816,
+      "sha256": "1f9408d7d96f83464f6ecd5ac55578cedb8d77c2bec7941751530cf882afe81c",
+      "vertices": 18075,
+      "triangles": 28272,
+      "meshCount": 50,
+      "drawPrimitives": 50,
+      "nodes": 70,
+      "materials": 13,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "chispin",
+      "lineage": "lucero",
+      "tier": "infantile",
+      "from": [
+        "lucin"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 0.96,
+        "bodyHeight": 1.0,
+        "headSize": 1.08,
+        "ears": "antenna",
+        "earSize": 1.0,
+        "tail": "comet",
+        "arms": "wing",
+        "pattern": "stars",
+        "extras": [
+          "glowTips"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.08,
+        "base": "#6F7FD0",
+        "belly": "#F6EEDC",
+        "accent": "#FFC95C",
+        "detail": "#44509A",
+        "eye": "#232848",
+        "scale": 0.74,
+        "glow": "#FFE08A"
+      }
+    },
+    {
+      "file": "models/velin.glb",
+      "bytes": 1043180,
+      "sha256": "ad4b8b35b8816be3fe80d1df50b6eb094fea82888496496dcfed042af1bf86a8",
+      "vertices": 19805,
+      "triangles": 30796,
+      "meshCount": 53,
+      "drawPrimitives": 53,
+      "nodes": 73,
+      "materials": 13,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "velin",
+      "lineage": "lucero",
+      "tier": "infantile",
+      "from": [
+        "lucin"
+      ],
+      "look": {
+        "body": "round",
+        "bodyWidth": 1.02,
+        "bodyHeight": 0.98,
+        "headSize": 1.12,
+        "ears": "antennaCurl",
+        "earSize": 0.95,
+        "tail": "curl",
+        "arms": "wing",
+        "pattern": "freckles",
+        "extras": [
+          "glowTips",
+          "cheekFluff"
+        ],
+        "eyes": "sleepy",
+        "eyeSize": 1.02,
+        "base": "#8E86C8",
+        "belly": "#F1E9F2",
+        "accent": "#F2B8C6",
+        "detail": "#5A4F96",
+        "eye": "#2A2448",
+        "scale": 0.74,
+        "glow": "#E6DDFF"
+      }
+    },
+    {
+      "file": "models/zarzal.glb",
+      "bytes": 903236,
+      "sha256": "57ccb7c231cc1ec51cb7707c5342d12e646d5679d41bcef8f4428fa1f3d514c5",
+      "vertices": 15646,
+      "triangles": 25564,
+      "meshCount": 49,
+      "drawPrimitives": 49,
+      "nodes": 69,
+      "materials": 13,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "zarzal",
+      "lineage": "brumal",
+      "tier": "juvenile",
+      "from": [
+        "hojuelo"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 0.96,
+        "bodyHeight": 1.12,
+        "headSize": 1.0,
+        "ears": "leafLong",
+        "earSize": 1.15,
+        "tail": "leaf",
+        "arms": "paw",
+        "pattern": "stripes",
+        "extras": [
+          "browTufts"
+        ],
+        "eyes": "almond",
+        "eyeSize": 1.0,
+        "base": "#8DB37F",
+        "belly": "#F3E9D2",
+        "accent": "#C9785A",
+        "detail": "#4A6B3F",
+        "eye": "#352A25",
+        "scale": 0.86
+      }
+    },
+    {
+      "file": "models/helechin.glb",
+      "bytes": 1189036,
+      "sha256": "288b25f673a9b9671c61a16187efe7840923e114e036e86c68378e8437f9643b",
+      "vertices": 22166,
+      "triangles": 34612,
+      "meshCount": 69,
+      "drawPrimitives": 69,
+      "nodes": 89,
+      "materials": 13,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "helechin",
+      "lineage": "brumal",
+      "tier": "juvenile",
+      "from": [
+        "hojuelo",
+        "musguito"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.0,
+        "bodyHeight": 1.06,
+        "headSize": 1.04,
+        "ears": "plume",
+        "earSize": 1.1,
+        "tail": "leaf",
+        "arms": "paw",
+        "pattern": "freckles",
+        "extras": [
+          "collar",
+          "cheekFluff"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.04,
+        "base": "#A7C9A0",
+        "belly": "#FBF3E2",
+        "accent": "#E8A0B0",
+        "detail": "#5F8560",
+        "eye": "#3A2E2A",
+        "scale": 0.86
+      }
+    },
+    {
+      "file": "models/cortezo.glb",
+      "bytes": 1129552,
+      "sha256": "9b4162e14b018c1c88c96442fd95b2825c113345c02cb9f6df6046f88b30953e",
+      "vertices": 20608,
+      "triangles": 32436,
+      "meshCount": 63,
+      "drawPrimitives": 63,
+      "nodes": 83,
+      "materials": 13,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "cortezo",
+      "lineage": "brumal",
+      "tier": "juvenile",
+      "from": [
+        "musguito"
+      ],
+      "look": {
+        "body": "bean",
+        "bodyWidth": 1.12,
+        "bodyHeight": 1.04,
+        "headSize": 1.0,
+        "ears": "tuft",
+        "earSize": 1.0,
+        "tail": "puff",
+        "arms": "paw",
+        "pattern": "bands",
+        "extras": [
+          "mane"
+        ],
+        "eyes": "round",
+        "eyeSize": 0.96,
+        "base": "#9C8A6A",
+        "belly": "#F1E3C8",
+        "accent": "#7FA487",
+        "detail": "#5C4A36",
+        "eye": "#2F2520",
+        "scale": 0.88
+      }
+    },
+    {
+      "file": "models/marejin.glb",
+      "bytes": 1162952,
+      "sha256": "65619f54e60b695f9615491e6ace4035eaa282a196bba3d24fc1a043b5aed449",
+      "vertices": 23174,
+      "triangles": 35344,
+      "meshCount": 63,
+      "drawPrimitives": 63,
+      "nodes": 83,
+      "materials": 13,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "marejin",
+      "lineage": "nacar",
+      "tier": "juvenile",
+      "from": [
+        "burbujel"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 0.94,
+        "bodyHeight": 1.12,
+        "headSize": 1.0,
+        "ears": "finEar",
+        "earSize": 1.2,
+        "tail": "ribbon",
+        "arms": "fin",
+        "pattern": "stripes",
+        "extras": [
+          "backFin"
+        ],
+        "eyes": "almond",
+        "eyeSize": 1.0,
+        "base": "#6FBFD0",
+        "belly": "#EFF8FA",
+        "accent": "#F2A65A",
+        "detail": "#3F8296",
+        "eye": "#243048",
+        "scale": 0.86
+      }
+    },
+    {
+      "file": "models/espumela.glb",
+      "bytes": 1216208,
+      "sha256": "40ce47bb5e26dfb675ea97a2de9ddf58a173ac18be694bf2e0eeb9335173e659",
+      "vertices": 24567,
+      "triangles": 36920,
+      "meshCount": 71,
+      "drawPrimitives": 71,
+      "nodes": 91,
+      "materials": 13,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "espumela",
+      "lineage": "nacar",
+      "tier": "juvenile",
+      "from": [
+        "burbujel",
+        "perlina"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.02,
+        "bodyHeight": 1.04,
+        "headSize": 1.06,
+        "ears": "crest",
+        "earSize": 1.05,
+        "tail": "fan",
+        "arms": "fin",
+        "pattern": "spots",
+        "extras": [
+          "collar",
+          "cheekFluff"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.05,
+        "base": "#A9DCE0",
+        "belly": "#FFFFFF",
+        "accent": "#F5A6B8",
+        "detail": "#5DA3B0",
+        "eye": "#2B3550",
+        "scale": 0.86
+      }
+    },
+    {
+      "file": "models/lagunel.glb",
+      "bytes": 1020964,
+      "sha256": "d75b01c1056e14a0ebea058117f0f02312ebb08584817b7f91fe1d686a49c2a9",
+      "vertices": 19769,
+      "triangles": 30248,
+      "meshCount": 59,
+      "drawPrimitives": 59,
+      "nodes": 79,
+      "materials": 12,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "lagunel",
+      "lineage": "nacar",
+      "tier": "juvenile",
+      "from": [
+        "perlina"
+      ],
+      "look": {
+        "body": "bean",
+        "bodyWidth": 1.0,
+        "bodyHeight": 1.08,
+        "headSize": 1.02,
+        "ears": "crest",
+        "earSize": 1.2,
+        "tail": "fan",
+        "arms": "fin",
+        "pattern": "scales",
+        "extras": [
+          "whiskers"
+        ],
+        "eyes": "sleepy",
+        "eyeSize": 1.0,
+        "base": "#B8B4E6",
+        "belly": "#F7F4FF",
+        "accent": "#8FD0C8",
+        "detail": "#7068B0",
+        "eye": "#322C52",
+        "scale": 0.86,
+        "glow": "#FFFFFF"
+      }
+    },
+    {
+      "file": "models/brisel.glb",
+      "bytes": 1021104,
+      "sha256": "d68d768b13ebb357e54010c57d60a875efabfd23b90747bbe6aba034f0f4351b",
+      "vertices": 19056,
+      "triangles": 29612,
+      "meshCount": 53,
+      "drawPrimitives": 53,
+      "nodes": 73,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "brisel",
+      "lineage": "lucero",
+      "tier": "juvenile",
+      "from": [
+        "chispin"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 0.92,
+        "bodyHeight": 1.12,
+        "headSize": 1.0,
+        "ears": "antenna",
+        "earSize": 1.2,
+        "tail": "comet",
+        "arms": "wing",
+        "pattern": "stripes",
+        "extras": [
+          "glowTips",
+          "browTufts"
+        ],
+        "eyes": "almond",
+        "eyeSize": 1.0,
+        "base": "#6C8FD8",
+        "belly": "#F4F0E4",
+        "accent": "#FFB86B",
+        "detail": "#3E5AA0",
+        "eye": "#1F2748",
+        "scale": 0.86,
+        "glow": "#FFD98A"
+      }
+    },
+    {
+      "file": "models/cometin.glb",
+      "bytes": 1096800,
+      "sha256": "2ffcfbc64a57db0e5f5336edefff2505bdf74b419af018cd7eada90fa100a95d",
+      "vertices": 20730,
+      "triangles": 31896,
+      "meshCount": 58,
+      "drawPrimitives": 58,
+      "nodes": 78,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "cometin",
+      "lineage": "lucero",
+      "tier": "juvenile",
+      "from": [
+        "chispin",
+        "velin"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.0,
+        "bodyHeight": 1.04,
+        "headSize": 1.06,
+        "ears": "antennaCurl",
+        "earSize": 1.05,
+        "tail": "comet",
+        "arms": "wing",
+        "pattern": "stars",
+        "extras": [
+          "glowTips",
+          "cheekFluff"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.06,
+        "base": "#8A7FD6",
+        "belly": "#F8F0E8",
+        "accent": "#FF9E9E",
+        "detail": "#5548A6",
+        "eye": "#241E48",
+        "scale": 0.86,
+        "glow": "#FFE9A8"
+      }
+    },
+    {
+      "file": "models/nocturel.glb",
+      "bytes": 1259268,
+      "sha256": "9d1544be19ff63e1d4f71ee4f7cbb276e1eb18fc2d64cec7f94c8a46a09a6506",
+      "vertices": 24358,
+      "triangles": 37236,
+      "meshCount": 70,
+      "drawPrimitives": 70,
+      "nodes": 90,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "nocturel",
+      "lineage": "lucero",
+      "tier": "juvenile",
+      "from": [
+        "velin"
+      ],
+      "look": {
+        "body": "bean",
+        "bodyWidth": 1.0,
+        "bodyHeight": 1.08,
+        "headSize": 1.02,
+        "ears": "plume",
+        "earSize": 1.05,
+        "tail": "curl",
+        "arms": "wing",
+        "pattern": "freckles",
+        "extras": [
+          "glowTips",
+          "collar"
+        ],
+        "eyes": "sleepy",
+        "eyeSize": 1.0,
+        "base": "#4F5AA8",
+        "belly": "#E9E4F4",
+        "accent": "#C8B6FF",
+        "detail": "#2E3572",
+        "eye": "#151938",
+        "scale": 0.86,
+        "glow": "#D8CCFF"
+      }
+    },
+    {
+      "file": "models/brumel.glb",
+      "bytes": 1167896,
+      "sha256": "b3357930f7b285f2a89030891be4e284f1554c1b6a52a698d8657bf4e7a9b6b1",
+      "vertices": 21802,
+      "triangles": 34244,
+      "meshCount": 67,
+      "drawPrimitives": 67,
+      "nodes": 87,
+      "materials": 13,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "brumel",
+      "lineage": "brumal",
+      "tier": "adult",
+      "from": [
+        "helechin",
+        "cortezo"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.1,
+        "bodyHeight": 1.14,
+        "headSize": 0.96,
+        "ears": "tuft",
+        "earSize": 1.2,
+        "tail": "puff",
+        "arms": "paw",
+        "pattern": "belly",
+        "extras": [
+          "mane",
+          "cheekFluff",
+          "browTufts"
+        ],
+        "eyes": "sleepy",
+        "eyeSize": 0.98,
+        "base": "#8FAE96",
+        "belly": "#F4EBDD",
+        "accent": "#D9B26A",
+        "detail": "#4A6657",
+        "eye": "#2F2A26",
+        "scale": 1.0
+      }
+    },
+    {
+      "file": "models/raizel.glb",
+      "bytes": 1086304,
+      "sha256": "131b593ce5fdffe011aa946a3ed29b4ab5d016ac1d7c3736b17cd4b1f27f9ba3",
+      "vertices": 19591,
+      "triangles": 30988,
+      "meshCount": 61,
+      "drawPrimitives": 61,
+      "nodes": 81,
+      "materials": 13,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "raizel",
+      "lineage": "brumal",
+      "tier": "adult",
+      "from": [
+        "cortezo",
+        "zarzal"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 1.06,
+        "bodyHeight": 1.2,
+        "headSize": 0.92,
+        "ears": "leafLong",
+        "earSize": 1.25,
+        "tail": "leaf",
+        "arms": "paw",
+        "pattern": "bands",
+        "extras": [
+          "mane"
+        ],
+        "eyes": "almond",
+        "eyeSize": 0.94,
+        "base": "#8C7A5B",
+        "belly": "#EEDFC2",
+        "accent": "#7FA46F",
+        "detail": "#4F4030",
+        "eye": "#2A211C",
+        "scale": 1.0
+      }
+    },
+    {
+      "file": "models/topazu.glb",
+      "bytes": 922724,
+      "sha256": "c570b71fc02b810b8e0d910dc3f5b7f990896f9c7a9bb330310b84f7d19fc9a7",
+      "vertices": 15948,
+      "triangles": 26040,
+      "meshCount": 50,
+      "drawPrimitives": 50,
+      "nodes": 70,
+      "materials": 14,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "topazu",
+      "lineage": "brumal",
+      "tier": "adult",
+      "from": [
+        "zarzal",
+        "helechin"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 0.98,
+        "bodyHeight": 1.22,
+        "headSize": 0.94,
+        "ears": "leafLong",
+        "earSize": 1.35,
+        "tail": "leaf",
+        "arms": "paw",
+        "pattern": "stripes",
+        "extras": [
+          "browTufts",
+          "chestStar"
+        ],
+        "eyes": "almond",
+        "eyeSize": 0.98,
+        "base": "#D9A441",
+        "belly": "#FBF0D0",
+        "accent": "#C9785A",
+        "detail": "#8A5F1E",
+        "eye": "#3A2A18",
+        "scale": 1.0,
+        "glow": "#FFE9A8"
+      }
+    },
+    {
+      "file": "models/orelia.glb",
+      "bytes": 1186228,
+      "sha256": "3681d0934b0ff3313351a14bd5e63520c70c12569145cabac2d5f340a26a9d3b",
+      "vertices": 22083,
+      "triangles": 34612,
+      "meshCount": 69,
+      "drawPrimitives": 69,
+      "nodes": 89,
+      "materials": 13,
+      "embeddedImages": 3,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "orelia",
+      "lineage": "brumal",
+      "tier": "adult",
+      "from": [
+        "zarzal",
+        "helechin",
+        "cortezo"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.04,
+        "bodyHeight": 1.14,
+        "headSize": 1.0,
+        "ears": "plume",
+        "earSize": 1.4,
+        "tail": "leaf",
+        "arms": "paw",
+        "pattern": "freckles",
+        "extras": [
+          "collar",
+          "cheekFluff"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.04,
+        "base": "#B7D3A8",
+        "belly": "#FFF6E6",
+        "accent": "#F08A75",
+        "detail": "#63895C",
+        "eye": "#3A2E2A",
+        "scale": 1.0
+      }
+    },
+    {
+      "file": "models/nacaro.glb",
+      "bytes": 1189104,
+      "sha256": "75ecc4a0b14f6f998a801a29c638a1b23e14aa20dbb95b8ac62ee5cac0720b8e",
+      "vertices": 23644,
+      "triangles": 35672,
+      "meshCount": 71,
+      "drawPrimitives": 71,
+      "nodes": 91,
+      "materials": 13,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "nacaro",
+      "lineage": "nacar",
+      "tier": "adult",
+      "from": [
+        "lagunel",
+        "espumela"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 1.0,
+        "bodyHeight": 1.22,
+        "headSize": 0.94,
+        "ears": "crest",
+        "earSize": 1.35,
+        "tail": "fan",
+        "arms": "fin",
+        "pattern": "scales",
+        "extras": [
+          "collar",
+          "whiskers"
+        ],
+        "eyes": "almond",
+        "eyeSize": 0.96,
+        "base": "#E6E0F4",
+        "belly": "#FFFFFF",
+        "accent": "#B9A8E0",
+        "detail": "#9388C4",
+        "eye": "#3A3358",
+        "scale": 1.0,
+        "glow": "#FFFFFF"
+      }
+    },
+    {
+      "file": "models/ondel.glb",
+      "bytes": 1152692,
+      "sha256": "4bbbf3b9d592a116c96cc7468d35d02b2982f750171b2fe872d2d5e1efbf34e6",
+      "vertices": 22891,
+      "triangles": 35344,
+      "meshCount": 63,
+      "drawPrimitives": 63,
+      "nodes": 83,
+      "materials": 13,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "ondel",
+      "lineage": "nacar",
+      "tier": "adult",
+      "from": [
+        "marejin",
+        "espumela"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 0.96,
+        "bodyHeight": 1.2,
+        "headSize": 0.94,
+        "ears": "finEar",
+        "earSize": 1.4,
+        "tail": "ribbon",
+        "arms": "fin",
+        "pattern": "stripes",
+        "extras": [
+          "backFin"
+        ],
+        "eyes": "almond",
+        "eyeSize": 0.98,
+        "base": "#58B4C8",
+        "belly": "#EAF7FA",
+        "accent": "#F2A65A",
+        "detail": "#2F7488",
+        "eye": "#1E2A44",
+        "scale": 1.0
+      }
+    },
+    {
+      "file": "models/lluviaz.glb",
+      "bytes": 987752,
+      "sha256": "364028f3d8795e831a831257e93cbee0415399653bb083540567f24337a6dd0b",
+      "vertices": 18920,
+      "triangles": 29548,
+      "meshCount": 53,
+      "drawPrimitives": 53,
+      "nodes": 73,
+      "materials": 13,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "lluviaz",
+      "lineage": "nacar",
+      "tier": "adult",
+      "from": [
+        "lagunel",
+        "marejin"
+      ],
+      "look": {
+        "body": "bean",
+        "bodyWidth": 1.04,
+        "bodyHeight": 1.16,
+        "headSize": 0.98,
+        "ears": "crest",
+        "earSize": 1.2,
+        "tail": "ribbon",
+        "arms": "fin",
+        "pattern": "freckles",
+        "extras": [
+          "whiskers",
+          "glowTips"
+        ],
+        "eyes": "sleepy",
+        "eyeSize": 0.98,
+        "base": "#8E9CD6",
+        "belly": "#F1F3FC",
+        "accent": "#8FD0C8",
+        "detail": "#5562A6",
+        "eye": "#272C52",
+        "scale": 1.0,
+        "glow": "#CFE6FF"
+      }
+    },
+    {
+      "file": "models/coralin.glb",
+      "bytes": 1413312,
+      "sha256": "8acdc98782adf2d502145e7c80623053a85183112743acac11dcfde555c9643a",
+      "vertices": 28982,
+      "triangles": 43276,
+      "meshCount": 85,
+      "drawPrimitives": 85,
+      "nodes": 105,
+      "materials": 13,
+      "embeddedImages": 1,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "coralin",
+      "lineage": "nacar",
+      "tier": "adult",
+      "from": [
+        "espumela",
+        "marejin",
+        "lagunel"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.06,
+        "bodyHeight": 1.14,
+        "headSize": 1.0,
+        "ears": "finEar",
+        "earSize": 1.2,
+        "tail": "fan",
+        "arms": "fin",
+        "pattern": "spots",
+        "extras": [
+          "collar",
+          "cheekFluff",
+          "backFin"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.04,
+        "base": "#F5A08C",
+        "belly": "#FFF4EC",
+        "accent": "#8CCBD6",
+        "detail": "#C96A58",
+        "eye": "#4A2A2A",
+        "scale": 1.0
+      }
+    },
+    {
+      "file": "models/nubel.glb",
+      "bytes": 1281404,
+      "sha256": "eeff0f398d51c7e6c998cb218252ef5f0591d70c38951c3aa832a74a7fe1871e",
+      "vertices": 25153,
+      "triangles": 38036,
+      "meshCount": 69,
+      "drawPrimitives": 69,
+      "nodes": 89,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "nubel",
+      "lineage": "lucero",
+      "tier": "adult",
+      "from": [
+        "nocturel",
+        "cometin"
+      ],
+      "look": {
+        "body": "round",
+        "bodyWidth": 1.16,
+        "bodyHeight": 1.1,
+        "headSize": 0.98,
+        "ears": "antennaCurl",
+        "earSize": 1.15,
+        "tail": "curl",
+        "arms": "wing",
+        "pattern": "belly",
+        "extras": [
+          "cheekFluff",
+          "mane",
+          "glowTips"
+        ],
+        "eyes": "sleepy",
+        "eyeSize": 0.98,
+        "base": "#B9C4EC",
+        "belly": "#FFFFFF",
+        "accent": "#F2B8C6",
+        "detail": "#7C88C4",
+        "eye": "#2A3058",
+        "scale": 1.0,
+        "glow": "#FFFFFF"
+      }
+    },
+    {
+      "file": "models/alisca.glb",
+      "bytes": 1106696,
+      "sha256": "8a8f97ec6ab7c13a22e24b32ca40d7f89b6c7e31df8d03ddca2b30f011356288",
+      "vertices": 21073,
+      "triangles": 32336,
+      "meshCount": 59,
+      "drawPrimitives": 59,
+      "nodes": 79,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "alisca",
+      "lineage": "lucero",
+      "tier": "adult",
+      "from": [
+        "brisel",
+        "cometin"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 0.94,
+        "bodyHeight": 1.22,
+        "headSize": 0.92,
+        "ears": "antenna",
+        "earSize": 1.4,
+        "tail": "comet",
+        "arms": "wing",
+        "pattern": "stripes",
+        "extras": [
+          "glowTips",
+          "browTufts",
+          "backFin"
+        ],
+        "eyes": "almond",
+        "eyeSize": 0.98,
+        "base": "#5A9BE0",
+        "belly": "#F2F6FC",
+        "accent": "#FFB86B",
+        "detail": "#2E62A8",
+        "eye": "#182448",
+        "scale": 1.0,
+        "glow": "#FFD98A"
+      }
+    },
+    {
+      "file": "models/sidera.glb",
+      "bytes": 1238004,
+      "sha256": "7f8842d8f28e29437050cbf8585de5849dce84d53bbf94d65a78bc9f5d44d879",
+      "vertices": 23894,
+      "triangles": 36520,
+      "meshCount": 71,
+      "drawPrimitives": 71,
+      "nodes": 91,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "sidera",
+      "lineage": "lucero",
+      "tier": "adult",
+      "from": [
+        "nocturel",
+        "brisel"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 1.0,
+        "bodyHeight": 1.2,
+        "headSize": 0.94,
+        "ears": "plume",
+        "earSize": 1.25,
+        "tail": "comet",
+        "arms": "wing",
+        "pattern": "stars",
+        "extras": [
+          "glowTips",
+          "collar",
+          "chestStar"
+        ],
+        "eyes": "almond",
+        "eyeSize": 0.96,
+        "base": "#3B4690",
+        "belly": "#E6E2F4",
+        "accent": "#FFD98A",
+        "detail": "#232A66",
+        "eye": "#10142E",
+        "scale": 1.0,
+        "glow": "#FFE9A8"
+      }
+    },
+    {
+      "file": "models/luminza.glb",
+      "bytes": 1287168,
+      "sha256": "944b3858c6dbb2da8d3d7d72b91bb4175faa2176b3078499910aab5bc94583fd",
+      "vertices": 25475,
+      "triangles": 38512,
+      "meshCount": 70,
+      "drawPrimitives": 70,
+      "nodes": 90,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "luminza",
+      "lineage": "lucero",
+      "tier": "adult",
+      "from": [
+        "cometin",
+        "brisel",
+        "nocturel"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.02,
+        "bodyHeight": 1.14,
+        "headSize": 1.0,
+        "ears": "antennaCurl",
+        "earSize": 1.35,
+        "tail": "curl",
+        "arms": "wing",
+        "pattern": "stars",
+        "extras": [
+          "glowTips",
+          "cheekFluff",
+          "collar"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.06,
+        "base": "#B48AE0",
+        "belly": "#FBF2FF",
+        "accent": "#FFC95C",
+        "detail": "#7A52B0",
+        "eye": "#2E1E4C",
+        "scale": 1.0,
+        "glow": "#FFE6B0"
+      }
+    },
+    {
+      "file": "models/aurorel.glb",
+      "bytes": 1375904,
+      "sha256": "c978e6a1dd87d84962a107d3e47a15d56d2d1ee204ad4f44445c9798969358f0",
+      "vertices": 27286,
+      "triangles": 41440,
+      "meshCount": 77,
+      "drawPrimitives": 77,
+      "nodes": 97,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "aurorel",
+      "lineage": "any",
+      "tier": "special",
+      "from": [
+        "zarzal",
+        "helechin",
+        "cortezo",
+        "marejin",
+        "espumela",
+        "lagunel",
+        "brisel",
+        "cometin",
+        "nocturel"
+      ],
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.04,
+        "bodyHeight": 1.18,
+        "headSize": 0.98,
+        "ears": "plume",
+        "earSize": 1.4,
+        "tail": "ribbon",
+        "arms": "wing",
+        "pattern": "stars",
+        "extras": [
+          "glowTips",
+          "collar",
+          "chestStar",
+          "cheekFluff"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.06,
+        "base": "#F7C6A8",
+        "belly": "#FFF8EE",
+        "accent": "#9ED8C8",
+        "detail": "#D98C7A",
+        "eye": "#4A2E3A",
+        "scale": 1.0,
+        "glow": "#FFF0C0"
+      }
+    },
+    {
+      "file": "models/umbrio.glb",
+      "bytes": 1200828,
+      "sha256": "ae11e8353f1d6659fc7d068e3b7108c00dc64e5064ca9d9b382d195a62a0277c",
+      "vertices": 23117,
+      "triangles": 35420,
+      "meshCount": 66,
+      "drawPrimitives": 66,
+      "nodes": 86,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "umbrio",
+      "lineage": "any",
+      "tier": "special",
+      "from": [
+        "zarzal",
+        "helechin",
+        "cortezo",
+        "marejin",
+        "espumela",
+        "lagunel",
+        "brisel",
+        "cometin",
+        "nocturel"
+      ],
+      "look": {
+        "body": "tall",
+        "bodyWidth": 1.0,
+        "bodyHeight": 1.2,
+        "headSize": 0.94,
+        "ears": "leafLong",
+        "earSize": 1.3,
+        "tail": "curl",
+        "arms": "wing",
+        "pattern": "freckles",
+        "extras": [
+          "glowTips",
+          "mane",
+          "browTufts"
+        ],
+        "eyes": "almond",
+        "eyeSize": 1.0,
+        "base": "#3A3F5C",
+        "belly": "#C9C4DC",
+        "accent": "#8FE0D0",
+        "detail": "#22263C",
+        "eye": "#0E1020",
+        "scale": 1.0,
+        "glow": "#9FF0E0"
+      }
+    },
+    {
+      "file": "models/floran.glb",
+      "bytes": 1156616,
+      "sha256": "b9cb33d1a0a7b8d640e982a91e598bb4b9617b70efc796b119cd4760ae65a83e",
+      "vertices": 22443,
+      "triangles": 35088,
+      "meshCount": 70,
+      "drawPrimitives": 70,
+      "nodes": 90,
+      "materials": 14,
+      "embeddedImages": 2,
+      "attachments": [
+        "socket_back",
+        "socket_face",
+        "socket_hand_L",
+        "socket_hand_R",
+        "socket_head",
+        "socket_neck"
+      ],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 4.0,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": true
+        },
+        "Walk": {
+          "durationSeconds": 1.0,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Run": {
+          "durationSeconds": 0.633,
+          "channels": 13,
+          "movingChannels": 13,
+          "loop": true
+        },
+        "Happy": {
+          "durationSeconds": 1.9,
+          "channels": 14,
+          "movingChannels": 14,
+          "loop": false
+        },
+        "Sad": {
+          "durationSeconds": 3.2,
+          "channels": 8,
+          "movingChannels": 8,
+          "loop": false
+        },
+        "Sleep": {
+          "durationSeconds": 5.0,
+          "channels": 11,
+          "movingChannels": 5,
+          "loop": true
+        },
+        "Eat": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Drink": {
+          "durationSeconds": 2.4,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Pet": {
+          "durationSeconds": 2.5,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Sick": {
+          "durationSeconds": 2.8,
+          "channels": 8,
+          "movingChannels": 6,
+          "loop": true
+        },
+        "Wave": {
+          "durationSeconds": 2.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": false
+        },
+        "Jump": {
+          "durationSeconds": 1.133,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Dance": {
+          "durationSeconds": 2.6,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        },
+        "Bathe": {
+          "durationSeconds": 2.8,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        },
+        "Curious": {
+          "durationSeconds": 2.8,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": false
+        },
+        "Evolve": {
+          "durationSeconds": 3.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": false
+        },
+        "Wake": {
+          "durationSeconds": 2.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": false
+        },
+        "Blink": {
+          "durationSeconds": 0.467,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Reject": {
+          "durationSeconds": 1.4,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": false
+        },
+        "Birth": {
+          "durationSeconds": 2.8,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        },
+        "Talk": {
+          "durationSeconds": 2.1,
+          "channels": 3,
+          "movingChannels": 3,
+          "loop": false
+        },
+        "Sit": {
+          "durationSeconds": 2.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": false
+        },
+        "LookAround": {
+          "durationSeconds": 3.3,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "formID": "floran",
+      "lineage": "any",
+      "tier": "special",
+      "from": [
+        "zarzal",
+        "helechin",
+        "cortezo",
+        "marejin",
+        "espumela",
+        "lagunel",
+        "brisel",
+        "cometin",
+        "nocturel"
+      ],
+      "look": {
+        "body": "round",
+        "bodyWidth": 1.1,
+        "bodyHeight": 1.12,
+        "headSize": 1.0,
+        "ears": "plume",
+        "earSize": 1.3,
+        "tail": "leaf",
+        "arms": "paw",
+        "pattern": "spots",
+        "extras": [
+          "collar",
+          "cheekFluff",
+          "chestStar"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.04,
+        "base": "#F4B6C8",
+        "belly": "#FFF6F0",
+        "accent": "#9CC08F",
+        "detail": "#C97A94",
+        "eye": "#4A2A3A",
+        "scale": 1.0,
+        "glow": "#FFE0EC"
+      }
+    }
+  ],
+  "worlds": [
+    {
+      "file": "world/home_mistwood.glb",
+      "bytes": 3425852,
+      "sha256": "b0cc1df04b76609f865402d63d95dd772fc2197d572c1c3cb0ee0f46ac798896",
+      "vertices": 67850,
+      "triangles": 85128,
+      "meshCount": 46,
+      "drawPrimitives": 46,
+      "nodes": 76,
+      "materials": 23,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "home_mistwood",
+      "biome": "mistwood",
+      "place": "home",
+      "runtimePlace": "home"
+    },
+    {
+      "file": "world/garden_mistwood.glb",
+      "bytes": 1910504,
+      "sha256": "3600df4d416411304d8c6a62a35279cbbe8f214af274df39352faff402bd9391",
+      "vertices": 38149,
+      "triangles": 54810,
+      "meshCount": 16,
+      "drawPrimitives": 16,
+      "nodes": 35,
+      "materials": 12,
+      "embeddedImages": 13,
+      "attachments": [
+        "anchor_bench",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_fountain",
+        "anchor_garden_bed_1",
+        "anchor_garden_bed_2",
+        "anchor_garden_bed_3",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "garden_mistwood",
+      "biome": "mistwood",
+      "place": "garden",
+      "runtimePlace": "garden"
+    },
+    {
+      "file": "world/care_mistwood.glb",
+      "bytes": 3095536,
+      "sha256": "50305e61255e00373bf491c357e408c4f62e5a50e7268f24890b072ff1113b07",
+      "vertices": 62685,
+      "triangles": 76494,
+      "meshCount": 45,
+      "drawPrimitives": 45,
+      "nodes": 75,
+      "materials": 22,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "care_mistwood",
+      "biome": "mistwood",
+      "place": "care",
+      "runtimePlace": null
+    },
+    {
+      "file": "world/home_dewmeadow.glb",
+      "bytes": 4324944,
+      "sha256": "78bf01a0d2b5934758adaeb213b47c98086f1e5da8d222f6e02554f0f67a8873",
+      "vertices": 91437,
+      "triangles": 124268,
+      "meshCount": 53,
+      "drawPrimitives": 53,
+      "nodes": 77,
+      "materials": 24,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "home_dewmeadow",
+      "biome": "dewmeadow",
+      "place": "home",
+      "runtimePlace": "home"
+    },
+    {
+      "file": "world/garden_dewmeadow.glb",
+      "bytes": 2679320,
+      "sha256": "b21c6846f737c1b107bb28d3e882711d9feb233ca832402ae3a9d9d127b6e040",
+      "vertices": 57267,
+      "triangles": 85818,
+      "meshCount": 16,
+      "drawPrimitives": 16,
+      "nodes": 32,
+      "materials": 12,
+      "embeddedImages": 12,
+      "attachments": [
+        "anchor_bench",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_fountain",
+        "anchor_garden_bed_1",
+        "anchor_garden_bed_2",
+        "anchor_garden_bed_3",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "garden_dewmeadow",
+      "biome": "dewmeadow",
+      "place": "garden",
+      "runtimePlace": "garden"
+    },
+    {
+      "file": "world/care_dewmeadow.glb",
+      "bytes": 3992496,
+      "sha256": "b1657a3cdee414b3f0e0a21b5c79998461b2fc667570a9e08b11b8eff9003cc8",
+      "vertices": 86272,
+      "triangles": 115634,
+      "meshCount": 51,
+      "drawPrimitives": 51,
+      "nodes": 75,
+      "materials": 22,
+      "embeddedImages": 18,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "care_dewmeadow",
+      "biome": "dewmeadow",
+      "place": "care",
+      "runtimePlace": null
+    },
+    {
+      "file": "world/home_pearlcove.glb",
+      "bytes": 2483116,
+      "sha256": "1afb8658ec84191a4ea94f8510e0414ed95c7839471c29c450115fff6cb6218f",
+      "vertices": 45607,
+      "triangles": 52400,
+      "meshCount": 35,
+      "drawPrimitives": 35,
+      "nodes": 62,
+      "materials": 22,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "home_pearlcove",
+      "biome": "pearlcove",
+      "place": "home",
+      "runtimePlace": "home"
+    },
+    {
+      "file": "world/garden_pearlcove.glb",
+      "bytes": 1642328,
+      "sha256": "5240cba10f9e03dfa111a71549f12ff44d0a5a2da508c62c72c96c8afbbb1d18",
+      "vertices": 32476,
+      "triangles": 46384,
+      "meshCount": 16,
+      "drawPrimitives": 16,
+      "nodes": 36,
+      "materials": 12,
+      "embeddedImages": 10,
+      "attachments": [
+        "anchor_bench",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_fountain",
+        "anchor_garden_bed_1",
+        "anchor_garden_bed_2",
+        "anchor_garden_bed_3",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "garden_pearlcove",
+      "biome": "pearlcove",
+      "place": "garden",
+      "runtimePlace": "garden"
+    },
+    {
+      "file": "world/care_pearlcove.glb",
+      "bytes": 2142892,
+      "sha256": "f6b50d48142ffdf6ad4d86f119c30696d5c48c4c1a029685c2a53066b245b185",
+      "vertices": 40187,
+      "triangles": 43048,
+      "meshCount": 33,
+      "drawPrimitives": 33,
+      "nodes": 60,
+      "materials": 20,
+      "embeddedImages": 18,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "care_pearlcove",
+      "biome": "pearlcove",
+      "place": "care",
+      "runtimePlace": null
+    },
+    {
+      "file": "world/home_starlitgrove.glb",
+      "bytes": 4414336,
+      "sha256": "ea54ea5897d0829ce5b6580cab4389dbf5db8442c66f66c1a124a13b9bcebcd4",
+      "vertices": 90808,
+      "triangles": 120060,
+      "meshCount": 55,
+      "drawPrimitives": 55,
+      "nodes": 85,
+      "materials": 23,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "home_starlitgrove",
+      "biome": "starlitgrove",
+      "place": "home",
+      "runtimePlace": "home"
+    },
+    {
+      "file": "world/garden_starlitgrove.glb",
+      "bytes": 1775120,
+      "sha256": "0a0d82ff060b4f431f7e2b38ad77cea4ad4dbd91e713e32d97265768d357f11d",
+      "vertices": 34584,
+      "triangles": 49666,
+      "meshCount": 23,
+      "drawPrimitives": 23,
+      "nodes": 49,
+      "materials": 12,
+      "embeddedImages": 13,
+      "attachments": [
+        "anchor_bench",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_fountain",
+        "anchor_garden_bed_1",
+        "anchor_garden_bed_2",
+        "anchor_garden_bed_3",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 11,
+          "movingChannels": 11,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "garden_starlitgrove",
+      "biome": "starlitgrove",
+      "place": "garden",
+      "runtimePlace": "garden"
+    },
+    {
+      "file": "world/care_starlitgrove.glb",
+      "bytes": 4096424,
+      "sha256": "9edfe0e4fce85f74f9ac26d2c0c065fae49d49ba08583bb91021504fed2ea88d",
+      "vertices": 85643,
+      "triangles": 111426,
+      "meshCount": 54,
+      "drawPrimitives": 54,
+      "nodes": 84,
+      "materials": 22,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "care_starlitgrove",
+      "biome": "starlitgrove",
+      "place": "care",
+      "runtimePlace": null
+    },
+    {
+      "file": "world/home_cloudisles.glb",
+      "bytes": 2987924,
+      "sha256": "735f45ac7600d154aa42e0dacee3a83a1cfcd5e353707dfb3a11a8511048a6f6",
+      "vertices": 58583,
+      "triangles": 74762,
+      "meshCount": 39,
+      "drawPrimitives": 39,
+      "nodes": 66,
+      "materials": 22,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "home_cloudisles",
+      "biome": "cloudisles",
+      "place": "home",
+      "runtimePlace": "home"
+    },
+    {
+      "file": "world/garden_cloudisles.glb",
+      "bytes": 1793628,
+      "sha256": "b3b7d4db2b66aa264e76e79f045a5765b073c11d698a56ba51507212a6a7d7b3",
+      "vertices": 36014,
+      "triangles": 54446,
+      "meshCount": 15,
+      "drawPrimitives": 15,
+      "nodes": 35,
+      "materials": 11,
+      "embeddedImages": 11,
+      "attachments": [
+        "anchor_bench",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_fountain",
+        "anchor_garden_bed_1",
+        "anchor_garden_bed_2",
+        "anchor_garden_bed_3",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "garden_cloudisles",
+      "biome": "cloudisles",
+      "place": "garden",
+      "runtimePlace": "garden"
+    },
+    {
+      "file": "world/care_cloudisles.glb",
+      "bytes": 2654136,
+      "sha256": "d1c45f3419e13c0f8f70f315073fc46238570f95a54e0ae3aa6143ed0295d4b4",
+      "vertices": 53418,
+      "triangles": 66128,
+      "meshCount": 37,
+      "drawPrimitives": 37,
+      "nodes": 64,
+      "materials": 20,
+      "embeddedImages": 18,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "care_cloudisles",
+      "biome": "cloudisles",
+      "place": "care",
+      "runtimePlace": null
+    },
+    {
+      "file": "world/home_amberwood.glb",
+      "bytes": 4313720,
+      "sha256": "ed4d3bfb5e983efba6f57e39bfd585d0a0a331e3ae4a1f01fa00e64194a43bce",
+      "vertices": 89000,
+      "triangles": 117528,
+      "meshCount": 55,
+      "drawPrimitives": 55,
+      "nodes": 85,
+      "materials": 24,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "home_amberwood",
+      "biome": "amberwood",
+      "place": "home",
+      "runtimePlace": "home"
+    },
+    {
+      "file": "world/garden_amberwood.glb",
+      "bytes": 1913976,
+      "sha256": "b81bf43f8df2fd7b4459efdba31debe070092bed4b5fba0a616e948ca19e8a36",
+      "vertices": 38149,
+      "triangles": 54810,
+      "meshCount": 16,
+      "drawPrimitives": 16,
+      "nodes": 35,
+      "materials": 12,
+      "embeddedImages": 13,
+      "attachments": [
+        "anchor_bench",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_fountain",
+        "anchor_garden_bed_1",
+        "anchor_garden_bed_2",
+        "anchor_garden_bed_3",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "garden_amberwood",
+      "biome": "amberwood",
+      "place": "garden",
+      "runtimePlace": "garden"
+    },
+    {
+      "file": "world/care_amberwood.glb",
+      "bytes": 3981108,
+      "sha256": "59b7040e289a7094b2c52b437a1cb888a73dcd1914282512983dd398c88eecf3",
+      "vertices": 83835,
+      "triangles": 108894,
+      "meshCount": 54,
+      "drawPrimitives": 54,
+      "nodes": 84,
+      "materials": 23,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "care_amberwood",
+      "biome": "amberwood",
+      "place": "care",
+      "runtimePlace": null
+    },
+    {
+      "file": "world/home_snowlantern.glb",
+      "bytes": 2724220,
+      "sha256": "2ac92a05c5b9a22f1632b778a19b92cae6b8f04708290effa616fdb78eb202aa",
+      "vertices": 52735,
+      "triangles": 63238,
+      "meshCount": 45,
+      "drawPrimitives": 45,
+      "nodes": 74,
+      "materials": 24,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "home_snowlantern",
+      "biome": "snowlantern",
+      "place": "home",
+      "runtimePlace": "home"
+    },
+    {
+      "file": "world/garden_snowlantern.glb",
+      "bytes": 1389172,
+      "sha256": "9914651903c28c278d4d03288e2065cbca72bdda9af77899a9b1d2d741dedcb1",
+      "vertices": 25883,
+      "triangles": 36152,
+      "meshCount": 24,
+      "drawPrimitives": 24,
+      "nodes": 46,
+      "materials": 12,
+      "embeddedImages": 12,
+      "attachments": [
+        "anchor_bench",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_fountain",
+        "anchor_garden_bed_1",
+        "anchor_garden_bed_2",
+        "anchor_garden_bed_3",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 7,
+          "movingChannels": 7,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "garden_snowlantern",
+      "biome": "snowlantern",
+      "place": "garden",
+      "runtimePlace": "garden"
+    },
+    {
+      "file": "world/care_snowlantern.glb",
+      "bytes": 2446240,
+      "sha256": "4253e1ba3a7921beaef30dedf93edfaf7a8cf02f7c671e949d989c52d2ca1942",
+      "vertices": 47570,
+      "triangles": 54604,
+      "meshCount": 44,
+      "drawPrimitives": 44,
+      "nodes": 73,
+      "materials": 23,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "care_snowlantern",
+      "biome": "snowlantern",
+      "place": "care",
+      "runtimePlace": null
+    },
+    {
+      "file": "world/home_crystaloasis.glb",
+      "bytes": 2786572,
+      "sha256": "70e3370ea8c74101fe499ec8a33eda9510f1dec2fce92608207ce3c36a259856",
+      "vertices": 53625,
+      "triangles": 63158,
+      "meshCount": 46,
+      "drawPrimitives": 46,
+      "nodes": 75,
+      "materials": 25,
+      "embeddedImages": 21,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "home_crystaloasis",
+      "biome": "crystaloasis",
+      "place": "home",
+      "runtimePlace": "home"
+    },
+    {
+      "file": "world/garden_crystaloasis.glb",
+      "bytes": 951332,
+      "sha256": "8537e88581ae140874f8d21b1e714871505fc828c9ee8362ddcbcad129775f1b",
+      "vertices": 16246,
+      "triangles": 18738,
+      "meshCount": 16,
+      "drawPrimitives": 16,
+      "nodes": 36,
+      "materials": 12,
+      "embeddedImages": 12,
+      "attachments": [
+        "anchor_bench",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_fountain",
+        "anchor_garden_bed_1",
+        "anchor_garden_bed_2",
+        "anchor_garden_bed_3",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 5,
+          "movingChannels": 5,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "garden_crystaloasis",
+      "biome": "crystaloasis",
+      "place": "garden",
+      "runtimePlace": "garden"
+    },
+    {
+      "file": "world/care_crystaloasis.glb",
+      "bytes": 2504584,
+      "sha256": "1acabeb3e6ab6d54bfba3ffd29da651f9bde4f627db64a5f0d577e9300b57aa0",
+      "vertices": 48460,
+      "triangles": 54524,
+      "meshCount": 45,
+      "drawPrimitives": 45,
+      "nodes": 74,
+      "materials": 24,
+      "embeddedImages": 21,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 9,
+          "movingChannels": 9,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "care_crystaloasis",
+      "biome": "crystaloasis",
+      "place": "care",
+      "runtimePlace": null
+    },
+    {
+      "file": "world/home_mistwood.glb",
+      "bytes": 3425852,
+      "sha256": "b0cc1df04b76609f865402d63d95dd772fc2197d572c1c3cb0ee0f46ac798896",
+      "vertices": 67850,
+      "triangles": 85128,
+      "meshCount": 46,
+      "drawPrimitives": 46,
+      "nodes": 76,
+      "materials": 23,
+      "embeddedImages": 20,
+      "attachments": [
+        "anchor_bath",
+        "anchor_bed",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_food",
+        "anchor_kitchen",
+        "anchor_lamp",
+        "anchor_petting",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn",
+        "anchor_toilet",
+        "anchor_water"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 10,
+          "movingChannels": 10,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "home",
+      "biome": "mistwood",
+      "place": "home",
+      "runtimePlace": "home",
+      "aliasOf": "home_mistwood"
+    },
+    {
+      "file": "world/garden_mistwood.glb",
+      "bytes": 1910504,
+      "sha256": "3600df4d416411304d8c6a62a35279cbbe8f214af274df39352faff402bd9391",
+      "vertices": 38149,
+      "triangles": 54810,
+      "meshCount": 16,
+      "drawPrimitives": 16,
+      "nodes": 35,
+      "materials": 12,
+      "embeddedImages": 13,
+      "attachments": [
+        "anchor_bench",
+        "anchor_camera",
+        "anchor_exit",
+        "anchor_fountain",
+        "anchor_garden_bed_1",
+        "anchor_garden_bed_2",
+        "anchor_garden_bed_3",
+        "anchor_photo",
+        "anchor_play",
+        "anchor_spawn"
+      ],
+      "animations": {
+        "AmbientLoop": {
+          "durationSeconds": 12.0,
+          "channels": 4,
+          "movingChannels": 4,
+          "loop": true
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "garden",
+      "biome": "mistwood",
+      "place": "garden",
+      "runtimePlace": "garden",
+      "aliasOf": "garden_mistwood"
+    }
+  ],
+  "props": [
+    {
+      "file": "props/egg.glb",
+      "bytes": 264584,
+      "sha256": "5f6731bbe1b4024f64d3c47d53279774fc3fb459a6c33b1b03821a1e58deec98",
+      "vertices": 3997,
+      "triangles": 7872,
+      "meshCount": 3,
+      "drawPrimitives": 3,
+      "nodes": 7,
+      "materials": 2,
+      "embeddedImages": 1,
+      "attachments": [],
+      "animations": {
+        "Idle": {
+          "durationSeconds": 3.0,
+          "channels": 1,
+          "movingChannels": 1,
+          "loop": true
+        },
+        "Warm": {
+          "durationSeconds": 1.8,
+          "channels": 2,
+          "movingChannels": 2,
+          "loop": false
+        },
+        "Wiggle": {
+          "durationSeconds": 1.6,
+          "channels": 1,
+          "movingChannels": 1,
+          "loop": false
+        },
+        "Hatch": {
+          "durationSeconds": 3.2,
+          "channels": 6,
+          "movingChannels": 6,
+          "loop": false
+        }
+      },
+      "loopEndpointWarnings": [],
+      "id": "egg"
+    }
+  ]
+}

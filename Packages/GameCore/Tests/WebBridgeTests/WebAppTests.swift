@@ -248,6 +248,26 @@ final class WebAppTests: XCTestCase {
         XCTAssertEqual(call(app, "gameStep", ["dt": .num(0.05)])["extra"]["moves"], .num(18))
     }
 
+    func testPulseGameAnswersToTaps() throws {
+        let (app, _) = try boot()
+        hatch(app)
+        let start = call(app, "gameStart", ["id": .str("latidos_luz"), "seed": .num(8)])["extra"]
+        XCTAssertEqual(start["lanes"], .num(3))
+        XCTAssertEqual(call(app, "gameTouch", ["kind": .str("begin"), "cell": .num(3)])["error"]["code"], .str("noGame"))
+        // Se toca cada anillo justo cuando llega a la luz.
+        var hits = 0
+        for _ in 0..<600 {
+            guard case let .arr(rings) = call(app, "gameStep", ["dt": .num(0.02)])["extra"]["rings"] else { return XCTFail("sin anillos") }
+            for ring in rings {
+                guard case let .arr(parts) = ring, let progress = parts[2].double, abs(progress) < 0.02 else { continue }
+                guard case let .arr(events) = call(app, "gameTap", ["lane": parts[1]])["extra"]["events"] else { return XCTFail("sin sucesos") }
+                if events.contains(where: { $0["t"] == .str("hit") && $0["grade"] == .str("perfect") }) { hits += 1 }
+            }
+        }
+        XCTAssertGreaterThan(hits, 5)
+        XCTAssertEqual(call(app, "gameTap", ["lane": .num(9)])["ok"], .bool(true))
+    }
+
     // MARK: Prólogo, biomas y diálogos
 
     private func onboard(_ app: WebApp, biome: String, lineage: String = "brumal", name: String = "Miga") -> J {
