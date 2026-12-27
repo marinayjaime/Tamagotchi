@@ -14,10 +14,10 @@ await st(()=>nido.command('debugGrantSeeds',{amount:100}));await tap('#dock-food
 for(const [id,n] of [['bath','hygiene']]){await need(n,20);await tap('#dock-care');await tap('#do-'+id);await p.waitForTimeout(3000);ok(await val(n)>30,'baño');await L.clear(p)}
 await tap('#dock-care');await tap('#do-caress');await L.clear(p);await tap('#dock-care');const l0=await st(()=>nido.state.save.home.lampOn);await tap('#do-lamp');ok(await st(()=>nido.state.save.home.lampOn)!==l0,'lámpara');
 await tap('#dock-play');await tap('#do-toy');ok(true,'juguete');await L.clear(p);
-for(const x of ['garden','kitchen','care','home']){await tap('#go-place');await tap('#go-'+x);await p.waitForTimeout(3000);ok(await st(()=>nido.stage.looking?.zone)===x,'mirar '+x);await L.clear(p)}
+for(const x of ['garden','kitchen','care','home']){await tap('#open-home');await tap('#go-'+x);await p.waitForTimeout(3000);ok(await st(()=>nido.stage.looking?.zone)===x,'mirar '+x);await L.clear(p)}
 // Tocar el suelo no manda nada a la criatura: vive a su aire
 {const n=await st(()=>{const e=nido.stage.engine,c=e.call.bind(e);window.__ops=[];e.call=(op,...a)=>{__ops.push(op);return c(op,...a)};return ['go','area','tap'].map(op=>{try{return !c(op,{x:0,z:3,place:'garden'}).ok}catch{return true}}).every(Boolean)});ok(n,'el motor ya no acepta órdenes de ir a un sitio');for(const [x,y] of [[60,300],[200,420],[330,560],[120,640]])await p.touchscreen.tap(x,y);await p.waitForTimeout(800);const ops=await st(()=>__ops);ok(!ops.some(o=>['go','area','tap'].includes(o)),'tocar el escenario no la mueve: '+[...new Set(ops)].join(' '))}
-for(const x of ['needs','journal','settings']){await tap('#open-'+x);ok(await p.isVisible('#sheet .panel'),'abre '+x);await p.waitForTimeout(4000);await tap('#sheet-close');ok(!await p.isVisible('#sheet'),'cierra '+x+' tras dos refrescos')}
+for(const x of ['needs','path','home','album','settings']){await tap('#open-'+x);ok(await p.isVisible('#sheet .panel'),'abre '+x);await p.waitForTimeout(4000);await tap('#sheet-close');ok(!await p.isVisible('#sheet'),'cierra '+x+' tras dos refrescos')}
 // Fondo inerte
 await tap('#open-settings');ok(await st(()=>document.getElementById('dock').inert),'el fondo queda inerte');
 await p.fill('#sheet input[type=text]','Luna');await tap('#sheet .row .price');ok(await st(()=>nido.state.save.pet.name)==='Luna','cambiar nombre');

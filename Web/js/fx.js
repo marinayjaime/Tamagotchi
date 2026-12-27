@@ -309,7 +309,7 @@ export class Effects {
       if (clip === 'Sad') for (let i = this.often('tear', 1.4, dt); i--;) { const [fx, fz] = this.front(.26); this.drops(fx, y + pet.height * .62, fz, 1, .3, 0); }
       if (clip === 'Walk' || clip === 'Run') {
         const beat = Math.floor(time / (clip === 'Run' ? .21 : .31));
-        if (beat !== this.step) { this.step = beat; const inside = x < 3.1 && z < -1.5 || x < -1.5 && z < 2.9; if (clip === 'Run' || !inside) this.dust(x, y, z, clip === 'Run' ? 2 : 1, inside ? '#fff6e6' : '#e9f0c8'); this.cue('step'); }
+        if (beat !== this.step) { this.step = beat; const inside = x < 3.1 && z < -1.5 || x < -1.5 && z < 2.9; if (clip === 'Run' || !inside) this.dust(x, y, z, clip === 'Run' ? 2 : 1, inside ? '#fff6e6' : '#e9f0c8'); this.cue(inside ? 'step' : 'grass'); }
       }
     }
 

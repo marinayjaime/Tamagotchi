@@ -157,6 +157,7 @@ public final class WebApp {
         var vital: VitalReport?
         var habits: [HabitReport]
         var goals: GoalsReport?
+        var guide: GuideReport?
         var gamePrize: Double
         var skills: SkillsReport?
         var life: LifeReport?
@@ -236,6 +237,7 @@ public final class WebApp {
             },
             clinic: session.engine.clinicReport(of: save, at: now, timeZone: timeZone), vital: session.engine.vitalReport(of: save, at: now), habits: session.engine.habitReports(of: save),
             goals: session.engine.goalsReport(of: save, at: now, timeZone: timeZone),
+            guide: session.engine.guide(of: save, at: now, timeZone: timeZone),
             gamePrize: session.engine.gamePrizeFactor(save, at: now),
             skills: session.engine.skillsReport(of: save, at: now, timeZone: timeZone),
             life: session.engine.lifeReport(of: save, at: now),

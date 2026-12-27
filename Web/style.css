@@ -356,3 +356,39 @@ html[data-art] .meter.attention i { background: linear-gradient(90deg, #b57a2c, 
 #toast { top: auto; bottom: calc(var(--bottom, 0px) + 116px); } body:has(#overlay:not([hidden])) #toast { bottom: calc(var(--bottom, 0px) + 28px); } body:has(#sheet:not([hidden])) #toast { bottom: auto; top: calc(var(--top) + 12px); }
 .homecoming ul { max-height: 38vh; }
 .doing.grow-up { margin-top: 6px; background: rgb(255 231 163 / .94); font-size: 13.5px; }
+
+/* ---------- Menús con nombre, tarjeta «qué hacer ahora», Camino, Casa y Álbum ---------- */
+.side { display: grid; gap: 7px; justify-items: end; align-content: start; flex: none; }
+.side button { position: relative; width: 58px; min-height: 56px; padding: 4px 2px 5px; display: grid; justify-items: center; align-content: center; gap: 1px; border-radius: 19px; background: rgb(255 248 231 / .93); border: 1px solid #d5be96; box-shadow: 0 3px 11px rgb(74 52 38 / .2); font-size: 12px; font-weight: 700; line-height: 1.1; color: #5a4833; transition: transform .15s; }
+.side button:active, .tile-card:active, .zones button:active, #guide button:active { transform: scale(.96); }
+.side button.news::after { top: -4px; right: 0; }
+html[data-art] body .tag { padding: 4px 15px 4px 5px; min-height: 52px; border-radius: 27px; align-self: start; }
+.ring.small { width: 44px; height: 44px; } .ring.small > span { width: 35px; height: 35px; }
+#guide { position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(var(--bottom) + 101px - var(--gap)); width: min(430px, calc(100% - 28px)); }
+#guide > button { width: 100%; min-height: 60px; display: flex; align-items: center; gap: 11px; padding: 7px 9px 7px 12px; text-align: left; border-radius: 24px; background: rgb(255 248 231 / .96); border: 2px solid var(--line, #d5be96); box-shadow: 0 4px 16px rgb(50 28 12 / .28); transition: transform .15s; animation: turn .3s ease-out; }
+#guide .grow { min-width: 0; } #guide small { display: flex; gap: 8px; font-size: 12.5px; font-weight: 700; color: var(--tone, var(--bark)); } #guide em { font-style: normal; color: var(--bark); font-variant-numeric: tabular-nums; } #guide b { display: block; font: 600 17px/1.2 var(--story); }
+#guide .go { flex: none; min-height: 42px; display: grid; place-items: center; padding: 0 17px; border-radius: 21px; background: var(--tone, var(--button)); color: #fff; font-weight: 700; font-size: 15px; } #guide .more { flex: none; width: 34px; color: var(--bark); }
+.guide.to-urgent { --tone: #b8452f; --line: #dd8d76; } .guide.to-need { --tone: #a5602c; --line: #e0b183; } .guide.to-prize { --tone: #94670f; --line: #e6c164; } .guide.to-garden { --tone: #5b7434; --line: #b3c283; } .guide.to-grow { --tone: #4c7a4b; --line: #a9c79a; } .guide.to-today { --tone: #5d6a9c; --line: #b4bcdc; }
+#guide.to-rest > button { min-height: 52px; background: rgb(255 248 231 / .88); }
+body:has(#guide:not([hidden])) #toast { bottom: calc(var(--bottom, 0px) + 176px); }
+body:has(#overlay:not([hidden])) #toast { bottom: calc(var(--bottom, 0px) + 28px); } body:has(#sheet:not([hidden])) #toast { bottom: auto; }
+.panel header .close#sheet-back { margin-right: 4px; margin-left: -8px; } .panel header h2 { flex: 1; min-width: 0; }
+.block { padding: 13px 15px 9px; margin: 0 -6px 13px; border-radius: 25px; background: #f6e9ce; border: 1px solid #dcc49a; } .panel .block h3 { margin: 0 0 3px; font-size: 19px; } .block h3 ~ h3 { margin-top: 14px; } .block .note { margin: 2px 0 7px; }
+.block .row { border-color: #e3d0ab; padding: 9px 0; gap: 11px; } .line { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; } .line > span, .line > small { font-size: 14px; color: var(--bark); font-variant-numeric: tabular-nums; }
+.way { display: flex; align-items: center; gap: 12px; margin: 10px 0; } .way .grow { min-width: 0; } .way .meter { margin-top: 5px; height: 13px; } .meter.gold i { background: var(--honey); }
+.with { display: flex; align-items: center; gap: 9px; margin-top: 5px; } .with .meter { flex: 1; margin: 0; } .with small { flex: none; font-variant-numeric: tabular-nums; }
+.tick { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 50%; background: var(--moss); color: #fff; }
+.more-row { width: 100%; min-height: 46px; margin-top: 3px; border-radius: 18px; font-weight: 700; color: #6b5130; background: #ecdab4; }
+.stages { list-style: none; display: grid; grid-template-columns: repeat(8, auto); justify-content: space-between; align-items: center; margin: 4px 0 30px; padding: 0; position: relative; }
+.stages::before { content: ""; position: absolute; left: 12px; right: 12px; top: 50%; height: 5px; margin-top: -2.5px; border-radius: 3px; background: #dfcba6; } .stages li { position: relative; display: grid; justify-items: center; }
+.bead { width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: #f3e4c6; border: 3px solid #dfcba6; font-size: 13px; font-weight: 800; color: #fff; } .past .bead { background: var(--moss); border-color: var(--moss); }
+.here .bead { width: 72px; height: 72px; border: 0; background: conic-gradient(var(--moss) calc(var(--p) * 1%), #dfcba6 0); } .here .bead > span { width: 58px; height: 58px; border-radius: 50%; overflow: hidden; background: #fff8e7; } .here img { width: 100%; height: 100%; object-fit: cover; }
+.stages small { position: absolute; top: calc(100% + 4px); white-space: nowrap; font-size: 13px; font-weight: 700; color: var(--bark); } .stages .here small { color: var(--ink); } .stages .here + li small { font-weight: 500; }
+.stages li:first-child small { left: 0; } .stages li:last-child small { right: 0; }
+.hub { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 11px; margin: 6px 0; } .tile-card { position: relative; display: grid; justify-items: center; align-content: start; gap: 2px; padding: 15px 10px 13px; border-radius: 26px; background: #f6e9ce; border: 1px solid #dcc49a; text-align: center; transition: transform .15s; } .tile-card b { font: 600 19px/1.2 var(--story); } .tile-card small { font-size: 13.5px; line-height: 1.25; color: var(--bark); }
+.tile-card.news::after { top: 10px; right: 10px; } .tile-card > .medal { width: 74px; height: 74px; }
+.zones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; } .zones button { display: grid; justify-items: center; gap: 3px; padding: 10px 2px; border-radius: 19px; background: #efdfbe; font-size: 13px; font-weight: 600; transition: transform .15s; }
+body:has(#bubble:not([hidden]) button) #guide { visibility: hidden; }
+@media (max-width: 379px) { .work { flex-wrap: wrap; } .work .grow { flex: 1 1 118px; } .work > :is(.price, .badge) { margin-left: auto; } .work > .pic { --s: 58px !important; } .gauge { width: 31px; height: 31px; } .gauges { gap: 3px; min-height: 44px; } .side button { width: 54px; min-height: 52px; } .stages { grid-template-columns: repeat(8, auto); } .bead { width: 21px; height: 21px; } .here .bead { width: 62px; height: 62px; } .here .bead > span { width: 50px; height: 50px; } }
+@media (max-height: 460px) { #guide { bottom: calc(var(--bottom) + 85px); width: min(360px, calc(100% - 28px)); } #guide > button { min-height: 50px; padding-block: 3px; } .side { grid-auto-flow: column; gap: 5px; } .side button { min-height: 50px; width: 54px; } .gauge { width: 33px; height: 33px; } .gauges { gap: 3px; min-height: 44px; } body:has(#guide:not([hidden])) #toast { bottom: calc(var(--bottom, 0px) + 144px); } }
+@media (prefers-reduced-motion: reduce) { #guide > button { animation: none; } }

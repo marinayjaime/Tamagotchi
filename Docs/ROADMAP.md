@@ -66,6 +66,7 @@ Editor de casa, armario, escuela, mundo explorable, vecinos, clima, generaciones
 | Cozy V2, sustituido (`ad270b6`): 33 criaturas, 8 hogares con casa, baño y jardín, huevo, hoja de estilo, tinte y partículas | integrado; probado en Chromium con tamaño de iPhone. **Sin probar en un iPhone real**: rendimiento, memoria y Safari |
 | Entornos propios de los 8 hogares | hecho |
 | Casa de cuento vista de frente, dibujo plano con contorno, criaturas repintadas, efectos de agua, agradecimientos y sonido nuevos (`ArtStudio/`) | hecho; probado en Chromium con tamaño de iPhone, horizontal y ordenador. **Sin probar en un iPhone real**: fluidez, calor, memoria y altavoz |
+| Menús con nombre, tarjeta «qué hacer ahora», Camino con dos barras, sonidos de sembrar y andar | hecho; probado en Chromium (390, 360, 320 y horizontal). Los sonidos se han medido, no escuchado |
 
 ## Siguiente tarea
 **F3-06, quinto minijuego**.

@@ -739,7 +739,7 @@
       "id": "ovillo_musgo",
       "price": 0,
       "basic": true,
-      "minStage": "baby",
+      "minStage": "newborn",
       "happiness": 1.0,
       "stimulation": 1.0
     }

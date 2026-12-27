@@ -110,3 +110,13 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - **Crecer pide edad y tareas.** Con la edad cumplida y la lista a medias se queda en su etapa, sin castigo. Se cuenta lo hecho en toda la partida.
 - `rehearse` prepara escenas para rodarlas y solo existe en modo depuración.
 - **Comida y objetos**: Jaime los vio «patéticos, geométricos y sin alma». Ya no se montan con esferas y cajas: se esculpen con campos de distancia (`sculpt.py`), que dejan fundir formas, arrugar, trenzar y poner cara. La misma escultura da el dibujo del menú y la pieza de la escena, así no pueden desentonar.
+
+## Fácil de entender, complejo por dentro
+
+- Jaime: «No se entiende cómo debe ser el progreso. Los menús son muy difíciles de entender. Tiene que ser fácil de entender pero compleja». Había nueve pestañas, cuatro botones sin nombre y cinco sistemas de progreso a la vez.
+- **Una sola cosa que hacer**: `Guide.swift` elige el siguiente paso (cuerpo, premio, huerto, tarea de etapa, encargo) y solo propone lo que funciona en ese momento. La pantalla lo enseña en una tarjeta con un botón. JavaScript no decide nada.
+- **Una sola explicación para crecer**: dos barras, «Vivir cosas» y «Cumplir la edad». El anillo del retrato es la media de las dos. De las tareas se enseñan tres posibles ahora; el resto, si se pide.
+- **Cuatro menús con nombre**: Camino, Casa, Álbum y Ajustes. Nada se ha quitado: oficios, habilidades y costumbres están en «Aprende», dentro de su ficha.
+- Tocar un bancal abre solo ese bancal.
+- **Sonidos que se repiten**: suenan enteros al empezar la faena, se apagan y luego asoman de vez en cuando. Las pisadas son casi inaudibles y la cámara ya no suena.
+- Un recién nacido puede jugar: era una de sus tareas para crecer y el juego no se lo permitía.

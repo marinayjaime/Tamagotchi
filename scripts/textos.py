@@ -11,7 +11,34 @@ import pathlib, re, sys
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 T = {
     # Comunes
-    "common.ok": ("Aceptar", "OK"), "common.cancel": ("Cancelar", "Cancel"), "common.close": ("Cerrar", "Close"),
+    "common.ok": ("Aceptar", "OK"), "common.cancel": ("Cancelar", "Cancel"), "common.close": ("Cerrar", "Close"), "common.back": ("Volver", "Back"),
+    # Menús
+    "hud.menu": ("Menú", "Menu"), "menu.path": ("Camino", "Path"), "menu.home": ("Casa", "Home"), "menu.album": ("Álbum", "Album"), "menu.settings": ("Ajustes", "Settings"),
+    "guide.do": ("Hacer", "Do it"), "guide.see": ("Ver", "See"), "guide.urgent": ("Lo necesita ya", "Needs it now"), "guide.need": ("Le vendría bien", "Would be nice"), "guide.prize": ("Premio ganado", "Prize earned"),
+    "guide.grow": ("Para crecer", "To grow"), "guide.today": ("Encargo de hoy", "Today's errand"), "guide.calm": ("Todo al día", "All caught up"),
+    "guide.need.feed": ("Dale de comer", "Feed it"), "guide.need.water": ("Dale agua", "Give it water"), "guide.need.caress": ("Hazle mimos", "Pet it"), "guide.need.play": ("Jugad un rato", "Play together"),
+    "guide.need.bath": ("Dale un baño", "Give it a bath"), "guide.need.toilet": ("Llévalo al baño", "Take it to the toilet"), "guide.need.sleep": ("Tiene sueño: a dormir", "Sleepy: time for bed"), "guide.need.rest": ("Que descanse", "Let it rest"),
+    "guide.need.clean": ("Recoge la casa", "Clean up the house"), "guide.need.clinic": ("No se encuentra bien", "It feels unwell"),
+    "guide.plot.harvest": ("Cosecha lista: %@", "Ready to harvest: %@"), "guide.plot.water": ("Le falta agua: %@", "Needs water: %@"), "guide.plot.weed": ("Quita las malas hierbas", "Pull the weeds"),
+    "guide.plot.till": ("Prepara la tierra de un bancal", "Prepare a garden bed"), "guide.plot.sow": ("Siembra un bancal vacío", "Sow an empty bed"),
+    "guide.crop": ("Próxima cosecha: %1$@, en %2$@", "Next harvest: %1$@, in %2$@"), "guide.grows": ("Crece en %@", "Grows in %@"), "guide.asleep": ("Está durmiendo", "It is asleep"), "guide.free": ("No necesita nada ahora", "Nothing needed right now"),
+    "path.title": ("Camino", "Path"), "path.stages": ("Etapa: %1$@, %2$@ de %3$@", "Stage: %1$@, %2$@ of %3$@"), "path.lived": ("Vivir cosas", "Live things"), "path.lived.count": ("%1$@ de %2$@", "%1$@ of %2$@"),
+    "path.time": ("Cumplir la edad", "Reach the age"), "path.time.left": ("faltan %@", "%@ left"), "path.full": ("Completo", "Complete"), "path.how": ("Crece cuando se llenan las dos barras.", "It grows when both bars are full."),
+    "path.now": ("Puedes hacerlo ahora", "You can do this now"), "path.now.none": ("Nada pendiente ahora mismo. Más tarde habrá más.", "Nothing to do right now. More later."), "path.enough": ("Ya ha vivido lo suficiente en esta etapa. Solo falta tiempo.", "It has lived enough in this stage. Only time is left."),
+    "path.all": ("Ver las %@ tareas de esta etapa", "See all %@ tasks of this stage"), "path.less": ("Ver menos", "Show less"), "path.today": ("Encargos de hoy", "Today's errands"), "path.today.new": ("nuevos en %@", "new in %@"),
+    "path.today.how": ("Opcionales. Dan semillas para comprar.", "Optional. They give seeds to spend."), "path.week": ("Ver los %@ de la semana", "See this week's %@"),
+    "when.meals": ("Cuando tenga hambre", "When it is hungry"), "when.drinks": ("Cuando tenga sed", "When it is thirsty"), "when.caresses": ("En unos minutos", "In a few minutes"), "when.plays": ("Dentro de un rato", "In a while"),
+    "when.baths": ("Cuando se ensucie", "When it gets dirty"), "when.tidies": ("Cuando haya algo que recoger", "When there is something to clean"), "when.sleeps": ("Cerca de su hora de dormir", "Near its bedtime"), "when.games": ("Cuando tenga energía", "When it has energy"),
+    "when.checkups": ("Mañana", "Tomorrow"), "when.brushings": ("Más tarde", "Later"), "when.foods": ("Cuando tenga hambre y haya algo nuevo", "When it is hungry and there is something new"), "when.purchases": ("Te faltan semillas", "You need more seeds"),
+    "when.quests": ("Con los encargos de abajo", "With the errands below"), "when.tending": ("Cuando el huerto pida algo", "When the garden needs something"), "when.harvests": ("Cuando madure algo", "When something ripens"), "when.crops": ("Cuando madure algo nuevo", "When something new ripens"),
+    "when.dishes": ("Cocina por su cuenta si hay verduras", "Cooks on its own if there are vegetables"), "when.recipes": ("Prueba platos por su cuenta", "Tries dishes on its own"), "when.artworks": ("Pinta por su cuenta", "Paints on its own"),
+    "when.projects": ("Construye por su cuenta con materiales", "Builds on its own with materials"), "when.craft": ("Aprende haciendo cosas", "Learns by doing"), "when.mastery": ("Aprende haciendo cosas", "Learns by doing"), "when.habits": ("Se aprenden repitiendo", "Learned by repeating"),
+    "when.later": ("Llega con el tiempo", "Comes with time"),
+    "home.title": ("Casa", "Home"), "home.look": ("Ir a mirar", "Go and look"), "home.ripe": ("%@ para cosechar", "%@ to harvest"), "home.waiting": ("%@ por atender", "%@ need care"), "home.next": ("%1$@ en %2$@", "%1$@ in %2$@"), "home.empty": ("Nada sembrado", "Nothing sown"),
+    "home.works.all": ("Todo construido", "Everything built"), "home.works.now": ("%1$@ · %2$@ de %3$@", "%1$@ · %2$@ of %3$@"), "home.works.want": ("Siguiente: %@", "Next: %@"), "home.dishes": ("%1$@ de %2$@ platos", "%1$@ of %2$@ dishes"),
+    "home.pantry": ("Despensa", "Pantry"), "home.pantry.detail": ("%@ alimentos", "%@ foods"), "garden.how": ("Siembra, riega y cosecha. También lo cuida por su cuenta.", "Sow, water and harvest. It tends the garden on its own too."), "garden.all": ("Ver todo el huerto", "See the whole garden"),
+    "later.more": ("Y %@ más por descubrir", "And %@ more to discover"),
+    "album.title": ("Álbum", "Album"), "album.how": ("Lo que habéis conseguido y lo que ha hecho.", "What you achieved and what it made."), "album.medals": ("%1$@ de %2$@", "%1$@ of %2$@"), "album.art": ("Pintados: %@", "Painted: %@"), "album.diary": ("Entradas: %@", "Entries: %@"),
     # Alta
     "onboarding.name": ("Nombre", "Name"), "onboarding.name.placeholder": ("Nombre de la criatura", "Creature name"),
     "onboarding.lineage": ("Linaje", "Lineage"), "onboarding.mode": ("Modo de cuidado", "Care mode"),
@@ -171,7 +198,7 @@ T = {
     "away.habit.tidy": ("Ordenó la casa", "Tidied the home"), "away.habit.brush": ("Se cepilló los dientes", "Brushed its teeth"),
     # Costumbres y escenas espontáneas
     # Habilidades y talentos. {0} es el valor que calcula el motor.
-    "skills.tab.state": ("Estado", "Status"), "skills.tab": ("Habilidades", "Skills"), "skills.pending": ("Hay un talento por elegir", "There is a talent to choose"),
+    "skills.tab.state": ("Estado", "Status"), "skills.tab": ("Aprende", "Learns"), "skills.title": ("Habilidades", "Skills"), "skills.pending": ("Hay un talento por elegir", "There is a talent to choose"),
     "skills.detail": ("Mejoran con lo que hacéis cada día. En los niveles %1$@ y %2$@ se elige un talento.", "They grow with what you do each day. Levels %1$@ and %2$@ let you choose a talent."),
     "skills.level": ("Nivel %1$@ de %2$@", "Level %1$@ of %2$@"), "skills.favorite": ("La que más le gusta", "Its favorite"),
     "skills.tired": ("Hoy ya ha practicado mucho. Mañana rinde más.", "Enough practice for today. Tomorrow counts for more."),
@@ -215,7 +242,7 @@ T = {
     # Misiones y medallas
     "goals.book": ("Cuaderno", "Notebook"), "goals.tab": ("Misiones", "Missions"), "goals.medals": ("Medallas", "Medals"), "goals.starter": ("Primeros pasos", "First steps"), "goals.daily": ("Hoy", "Today"), "goals.weekly": ("Esta semana", "This week"),
     "goals.daily.detail": ("Son opcionales. Cambian en %@.", "They are optional. New ones in %@."), "goals.claim": ("Recoger", "Collect"), "goals.claimed": ("Recogida", "Collected"), "goals.reward": ("%1$@ semillas · %2$@ XP", "%1$@ seeds · %2$@ XP"),
-    "goals.done": ("Misión cumplida: %@", "Mission complete: %@"), "goals.pending": ("Hay misiones por recoger", "Missions to collect"), "medal.earned": ("Medalla: %@", "Medal: %@"), "medal.hidden": ("Medalla secreta", "Secret medal"), "medal.hidden.detail": ("Alguien la traerá", "Someone will bring it"),
+    "goals.done": ("Encargo cumplido: %@", "Errand done: %@"), "goals.pending": ("Hay premios por recoger", "Prizes to collect"), "medal.earned": ("Medalla: %@", "Medal: %@"), "medal.hidden": ("Medalla secreta", "Secret medal"), "medal.hidden.detail": ("Alguien la traerá", "Someone will bring it"),
     "medal.full": ("Completada", "Complete"), "medal.count": ("%1$@ de %2$@", "%1$@ of %2$@"),
     "goal.meals.one": ("Dale una comida", "Give it a meal"), "goal.meals": ("Dale %@ comidas", "Give it %@ meals"),
     "goal.drinks.one": ("Dale agua", "Give it water"), "goal.drinks": ("Dale agua %@ veces", "Give it water %@ times"),
@@ -231,7 +258,7 @@ T = {
     "goal.tidies.one": ("Limpia la casa", "Clean the home"), "goal.tidies": ("Limpia la casa %@ veces", "Clean the home %@ times"),
     "goal.gifts.one": ("Recibe un regalo", "Receive a gift"), "goal.gifts": ("Recibe %@ regalos", "Receive %@ gifts"),
     "goal.purchases.one": ("Compra en el mercado", "Buy at the market"), "goal.purchases": ("Compra %@ veces en el mercado", "Buy at the market %@ times"),
-    "goal.quests.one": ("Completa una misión", "Complete a mission"), "goal.quests": ("Completa %@ misiones", "Complete %@ missions"),
+    "goal.quests.one": ("Recoge un encargo", "Collect an errand"), "goal.quests": ("Recoge %@ encargos", "Collect %@ errands"),
     "goal.habits.one": ("Enséñale una costumbre", "Teach it a habit"), "goal.habits": ("Enséñale %@ costumbres", "Teach it %@ habits"),
     "goal.level": ("Llega al nivel %@", "Reach level %@"),
     "goal.bond": ("Vínculo: %@", "Bond: %@"),
@@ -322,7 +349,7 @@ T = {
     "did.butterflies": ("Siguió mariposas", "Followed butterflies"), "did.tea": ("Se tomó un té", "Had tea"), "did.stars": ("Miró las estrellas", "Went stargazing"), "did.flowers": ("Arregló las flores", "Arranged the flowers"), "did.dust": ("Quitó el polvo", "Dusted"), "did.birds": ("Dio de comer a los pájaros", "Fed the birds"),
     "did.gym": ("Hizo ejercicio", "Exercised"), "did.juggle": ("Hizo malabares", "Juggled"), "did.times": ("%1$@ (%2$@ veces)", "%1$@ (%2$@ times)"), "did.oneMore": ("Y otra cosa más", "And one more thing"), "did.more": ("Y otras %@ cosas", "And %@ other things"),
     # Tareas de cada etapa
-    "growth.tab": ("Etapa", "Stage"), "growth.title": ("Para crecer: %@", "To grow: %@"), "growth.count": ("%1$@ de %2$@ tareas", "%1$@ of %2$@ tasks"), "growth.enough": ("Tareas cumplidas", "Tasks complete"),
+    "growth.tab": ("Etapa", "Stage"), "growth.title": ("Siguiente etapa: %@", "Next stage: %@"), "growth.count": ("%1$@ de %2$@ tareas", "%1$@ of %2$@ tasks"), "growth.enough": ("Tareas cumplidas", "Tasks complete"),
     "growth.time": ("Y le falta tiempo: %@", "It also needs time: %@"), "growth.ready": ("Edad cumplida", "Old enough"), "growth.detail": ("Crece cuando cumple la edad y, al menos, %@ de estas tareas. Lo que hagas de más también cuenta.", "It grows once it is old enough and at least %@ of these tasks are done. Extra ones count too."),
     "growth.missing": ("Edad cumplida · tareas para crecer: %@", "Old enough · tasks to grow: %@"),
     "growth.last": ("Ha llegado a su última etapa. Desde aquí, la casa y los oficios siguen creciendo.", "It has reached its final stage. The home and crafts keep growing from here."), "growth.task": ("Tarea de etapa: %1$@ (%2$@ de %3$@)", "Stage task: %1$@ (%2$@ of %3$@)"),

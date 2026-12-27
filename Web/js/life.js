@@ -3,7 +3,7 @@ import { t, h, has, icon, drawing, duration, pic } from './ui.js';
 import { paintArt } from './atelier.js';
 
 const CRAFT_ART = { garden: 'tool_can', build: 'tool_hammer', cook: 'tool_spoon', art: 'set_easel', music: 'tool_lute', letters: 'tool_quill', nature: 'tool_net', home: 'tool_broom' };
-const DOING_ART = { water: 'tool_can', till: 'tool_hoe', sow: 'tool_pouch', weed: 'bit_weed', harvest: 'tool_basket', compost: 'tool_shovel', gather: 'tool_basket', build: 'tool_hammer', cook: 'tool_spoon', paint: 'tool_brush', sweep: 'tool_broom', read: 'tool_book', music: 'tool_lute',
+export const DOING_ART = { water: 'tool_can', till: 'tool_hoe', sow: 'tool_pouch', weed: 'bit_weed', harvest: 'tool_basket', compost: 'tool_shovel', gather: 'tool_basket', build: 'tool_hammer', cook: 'tool_spoon', paint: 'tool_brush', sweep: 'tool_broom', read: 'tool_book', music: 'tool_lute',
   fish: 'tool_rod', knit: 'tool_needles', write: 'tool_quill', blocks: 'set_blocks', bubbles: 'tool_wand', butterflies: 'tool_net', tea: 'tool_cup', stars: 'tool_spyglass', flowers: 'tool_flowers', dust: 'tool_duster', birds: 'tool_pouch', juggle: 'bit_ball' };
 const MATERIALS = ['wood', 'stone', 'fibre', 'clay'];
 /** Orden en el resumen de una ausencia: primero lo que deja algo hecho. */
@@ -72,15 +72,15 @@ export class LifeSheet {
   /** `app`: { state(), command(name, args), tabs(items, current, choose), refresh() } */
   constructor(app) { this.app = app; this.tab = 'garden'; this.choosing = null; }
   get life() { return this.app.state().life; }
-  open(tab, plot = null) { this.tab = tab; this.choosing = plot; }
+  /** Con `plot`, solo ese bancal: tocar la tierra abre lo que se puede hacer con ella y nada más. */
+  open(tab, plot = null) { this.tab = tab; this.only = plot; this.choosing = plot; }
 
   page() {
-    const life = this.life, body = { garden: () => this.garden(), works: () => this.works(), kitchen: () => this.kitchen(), art: () => this.art(), crafts: () => this.crafts() }[this.tab];
+    const life = this.life, body = { garden: () => this.garden(), works: () => this.works(), kitchen: () => this.kitchen(), art: () => this.art() }[this.tab], one = this.tab === 'garden' && this.only != null;
     const near = value => Math.round(value * 40), left = value => value == null ? null : duration(value);
-    const key = { garden: () => [life.plots.map(p => [p.crop, p.stage, near(p.progress), near(p.moisture), p.weeds, p.fed, left(p.secondsLeft)]), life.crops, life.compost, this.choosing, this.app.state().save.wallet.seeds],
-      works: () => [life.projects, life.materials], kitchen: () => [life.recipes, this.app.state().foods.map(f => f.owned)], art: () => life.artworks.map(a => a.number), crafts: () => [life.crafts, life.likes] }[this.tab]();
-    return { title: t('life.title'), key: this.tab + JSON.stringify([key, life.doing?.id, life.doing?.what, left(life.secondsLeft)]), body: () => [
-      this.app.tabs([['garden', 'life.tab.garden', life.plots.some(p => p.stage === 'ripe')], ['works', 'life.tab.works'], ['kitchen', 'life.tab.kitchen'], ['art', 'life.tab.art'], ['crafts', 'life.tab.crafts']], this.tab, id => { this.tab = id; this.choosing = null; }), ...body()] };
+    const key = { garden: () => [life.plots.map(p => [p.crop, p.stage, near(p.progress), near(p.moisture), p.weeds, p.fed, left(p.secondsLeft)]), life.crops, life.compost, this.choosing, this.only, this.app.state().save.wallet.seeds],
+      works: () => [life.projects, life.materials], kitchen: () => [life.recipes, this.app.state().foods.map(f => f.owned)], art: () => life.artworks.map(a => a.number) }[this.tab]();
+    return { title: one ? t('plot.title', this.only + 1) : t('life.tab.' + this.tab), back: () => this.app.back(this.tab === 'art' ? 'album' : 'home'), key: this.tab + JSON.stringify([key, life.doing?.id, life.doing?.what, this.tab === 'art' || one ? 0 : left(life.secondsLeft)]), body };
   }
 
   now() {
@@ -90,7 +90,8 @@ export class LifeSheet {
 
   garden() {
     const life = this.life;
-    return [this.now(), ...life.plots.map(plot => this.plot(plot)),
+    if (this.only != null) return [this.plot(life.plots[this.only]), h('button', { class: 'more-row', id: 'all-plots', onclick: () => { this.only = this.choosing = null; this.app.refresh(); } }, t('garden.all'))];
+    return [h('p', { class: 'note' }, t('garden.how')), ...life.plots.map(plot => this.plot(plot)),
       h('div', { class: 'row' }, pic('mat_compost', 44), h('span', { class: 'grow' }, t('material.compost'), h('small', {}, t('compost.how'))), h('span', { class: 'value' }, '×' + life.compost)),
       h('h3', {}, t('seeds.title')), h('p', { class: 'note' }, t('hud.seeds', this.app.state().save.wallet.seeds)),
       h('div', { class: 'shelf' }, ...life.crops.map(crop => h('div', { class: 'good' + (crop.known ? '' : ' shut') }, pic('food_' + crop.food, 58), h('b', {}, t('crop.' + crop.id)),
@@ -116,22 +117,27 @@ export class LifeSheet {
 
   works() {
     const life = this.life, done = life.projects.filter(p => p.phase === 3).length, order = [...life.projects].sort((a, b) => (b.current - a.current) || ((a.phase === 3) - (b.phase === 3)) || a.level - b.level);
-    return [this.now(), h('h3', {}, t('life.materials')), h('p', { class: 'note' }, t('materials.how', life.materialMax)),
+    const known = order.filter(p => p.known), later = order.filter(p => !p.known);
+    return [h('p', { class: 'note' }, t('works.detail') + ' ' + t('works.count', done, life.projects.length) + '.'),
       h('div', { class: 'stock' }, MATERIALS.map(id => h('div', { 'aria-label': `${t('material.' + id)}: ${life.materials[id] ?? 0}` }, pic('mat_' + id, 46), h('b', {}, String(life.materials[id] ?? 0)), h('small', {}, t('material.' + id))))),
-      h('h3', {}, t('life.tab.works')), h('p', { class: 'note' }, t('works.count', done, life.projects.length) + '. ' + t('works.detail')),
-      ...order.map(p => h('div', { class: 'work' + (p.current ? ' now' : '') + (p.known ? '' : ' shut') + (p.phase === 3 ? ' done' : ''), id: 'work-' + p.id }, pic('project_' + p.id, 76, 'home'),
+      h('p', { class: 'note' }, t('materials.how', life.materialMax)),
+      ...[...known, ...later.slice(0, 2)].map(p => h('div', { class: 'work' + (p.current ? ' now' : '') + (p.known ? '' : ' shut') + (p.phase === 3 ? ' done' : ''), id: 'work-' + p.id }, pic('project_' + p.id, 76, 'home'),
         h('div', { class: 'grow' }, h('b', {}, t('project.' + p.id)), h('small', {}, !p.known ? t('works.locked', p.level) : p.phase === 3 ? t('works.done') : t('works.progress', p.done, p.sessions)),
           p.known && p.phase < 3 && p.done > 0 && bar(p.done / p.sessions),
           p.known && p.done === 0 && h('div', { class: 'costs' }, MATERIALS.filter(id => p.materials[id]).map(id => h('span', { class: (life.materials[id] ?? 0) >= p.materials[id] ? 'have' : '', 'aria-label': `${t('material.' + id)}: ${life.materials[id] ?? 0}/${p.materials[id]}` }, pic('mat_' + id, 24), `${Math.min(life.materials[id] ?? 0, p.materials[id])}/${p.materials[id]}`)))),
-        p.known && p.phase < 3 && (p.current ? h('span', { class: 'badge' }, t('works.next')) : h('button', { class: 'price', id: 'want-' + p.id, onclick: () => this.app.command('wantProject', { id: p.id }) }, t('works.ask')))))];
+        p.known && p.phase < 3 && (p.current ? h('span', { class: 'badge' }, t('works.next')) : h('button', { class: 'price', id: 'want-' + p.id, onclick: () => this.app.command('wantProject', { id: p.id }) }, t('works.ask'))))), this.rest(later)];
   }
+
+  /** Lo que aún no sabe hacer: se enseñan los dos siguientes y del resto solo cuántos son. */
+  rest(later) { return later.length > 2 ? h('p', { class: 'note center' }, t('later.more', later.length - 2)) : null; }
 
   kitchen() {
     const life = this.life, owned = Object.fromEntries(this.app.state().foods.map(f => [f.id, f.owned ?? 0])), food = Object.fromEntries(life.crops.map(c => [c.id, c.food]));
+    const known = life.recipes.filter(r => r.known), later = life.recipes.filter(r => !r.known);
     return [h('p', { class: 'note' }, t('kitchen.count', life.recipes.filter(r => r.times > 0).length, life.recipes.length) + '. ' + t('kitchen.detail')),
-      ...life.recipes.map(r => h('div', { class: 'work' + (r.known ? '' : ' shut') + (r.times ? ' done' : ''), id: 'recipe-' + r.food }, pic('food_' + r.food, 72, 'meal'),
+      ...[...known, ...later.slice(0, 2)].map(r => h('div', { class: 'work' + (r.known ? '' : ' shut') + (r.times ? ' done' : ''), id: 'recipe-' + r.food }, pic('food_' + r.food, 72, 'meal'),
         h('div', { class: 'grow' }, h('b', {}, t('food.' + r.food)), h('small', {}, !r.known ? t('kitchen.locked', r.level) : r.times === 1 ? t('kitchen.once') : r.times ? t('kitchen.times', r.times) : t('kitchen.never')),
-          r.known && h('div', { class: 'costs' }, Object.entries(r.uses).sort().map(([crop, n]) => h('span', { class: (owned[food[crop]] ?? 0) >= n ? 'have' : '', 'aria-label': `${t('crop.' + crop)}: ${owned[food[crop]] ?? 0}/${n}` }, pic('food_' + food[crop], 24), `${Math.min(owned[food[crop]] ?? 0, n)}/${n}`))))))];
+          r.known && h('div', { class: 'costs' }, Object.entries(r.uses).sort().map(([crop, n]) => h('span', { class: (owned[food[crop]] ?? 0) >= n ? 'have' : '', 'aria-label': `${t('crop.' + crop)}: ${owned[food[crop]] ?? 0}/${n}` }, pic('food_' + food[crop], 24), `${Math.min(owned[food[crop]] ?? 0, n)}/${n}`)))))), this.rest(later)];
   }
 
   art() {

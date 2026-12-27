@@ -23,6 +23,6 @@ await p.reload();await p.waitForSelector('body[data-ready]',{timeout:60000});awa
 await open();await tap('#remedy-calm');ok(await st(()=>nido.state.clinic.status)==='recovering','el acertado inicia la recuperación');await shot('recuperando');await tap('#sheet-close');
 await st(()=>nido.travel(2*3600));await L.clear(p);ok(await st(()=>nido.state.clinic.status)==='healthy','se recupera');
 if(await st(()=>nido.state.save.pet.sleep.isAsleep))await tap('#dock-sleep');await open();ok((await p.textContent('#sheet .body')).includes('Demasiado estímulo'),'queda en el historial');await p.evaluate(()=>{const n=document.querySelector('#sheet .body');n.scrollTop=9999});await shot('historial');await tap('#sheet-close');
-await tap('#open-journal');await tap('#tab-diary');ok((await p.textContent('#sheet .body')).includes('Se ha recuperado'),'queda en el diario');
+await tap('#open-album');await tap('#tile-diary');ok((await p.textContent('#sheet .body')).includes('Se ha recuperado'),'queda en el diario');
 }
 console.log(errors,'FALLOS',bad);await b.close();process.exitCode=bad?1:0})().catch(e=>{console.log('ROTO',e.message.slice(0,500));process.exit(1)});

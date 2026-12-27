@@ -203,6 +203,7 @@ extension GameEngine {
     func weedy(_ plot: Plot, at t: Date) -> Bool { plot.crop != nil && plot.weedsAt.map { t >= $0 } ?? false }
 
     /// Cuánto falta con el ritmo actual, contando cuándo se secará.
+    func harvestIn(_ plot: Plot, at t: Date) -> Double? { secondsLeft(plot, at: t) }
     private func secondsLeft(_ plot: Plot, at t: Date) -> Double? {
         guard let crop = crop(plot.crop) else { return nil }
         let need = crop.hours * 3600 - growth(plot, at: t)

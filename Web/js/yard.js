@@ -123,7 +123,7 @@ export class Yard {
   }
 
   // ---------- Lo que tiene entre manos ----------
-  setJob(job) { if (job?.id !== this.job?.id || job?.what !== this.job?.what || job?.plot !== this.job?.plot) { this.begun = this.clock; if (this.canvasArt) this.canvasArt.done = -1; } this.job = job || null; }
+  setJob(job) { if (job?.id !== this.job?.id || job?.what !== this.job?.what || job?.plot !== this.job?.plot) { this.begun = this.clock; this.heard = 0; if (this.canvasArt) this.canvasArt.done = -1; } this.job = job || null; }
   drop() { if (this.held) { this.held.parent?.remove(this.held); this.held = null; this.holding = null; } }
   /** Pone la herramienta en la mano derecha; los malabares van por el aire. */
   hold(name, hand) {
@@ -169,6 +169,12 @@ export class Yard {
     if (on && !this.balls.length && this.kit) this.balls = [0, 1, 2].map(() => { const b = this.piece('bit_ball'); this.group.add(b); return b; });
     this.balls.forEach((b, i) => { b.visible = on; if (!on) return; const t = (this.clock * .85 + i / 3) % 1, side = Math.floor(this.clock * .85 + i / 3) % 2 ? 1 : -1, x = side * (.24 - .48 * t), c = Math.cos(pet.yaw), s = Math.sin(pet.yaw), f = .52; b.position.set(pet.x + x * c + f * s, pet.y + pet.height * .55 + 1.15 * 4 * t * (1 - t) * .75, pet.z - x * s + f * c); b.rotation.x += .12; if (t < (b.t || 0)) this.fx.cue('pat', .15); b.t = t; });
   }
+  /** Un sonido que se repite cansa: suena entero al empezar la faena, se va apagando y luego solo asoma de vez en cuando. */
+  murmur(name, loud = 1) {
+    const n = this.heard = (this.heard || 0) + 1;
+    if (n > 8 && n % 4) return;
+    this.fx.cue(name, loud * Math.max(0, 1 - n / 7));
+  }
   /** Salpicaduras, tierra, chispas, notas…: lo que levanta cada trabajo. */
   toil(dt, clip, time, length, pet, calm, night) {
     const { fx, job } = this, look = job.look ? { x: job.look[0], z: job.look[2] } : { x: pet.x + Math.sin(pet.yaw) * .5, z: pet.z + Math.cos(pet.yaw) * .5 }, beat = BEATS[clip], phase = length ? (time % length) / length : 0;
@@ -178,13 +184,13 @@ export class Yard {
     if (clip === 'Water') {
       if (this.held) this.held.localToWorld(tip.set(0, -.12, .38)); else tip.set(fx_, .7, fz_);
       for (let i = this.often('pour', 46, dt); i--;) fx.sprites.add('drop', tip.x + rand(-.04, .04), tip.y, tip.z + rand(-.04, .04), { vx: Math.sin(pet.yaw) * rand(.25, .55), vz: Math.cos(pet.yaw) * rand(.25, .55), vy: rand(-.2, .1), gravity: 5, size: rand(.045, .08), life: 1.2, floor: .24, color: any(['#9ad8f7', '#d2f1ff']), land: p => { if (Math.random() < .25) fx.rings.add(p.x, .27, p.z, rand(.05, .1), .4); } });
-      if (bed) bed.splash = Math.min(1, (bed.splash || 0) + dt * .3); if (this.often('trickle', .9, dt)) fx.cue('drip');
-    } else if (hit && beat[1] === 'dirt') { for (let i = 0; i < 12; i++) fx.sprites.add('crumb', at[0] + rand(-.12, .12), at[1], at[2] + rand(-.1, .1), { vx: rand(-.7, .7), vz: rand(-.7, .7), vy: rand(.8, 2), gravity: 6.5, size: rand(.035, .08), life: 1.1, floor: at[1] - .02, spin: rand(-6, 6), color: any(['#8d5a3c', '#a86f4a', '#6f4430']) }); fx.dust(at[0], at[1], at[2], 2, '#d8b48c'); fx.cue('dig'); }
-    else if (hit && beat[1] === 'knock') { for (let i = 0; i < 5; i++) fx.sprites.add('star', at[0] + rand(-.05, .05), pet.height * .5, at[2], { vx: rand(-.8, .8), vz: rand(-.8, .8), vy: rand(.3, 1.2), gravity: 3, size: rand(.05, .1), life: .5, color: any(['#ffe48a', '#ffffff']) }); fx.cue('knock', .5); }
-    else if (hit && beat[1] === 'rustle') { for (let i = 0; i < 4; i++) fx.sprites.add(job.id === 'flowers' ? 'petal' : 'leaf', at[0] + rand(-.12, .12), pet.y + at[1] + .1, at[2] + rand(-.12, .12), { vx: rand(-.4, .4), vz: rand(-.4, .4), vy: rand(.5, 1.2), gravity: 2.4, drag: 1, size: rand(.06, .1), life: 1.1, spin: rand(-4, 4), color: job.id === 'flowers' ? any(['#ffb7c8', '#ffe28a', '#ffffff']) : any(['#8fce5e', '#6fa648', '#c9e58a']) }); fx.cue('rustle'); }
-    else if (hit && beat[1] === 'brush') { fx.dust(at[0], pet.y, at[2], 3, job.id === 'dust' ? '#ffffff' : '#f3e4c8'); fx.cue('brush'); }
-    else if (hit && beat[1] === 'swish') { fx.cue('swish'); if (job.id === 'birds') for (let i = 0; i < 9; i++) fx.sprites.add('crumb', fx_, pet.height * .8, fz_, { vx: Math.sin(pet.yaw) * rand(.4, 1.6) + rand(-.4, .4), vz: Math.cos(pet.yaw) * rand(.4, 1.6) + rand(-.4, .4), vy: rand(.6, 1.6), gravity: 5, size: rand(.025, .045), life: 2.4, floor: .03, land: p => { p.vx = p.vy = p.vz = p.gravity = 0; p.y = .03; }, color: any(['#f0d27a', '#c99a52']) }); else fx.sparkles(fx_, pet.height, fz_, 3, .25); }
-    if (clip === 'Stir') { for (let i = this.often('steam', 3.4 * calm, dt); i--;) fx.steam(look.x + rand(-.1, .1), 1.02, look.z + rand(-.05, .05), .3); if (this.often('bubbling', .8, dt)) fx.cue('simmer'); if (this.often('scent', .7 * calm, dt)) fx.sprites.add(any(['heart', 'sparkle']), look.x, 1.1, look.z, { vy: .4, size: .12, life: 1.4, sway: .2, color: '#ffc08a' }); }
+      if (bed) bed.splash = Math.min(1, (bed.splash || 0) + dt * .3); if (this.often('trickle', .9, dt)) this.murmur('drip');
+    } else if (hit && beat[1] === 'dirt') { for (let i = 0; i < 12; i++) fx.sprites.add('crumb', at[0] + rand(-.12, .12), at[1], at[2] + rand(-.1, .1), { vx: rand(-.7, .7), vz: rand(-.7, .7), vy: rand(.8, 2), gravity: 6.5, size: rand(.035, .08), life: 1.1, floor: at[1] - .02, spin: rand(-6, 6), color: any(['#8d5a3c', '#a86f4a', '#6f4430']) }); fx.dust(at[0], at[1], at[2], 2, '#d8b48c'); this.murmur(job.id === 'sow' ? 'seeds' : 'dig'); }
+    else if (hit && beat[1] === 'knock') { for (let i = 0; i < 5; i++) fx.sprites.add('star', at[0] + rand(-.05, .05), pet.height * .5, at[2], { vx: rand(-.8, .8), vz: rand(-.8, .8), vy: rand(.3, 1.2), gravity: 3, size: rand(.05, .1), life: .5, color: any(['#ffe48a', '#ffffff']) }); this.murmur('knock', .5); }
+    else if (hit && beat[1] === 'rustle') { for (let i = 0; i < 4; i++) fx.sprites.add(job.id === 'flowers' ? 'petal' : 'leaf', at[0] + rand(-.12, .12), pet.y + at[1] + .1, at[2] + rand(-.12, .12), { vx: rand(-.4, .4), vz: rand(-.4, .4), vy: rand(.5, 1.2), gravity: 2.4, drag: 1, size: rand(.06, .1), life: 1.1, spin: rand(-4, 4), color: job.id === 'flowers' ? any(['#ffb7c8', '#ffe28a', '#ffffff']) : any(['#8fce5e', '#6fa648', '#c9e58a']) }); this.murmur('rustle'); }
+    else if (hit && beat[1] === 'brush') { fx.dust(at[0], pet.y, at[2], 3, job.id === 'dust' ? '#ffffff' : '#f3e4c8'); this.murmur('brush'); }
+    else if (hit && beat[1] === 'swish') { this.murmur('swish'); if (job.id === 'birds') for (let i = 0; i < 9; i++) fx.sprites.add('crumb', fx_, pet.height * .8, fz_, { vx: Math.sin(pet.yaw) * rand(.4, 1.6) + rand(-.4, .4), vz: Math.cos(pet.yaw) * rand(.4, 1.6) + rand(-.4, .4), vy: rand(.6, 1.6), gravity: 5, size: rand(.025, .045), life: 2.4, floor: .03, land: p => { p.vx = p.vy = p.vz = p.gravity = 0; p.y = .03; }, color: any(['#f0d27a', '#c99a52']) }); else fx.sparkles(fx_, pet.height, fz_, 3, .25); }
+    if (clip === 'Stir') { for (let i = this.often('steam', 3.4 * calm, dt); i--;) fx.steam(look.x + rand(-.1, .1), 1.02, look.z + rand(-.05, .05), .3); if (this.often('bubbling', .8, dt)) this.murmur('simmer'); if (this.often('scent', .7 * calm, dt)) fx.sprites.add(any(['heart', 'sparkle']), look.x, 1.1, look.z, { vy: .4, size: .12, life: 1.4, sway: .2, color: '#ffc08a' }); }
     if (clip === 'Paint' && this.prop) for (let i = this.often('dab', 2.2, dt); i--;) fx.sprites.add('glow', look.x + rand(-.18, .18), rand(.5, .75), look.z + .05, { vy: -.05, size: rand(.05, .09), life: .7, color: any(['#ff7a6b', '#ffc94d', '#5bb7e8', '#7cc46a']) });
     if (clip === 'Strum' && job.hold === 'lute') { for (let i = this.often('tune', 2.1, dt); i--;) fx.notes(pet.top.x, pet.top.y, pet.top.z); if (this.often('pluck', 2.5, dt)) fx.cue('pluck' + Math.floor(rand(0, 5))); }
     if (clip === 'Fish' && this.held) { this.held.localToWorld(tip.set(0, -.5, .8)); for (let i = this.often('float', 1.3, dt); i--;) fx.rings.add(tip.x, Math.max(.05, Math.min(.14, tip.y)), tip.z, rand(.12, .2), 1.2); if (phase > .62 && phase < .7 && this.often('bite', 14, dt)) fx.drops(tip.x, .14, tip.z, 4, 1.3, .1); }
@@ -192,7 +198,7 @@ export class Yard {
     if (clip === 'Sip' && job.hold === 'wand' && phase > .3 && phase < .62) for (let i = this.often('blow', 9, dt); i--;) { fx.bubble(fx_ + rand(-.05, .05), pet.y + pet.height * .72, fz_, 1.1); if (Math.random() < .2) fx.cue('pop'); }
     if (clip === 'Sip' && job.hold === 'cup') { if (this.held) this.held.getWorldPosition(tip); for (let i = this.often('tea', 2.2 * calm, dt); i--;) fx.sprites.add('puff', tip.x, tip.y + .12, tip.z, { vy: .22, size: .12, grow: 1.9, life: 1.2, alpha: .35, sway: .08, pop: .3, fade: .7 }); }
     if (clip === 'Gaze') for (let i = this.often('stars', night ? 1.6 : .6, dt); i--;) fx.sprites.add('star', pet.x + rand(-1.4, 1.4), pet.height + rand(.8, 2), pet.z + rand(-.6, 1.2), { size: rand(.07, .15), life: 1.6, spin: .6, color: any(['#fff2b8', '#cfe0ff']), pop: .4, fade: .6 });
-    if (clip === 'Read' && this.often('page', .24, dt)) fx.cue('page');
+    if (clip === 'Read' && this.often('page', .24, dt)) this.murmur('page');
   }
   /** Aspas, patos, abejas y luces de lo ya construido. */
   animate(dt, night, calm) {
