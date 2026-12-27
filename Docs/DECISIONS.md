@@ -91,3 +91,13 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Simulado 30 días en modo estándar: sin nadie muere al día y medio; con una sola visita diaria vive, con descuidos; con dos o más vive bien. El modo Sereno sigue sin muerte.
 - Las partidas anteriores empiezan a contar desde que se abren con esta versión: nadie muere por ausencias pasadas.
 - No hay avisos con la app cerrada: harían falta un servidor y permiso de notificaciones.
+
+## Cacas, luz, espacio y física (27-12-2026)
+- Jaime: «que haga cacas y que haya que limpiarlo», «que no se solapen elementos NUNCA», «que todo tenga físicas».
+- El intestino es del motor (`Engine/Gut.swift`, números en `balance.json`). El sitio exacto de cada caca lo elige la escena, donde hay hueco, y lo guarda la partida.
+- La física es solo dibujo (`Web/js/physics.js`): no da ni quita nada en el juego.
+- **Solapes**: no se comprueba a ojo. `solapes.py` tiene que dar 0 antes de subir parcelas nuevas. Admite 4,5 cm de apoyo y trata como una sola cosa las piedras de una misma roca, el puente, el árbol y el seto. Se mide el mundo quieto; una oreja o una cola en movimiento aún puede rozar un mueble.
+- **Tamaño**: el radio máximo en el suelo es 0,44 y todos los sitios de la casa y el jardín son accesibles con él (`LotTests`).
+- Sin botón de «recuperar partida anterior» en la despedida: deshacía la muerte.
+- Sonido: Jaime oye la ducha como «un torrente». El agua se hace con gotas sueltas, nunca con ruido continuo; `sonido.js` falla si la ducha deja de ser gotas. El icono de necesidad sobre la cabeza, en vez de la palabra, le gusta: se queda.
+- Habla: durante las primeras 24 horas (recién nacida y bebé) solo hace sonidos y dice palabras sueltas. Se propuso adelantarlo y Jaime lo descarta: «tiene lógica». No se cambia.

@@ -67,7 +67,7 @@ extension GameEngine {
         switch habit {
         case .drink: return pet.needs.hydration <= rules.trigger + GameEngine.epsilon
         case .eat: return pet.needs.satiety <= rules.trigger + GameEngine.epsilon
-        case .tidy: return (save.home.roomDirt.values.max() ?? 0) >= rules.trigger
+        case .tidy: return dirtiest(save) >= rules.trigger - GameEngine.epsilon
         case .brush: return Double(pet.clinic?.sweetsSinceBrushing ?? 0) >= rules.trigger
         }
     }
@@ -115,12 +115,9 @@ extension GameEngine {
             switch rules.id {
             case .drink, .eat:
                 if rules.id == .drink { pet.needs.hydration += rules.amount } else { pet.needs.satiety += rules.amount }
-                var rng = pet.rng
-                let delay = rng.nextDouble(in: balance.feeding.digestionMinMinutes...balance.feeding.digestionMaxMinutes) * 60
-                pet.digestion.append(DigestionEvent(id: rng.nextUUID(), dueAt: t.addingTimeInterval(delay), amount: rules.digestion))
-                pet.rng = rng
+                swallow(&pet, amount: rules.digestion, solid: rules.id == .eat, at: t)
             case .tidy:
-                save.home.roomDirt = [:]
+                save.home.scrub()
             case .brush:
                 pet.clinic?.sweetsSinceBrushing = 0
                 pet.clinic?.brushedAt = t

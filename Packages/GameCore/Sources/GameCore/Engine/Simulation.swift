@@ -20,6 +20,7 @@ struct SimContext {
 
 struct SegmentRates {
     var needs: [NeedKind: Double] = [:]   // puntos por hora
+    var dirt: [String: Double] = [:]      // suciedad por hora en cada estancia
     var development: Double = 0           // segundos de desarrollo por segundo real
     var asleep = false
     var tracksCare = false
@@ -161,6 +162,7 @@ extension GameEngine {
         }
 
         rates.needs[.health] = healthRate(save, pet, at: t)
+        rates.dirt = dirtRates(save)
         return rates
     }
 
@@ -216,6 +218,11 @@ extension GameEngine {
             consider(sleepAllowedAt(save, pet))
         }
 
+        for (room, rate) in rates.dirt {
+            guard let value = RoomID(rawValue: room).map({ dirt(save, $0) }) else { continue }
+            for threshold in dirtThresholds where threshold - value > GameEngine.epsilon { consider(t.addingTimeInterval((threshold - value) / rate * 3600)) }
+        }
+
         // Cruces de umbral con tasas constantes.
         for kind in NeedKind.allCases {
             guard let rate = rates.needs[kind], rate != 0 else { continue }
@@ -234,6 +241,7 @@ extension GameEngine {
             case .bathroom:
                 thresholds.append(balance.toilet.accidentThreshold)
                 thresholds.append(balance.toilet.signalThreshold)
+                thresholds.append(balance.gut.urgent)
             case .stimulation:
                 thresholds.append(balance.autonomy.selfPlayThreshold)
             case .health:
@@ -265,6 +273,7 @@ extension GameEngine {
             }
             pet.needs[kind] = value
         }
+        for (room, rate) in rates.dirt { save.home.roomDirt[room] = min(100, (save.home.roomDirt[room] ?? 0) + rate * dt / 3600) }
         pet.developmentSeconds += rates.development * dt
         if rates.tracksCare {
             pet.careProfile.wellbeingIntegral += (before + pet.needs.wellbeing) / 2 * dt
@@ -312,29 +321,13 @@ extension GameEngine {
         // Digestión pendiente.
         if let index = pet.digestion.firstIndex(where: { $0.dueAt <= t }) {
             let event = pet.digestion.remove(at: index)
-            pet.needs.bathroom = pet.needs.bathroom - event.amount
+            digest(&pet, event)
             save.pet = pet
             return true
         }
 
-        // Baño: uso autónomo si ya tiene el hábito; si no, limpieza sin drama.
-        if pet.needs.bathroom <= balance.toilet.accidentThreshold + GameEngine.epsilon {
-            if pet.toiletTraining >= balance.toilet.autoUseTraining {
-                pet.needs.bathroom = 100
-                pet.careProfile.bump("tidy")
-                ctx.note(t, "toiletAuto")
-                ctx.events.append(.usedToilet)
-            } else {
-                pet.needs.bathroom = 100
-                pet.needs.hygiene = pet.needs.hygiene - balance.toilet.accidentHygieneCost
-                let room = pet.room.rawValue
-                save.home.roomDirt[room] = ((save.home.roomDirt[room] ?? 0) + balance.toilet.accidentRoomDirt).clamped(0, 100)
-                ctx.note(t, "accident")
-                ctx.events.append(.accident(room: pet.room))
-            }
-            save.pet = pet
-            return true
-        }
+        // Ganas, baño y accidentes.
+        if settleGut(&save, at: t, &ctx) { return true }
 
         // Cuidador automático del modo sereno.
         if mode == .serene, let due = save.nextAutoCareAt, t >= due {
@@ -342,7 +335,7 @@ extension GameEngine {
             for kind in [NeedKind.satiety, .hydration, .hygiene, .happiness, .social, .bathroom, .comfort] {
                 pet.needs[kind] = max(pet.needs[kind], level)
             }
-            save.home.roomDirt = [:]
+            save.home.scrub()
             save.pet = pet
             save.nextAutoCareAt = due.addingTimeInterval(balance.absence.autoCareAfterHours * 3600)
             journal(&save, at: due, "caretaker")
@@ -482,9 +475,11 @@ extension GameEngine {
         needs.satiety = 55
         needs.hydration = 55
         needs.health = 100
-        needs.bathroom = 100
+        needs.bathroom = balance.gut.hatchBathroom
         needs.energy = 75
         pet.needs = needs
+        pet.gut = GutState()
+        pet.gut?.bowel = balance.gut.hatchBowel
         pet.careProfile = CareProfile()
         pet.evolutionHistory.append(EvolutionRecord(at: t, fromFormID: nil, toFormID: neonatal?.id ?? "", stage: .newborn))
         save.pet = pet

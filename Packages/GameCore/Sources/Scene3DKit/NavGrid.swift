@@ -31,6 +31,13 @@ public struct NavGrid: Sendable {
         clearance = d
     }
 
+    /// El mismo suelo con obstáculos sueltos encima (lo que hay que limpiar).
+    public func blocking(_ discs: [(at: V3, radius: Float)]) -> NavGrid {
+        guard !discs.isEmpty else { return self }
+        let free = clearance.indices.map { i in clearance[i] > 0 && !discs.contains { center(i, y: 0).groundDistance(to: $0.at) < $0.radius } }
+        return NavGrid(x0: x0, z0: z0, cell: cell, cols: cols, rows: rows, free: free) ?? self
+    }
+
     private func index(_ p: V3) -> (Int, Int) {
         (max(0, min(cols - 1, Int((p.x - x0) / cell))), max(0, min(rows - 1, Int((p.z - z0) / cell))))
     }
@@ -51,7 +58,7 @@ public struct NavGrid: Sendable {
         while head < queue.count {
             let i = queue[head]; head += 1
             let c = i % cols, r = i / cols
-            for (dc, dr) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+            for (dc, dr) in [(1, 0), (-1, 0), (0, 1), (0, -1), (1, 1), (1, -1), (-1, 1), (-1, -1)] {
                 let nc = c + dc, nr = r + dr
                 guard nc >= 0, nr >= 0, nc < cols, nr < rows else { continue }
                 let n = nr * cols + nc

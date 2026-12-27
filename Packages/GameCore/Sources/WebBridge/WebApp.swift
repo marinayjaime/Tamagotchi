@@ -119,6 +119,18 @@ public final class WebApp {
         /// Mismos papeles con el color de catálogo: sirve para teñir sin borrar el degradado del modelo.
         var reference: [String: [Float]]
         var signals: [String]
+        var messes: [MessDTO]
+        var toiletFull: Bool
+        var urge: Float
+    }
+
+    struct MessDTO: Encodable {
+        var id: String
+        var kind: String
+        var stool: String
+        var size: Double
+        var at: Double
+        var place: [Float]
     }
 
     struct StateDTO: Encodable {
@@ -140,6 +152,8 @@ public final class WebApp {
         var foods: [FoodDTO]
         var market: [FoodDTO]
         var basicToy: String?
+        /// Práctica con la que ya va sola al baño.
+        var toiletGoal: Double
         var saveError: String?
         var clockOffset: Double
     }
@@ -220,6 +234,7 @@ public final class WebApp {
                 FoodDTO(id: $0.id, category: $0.category, owned: inventory[$0.id] ?? 0, price: $0.price)
             },
             basicToy: session.engine.catalog.toys.first { $0.basic }?.id,
+            toiletGoal: session.engine.balance.toilet.autoUseTraining,
             saveError: session.lastSaveError, clockOffset: clock.currentOffset
         )
     }
@@ -235,7 +250,12 @@ public final class WebApp {
                            missing: director.missingForm, clip: director.actor?.clip.rawValue,
                            busy: director.actor?.isBusy ?? false, egg: director.showsEgg,
                            revision: director.appearanceRevision, scale: director.tint?.scale ?? 1, tint: tint, reference: reference,
-                           signals: drainSignals ? signals : [])
+                           signals: drainSignals ? signals : [],
+                           messes: director.messes.filter { !$0.hidden }.map {
+                               MessDTO(id: $0.mess.id.uuidString, kind: $0.mess.kind.rawValue, stool: $0.mess.stool.rawValue, size: $0.mess.size,
+                                       at: $0.mess.at.timeIntervalSince1970 * 1000, place: [$0.at.x, $0.at.y, $0.at.z])
+                           },
+                           toiletFull: director.toiletFull, urge: director.urge)
         if drainSignals { signals.removeAll() }
         return out
     }
@@ -247,7 +267,18 @@ public final class WebApp {
                       catalog: session.engine.catalog, immediate: immediate)
     }
 
+    /// Lo que hay por el suelo se coloca una vez y la partida recuerda el sitio.
+    private func placeMesses() {
+        guard let session else { return }
+        let save = session.save, signal = session.engine.balance.toilet.signalThreshold
+        let need = save.pet.map { $0.hasHatched && !$0.sleep.isAsleep && $0.status == .active ? max(0, 1 - $0.needs.bathroom / signal) : 0 } ?? 0
+        for spot in director.setMesses(save.home.messes ?? [], toiletFull: save.home.toiletFull == true, urge: Float(need), now: session.now) {
+            _ = session.perform(.placeMess(spot.id, x: Double(spot.at.x), z: Double(spot.at.z)))
+        }
+    }
+
     private func done(events: [GameEvent] = [], extra: J? = nil, binary: [UInt8] = [], say: DialogueUtterance? = nil) -> WebReply {
+        placeMesses()
         if !events.isEmpty { director.handle(events) }
         syncStage(immediate: false)
         return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState(), extra: extra, say: say),
@@ -789,6 +820,8 @@ public final class WebApp {
         case "bath": return .bath(quality: d("quality") ?? 1)
         case "useToilet": return .useToilet
         case "cleanRoom": return s("room").flatMap(RoomID.init(rawValue:)).map { .cleanRoom($0) }
+        case "cleanMess": return uuid("id").map { .cleanMess($0) }
+        case "flushToilet": return .flushToilet
         case "startSleep": return .startSleep
         case "wake": return .wake
         case "setLamp": return a["on"].bool.map { .setLamp(on: $0) }

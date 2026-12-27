@@ -33,6 +33,8 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Diálogos ligados a sucesos, recuerdos y personalidad | hecho |
 | Clínica ficticia: 6 malestares con causa, revisión, cuidados, prevención e historial | hecho (Swift y navegador) |
 | Baño y cepillado arrastrando, orden de juguetes y cama | pendiente |
+| Cacas y pis: digestión, aviso, accidente, limpieza con el dedo, retrete, aprendizaje y consecuencias | hecho (Swift y navegador, `cacas.js`). **Sin probar en un iPhone real** |
+| Física de juguetes, columpio y telas; auditoría de solapes; sombras y faroles coherentes | hecho (navegador, `cacas.js`, `caminos.js`, `solapes.py`). **Sin probar en un iPhone real** |
 | Costumbres (beber, comer, ordenar, cepillarse, aseo) y 5 escenas espontáneas según la personalidad | hecho (Swift y navegador) |
 | Leer, regar y guardar juguetes por su cuenta | pendiente: dependen de muebles y huerto |
 | Notificaciones con la app cerrada | fuera sin servidor |

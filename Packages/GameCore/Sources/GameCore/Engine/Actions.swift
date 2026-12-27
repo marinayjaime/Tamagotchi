@@ -196,11 +196,7 @@ extension GameEngine {
             noteSweet(&pet, category: food.category, at: now)
             practice(isDrink ? .drink : .eat, &pet, at: now)
             if discovered { pet.traits.nudge(.curiosity, by: 0.3) }
-            var rng = pet.rng
-            let delay = rng.nextDouble(in: balance.feeding.digestionMinMinutes...balance.feeding.digestionMaxMinutes) * 60
-            pet.digestion.append(DigestionEvent(id: rng.nextUUID(), dueAt: now.addingTimeInterval(delay),
-                                                amount: balance.feeding.digestionCostPerPortion * food.portion))
-            pet.rng = rng
+            swallow(&pet, amount: balance.feeding.digestionCostPerPortion * food.portion, solid: !isDrink, at: now)
             save.pet = pet
             events.append(.ate(foodID: foodID, preference: level, newlyDiscovered: discovered))
             let meaningful = before < balance.feeding.meaningfulBelow
@@ -224,10 +220,7 @@ extension GameEngine {
             pet.needs.hydration += balance.feeding.waterAmount
             pet.careProfile.bump("water")
             practice(.drink, &pet, at: now)
-            var rng = pet.rng
-            let delay = rng.nextDouble(in: balance.feeding.digestionMinMinutes...balance.feeding.digestionMaxMinutes) * 60
-            pet.digestion.append(DigestionEvent(id: rng.nextUUID(), dueAt: now.addingTimeInterval(delay), amount: 5))
-            pet.rng = rng
+            swallow(&pet, amount: 5, solid: false, at: now)
             save.pet = pet
             events.append(.drank)
             careXP(&save, category: "water", meaningful: before < balance.feeding.meaningfulBelow, now: now, tz: tz, events: &events)
@@ -254,6 +247,7 @@ extension GameEngine {
                 pet.traits.nudge(.empathy, by: 0.04 * strength)
             }
             if strength > 0.2 { pet.careProfile.bump("affection", by: strength) }
+            if strength > 0.2, praise(&pet, at: now) { events.append(.toiletPraised) }
             save.pet = pet
             events.append(.caressed(strength: strength))
             grantBond(balance.affection.bondXP * strength, &save, at: now, events: &events)
@@ -319,8 +313,9 @@ extension GameEngine {
             touch(&save, now: now, tz: tz)
             pet = save.pet ?? pet
             let before = pet.needs.bathroom
-            pet.needs.bathroom = 100
+            _ = relieve(&pet, inToilet: true, at: now)
             pet.needs.hygiene -= 2
+            save.home.toiletFull = nil
             pet.toiletTraining = (pet.toiletTraining + balance.toilet.trainingPerUse).clamped(0, 100)
             pet.careProfile.bump("tidy")
             pet.traits.nudge(.order, by: 0.1)
@@ -332,17 +327,36 @@ extension GameEngine {
 
         case let .cleanRoom(room):
             var pet = try carePet(save)
-            let dirt = save.home.dirt(room)
+            let dirt = dirt(save, room)
             guard dirt > 0 else { throw GameError.notNeeded }
             touch(&save, now: now, tz: tz)
             pet = save.pet ?? pet
             save.home.roomDirt[room.rawValue] = 0
+            save.home.messes = save.home.messes?.filter { $0.room != room }
+            if save.home.messes?.isEmpty == true { save.home.messes = nil }
             pet.careProfile.bump("tidy")
             practice(.tidy, &pet, at: now)
             save.pet = pet
             events.append(.roomCleaned(room))
             careXP(&save, category: "clean", meaningful: dirt >= 20, now: now, tz: tz, events: &events)
             if dirt >= 20 { train(.clean, &save, at: now, tz: tz, events: &events) }
+
+        case let .cleanMess(id):
+            _ = try carePet(save)
+            touch(&save, now: now, tz: tz)
+            try cleanMess(id, &save, at: now, tz: tz, events: &events)
+
+        case let .placeMess(id, x, z):
+            guard x.isFinite, z.isFinite, let index = save.home.messes?.firstIndex(where: { $0.id == id && $0.x == nil }) else { throw GameError.notNeeded }
+            save.home.messes?[index].x = x
+            save.home.messes?[index].z = z
+
+        case .flushToilet:
+            _ = try carePet(save)
+            guard save.home.toiletFull == true else { throw GameError.notNeeded }
+            touch(&save, now: now, tz: tz)
+            save.home.toiletFull = nil
+            events.append(.flushed)
 
         case .startSleep:
             var pet = try awakePet(save)

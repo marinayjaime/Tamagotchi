@@ -106,6 +106,30 @@ public struct Balance: Codable, Sendable {
         public var autoUseTraining: Double
     }
 
+    /// Digestión, cacas y lo que cuesta no limpiarlas.
+    public struct GutRules: Codable, Sendable {
+        /// Tiempo de digestión por etapa, respecto al normal.
+        public var pace: [String: Double]
+        public var hatchBathroom: Double
+        public var hatchBowel: Double
+        public var poopFrom: Double
+        public var urgent: Double
+        public var softSweets: Int
+        public var hardHydration: Double
+        public var hardLeft: Double
+        public var hardComfort: Double
+        public var stainMinutes: Double
+        public var maxMesses: Int
+        public var logMax: Int
+        public var compostMax: Int
+        public var dirt: [String: Double]
+        public var smellPerHour: [String: Double]
+        public var dirtyHygiene: Double
+        public var aloneTraining: Double
+        public var praiseMinutes: Double
+        public var praiseTraining: Double
+    }
+
     public struct AffectionRules: Codable, Sendable {
         public var rechargeMinutes: Double
         public var costPerStroke: Double
@@ -345,6 +369,7 @@ public struct Balance: Codable, Sendable {
     public var incubation: IncubationRules
     public var feeding: FeedingRules
     public var toilet: ToiletRules
+    public var gut: GutRules
     public var affection: AffectionRules
     public var play: PlayRules
     public var autonomy: AutonomyRules

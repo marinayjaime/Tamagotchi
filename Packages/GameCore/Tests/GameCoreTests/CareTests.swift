@@ -79,7 +79,7 @@ final class CareTests: XCTestCase {
         var h = try Harness()
         h.hatch()
         h.save.pet!.toiletTraining = 100
-        try h.run(.debugSetNeed(.bathroom, 6))
+        h.save.pet!.needs.bathroom = 19
         let events = h.advance(2 * hour)
         XCTAssertTrue(events.contains(.usedToilet))
         XCTAssertEqual(h.save.home.dirt(.den), 0)

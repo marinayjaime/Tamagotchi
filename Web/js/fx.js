@@ -1,7 +1,9 @@
 // Todo lo que se mueve alrededor de la criatura: ducha, espuma, vapor, gotas, corazones, migas, mariposas.
 // Es puro dibujo: reacciona al clip y a los avisos que manda el director de escena, nunca decide nada del juego.
 import * as THREE from '../vendor/three.module.min.js';
-import { flat } from './paint.js';
+import { flat, CORNER } from './paint.js';
+import { Messes } from './mess.js';
+import { Physics } from './physics.js';
 
 const CELLS = ['heart', 'sparkle', 'note', 'bubble', 'drop', 'puff', 'zed', 'leaf', 'star', 'ring', 'crumb', 'flake', 'petal', 'glow', 'swirl', 'note2'];
 const cell = name => CELLS.indexOf(name);
@@ -141,12 +143,32 @@ const AIR = {
   petals: { cell: 'petal', color: ['#ffc4d0', '#ffe0e6'], size: [.07, .11], fall: .24, sway: .3, alpha: 1, spin: 1.2 },
 };
 
+/** Sombra de contacto de lo que se mueve: une al suelo a la criatura, los juguetes y lo que haya que limpiar. */
+class Contacts {
+  constructor(scene, max = 24) {
+    const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: THREE.MultiplyBlending, premultipliedAlpha: true, polygonOffset: true, polygonOffsetFactor: -2,
+      vertexShader: 'attribute float force; varying vec2 vQ; varying float vF; void main() { vQ = position.xz; vF = force; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
+      fragmentShader: `varying vec2 vQ; varying float vF; void main() { float a = smoothstep(1., .35, length(vQ)) * vF; gl_FragColor = vec4(mix(vec3(1.), vec3(${CORNER.join(',')}), a), 1.); }` });
+    this.force = new THREE.InstancedBufferAttribute(new Float32Array(max), 1).setUsage(THREE.DynamicDrawUsage);
+    const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); g.setAttribute('force', this.force);
+    this.mesh = new THREE.InstancedMesh(g, material, max); this.mesh.frustumCulled = false; this.mesh.renderOrder = 1; this.mesh.count = 0; this.max = max; this.m = new THREE.Matrix4(); scene.add(this.mesh);
+  }
+  /** `[x, suelo, z, radio, altura sobre el suelo]`: cuanto más alto, más ancha y más tenue. */
+  draw(list) {
+    let n = 0;
+    for (const [x, y, z, r, up] of list) { if (n >= this.max) break; const k = Math.max(0, 1 - up / 1.6), s = r * (1.25 + up * .5); if (k <= 0) continue; this.m.makeScale(s, 1, s * .92).setPosition(x, y + .034, z); this.mesh.setMatrixAt(n, this.m); this.force.setX(n++, k); }
+    this.mesh.count = n; this.mesh.instanceMatrix.needsUpdate = this.force.needsUpdate = true;
+  }
+}
+
 export class Effects {
   constructor(scene, uniforms) {
     this.scene = scene; this.uniforms = uniforms; this.sprites = new Sprites(scene); this.rings = new Rings(scene);
     this.shower = buildShower(uniforms); this.foam = buildFoam(84); this.hat = buildFoam(13);
     this.butterflies = buildButterflies(4);
     scene.add(this.shower, this.foam, this.hat, this.butterflies);
+    this.physics = new Physics(uniforms); this.physics.onHit = (name, force) => { if (this.clock - (this.knocked || 0) > .07) { this.knocked = this.clock; this.onCue?.(name, force); } };
+    this.messes = new Messes(scene, this); this.contacts = new Contacts(scene);
     this.flags = { bath: false, ball: false }; this.level = { shower: 0, foam: 0, hat: 0, wet: 0, meal: 0, ball: 0 };
     this.clock = 0; this.owed = {}; this.anchor = {}; this.movers = {}; this.air = null; this.still = false; this.onCue = null; this.last = null; this.step = 0;
     this.pet = { x: 0, y: 0, z: 0, height: 1, yaw: .785, top: new THREE.Vector3(), visible: false };
@@ -155,7 +177,8 @@ export class Effects {
   }
 
   /** Puntos y piezas sueltas de la parcela recién cargada. */
-  setWorld(root) {
+  setWorld(root, info, solid) {
+    this.messes.clear(); this.messes.floor = solid.filter(node => !/zone_2\d/.test(node.name) && !node.name.startsWith('mover_'));
     this.anchor = {}; this.movers = {};
     root.traverse(node => {
       if (node.name.startsWith('anchor_')) this.anchor[node.name.slice(7)] = node.getWorldPosition(new THREE.Vector3());
@@ -163,6 +186,7 @@ export class Effects {
     });
     const { shower, bath } = this.anchor;
     if (shower && bath) { this.shower.material.uniforms.uFrom.value.copy(shower); this.shower.material.uniforms.uTo.value.set(bath.x, .47, bath.z); }
+    this.physics.setWorld(info.ground, this.movers); this.held = null;
     this.reset();
   }
   reset() { this.flags.bath = this.flags.ball = false; for (const k in this.level) this.level[k] = 0; }
@@ -181,7 +205,7 @@ export class Effects {
   steam(x, y, z, alpha = .2) { this.sprites.add('puff', x, y, z, { vx: rand(-.05, .05), vy: rand(.2, .38), size: rand(.35, .55), grow: 2.2, life: rand(1.8, 2.8), alpha, sway: .1, pop: .5, fade: .8 }); }
   dust(x, y, z, n = 3, color = '#fff6e6') { for (let i = 0; i < n; i++) this.sprites.add('puff', x + rand(-.08, .08), y + .05, z + rand(-.08, .08), { vx: rand(-.3, .3), vy: rand(.08, .25), vz: rand(-.3, .3), drag: 2.4, size: rand(.1, .18), grow: 2, life: rand(.4, .7), alpha: .5, color, pop: .1, fade: .8 }); }
   confetti(x, y, z, n = 26) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = rand(.4, 1.5); this.sprites.add(any(['star', 'heart', 'petal', 'sparkle']), x, y, z, { vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rand(1.2, 2.8), gravity: 2.6, drag: .9, size: rand(.09, .18), life: rand(1.4, 2.4), spin: rand(-4, 4), color: any(PASTELS) }); } }
-  cue(name) { this.onCue?.(name); }
+  cue(name, force) { this.onCue?.(name, force); }
   front(k = .4) { return [this.pet.x + Math.sin(this.pet.yaw) * k, this.pet.z + Math.cos(this.pet.yaw) * k]; }
 
   /** Avisos del director. */
@@ -191,6 +215,7 @@ export class Effects {
     else if (name === 'bath:off') { this.flags.bath = false; this.cue('shower:off'); this.drops(top.x, top.y - .2, top.z, 34, 2.6, 0); this.cue('shake'); }
     else if (name === 'ball:on') { this.flags.ball = true; this.cue('boing'); }
     else if (name === 'ball:off') this.flags.ball = false;
+    else if (kind === 'plop') return;
     else if (name === 'flush') { const t = this.anchor.toilet; if (t) { for (let i = 0; i < 6; i++) this.sprites.add('swirl', t.x + rand(-.1, .1), .55 + i * .05, t.z + rand(-.1, .1), { vy: .3, size: rand(.14, .24), spin: 7, life: .9, age: -i * .08, color: '#a5daf5' }); this.drops(t.x, .5, t.z, 10, 1.3, 0); } this.cue('flush'); }
     else if (kind === 'thanks') {
       this.hearts(top.x, top.y, top.z, what === 'toilet' ? 4 : 9, .34); this.sparkles(x, top.y * .6, z, what === 'bath' ? 26 : 12, .55, what === 'bath' ? ['#ffffff', '#c6efff', '#fff0b0'] : GOLDS);
@@ -240,15 +265,30 @@ export class Effects {
       const w = anchor.water_look; for (let i = this.often('sip', 4, dt); i--;) { const [fx, fz] = this.front(.34); this.rings.add(fx, .2, fz, .2, .7); this.drops(fx, y + .28, fz, 2, .7, 0); }
       if (this.often('gulp', 1.7, dt)) this.cue('gulp'); void w;
     }
-    ease('ball', flags.ball ? 1 : 0, 5);
-    const ball = this.movers.ball;
+    // Jugando, la pelota sigue los toques de la criatura; al terminar cae con el impulso que llevaba y vuelve a ser cosa de la física.
+    const ball = this.physics.body('ball');
     if (ball) {
-      const beat = this.clock * 1.9 % 1, side = Math.sin(this.clock * 1.9 * Math.PI) * .28, k = level.ball, [fx, fz] = this.front(.1), hop = pet.height * 1.02 + .75 * Math.sin(beat * Math.PI);
-      ball.position.set(ball.home.x + (fx + side * Math.cos(pet.yaw) - ball.home.x) * k, ball.home.y + (y + hop - ball.home.y) * k, ball.home.z + (fz - side * Math.sin(pet.yaw) - ball.home.z) * k);
-      ball.rotation.x += dt * 7 * k; ball.rotation.z += dt * 4 * k;
-      if (k > .5 && beat < (this.beat || 0)) this.cue('boing'); this.beat = beat;
-      if (k > .5) for (let i = this.often('tune', 2.2, dt); i--;) this.notes(top.x, top.y, top.z);
+      if (flags.ball && !ball.ruled && seen) { this.physics.rule(ball, true); this.toss = { from: ball.p.clone(), t: 0, last: ball.p.clone() }; }
+      if (ball.ruled) {
+        const toss = this.toss, beat = this.clock * 1.9 % 1, side = Math.sin(this.clock * 1.9 * Math.PI) * .28, [fx, fz] = this.front(.1), hop = pet.height * 1.02 + .75 * Math.sin(beat * Math.PI), far = Math.hypot(toss.from.x - fx, toss.from.z - fz);
+        toss.t = Math.min(1, toss.t + dt / (.45 + far * .16)); const k = toss.t * toss.t * (3 - 2 * toss.t); level.ball = k;
+        const to = this.v1 ??= new THREE.Vector3(); to.set(fx + side * Math.cos(pet.yaw), y + hop, fz - side * Math.sin(pet.yaw));
+        toss.last.copy(ball.p); ball.p.lerpVectors(toss.from, to, k); ball.p.y += Math.sin(k * Math.PI) * (.35 + far * .3);
+        ball.turn.premultiply(this.q1 ??= new THREE.Quaternion()).normalize(); this.q1.setFromAxisAngle(this.v2 ??= new THREE.Vector3(1, 0, .4).normalize(), dt * 7);
+        if (k > .9 && beat < (this.beat || 0)) { this.cue('boing'); ball.sv += 9; this.physics.puff(x, z, .12); } this.beat = beat;
+        ball.sv += (-ball.squash * 520 - ball.sv * 17) * Math.min(dt, .02); ball.squash += ball.sv * Math.min(dt, .02);
+        if (k > .9) for (let i = this.often('tune', 2.2, dt); i--;) this.notes(top.x, top.y, top.z);
+        if (!flags.ball || !seen) { const v = to.subVectors(ball.p, toss.last).divideScalar(Math.max(dt, .008)); this.physics.rule(ball, false, v); level.ball = 0; }
+      }
     }
+    this.physics.update(dt, pet, this.messes.discs());
+    // Columpio: un péndulo de verdad. Lo empuja quien se sienta y, vacío, apenas lo mueve el aire.
+    if (this.movers.swing) { const w = this.swing ??= { a: 0, v: 0, long: .95 }; const push = w.busy ? .75 * Math.sign(w.v || 1) * (Math.abs(w.a) < .16 ? 1 : 0) : .06 * Math.sin(this.clock * .7); w.v += (-w.a * 9.8 / w.long - w.v * .5 + push) * dt; w.a += w.v * dt; this.movers.swing.rotation.x = w.a; }
+    this.messes.update(dt);
+    const shade = [], high = y > .15; if (seen && !flags.bath) shade.push([x, y, z, (pet.girth || .3) * (high ? .7 : 1.1), 0]);
+    for (const b of this.physics.bodies) shade.push([b.p.x, b.rest - b.kind.r, b.p.z, b.kind.r * .95, b.p.y - b.rest]);
+    for (const m of this.messes.discs()) shade.push([m.x, m.y - .028, m.z, m.r, 0]);
+    this.contacts.draw(shade);
     const duck = this.movers.duck;
     if (duck) { const s = .3 + level.shower; duck.position.set(duck.home.x + .05 * Math.sin(this.clock * .7) + .1 * level.shower * Math.sin(this.clock * 1.9), duck.home.y + .012 * Math.sin(this.clock * 2.2) * (1 + level.shower * 2), duck.home.z + .03 * Math.cos(this.clock * .9)); duck.rotation.set(.07 * s * Math.sin(this.clock * 2.6), .8 * Math.sin(this.clock * .45), .09 * s * Math.sin(this.clock * 2.1)); }
 

@@ -92,7 +92,9 @@ extension GameEngine {
         for link in balance.needs.links where link.affects == kind && pet.needs[link.when] <= balance.needs.attentionThreshold + GameEngine.epsilon {
             factor *= link.multiplier
         }
-        if kind == .comfort, save.home.dirt(pet.room) >= balance.vital.dirtyHome { factor *= balance.vital.dirtyComfort }
+        if kind == .comfort || kind == .hygiene, dirt(save, pet.room) >= balance.vital.dirtyHome - GameEngine.epsilon {
+            factor *= kind == .comfort ? balance.vital.dirtyComfort : balance.gut.dirtyHygiene
+        }
         return factor
     }
 
@@ -171,7 +173,8 @@ extension GameEngine {
         save.pet = nil
         save.pendingMoments = []
         save.awayReport = nil
-        save.home.roomDirt = [:]
+        save.home.scrub()
+        save.home.toiletFull = nil
         save.goals?.day = .min
         save.goals?.week = .min
         events.append(.saidGoodbye)

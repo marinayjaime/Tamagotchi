@@ -42,7 +42,7 @@ function errorText(error) {
 
 const EVENT_SOUNDS = {
   // Comer, beber, bañarse y jugar suenan cuando la criatura lo hace de verdad (`CUES`), no al pulsar.
-  caressed: 'purr', accident: 'sad', roomCleaned: 'sparkle',
+  caressed: 'purr', accident: 'sad', roomCleaned: 'sparkle', messScooped: 'pop', messWiped: 'soft', flushed: 'flush', toiletPraised: 'sparkle', urge: 'chirp',
   fellAsleep: 'sleep', wokeUp: 'chirp', lampChanged: 'tap', bought: 'coin', miniGameRewarded: 'coin', leveledUp: 'levelUp', bondTierReached: 'sparkle',
   evolved: 'levelUp', hatched: 'hatch', eggWarmed: 'soft', eggCreated: 'sparkle', refusedFood: 'sad', refusedWater: 'sad', needBecameCritical: 'sad',
   fellIll: 'sad', becameGrave: 'sad', died: 'sad', pulledThrough: 'levelUp', examined: 'tap', treated: 'soft', recovered: 'sparkle', brushed: 'splash', caredAtClinic: 'sparkle',
@@ -51,7 +51,7 @@ const EVENT_SOUNDS = {
 
 /** Lo que suena mientras la escena ocurre: pasos, mordiscos, agua, pompas. */
 const CUES = { 'shower:on': () => sound.water(1), 'shower:off': () => sound.water(0) };
-const cue = name => { if (name === 'birth' && acting) acting = performance.now() + 3800; if (CUES[name]) CUES[name](); else sound.play(name); };
+const cue = (name, force) => { if (name === 'birth' && acting) acting = performance.now() + 3800; if (CUES[name]) CUES[name](); else if (force !== undefined) sound.play(name, sound.settings.effectsVolume * Math.min(1, .25 + force * .75)); else sound.play(name); };
 
 /** Cuidados que se ven hacer. Lo que diga sobre ellos espera a que termine y dé las gracias. */
 const BIG = new Set(['hatched', 'evolved']);
@@ -72,6 +72,8 @@ function send(op, args = {}, { silent = false } = {}) {
   // Lo que hace por su cuenta se cuenta en una línea. Lo ocurrido durante una ausencia ya sale en su resumen.
   for (const event of reply.events || []) {
     if (event.t === 'scene') toast(t('scene.did.' + event.id, event.seeds));
+    else if (event.t === 'urge' && op !== 'resume') toast(t('toilet.urge', pet().name));
+    else if (event.t === 'toiletPraised') toast(t('toilet.praised'));
     else if (event.t === 'didHabit' && op !== 'resume') toast(t('habit.did.' + event.v0));
     else if (event.t === 'questCompleted' && !sheetName) { const quest = quests().find(item => item.id === event.id); if (quest) toast(t('goals.done', goalText(quest.metric, quest.target))); }
     else if (event.t === 'skillLevel') toast(t('skills.up', t('skill.' + event.skill), event.level));
@@ -173,10 +175,29 @@ function talk(kind, extra = {}) {
 const SUGGESTIONS = {
   feed: () => openSheet('food'), water: () => command('giveWater'), caress: () => command('caress'), play: () => openTray('play'),
   bath: () => command('bath'), toilet: () => command('useToilet'), sleep: () => command('startSleep'), rest: () => command('startSleep'),
-  clean: () => command('cleanRoom', { room: pet().room }), clinic: () => openSheet('clinic'), journal: () => { bookTab = 'diary'; openSheet('journal'); },
+  clean: () => tidy(), clinic: () => openSheet('clinic'), journal: () => { bookTab = 'diary'; openSheet('journal'); },
 };
 const suggestionLabel = { feed: 'action.feed', water: 'action.water', caress: 'action.caress', play: 'action.play', bath: 'action.bath', toilet: 'action.toilet',
   sleep: 'action.sleep', rest: 'action.sleep', clean: 'action.clean', clinic: 'clinic.title', journal: 'journal.title' };
+
+/** Limpia la casa: la cámara va de una cosa a otra, recoge o frota, y al final pasa el polvo. */
+let tidying = false;
+async function tidy() {
+  if (tidying) return;
+  tidying = true;
+  const wait = ms => new Promise(done => setTimeout(done, document.body.classList.contains('still') ? 60 : ms));
+  try {
+    for (let turn = 0; turn < 24 && !sheetName && !overlayName; turn++) {
+      const mess = [...stage.fx.messes.items.values()][0];
+      if (!mess) break;
+      stage.lookAt(mess.x, mess.z, 2.5); await wait(420);
+      for (let i = 0; i < 6 && !stage.fx.messes.rub(mess.id, .25); i++) await wait(170);
+      await wait(380);
+    }
+    if (state.save.home.toiletFull) command('flushToilet', {}, { silent: true });
+    if (!state.save.home.messes?.length && (state.snapshot?.roomDirt ?? 0) > 5) command('cleanRoom', { room: pet().room });
+  } finally { tidying = false; render(); }
+}
 
 function speak(say) {
   const node = $('bubble');
@@ -332,7 +353,7 @@ function renderHud() {
 }
 
 /** Cómo está de un vistazo: seis medidores que se vacían y cambian de color, y el aviso si está grave. */
-const GAUGES = [['satiety', 'food', 'feed'], ['hydration', 'water', 'water'], ['energy', 'sleep', 'sleep'], ['happiness', 'care', 'caress'], ['stimulation', 'yarn', 'play'], ['hygiene', 'bath', 'bath']];
+const GAUGES = [['satiety', 'food', 'feed'], ['hydration', 'water', 'water'], ['energy', 'sleep', 'sleep'], ['happiness', 'care', 'caress'], ['stimulation', 'yarn', 'play'], ['hygiene', 'bath', 'bath'], ['bathroom', 'toilet', 'toilet']];
 function renderGauges() {
   const node = $('gauges'), show = hatched() && !sheltered() && !dead() && overlayName === null;
   node.hidden = !show;
@@ -367,7 +388,7 @@ function renderEgg() {
 /** Lo que le hace falta, dibujado sobre su cabeza: tocarlo es atenderlo. */
 const WISH_ART = { feed: 'food', water: 'water', play: 'yarn', caress: 'hand', bath: 'bath', toilet: 'toilet', clean: 'clean', clinic: 'clinic', sleep: 'sleep', rest: 'sleep' };
 function renderWish() {
-  const s = state.snapshot, need = hatched() && !asleep() && !sheltered() && !state.save.pause && (s?.wish || s?.suggestion === 'clinic') && WISH_ART[s.suggestion] ? s.suggestion : null, node = $('wish');
+  const s = state.snapshot, need = hatched() && !asleep() && !sheltered() && !state.save.pause && WISH_ART[s?.suggestion] ? s.suggestion : null, node = $('wish');
   node.dataset.need = need || '';
   if (need) setChildren(node, need + language, () => [drawing(WISH_ART[need], 30)]);
   node.setAttribute('aria-label', need ? t(suggestionLabel[need]) : '');
@@ -383,7 +404,7 @@ const WISH = { feed: 'food', water: 'water', play: 'play', caress: 'care', bath:
 function renderDock() {
   const wish = asleep() ? null : WISH[state.snapshot?.suggestion];
   const canPlay = STAGES.indexOf(pet().stage) >= STAGES.indexOf(gameMinStage);
-  const dirty = (state.snapshot?.roomDirt ?? 0) > 5;
+  const dirty = (state.snapshot?.roomDirt ?? 0) > 5 || !!state.save.home.messes?.length || !!state.save.home.toiletFull;
   setChildren($('dock'), [language, wish, asleep(), trayName, canPlay, !!state.save.pause, dirty, state.save.home.lampOn, state.snapshot?.suggestion === 'clinic'].join('|'), () => {
     const item = (id, label, action, tray) => h('button', { id: 'dock-' + id, class: wish === id ? 'wish' : '', 'aria-expanded': tray ? String(trayName === tray) : null,
       onclick: () => { sound.play('tap'); action(); } }, drawing(id === 'sleep' && asleep() ? 'wake' : id, 34), h('span', {}, label));
@@ -399,7 +420,7 @@ function renderDock() {
         pick('do-toilet', 'toilet', t('action.toilet'), () => command('useToilet')),
         pick('do-clinic', 'clinic', t('clinic.title'), () => openSheet('clinic'), { class: state.snapshot?.suggestion === 'clinic' ? 'wish' : '' }),
         pick('do-lamp', 'lamp', t('action.lamp'), () => command('setLamp', { on: !state.save.home.lampOn })),
-        dirty && pick('do-clean', 'clean', t('action.clean'), () => command('cleanRoom', { room: pet().room })),
+        dirty && pick('do-clean', 'clean', t('action.clean'), () => tidy()),
       ].filter(Boolean),
     };
     return [
@@ -472,13 +493,17 @@ const SHEETS = {
 };
 
 let profileTab = 'state';
-const statePage = () => ({ key: JSON.stringify([state.habits, state.snapshot.suggestion === 'clinic', state.snapshot.bands, Object.values(pet().needs).map(Math.round), pet().stage, state.snapshot.level, state.snapshot.xpIntoLevel, state.snapshot.bondTier, duration(state.snapshot.secondsToNextStage ?? 0), state.save.settings.careMode]), body: () => {
+const statePage = () => ({ key: JSON.stringify([state.habits, state.snapshot.suggestion === 'clinic', state.snapshot.bands, Object.values(pet().needs).map(Math.round), pet().stage, state.snapshot.level, state.snapshot.xpIntoLevel, state.snapshot.bondTier, duration(state.snapshot.secondsToNextStage ?? 0), state.save.settings.careMode, pet().gut?.log?.length, pet().gut?.log?.at(-1)?.at, Math.round(pet().toiletTraining)]), body: () => {
     const s = state.snapshot;
     return [
       s.suggestion === 'clinic' && h('button', { class: 'row', id: 'needs-clinic', onclick: () => openSheet('clinic') }, drawing('clinic', 38), h('span', { class: 'grow' }, t('clinic.unwell'), h('small', {}, t('clinic.title')))),
       ...Object.keys(s.bands).sort((a, b) => pet().needs[a] - pet().needs[b]).map(kind => h('div', { class: 'need' },
         h('div', {}, h('span', {}, t('need.' + kind)), h('small', {}, t('band.' + s.bands[kind]))),
         h('div', { class: 'meter ' + s.bands[kind] }, h('i', { style: `width:${Math.round(pet().needs[kind])}%` })))),
+      h('h3', {}, t('toilet.title')),
+      h('div', { class: 'row', id: 'toilet-training' }, drawing('toilet', 34), h('span', { class: 'grow' }, t('toilet.training'), h('small', {}, t(pet().toiletTraining >= state.toiletGoal ? 'toilet.learned' : 'toilet.how')),
+        pet().toiletTraining < state.toiletGoal && h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(pet().toiletTraining / state.toiletGoal * 100)}%` })))),
+      ...(pet().gut?.log ?? []).slice(-4).reverse().map(item => h('div', { class: 'row stool' }, h('span', { class: 'grow' }, t(item.kind === 'puddle' ? 'toilet.pee' : 'toilet.' + item.stool), h('small', {}, date(item.at) + ' · ' + t(item.inToilet ? 'toilet.in' : 'toilet.out'))))),
       h('h3', {}, t('needs.stage')),
       row(t('stage.' + pet().stage), s.nextStage ? t('stage.' + s.nextStage) + ' · ' + duration(s.secondsToNextStage) : ''),
       row(t('hud.level', s.level), `${s.xpIntoLevel}/${s.xpNeeded} XP`), row(t('needs.bond'), t('bond.' + s.bondTier)),
@@ -767,8 +792,7 @@ function farewell() {
     h('div', { class: 'keepsake' }, portrait(p.formID, true)), h('h2', {}, t('farewell.title', p.name)),
     h('p', { class: 'lived' }, t('farewell.lived', lived) + ' · ' + t('hud.level', state.snapshot.level) + ' · ' + t('bond.' + state.snapshot.bondTier)),
     v.cause && h('p', {}, t('farewell.cause', t('lack.' + v.cause))), h('p', { class: 'note' }, t('farewell.keep')),
-    h('button', { class: 'primary wide', id: 'farewell-go', onclick: () => command('sayGoodbye') }, t('farewell.go')),
-    h('button', { class: 'quiet', id: 'farewell-earlier', onclick: earlier }, t('farewell.earlier'))))]);
+    h('button', { class: 'primary wide', id: 'farewell-go', onclick: () => command('sayGoodbye') }, t('farewell.go'))))]);
 }
 const faces = {};
 const needPortrait = (form, resting) => faces[form + !!resting] ??= portraits(stage.art, [form], 300, resting ? ['closed', 'closed'] : undefined).then(images => images[form]);
@@ -931,13 +955,15 @@ function bindGestures() {
     if (trayName) return closeTray();
     if (!pet() || overlayName || sheltered()) return;
     if (target === 'egg') command('warmEgg');
+    else if (target?.startsWith('mess:')) stage.fx.messes.rub(target.slice(5), .34);
+    else if (target === 'flush') command('flushToilet');
     else if (target === 'pet' && hatched() && (asleep() || !talk('tap'))) command('caress', {}, { silent: true });
   };
   node.addEventListener('pointerdown', event => {
     node.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, [event.clientX, event.clientY]);
-    if (pointers.size === 1) drag = { x: event.clientX, y: event.clientY, target: pet() ? stage.pick(event.clientX, event.clientY) : null, moved: 0, stroke: 0 };
-    else { drag = null; const [a, b] = [...pointers.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); twist = Math.atan2(b[1] - a[1], b[0] - a[0]); }
+    if (pointers.size === 1) { drag = { x: event.clientX, y: event.clientY, target: pet() && !dead() ? stage.pick(event.clientX, event.clientY) : null, moved: 0, stroke: 0 }; if (drag.target?.startsWith('toy:')) stage.fx.physics.grab(drag.target.slice(4)); }
+    else { if (drag?.target?.startsWith('toy:')) stage.fx.physics.release(false); drag = null; const [a, b] = [...pointers.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); twist = Math.atan2(b[1] - a[1], b[0] - a[0]); }
   });
   node.addEventListener('pointermove', event => {
     const last = pointers.get(event.pointerId);
@@ -950,12 +976,20 @@ function bindGestures() {
       stage.setOrbit(turned);
       pinch = distance; twist = angle;
     } else if (drag) {
-      const dx = event.clientX - last[0], length = Math.hypot(dx, event.clientY - last[1]);
+      const dx = event.clientX - last[0];
+      // Con la pantalla lenta el navegador junta varios movimientos en uno: se suma el recorrido real del dedo.
+      let length = 0, from = last; for (const step of event.getCoalescedEvents?.() ?? []) { length += Math.hypot(step.clientX - from[0], step.clientY - from[1]); from = [step.clientX, step.clientY]; }
+      length ||= Math.hypot(dx, event.clientY - last[1]);
       drag.moved += length;
       if (drag.target === 'pet') {
         drag.stroke += length;
         stage.attend(event.clientX, event.clientY, drag.moved > 14);
         if (drag.stroke > 90) { drag.stroke = 0; command('caress', {}, { silent: true }); }
+      } else if (drag.target?.startsWith('mess:')) {
+        // Frotar: una caca ya se recogió al tocarla, así que esto es para charcos y manchas.
+        if (drag.moved > 10 && stage.fx.messes.rub(drag.target.slice(5), length / 300, stage.ray(event.clientX, event.clientY))) drag = null;
+      } else if (drag.target?.startsWith('toy:')) {
+        const ray = stage.ray(event.clientX, event.clientY); stage.fx.physics.carry(ray); if (stage.fx.physics.held) stage.watch(stage.fx.physics.held.p);
       } else if (drag.moved > 8) { if (event.buttons === 2 || event.shiftKey) stage.setOrbit(-dx * .006); else stage.drag(dx, event.clientY - last[1]); }
     }
   });
@@ -963,6 +997,7 @@ function bindGestures() {
   node.addEventListener('contextmenu', event => event.preventDefault());
   const end = event => {
     pointers.delete(event.pointerId);
+    if (drag?.target?.startsWith('toy:')) stage.fx.physics.release(drag.moved < 8);
     if (event.type === 'pointerup' && drag && drag.moved < 8) tap(drag.target);
     if (!pointers.size) drag = null;
   };
@@ -1055,6 +1090,7 @@ async function main() {
   if (pet()) await enterHome();
   bar.style.width = '92%';
   if (hatched()) await needModel(pet().formID);
+  stage.fx.messes.onDone = id => command('cleanMess', { id });
   bindGestures();
   $('loader').classList.add('out');
   if (pet()) send('resume', {}, { silent: true });

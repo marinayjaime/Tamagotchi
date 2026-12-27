@@ -1,29 +1,38 @@
 // Sonido sintetizado en el dispositivo: no hay archivos de audio.
 // Una caja de música compone en directo una melodía tranquila para cada bioma; los efectos son cortos, redondos y con algo de sala.
 
-// Una nota: [inicio, duración, tono inicial, tono final, volumen, extras]. Extras: noise (0-1), tone (filtro del ruido, Hz), wave ('bell' | 'voice' | 'soft'), vib, trem.
+// Una nota: [inicio, duración, tono inicial, tono final, volumen, extras]. Extras: noise (0-1), tone (filtro del ruido, Hz), drops (cuántas gotas sueltas, entre los dos tonos), wave ('bell' | 'voice' | 'soft'), vib, trem.
 const EFFECTS = {
   tap: [[0, .09, 620, 520, .16]], soft: [[0, .2, 392, 392, .14], [.05, .22, 523, 523, .1]], pop: [[0, .07, 380, 820, .16]], step: [[0, .06, 130, 80, .05], [0, .05, 0, 0, .05, { noise: 1, tone: 700 }]],
   chirp: [[0, .16, 620, 840, .2, { wave: 'voice', vib: 10 }], [.17, .22, 760, 990, .19, { wave: 'voice', vib: 12 }]],
   thanks: [[0, .13, 620, 760, .2, { wave: 'voice', vib: 8 }], [.15, .13, 700, 860, .2, { wave: 'voice', vib: 8 }], [.31, .38, 820, 1130, .22, { wave: 'voice', vib: 16 }], [.1, .7, 1047, 1047, .07, { wave: 'bell' }], [.24, .7, 1319, 1319, .07, { wave: 'bell' }], [.38, 1, 1568, 1568, .07, { wave: 'bell' }]],
   purr: [[0, .85, 165, 185, .3, { wave: 'soft', trem: 23 }], [.1, .3, 590, 720, .1, { wave: 'voice', vib: 9 }]],
   sad: [[0, .3, 560, 450, .17, { wave: 'voice', vib: 7 }], [.32, .45, 470, 350, .16, { wave: 'voice', vib: 7 }]],
-  munch: [[0, .07, 0, 0, .3, { noise: 1, tone: 1500 }], [.02, .07, 210, 150, .12], [.12, .06, 0, 0, .22, { noise: 1, tone: 1100 }], [.13, .07, 190, 140, .1]],
+  munch: [[0, .06, 0, 0, .15, { noise: 1, tone: 1000 }], [.01, .08, 230, 150, .13], [.12, .05, 0, 0, .1, { noise: 1, tone: 800 }], [.13, .07, 200, 140, .11]],
   gulp: [[0, .11, 250, 430, .2], [.2, .1, 270, 470, .16]],
-  splash: [[0, .35, 0, 0, .16, { noise: 1, tone: 1700 }], [.06, .14, 520, 860, .09], [.17, .12, 640, 990, .07]],
-  shake: [[0, .85, 0, 0, .2, { noise: 1, tone: 2200, trem: 15 }], [.3, .3, 640, 900, .12, { wave: 'voice', vib: 20 }]],
-  flush: [[0, 1.4, 0, 0, .15, { noise: 1, tone: 900, trem: 7 }], [.2, .9, 340, 150, .07], [1.15, .16, 260, 470, .1]],
+  splash: [[0, .16, 210, 120, .12], [0, .5, 420, 1500, .13, { drops: 13 }], [0, .16, 0, 0, .05, { noise: 1, tone: 700 }]],
+  shake: [[0, .8, 900, 2600, .1, { drops: 24 }], [0, .7, 0, 0, .05, { noise: 1, tone: 800, trem: 13 }], [.3, .3, 640, 900, .12, { wave: 'voice', vib: 20 }]],
+  flush: [[0, 1.1, 240, 620, .1, { drops: 16 }], [0, 1, 0, 0, .05, { noise: 1, tone: 420, trem: 5 }], [.55, .13, 210, 330, .12], [.74, .12, 230, 370, .13], [.92, .12, 260, 430, .13], [1.1, .16, 300, 560, .12]],
+  plop: [[0, .1, 190, 90, .3], [.05, .12, 320, 150, .14], [.02, .1, 0, 0, .12, { noise: 1, tone: 500 }]], rub: [[0, .1, 480, 640, .07, { wave: 'soft' }], [0, .1, 0, 0, .05, { noise: 1, tone: 900 }], [.02, .12, 900, 2000, .06, { drops: 3 }]], pat: [[0, .09, 170, 100, .2], [0, .07, 0, 0, .1, { noise: 1, tone: 600 }]],
+  drip: [[0, 1.5, 520, 1300, .13, { drops: 5 }]],
   boing: [[0, .2, 300, 520, .15], [.02, .22, 600, 1040, .04]], hop: [[0, .14, 330, 620, .09]],
   sparkle: [[0, .7, 1047, 1047, .1, { wave: 'bell' }], [.09, .7, 1319, 1319, .1, { wave: 'bell' }], [.18, 1, 1568, 1568, .1, { wave: 'bell' }], [.27, 1.2, 2093, 2093, .07, { wave: 'bell' }]],
   coin: [[0, .5, 988, 988, .13, { wave: 'bell' }], [.08, .8, 1319, 1319, .13, { wave: 'bell' }]],
   levelUp: [[0, .7, 523, 523, .14, { wave: 'bell' }], [.13, .7, 659, 659, .14, { wave: 'bell' }], [.26, .7, 784, 784, .14, { wave: 'bell' }], [.39, 1.4, 1047, 1047, .15, { wave: 'bell' }], [.39, 1.4, 1319, 1319, .08, { wave: 'bell' }]],
-  knock: [[0, .06, 240, 170, .16], [.15, .06, 260, 180, .13]], crack: [[0, .05, 0, 0, .25, { noise: 1, tone: 2600 }], [.35, .05, 0, 0, .25, { noise: 1, tone: 2900 }], [.75, .06, 0, 0, .28, { noise: 1, tone: 2300 }], [1.35, .12, 0, 0, .3, { noise: 1, tone: 2000 }], [1.4, .2, 330, 660, .12]],
+  knock: [[0, .06, 240, 170, .16], [.15, .06, 260, 180, .13]], crack: [[0, .05, 900, 520, .14], [0, .03, 0, 0, .14, { noise: 1, tone: 2000 }], [.35, .05, 980, 560, .14], [.35, .03, 0, 0, .14, { noise: 1, tone: 2200 }], [.75, .06, 860, 480, .16], [.75, .04, 0, 0, .16, { noise: 1, tone: 1900 }], [1.35, .08, 760, 380, .18], [1.35, .08, 0, 0, .16, { noise: 1, tone: 1500 }], [1.4, .2, 330, 660, .12]],
   birth: [[0, .9, 659, 659, .13, { wave: 'bell' }], [.14, .9, 784, 784, .13, { wave: 'bell' }], [.28, .9, 988, 988, .13, { wave: 'bell' }], [.42, 1.8, 1319, 1319, .14, { wave: 'bell' }], [.9, .2, 640, 860, .2, { wave: 'voice', vib: 12 }], [1.15, .45, 760, 1080, .2, { wave: 'voice', vib: 18 }]],
   hatch: [[0, .9, 784, 784, .1, { wave: 'bell' }]], sleep: [[0, 1.2, 523, 523, .1, { wave: 'bell' }], [.3, 1.2, 440, 440, .1, { wave: 'bell' }], [.6, 1.8, 349, 349, .11, { wave: 'bell' }]],
   beat: [[0, .07, 200, 130, .16]], note0: [[0, .9, 523, 523, .22, { wave: 'bell' }]], note1: [[0, .9, 659, 659, .22, { wave: 'bell' }]], note2: [[0, .9, 784, 784, .22, { wave: 'bell' }]],
 };
 const VOICE = new Set(['chirp', 'sad', 'purr', 'thanks']);
-const DRY = new Set(['tap', 'step', 'munch', 'gulp', 'beat']);
+const VARIED = new Set(['step', 'munch', 'gulp', 'rub', 'pat', 'plop', 'boing', 'splash', 'drip', 'pop']);   // se repiten mucho: nunca dos veces igual
+/** Una gota al caer en agua: una burbuja que suena un instante y sube de tono. Las graves duran más. `out` es circular. */
+function drop(out, at, frequency, gain, rate) {
+  const tau = .007 + .011 * (1000 / frequency) ** .7, count = Math.floor(tau * 6 * rate), start = Math.floor(at * rate); let phase = 0;
+  for (let n = 0; n < count; n++) { const s = n / rate; phase += 2 * Math.PI * frequency * (1 + .3 * n / count) / rate; out[(start + n) % out.length] += Math.sin(phase) * Math.exp(-s / tau) * Math.min(1, s / .0018) * gain; }
+}
+const between = (from, to) => from * (to / from) ** Math.random();
+const DRY = new Set(['tap', 'step', 'munch', 'gulp', 'beat', 'plop', 'rub', 'pat']);
 // Carácter musical de cada bioma: tónica (nota MIDI), acordes en grados, pulso y brillo.
 const SONGS = {
   mistwood: { root: 60, chords: [0, 5, 3, 4], bpm: 66, bright: .5 }, dewmeadow: { root: 62, chords: [0, 3, 4, 0], bpm: 76, bright: .7 }, pearlcove: { root: 65, chords: [0, 4, 5, 3], bpm: 68, bright: .75 }, starlitgrove: { root: 57, chords: [5, 3, 0, 4], bpm: 60, bright: .8 },
@@ -59,9 +68,15 @@ export class Sound {
     this.music = gain(0, this.master); this.music.connect(this.hall);
     this.effects = gain(1, this.master); this.send = gain(.22, this.hall);
     const noise = this.noise = context.createBuffer(1, rate * 3, rate), data = noise.getChannelData(0); let b = 0; for (let i = 0; i < data.length; i++) { b = b * .86 + (Math.random() * 2 - 1) * .4; data[i] = b; }
-    // Agua de la ducha: ruido blando y filtrado que entra y sale con la escena.
-    const source = context.createBufferSource(), body = context.createBiquadFilter(); source.buffer = noise; source.loop = true; body.type = 'lowpass'; body.frequency.value = 2600; body.Q.value = .3;
-    this.tap = gain(0, this.master); source.connect(body).connect(this.tap); source.start();
+    // Ducha: gotas sueltas que caen en la bañera, como lluvia fina. Nada de ruido continuo, que suena a torrente.
+    const rain = this.rain = context.createBuffer(2, rate * 9, rate);
+    for (let c = 0; c < 2; c++) {
+      const out = rain.getChannelData(c);
+      for (let i = 0; i < 9 * 26; i++) drop(out, Math.random() * 9, between(1300, 3400), .05 * Math.random() ** 1.6, rate);
+      for (let i = 0; i < 9 * 5; i++) drop(out, Math.random() * 9, between(430, 950), .085 * (.3 + .7 * Math.random()), rate);
+    }
+    const source = context.createBufferSource(), body = context.createBiquadFilter(); source.buffer = rain; source.loop = true; body.type = 'lowpass'; body.frequency.value = 3800; body.Q.value = .2;
+    this.tap = gain(0, this.master); source.connect(body).connect(this.tap); this.tap.connect(this.send); source.start();
     this.next = context.currentTime + .6; this.bar = 0;
     this.apply(this.settings);
   }
@@ -78,7 +93,8 @@ export class Sound {
 
   render(name) {
     const list = EFFECTS[name], rate = this.context.sampleRate, buffer = this.context.createBuffer(1, Math.ceil((Math.max(...list.map(n => n[0] + n[1])) + .05) * rate), rate), out = buffer.getChannelData(0);
-    for (const [start, duration, from, to, gain, { noise = 0, tone = 1200, wave = 'round', vib = 0, trem = 0 } = {}] of list) {
+    for (const [start, duration, from, to, gain, { noise = 0, tone = 1200, wave = 'round', vib = 0, trem = 0, drops = 0 } = {}] of list) {
+      if (drops) { for (let i = 0; i < drops; i++) { const at = Math.random() ** 1.4 * duration * .92; drop(out, start + at, between(from, to), gain * (.35 + .65 * Math.random()) * (1 - .6 * at / duration), rate); } continue; }
       const first = Math.floor(start * rate), count = Math.floor(duration * rate), cut = 1 - Math.exp(-2 * Math.PI * tone / rate);
       let phase = 0, a = 0, b = 0;
       for (let n = 0; n < count; n++) {
@@ -99,14 +115,14 @@ export class Sound {
     const gain = this.context.createGain(), source = this.context.createBufferSource();
     gain.gain.value = volume ?? (VOICE.has(name) ? this.settings.voiceVolume : this.settings.effectsVolume);
     source.buffer = this.buffers[name] ??= this.render(name);
-    if (VOICE.has(name) || name === 'step' || name === 'munch') source.playbackRate.value = .95 + Math.random() * .1;
+    if (VOICE.has(name)) source.playbackRate.value = .95 + Math.random() * .1; else if (VARIED.has(name)) source.playbackRate.value = .88 + Math.random() * .24;
     source.connect(gain).connect(this.effects);
     if (!DRY.has(name)) gain.connect(this.send);
     source.start();
   }
 
-  /** Ducha: 1 abre el grifo, 0 lo cierra. */
-  water(on) { if (this.tap) this.tap.gain.setTargetAtTime(on * this.settings.effectsVolume * .2, this.context.currentTime, on ? .35 : .18); }
+  /** Ducha: 1 abre el grifo, 0 lo cierra y quedan unas gotas. */
+  water(on) { if (!this.tap) return; if (!on && this.raining) this.play('drip'); this.raining = !!on; this.tap.gain.setTargetAtTime(on * this.settings.effectsVolume * 1.4, this.context.currentTime, on ? .5 : .25); }
 
   setBiome(look, night, id) {
     if (this.biome === look && this.night === night) return;

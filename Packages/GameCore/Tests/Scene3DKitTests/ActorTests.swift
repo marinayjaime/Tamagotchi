@@ -160,7 +160,7 @@ final class ActorTests: XCTestCase {
         let events: [GameEvent] = [
             .eggCreated, .eggWarmed(remainingSeconds: 1), .hatched(formID: "brumin"),
             .ate(foodID: "x", preference: .neutral, newlyDiscovered: true), .refusedFood(reason: .full), .drank, .refusedWater,
-            .caressed(strength: 1), .played(toyID: "x", strength: 1), .playedAlone, .bathed, .usedToilet, .accident(room: .den),
+            .caressed(strength: 1), .played(toyID: "x", strength: 1), .playedAlone, .bathed, .usedToilet, .accident(room: .den), .urge, .toiletPraised, .flushed, .messScooped(id: "x"), .messWiped(id: "x"),
             .roomCleaned(.den), .fellAsleep(kind: .night, automatic: true), .wokeUp(automatic: true), .lampChanged(on: true),
             .movedRoom(.washKitchen), .miniGameRewarded(gameID: "x", seeds: 1, xp: 1, newRecord: true),
             .bought(itemID: "x", quantity: 1, cost: 1), .xpGained(1), .leveledUp(level: 2), .stageChanged(.baby),
@@ -215,6 +215,20 @@ final class ActorTests: XCTestCase {
             previous = point
         }
         XCTAssertEqual(grid.path(from: start, to: V3(3, 0, 1), radius: 0.3).count, 1, "sin obstáculos va recta")
+    }
+
+    /// Una caca en el único paso no la deja encerrada: la rodea si puede y, si no, pasa por encima.
+    func testAMessInTheOnlyPassageDoesNotTrapIt() throws {
+        let grid = try room()
+        var actor = try makeActor()
+        actor.perform([], replacing: true)
+        actor.radius = 0.3
+        actor.open = grid
+        actor.nav = grid.blocking([(V3(3.5, 0, 2), 0.4)])
+        actor.position = V3(1, 0, 1)
+        actor.perform([.move(to: V3(1, 0, 3), run: false)])
+        drive(&actor, seconds: 30)
+        XCTAssertLessThan(actor.position.groundDistance(to: V3(1, 0, 3)), 0.1)
     }
 
     func testBlockedGoalsSettleNearby() throws {

@@ -48,14 +48,16 @@ function patch(material, key, shared, vertexHead, vertexBody, fragmentHead, colo
 
 export function worldUniforms() {
   const { a, b } = detailMaps();
-  return { uSky: { value: new THREE.Color() }, uTime: { value: 0 }, uLamp: { value: 0 }, uGlow: { value: .3 }, uPane: { value: new THREE.Color('#cfe9f5') }, uPaneLow: { value: new THREE.Color('#fff3d6') }, uWind: { value: 1 }, uFineA: { value: a }, uFineB: { value: b } };
+  return { uSky: { value: new THREE.Color() }, uTime: { value: 0 }, uLamp: { value: 0 }, uGlow: { value: .3 }, uPane: { value: new THREE.Color('#cfe9f5') }, uPaneLow: { value: new THREE.Color('#fff3d6') }, uWind: { value: 1 }, uPress: { value: new THREE.Vector4(0, 0, .6, 0) }, uGust: { value: new THREE.Vector4(0, 0, 1.5, 0) }, uFineA: { value: a }, uFineB: { value: b } };
 }
 
-function toyMaterial(shared) {
-  return patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'toy', shared,
-    'attribute vec4 _detail; uniform float uTime; uniform float uWind; varying vec4 vDetail; varying float vAO; varying vec3 vFine; varying vec3 vFace;',
+/** `loose`: piezas sueltas que se mueven; no llevan luz grabada, así que la calculan al vuelo. */
+function toyMaterial(shared, loose = false) {
+  return patch(new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide }), loose ? 'loose' : 'toy', shared,
+    'attribute vec4 _detail; uniform float uTime; uniform float uWind; uniform vec4 uPress; uniform vec4 uGust; varying vec4 vDetail; varying float vAO; varying vec3 vFine; varying vec3 vFace;',
     `vec3 spot = position * 24.; vDetail = _detail; vAO = color.a; vFine = spot; vFace = normal;
-     { float w = _detail.y * uWind; float g = sin(uTime * .9 + spot.x * .6 + spot.z * .5) * .5 + .5; transformed.x += w * (.05 * sin(uTime * 1.9 + spot.x * 2.3 + spot.y * 1.7) + .06 * g) / 24.; transformed.z += w * .045 * sin(uTime * 1.6 + spot.z * 2.1 + spot.y) / 24.; }`,
+     { float w = _detail.y * uWind; float g = sin(uTime * .9 + spot.x * .6 + spot.z * .5) * .5 + .5; transformed.x += w * (.05 * sin(uTime * 1.9 + spot.x * 2.3 + spot.y * 1.7) + .06 * g) / 24.; transformed.z += w * .045 * sin(uTime * 1.6 + spot.z * 2.1 + spot.y) / 24.;
+       if (w > 0.) { vec2 way = spot.xz - uPress.xy; float d = length(way); vec2 push = way / max(d, .04) * (1. - smoothstep(uPress.z * .35, uPress.z, d)) * uPress.w; vec2 off = spot.xz - uGust.xy; float e = length(off); push += off / max(e, .3) * (1. - smoothstep(.2, uGust.z, e)) * uGust.w; transformed.xz += push * w * .55 / 24.; } }`,
     `uniform float uLamp; uniform float uGlow; uniform vec3 uPane; uniform vec3 uPaneLow; uniform sampler2D uFineA; uniform sampler2D uFineB; varying vec4 vDetail; varying float vAO; varying vec3 vFine; varying vec3 vFace;`,
     `vec3 tone = pow(vColor.rgb, vec3(2.2)); int code = int(vDetail.x * 32. + .5), kind = code / 3, axis = code - kind * 3; float fine = .5, force = 0.;
      vec3 face = abs(vFace); vec2 q = face.y > .62 ? vFine.xz : face.x > face.z ? vFine.zy : vFine.xy;
@@ -71,7 +73,7 @@ function toyMaterial(shared) {
      diffuseColor.rgb = tone * (1. - pane); diffuseColor.a = 1.;`,
     `totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .34) * vDetail.w * uLamp;
      totalEmissiveRadiance += tone * vec3(1., .86, .62) * vDetail.z * uGlow;
-     if (pane > .5) { float s = step(.45, fract(vFine.y * .5 + .1)); vec3 view = mix(uPaneLow, uPane, s); view += .14 * step(abs(fract((vFine.x + vFine.z + vFine.y) * .7) - .5), .07); totalEmissiveRadiance += view * view; }`, { soft: .05, occ: 'smoothstep(.12, .62, vAO)' });
+     if (pane > .5) { float s = step(.45, fract(vFine.y * .5 + .1)); vec3 view = mix(uPaneLow, uPane, s); view += .14 * step(abs(fract((vFine.x + vFine.z + vFine.y) * .7) - .5), .07); totalEmissiveRadiance += view * view; }`, { soft: .05, occ: 'smoothstep(.12, .62, vAO)', lamps: loose });
 }
 
 function waterMaterial(shared) {
@@ -111,14 +113,15 @@ function bloom() {
 function shape(v, h, index) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(v.map((_, i) => i % 3 === 1 ? 1 : 0), 3)); g.setAttribute('level', new THREE.Float32BufferAttribute(h, 1)); g.setIndex(index); return g; }
 function scatterMaterial(shared) {
   return patch(new THREE.MeshLambertMaterial({ side: THREE.DoubleSide }), 'scatter', shared,
-    'attribute float level; uniform float uTime; uniform float uWind; varying float vLevel;',
-    `vLevel = level; { vec3 root = instanceMatrix[3].xyz; float g = sin(uTime * .9 + root.x * .6 + root.z * .5) * .5 + .5; transformed.x += position.y * uWind * (.16 * sin(uTime * 2.1 + root.x * 3. + root.z * 2.) + .30 * g); vPlace = root; }`,
+    'attribute float level; uniform float uTime; uniform float uWind; uniform vec4 uPress; uniform vec4 uGust; varying float vLevel;',
+    `vLevel = level; { vec3 root = instanceMatrix[3].xyz; float g = sin(uTime * .9 + root.x * .6 + root.z * .5) * .5 + .5; transformed.x += position.y * uWind * (.16 * sin(uTime * 2.1 + root.x * 3. + root.z * 2.) + .30 * g); vPlace = root;
+       { vec2 way = root.xz - uPress.xy; float d = length(way); vec2 push = way / max(d, .04) * (1. - smoothstep(uPress.z * .35, uPress.z, d)) * uPress.w; vec2 off = root.xz - uGust.xy; float e = length(off); push += off / max(e, .3) * (1. - smoothstep(.2, uGust.z, e)) * uGust.w; transformed.xz += push * position.y * 1.1; transformed.y *= 1. - .35 * min(1., length(push)); } }`,
     'varying float vLevel;',
     `diffuseColor.rgb = pow(vColor, vec3(2.2)); diffuseColor.rgb = vLevel > 1.5 ? vec3(1., .72, .12) : vLevel < .01 ? diffuseColor.rgb * .55 : mix(diffuseColor.rgb * .72, diffuseColor.rgb * 1.22, vLevel);`, '', { soft: .6 });
 }
 
 export function dressWorld(gltf, uniforms) {
-  const root = gltf.scene, info = root.getObjectByName('world').userData, toy = toyMaterial(uniforms), water = waterMaterial(uniforms), scatter = scatterMaterial(uniforms), solid = [], points = [], inks = [], ink = outline(.011);
+  const root = gltf.scene, info = root.getObjectByName('world').userData, toy = toyMaterial(uniforms), loose = toyMaterial(uniforms, true), water = waterMaterial(uniforms), scatter = scatterMaterial(uniforms), solid = [], points = [], inks = [], ink = outline(.011);
   root.traverse(node => { if (node.isMesh) points.push(node); });
   for (const node of points) {
     if (node.name.startsWith('scatter_')) {
@@ -127,9 +130,9 @@ export function dressWorld(gltf, uniforms) {
       for (let i = 0; i < p.count; i++) { many.setMatrixAt(i, m.compose(at.fromBufferAttribute(p, i), turn.setFromAxisAngle(up, q.getX(i)), size.setScalar(q.getY(i)))); many.setColorAt(i, colour.setRGB(c.getX(i), c.getY(i), c.getZ(i))); }
       many.receiveShadow = true; many.frustumCulled = false; many.name = node.name; node.parent.add(many); node.parent.remove(node); node.geometry.dispose();
     } else if (node.name.startsWith('water')) { node.material = water; node.receiveShadow = true; node.renderOrder = 1; }
-    else { node.material = toy; if (!/zone_2\d/.test(node.name)) inks.push(node); node.castShadow = !/zone_2\d/.test(node.name); node.receiveShadow = true; solid.push(node); }
+    else { node.material = node.name.startsWith('mover_') ? loose : toy; if (!/zone_2\d/.test(node.name)) inks.push(node); node.castShadow = !/zone_2\d/.test(node.name); node.receiveShadow = true; solid.push(node); }
   }
   for (const node of inks) { const line = new THREE.Mesh(node.geometry, ink); line.position.copy(node.position); line.quaternion.copy(node.quaternion); line.scale.copy(node.scale); line.name = 'ink'; node.parent.add(line); if (node.name.startsWith('mover_')) { node.add(line); line.position.set(0, 0, 0); line.quaternion.identity(); line.scale.setScalar(1); } }
   uniforms.uSky.value.set(info.sky);
-  return { root, info, solid, materials: [toy, water, scatter, ink] };
+  return { root, info, solid, materials: [toy, loose, water, scatter, ink] };
 }

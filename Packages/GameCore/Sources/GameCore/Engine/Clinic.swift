@@ -76,8 +76,6 @@ extension GameEngine {
         id.flatMap { id in balance.clinic.ailments.first { $0.id == id } }
     }
 
-    private func dirtiest(_ save: GameSave) -> Double { save.home.roomDirt.values.max() ?? 0 }
-
     private func count(_ dates: [Date], at t: Date, hours: Double) -> Int {
         dates.filter { t.timeIntervalSince($0) < hours * 3600 }.count
     }
@@ -85,7 +83,7 @@ extension GameEngine {
     private func causeStarted(_ rules: Balance.AilmentRules, _ save: GameSave, _ pet: Pet) -> Bool {
         switch rules.cause.kind {
         case .need: return rules.cause.need.map { pet.needs[$0] <= rules.cause.limit + GameEngine.epsilon } ?? false
-        case .dirt: return dirtiest(save) >= rules.cause.limit
+        case .dirt: return dirtiest(save) >= rules.cause.limit - GameEngine.epsilon
         case .sweets, .plaque, .play: return false
         }
     }
@@ -93,7 +91,7 @@ extension GameEngine {
     private func causeEnded(_ rules: Balance.AilmentRules, _ save: GameSave, _ pet: Pet) -> Bool {
         switch rules.cause.kind {
         case .need: return rules.cause.need.map { pet.needs[$0] >= rules.cause.limit + GameEngine.causeMargin - GameEngine.epsilon } ?? true
-        case .dirt: return dirtiest(save) < rules.cause.limit
+        case .dirt: return dirtiest(save) < rules.cause.limit - GameEngine.epsilon
         case .sweets, .plaque, .play: return true
         }
     }

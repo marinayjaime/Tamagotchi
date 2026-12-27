@@ -179,6 +179,27 @@
     "accidentRoomDirt": 30,
     "autoUseTraining": 80
   },
+  "gut": {
+    "pace": { "newborn": 0.25, "baby": 0.4, "child": 0.7 },
+    "hatchBathroom": 54,
+    "hatchBowel": 20,
+    "poopFrom": 22,
+    "urgent": 18,
+    "softSweets": 3,
+    "hardHydration": 30,
+    "hardLeft": 0.3,
+    "hardComfort": 8,
+    "stainMinutes": 45,
+    "maxMesses": 8,
+    "logMax": 10,
+    "compostMax": 30,
+    "dirt": { "poop": 22, "puddle": 12, "stain": 8 },
+    "smellPerHour": { "poop": 2, "puddle": 1, "stain": 0.3 },
+    "dirtyHygiene": 1.4,
+    "aloneTraining": 3,
+    "praiseMinutes": 4,
+    "praiseTraining": 4
+  },
   "affection": {
     "rechargeMinutes": 20,
     "costPerStroke": 0.2,

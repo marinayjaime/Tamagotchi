@@ -55,47 +55,50 @@ class Garden:
             if s.path_dist(np.array([x]), np.array([z]))[0] > .27 or s.wet(np.array([x]), np.array([z]))[0] < 1.9 or any(np.hypot(x-a, z-b) < .46 for a, b in slabs): continue
             slabs.append((x, z)); s.put(ball(.22+.05*g.random(), .035, .17+.05*g.random(), c=mix(C(t['path']), [mix(C(t['edge']), [1, 1, 1], .35), C(t['rock']), C(WHITE)][k % 3], .45), nu=12, nv=6, lump=.06, seed=k, layer='none', p=2.6, solid=False), x, -.016, z, g.random()*3)
         s.waterfall(g); s.bridge(sx(6.55), 6.55); A('bridge', sx(6.55), 0, 6.55); A('bridge_look', sx(8), 0, 8.4); A('fountain', 2.2, 0, 4.7); A('fountain_look', PX, 0, PZ-.3)
-        for i, (x, z) in enumerate(((-1.95, 3.0), (-3.8, 3.0), (-1.95, 5.05))): s.bed(x, z, i); A(f'garden_bed_{i+1}', x+(1.05, .1, 1.18)[i], 0, z+(.2, .9, 0)[i]); A(f'garden_bed_{i+1}_look', x, 0, z)
+        for i, (x, z) in enumerate(((-1.95, 3.0), (-3.8, 3.0), (-1.95, 5.22))): s.bed(x, z, i); A(f'garden_bed_{i+1}', x+(1.27, .1, 1.27)[i], 0, z+(.2, 1.1, 0)[i]); A(f'garden_bed_{i+1}_look', x, 0, z)
         s.scarecrow(-3.85, 5.0)
         # Merienda
         x, z = 1.38, 3.05; q = grid(1.5, 1.05, .15, lambda a, b: np.array([mix(C(f[0]), [1, 1, 1], .48*((int((i+3)/.15) % 2)+(int((j+3)/.15) % 2))) for i, j in zip(a, b)]), 'none', y=.02, crisp=True, solid=False); s.put(q, x, 0, z, .12); s.put(s.basket(.2, ['#f0584d', '#ffc64a', '#9fd060', '#ffffff']), x+.5, 0, z-.22); s.put(join([lathe([(.17, 0), (.21, .02), (.2, .035), (0, .03)], WHITE, 20, 'none'), ball(.13, .1, .13, c='#ffd9e0', nu=14, nv=9, layer='none').at(0, .1), lathe([(.135, .03), (.14, .1), (.12, .12)], '#e8a554', 16, 'none'), ball(.035, c='#f0584d', nu=9, nv=6, layer='none').at(0, .21)]).soft(), x-.05, .025, z+.12)
         A('photo', 0, 0, 4.05); A('exit', 0, 0, 1.9)
-        s.tree(-5.75, 1.7, 1.25, 0); s.tree(5.95, 1.5, 1.1, 3); s.tree(-5.6, 7.3, .85, 5); s.swing(-3.55, 6.7); A('bench', -2.85, 0, 7.25); A('bench_seat', -3.55, .47, 6.78); A('bench_seat_look', -3.4, 0, 9)
-        for x, z in ((-.82, 2.35), (.95, 5.35), (3.45, 8.2), (-2.05, 7.75)): s.post(x, z)
+        s.tree(-5.75, 1.7, 1.25, 0); pine = t['tree'] == 'pine'; s.tree(6.15 if pine else 5.95, 1.35 if pine else 1.5, .85 if pine else 1.1, 3); s.tree(-5.2 if pine else -5.6, 7.3, .8 if pine else .85, 5); s.swing(-3.55, 6.7); A('bench', -3.3, 0, 7.66); A('bench_seat', -3.55, .47, 6.78); A('bench_seat_look', -3.4, 0, 9)
+        for x, z in ((-.82, 2.35), (.95, 5.35), (3.45, 8.2), (-1.72, 8.25)): s.post(x, z)
         s.home_small(4.95, 5.45); A('cottage', 4.6, 0, 7.1); A('cottage_look', 4.95, 0, 5.45); s.chest(-4.9, 5.75) if False else s.chest(1.05, 7.85); A('chest', .62, 0, 7.3); A('chest_look', 1.05, 0, 7.85); s.sign(-.78, 7.9); s.mailbox(.86, 2.3); A('meadow', -1.35, 0, 6.6); A('meadow_look', -1.2, 0, 9)
         for a, b in (((-5.9, 8.7), (-.75, 8.9)), ((.75, 8.9), (1.65, 8.9)), ((3.05, 8.9), (5.9, 8.7)), ((-6.1, 4.4), (-6.1, 8.6)), ((6.1, 4.4), (6.1, 8.6))): s.fence(a, b)
-        for i, (x, z, r) in enumerate(((-4.95, 1.75, .34), (-5.2, 3.3, .3), (5.1, 1.75, .34), (5.5, 3.1, .36), (5.65, 4.4, .3), (-5.5, 5.4, .3), (-4.9, 8.2, .32), (-3.4, 8.25, .27), (3.9, 8.25, .27), (5.4, 8.05, .33), (-.65, 5.35, .2), (2.35, 2.35, .28), (-2.9, 1.95, .001))):
+        for i, (x, z, r) in enumerate(((-4.95, 1.75, .34), (-5.2, 3.3, .3), (5.0, 1.66, .24), (5.86, 3.3, .2), (5.6, 4.4, .26), (-5.5, 5.4, .3), (-4.9, 8.2, .32), (3.9, 8.25, .27), (5.4, 8.05, .33), (2.2, 2.02, .22))):
+            if t['tree'] in ('pine', 'cactus') and (z < 1.8 or (x, z) == (-4.9, 8.2)): continue
             if r > .01: s.taken.append((x, z, r*1.5)); s.put(s.bush(r, i), x, 0, z)
         for i in range(34):
             x, z = g.uniform(-5.7, 5.7), g.uniform(1.9, 8.5)
             if s.clear(x, z, .16): s.taken.append((x, z, .3)); s.put(s.tall(i, .42+.2*(i % 3)*.6), x, 0, z).soft()
-        for i in range(13): s.put(s.bush(.5+.2*g.random(), i, i % 3 == 0), -6.6+i*1.1, float(s.height(np.array([-6.6+i*1.1]), np.array([Z0-1.4]))[0]), Z0-1.35-.3*(i % 2))
+        s.hedge(g)
         for i in range(26):
             x, z = g.uniform(-6.6, 6.6), g.uniform(9.5, 12.6)
             if s.path_dist(np.array([x]), np.array([z]))[0] > .95 and s.wet(np.array([x]), np.array([z]))[0] > 2.1 and all(np.hypot(x-a, z-b) > .85 for a, b, _ in s.taken): s.taken.append((x, z, .4)); s.put(s.bush(.26+.12*g.random(), i), x, 0, z)
         s.special(); s.around(); s.sow()
+    def hedge(s, g):
+        for i in range(13): s.put(s.bush(.5+.2*g.random(), i, i % 3 == 0), -6.6+i*1.1, float(s.height(np.array([-6.6+i*1.1]), np.array([Z0-1.4]))[0]), Z0-1.35-.3*(i % 2))
     def clear(s, x, z, r):
         o = np.array([x]), np.array([z])
-        if s.path_dist(*o)[0] < r+.42 or s.wet(*o)[0] < 1.75 or inhouse(x, z-r-.5): return False
-        keep = [(-1.95, 3.0, 1.05), (-3.8, 3.0, 1.05), (-1.95, 5.05, 1.05), (-3.85, 5.0, .5), (1.38, 3.05, 1.0), (0, 4.0, 1.1), (-3.55, 6.7, 1.1), (4.95, 5.45, 1.1), (1.05, 7.85, .55), (-.78, 7.9, .4), (.86, 2.3, .4), (3.85, 2.6, 1.5), (2.35, 4.55, .4), (-5.75, 1.7, .7), (5.95, 1.5, .7), (-5.6, 7.3, .5), (-1.35, 6.6, .4), (4.6, 7.1, .5), (-3.7, 3.9, .5), (-.9, 3.2, .4), (-.77, 5.05, .4), (-2.4, 3.95, .6), (.62, 7.3, .5), (-2.85, 7.25, .5), (2.2, 4.7, .4)]; return all(np.hypot(x-a, z-b) > r+q for a, b, q in keep+s.taken)
+        if s.path_dist(*o)[0] < r+.42 or s.wet(*o)[0] < 1.75+r*1.6 or inhouse(x, z-r-.5): return False
+        keep = [(-1.95, 3.0, 1.05), (-3.8, 3.0, 1.05), (-1.95, 5.05, 1.05), (-3.85, 5.0, .5), (1.38, 3.05, 1.0), (0, 4.0, 1.1), (-3.55, 6.7, 1.1), (4.95, 5.45, 1.1), (5.05, 3.35, .36), (5.05, 4.1, .3), (2.62, 3.3, .34), (2.5, 3.95, .25), *([(-4.75, 6.0, .45)] if s.name == 'snowlantern' else []), (1.05, 7.85, .55), (-.78, 7.9, .4), (.86, 2.3, .4), (3.85, 2.6, 1.5), (2.35, 4.55, .4), (-5.75, 1.7, .7), (5.95, 1.5, .7), (-5.6, 7.3, .5), (-1.35, 6.6, .4), (4.6, 7.1, .5), (-3.7, 4.1, .5), (-1.72, 8.25, .32), (1.75, 5.5, .3), (3.9, 6.9, .6), (-2.3, 7.5, .5), (.95, 5.35, .32), (3.45, 8.2, .32), (-.82, 2.35, .32), (-3.3, 7.65, .6), (-2.6, 7.6, .72), *((a, b, .34) for a in (1.67, 2.57, 3.47) for b in (5.93, 7.17)), (-.9, 3.2, .4), (-.77, 5.05, .4), (-2.4, 3.95, .6), (.62, 7.3, .5), (-2.85, 7.25, .5), (2.2, 4.7, .4)]; return all(np.hypot(x-a, z-b) > r+q for a, b, q in keep+s.taken)
     def waterfall(s, g):
         """Peñasco con cascada y cueva encendida, mirando a quien juega."""
-        for i, (x, y, z, r) in enumerate(((3.0, .3, 2.62, .62), (4.72, .32, 2.62, .66), (3.35, .85, 2.35, .52), (4.4, .85, 2.35, .52), (3.85, .9, 2.25, .6), (2.62, .1, 3.3, .3), (5.05, .1, 3.35, .32), (2.5, .05, 3.95, .2), (5.05, .06, 4.1, .22), (4.75, .04, 4.72, .19), (3.2, 1.3, 2.3, .3), (4.5, 1.3, 2.3, .3))): s.put(s.rock(r, i), x, y, z)
+        for i, (x, y, z, r) in enumerate(((3.0, .3, 2.62, .62), (4.72, .32, 2.62, .66), (3.35, .85, 2.35, .52), (4.4, .85, 2.35, .52), (3.85, .9, 2.25, .6), (2.62, .1, 3.3, .3), (5.05, .1, 3.35, .32), (2.5, .05, 3.95, .2), (5.05, .06, 4.1, .22), (4.78, .04, 4.56, .16), (3.2, 1.3, 2.3, .3), (4.5, 1.3, 2.3, .3))): s.put(s.rock(r, i), x, y, z)
         xs = np.linspace(-.42, .42, 9); prof = np.array([(2.1, 1.42), (2.5, 1.41), (2.72, 1.34), (2.86, 1.05), (2.94, .6), (3.0, .15), (3.04, -.12)]); T_ = np.linspace(0, 6, 25); zz, yy = np.interp(T_, range(7), prof[:, 0]), np.interp(T_, range(7), prof[:, 1]); X, K = np.meshgrid(xs, np.arange(25)); v = np.stack([FX+X*(1+.3*K/24), yy[K]+.02*np.cos(X*9), zz[K]+.05*np.cos(X*7)], -1).reshape(-1, 3); fl = np.concatenate([[0], np.cumsum(np.hypot(np.diff(zz), np.diff(yy)))]); fo = np.clip(np.abs(X)/.42, 0, 1)**4*.6+.4*(yy[K] < .2); s.water.append((v, normals(v, quads(25, 9)[:, ::-1]), quads(25, 9)[:, ::-1], np.stack([X.ravel(), -fl[K].ravel()], 1), np.stack([np.clip(fo, 0, 1).ravel(), np.ones(X.size)], 1)))
         a = np.linspace(0, 2*pi, 41); R, B = np.meshgrid(np.linspace(0, 1, 9), a, indexing='ij'); v = np.stack([PX+np.cos(B)*R*1.3, np.full(B.shape, -.1), PZ+np.sin(B)*R*.92], -1).reshape(-1, 3); near = np.exp(-(((v[:, 0]-FX)/.5)**2+((v[:, 2]-3.3)/.22)**2)); s.water.append((v, np.tile([0, 1, 0], (len(v), 1)), quads(9, 41), v[:, [0, 2]], np.stack([np.clip(R.ravel()**7*.5+near, 0, 1), np.zeros(R.size)], 1))); s.anchor('splash', FX, .02, 3.2)
         zs = np.linspace(4.85, 24, 110); U, Q = np.meshgrid(np.linspace(-1, 1, 7), zs); v = np.stack([stream(Q)+U*SW*1.0, np.full(Q.shape, -.115), Q], -1).reshape(-1, 3); s.water.append((v, np.tile([0, 1, 0], (len(v), 1)), quads(110, 7)[:, ::-1], np.stack([U.ravel()*SW, Q.ravel()], 1), np.stack([np.abs(U).ravel()**5*.7*np.clip((Q.ravel()-5.0)/.4, 0, 1), np.full(U.size, .45)], 1)))
         for i in range(30):
             z = 5.0+i*.17; k = 1 if i % 2 else -1
-            if abs(z-6.55) < .6 or i % 5 == 0: continue
+            if abs(z-6.55) < .85 or i % 5 == 0: continue
             r = .09+.08*g.random(); s.put(s.rock(r, 50+i, i % 3 == 0), float(stream(z))+k*(SW+.12+.06*g.random()), -.02, z)
         for i, (x, z) in enumerate(((3.05, 4.25), (4.45, 4.3), (3.4, 4.6))): s.put(join([ball(.17-.02*i, .015, .15, c=s.t['leaf'][i % 3], nu=16, nv=5, layer='none', solid=False), s.bloom(s.t['flowers'][(i+1) % 3], .085).at(.02, .04)]), x, -.075, z)
-        for i, (x, z) in enumerate(((2.5, 4.35), (5.0, 3.75), (3.2, 5.35), (1.75, 5.9))): s.put(s.tuft(.5, s.t['leaf'][i % 3]), x, 0, z).soft()
+        for i, (x, z) in enumerate(((2.5, 4.35), (5.0, 3.75), (3.2, 5.35), (1.75, 5.5))): s.put(s.tuft(.5, s.t['leaf'][i % 3]), x, 0, z).soft()
     def bridge(s, x, z):
         t = s.t; n = 10
-        for i in range(n): k = (i-(n-1)/2)/((n-1)/2); s.put(box(.165, .07, .92, .03, mix(C(t['wood']), [1, 1, 1], .12*(i % 2)), 'wood', solid=False).turn(z=-k*.10), x+k*.82, .035+.055*(1-k*k), z)
+        for i in range(n): k = (i-(n-1)/2)/((n-1)/2); s.put(box(.165, .07, 1.2, .03, mix(C(t['wood']), [1, 1, 1], .12*(i % 2)), 'wood', solid=False).turn(z=-k*.10), x+k*.82, .035+.055*(1-k*k), z)
         for q in (-1, 1):
-            s.put(tube([(x+k*.9, .42+.09*(1-k*k), z+q*.48) for k in np.linspace(-1, 1, 7)], .04, t['fabric'][1], sides=8, layer='none'))
-            for k in (-1, 0, 1): s.put(tube([(0, -.12, 0), (0, .5, 0)], .06, t['trim'], sides=9, seg=1), x+k*.9, .04*(1-k*k), z+q*.48); s.put(ball(.09, .08, c=t['fabric'][3 if k else 0], nu=12, nv=8, layer='none'), x+k*.9, .54+.04*(1-k*k), z+q*.48)
+            s.put(tube([(x+k*.9, .42+.09*(1-k*k), z+q*.62) for k in np.linspace(-1, 1, 7)], .04, t['fabric'][1], sides=8, layer='none'))
+            for k in (-1, 0, 1): s.put(tube([(0, -.12, 0), (0, .5, 0)], .06, t['trim'], sides=9, seg=1), x+k*.9, .04*(1-k*k), z+q*.62); s.put(ball(.09, .08, c=t['fabric'][3 if k else 0], nu=12, nv=8, layer='none'), x+k*.9, .54+.04*(1-k*k), z+q*.62)
         s.bridge_at = (x, z)
     def bed(s, x, z, i):
         t = s.t; p = [box(1.56, .28, .14, .06, t['wood'], 'wood', sub=.5, seg=2).at(0, .12, k*.52) for k in (-1, 1)] + [box(.14, .28, 1.05, .06, t['wood'], 'wood', seg=2).at(k*.72, .12) for k in (-1, 1)] + [ball(.1, .1, .1, c=t['trim'], nu=12, nv=8).at(a, .28, b) for a in (-.72, .72) for b in (-.52, .52)]
@@ -139,7 +142,8 @@ class Garden:
         """Balancín con toldo de rayas."""
         t = s.t; f = t['fabric']; w = t['wood']; p = [tube([(k*.78, -.02, q*.42), (k*.68, 1.42, 0)], .05, w, sides=9, seg=1) for k in (-1, 1) for q in (-1, 1)] + [tube([(-.78, 1.42, 0), (.78, 1.42, 0)], .055, w, sides=9, seg=1)]
         for i in range(8): p.append(box(.2, .05, .86, .02, f[0] if i % 2 else f[1], 'none', sub=.4).turn(x=.18).at(-.7+i*.2, 1.52, .02)); p.append(oval(-.7+i*.2, 1.42, .1, .09, f[0] if i % 2 else f[1], .46))
-        p += [tube([(k*.5, 1.42, 0), (k*.5, .5, .02)], .018, WHITE, sides=6, seg=1, layer='none') for k in (-1, 1)] + [box(1.16, .1, .46, .045, w, 'wood', seg=2).at(0, .36, .05), box(1.1, .12, .42, .055, f[2], 'none', seg=2).at(0, .43, .06), box(1.16, .42, .1, .045, w, 'wood', seg=2).at(0, .62, -.18), s.cushion(.36, .32, .16, f[3]).turn(x=-.25).at(-.33, .62, -.05), s.cushion(.34, .3, .16, f[0]).turn(x=-.25, z=.1).at(.35, .61, -.05)]; s.put(join(p).turn(.12), x, 0, z)
+        s.put(join(p).turn(.12), x, 0, z)
+        p = [tube([(k*.5, 1.37, 0), (k*.5, .5, .02)], .018, WHITE, sides=6, seg=1, layer='none') for k in (-1, 1)] + [box(1.16, .1, .46, .045, w, 'wood', seg=2).at(0, .36, .05), box(1.1, .12, .42, .055, f[2], 'none', seg=2).at(0, .43, .06), box(1.16, .42, .1, .045, w, 'wood', seg=2).at(0, .62, -.18), s.cushion(.36, .32, .16, f[3]).turn(x=-.25).at(-.33, .62, -.05), s.cushion(.34, .3, .16, f[0]).turn(x=-.25, z=.1).at(.35, .61, -.05)]; seat = join(p).turn(.12); s.ghosts.append(seat.copy().at(x, 0, z)); s.mover('swing', seat.at(0, -1.42), x, 1.42, z)       # cuelga de la barra y se balancea
     def post(s, x, z):
         t = s.t; s.put(join([tube([(0, -.05, 0), (0, .82, 0)], [.06, .05], t['trim'], sides=9, seg=1), box(.34, .05, .34, .02, t['trim'], 'wood').at(0, .84), ball(.17, .2, .17, c='#ffe6a3', nu=16, nv=11, layer='none', glow=.75, p=2.6).at(0, 1.05), lathe([(.25, 0), (.25, .04), (.05, .18), (0, .19)], t['roof'], 16, 'none').at(0, 1.2), ball(.05, c=t['fabric'][3], nu=9, nv=7, layer='none').at(0, 1.42)]), x, 0, z); s.lamps.append((x, 1.05, z+.25, .9))
     def fence(s, a, b):
@@ -159,19 +163,19 @@ class Garden:
     def mailbox(s, x, z): t = s.t; c = t['fabric'][0]; s.put(join([tube([(0, -.05, 0), (0, .5, 0)], .05, t['trim'], sides=9, seg=1), box(.32, .28, .34, .12, c, 'none', seg=2).at(0, .62), box(.2, .03, .02, .008, INK, 'none').at(0, .68, .172), face(.13, False, .176).at(0, .59), box(.03, .16, .07, .012, t['fabric'][3], 'none').at(.18, .74)]), x, 0, z)
     # ---------- Lo propio de cada hogar ----------
     def special(s):
-        t = s.t; n = s.name; g = np.random.default_rng(21); free = lambda r: next(((x, z) for x, z in ((g.uniform(-5.8, 5.8), g.uniform(1.9, 8.5)) for _ in range(500)) if s.clear(x, z, r)), None)
+        t = s.t; n = s.name; g = np.random.default_rng(21); free = lambda r: next(((x, z) for x, z in ((g.uniform(-5.5, 5.5), g.uniform(1.9, 8.2)) for _ in range(500)) if s.clear(x, z, r)), None)
         def spread(k, r, make):
             for i in range(k):
                 q = free(r)
                 if q: s.taken.append((*q, r)); s.put(make(i), q[0], 0, q[1])
-        if n in ('mistwood', 'starlitgrove', 'amberwood'): spread(9, .18, lambda i: join([s.mushlamp(.34+.1*(i % 3), .2, [t['fabric'][0], t['fabric'][3], '#8fe0d0' if n != 'amberwood' else '#e8a24a'][i % 3]), s.mushlamp(.2, .12, t['fabric'][3]).at(.2, 0, .08)]).soft())
-        if n == 'pearlcove': spread(8, .2, lambda i: s.coral(['#ff8f86', '#ffb58a', '#f7a3c4'][i % 3], .36+.1*(i % 2), i)); spread(7, .14, lambda i: s.seashell(['#ffc9b5', '#ffe39b', '#c4e6ff'][i % 3], .17)); spread(5, .14, lambda i: star(.17, ['#ff9d6e', '#ffcf6e'][i % 2], .22).turn(x=-pi/2).turn(y=i).at(0, .03))
-        if n == 'starlitgrove': spread(7, .2, lambda i: s.crystal(['#a9c4ff', '#dcaaff', '#9fe9ff'][i % 3], .42, i, .3))
-        if n == 'crystaloasis': spread(9, .22, lambda i: s.crystal(['#6fe0d6', '#ff9db6', '#ffcf73'][i % 3], .42+.1*(i % 2), i, .15)); spread(6, .18, lambda i: join([ball(.18, .17, c=t['leaf'][i % 3], nu=16, nv=10, layer='none').at(0, .14), face(.14, i % 2, .18).at(0, .14), s.bloom(t['flowers'][i % 3], .12).at(0, .31)]))
-        if n == 'cloudisles': spread(8, .26, lambda i: s.cloud(.24+.06*(i % 3), i).soft())
-        if n == 'amberwood': spread(6, .2, lambda i: s.pumpkin(.2+.05*(i % 3), i))
+        if n in ('mistwood', 'starlitgrove', 'amberwood'): spread(9, .3, lambda i: join([s.mushlamp(.34+.1*(i % 3), .2, [t['fabric'][0], t['fabric'][3], '#8fe0d0' if n != 'amberwood' else '#e8a24a'][i % 3]), s.mushlamp(.2, .12, t['fabric'][3]).at(.2, 0, .08)]).soft())
+        if n == 'pearlcove': spread(8, .34, lambda i: s.coral(['#ff8f86', '#ffb58a', '#f7a3c4'][i % 3], .36+.1*(i % 2), i)); spread(7, .14, lambda i: s.seashell(['#ffc9b5', '#ffe39b', '#c4e6ff'][i % 3], .17)); spread(5, .14, lambda i: star(.17, ['#ff9d6e', '#ffcf6e'][i % 2], .22).turn(x=-pi/2).turn(y=i).at(0, .03))
+        if n == 'starlitgrove': spread(7, .3, lambda i: s.crystal(['#a9c4ff', '#dcaaff', '#9fe9ff'][i % 3], .42, i, .3))
+        if n == 'crystaloasis': spread(9, .36, lambda i: s.crystal(['#6fe0d6', '#ff9db6', '#ffcf73'][i % 3], .42+.1*(i % 2), i, .15)); spread(6, .18, lambda i: join([ball(.18, .17, c=t['leaf'][i % 3], nu=16, nv=10, layer='none').at(0, .14), face(.14, i % 2, .18).at(0, .14), s.bloom(t['flowers'][i % 3], .12).at(0, .31)]))
+        if n == 'cloudisles': spread(7, .44, lambda i: s.cloud(.24+.06*(i % 3), i).soft())
+        if n == 'amberwood': spread(6, .34, lambda i: s.pumpkin(.2+.05*(i % 3), i))
         if n == 'dewmeadow': spread(6, .18, lambda i: s.tall(1, .85).sway(.3, 0, 1))
-        if n == 'snowlantern': spread(6, .2, lambda i: s.gift(t['fabric'][(i*2) % 4], t['fabric'][1] if i % 2 else t['fabric'][3], .24+.05*(i % 2))); s.put(s.snowman(), -.95, 0, 5.55)
+        if n == 'snowlantern': spread(6, .2, lambda i: s.gift(t['fabric'][(i*2) % 4], t['fabric'][1] if i % 2 else t['fabric'][3], .24+.05*(i % 2))); s.put(s.snowman(), -4.75, 0, 6.0)
     def coral(s, c, h, seed):
         g = np.random.default_rng(seed); p = []
         for i in range(6): a = i*1.05; l = h*(.7+.4*g.random()); p.append(tube([(0, -.02, 0), (cos(a)*l*.25, l*.5, sin(a)*l*.2), (cos(a)*l*.5, l, sin(a)*l*.4)], [.07, .06, .055], C(c), sides=9, layer='none')); p.append(ball(.04, c=mix(C(c), [1, 1, 1], .5), nu=8, nv=6, layer='none').at(cos(a)*l*.5, l+.02, sin(a)*l*.4))
@@ -194,7 +198,7 @@ class Garden:
             for i in range(44): a = i*2.4; r = 10.8+.14*i; s.put(s.cloud(.95+.7*g.random(), i*3+1).soft(), cos(a)*r, -1.3, 1.2+sin(a)*r)
         for i in range(900):
             x, z = g.uniform(-13, 13), g.uniform(-15, 9)
-            if n >= 30 or (z > -7.8 and abs(x) < 7.2) or any(np.hypot(x-p, z-q) < 1.7 for p, q in placed) or (far in ('sea', 'cloud') and np.hypot(x, z-1.2) > 9.4): continue
+            if n >= 30 or (z > (-9.6 if far == 'cloud' else -7.8) and abs(x) < 7.2) or any(np.hypot(x-p, z-q) < 1.7 for p, q in placed) or (far in ('sea', 'cloud') and np.hypot(x, z-1.2) > 9.4): continue
             placed.append((x, z)); n += 1; k = .95+.5*g.random(); y = float(s.height(np.array([x]), np.array([z]))[0])
             if far == 'cloud' and i % 3: s.put(s.cloud(.7+.4*g.random(), i).soft(), x, y, z)
             elif far == 'sea' and i % 3: s.put(s.rock(.4+.3*g.random(), i, False), x, y, z)

@@ -100,7 +100,8 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
             guardCount += 1
         }
         if let current = save.pet, current.needs.bathroom < 70 { _ = run(.useToilet) }
-        if save.home.dirt(.den) > 0 { _ = run(.cleanRoom(.den)) }
+        for _ in 0..<2 { for mess in save.home.messes ?? [] { _ = run(.cleanMess(mess.id)) } }
+        if engine.dirt(save, .den) > 0 { _ = run(.cleanRoom(.den)) }
         if let current = save.pet, current.needs.hygiene < 55 { _ = run(.bath(quality: 0.8)) }
         for _ in 0..<3 { _ = run(.caress) }
         if let current = save.pet, current.stage >= .baby, engine.canPlay(current) {

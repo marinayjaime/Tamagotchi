@@ -139,6 +139,10 @@ public struct PetActor: Sendable {
 
     /// Suelo transitable del escenario y espacio que ocupa la criatura. Sin mapa camina en línea recta.
     public var nav: NavGrid?
+    /// Está con un cuidado que le ha pedido quien juega.
+    public internal(set) var caring = false
+    /// El mismo suelo sin contar lo que hay que limpiar: si una caca corta el paso, la salta en vez de quedarse encerrada.
+    public var open: NavGrid?
     public var radius: Float = 0.3
     /// Tramos que quedan del paso `move` en curso, y punto final ya ajustado del paso actual.
     private var route: [V3] = []
@@ -204,6 +208,7 @@ public struct PetActor: Sendable {
     /// Añade una coreografía a la cola. `replacing` descarta lo pendiente.
     public mutating func perform(_ newSteps: [PetStep], replacing: Bool = false, leisure byChoice: Bool = false) {
         guard !newSteps.isEmpty || replacing else { return }
+        if steps.isEmpty { caring = false }
         let interrupts = leisure
         leisure = byChoice
         if replacing || interrupts {
@@ -278,6 +283,10 @@ public struct PetActor: Sendable {
                         continue
                     }
                     route = nav?.path(from: position, to: target, radius: radius) ?? [target]
+                    if let open, let end = route.last ?? Optional(position) {
+                        let direct = open.path(from: position, to: target, radius: radius)
+                        if let there = direct.last, end.groundDistance(to: target) > there.groundDistance(to: target) + 0.3 { route = direct }
+                    }
                     trots = zip([position] + route, route).reduce(0) { $0 + $1.0.groundDistance(to: $1.1) } > PetActor.trotDistance
                 case let .hop(target):
                     goal = target.y < position.y - 0.15 ? stand(target) : target
@@ -441,6 +450,10 @@ public enum PetChoreography {
             return thanks("clinic")
         case .accident, .needBecameCritical, .fellIll:
             return [.play(.sad, seconds: nil)]
+        case .urge:
+            return [.faceCamera, .play(.dance, seconds: 1.6), .play(.wave, seconds: nil)]
+        case .toiletPraised:
+            return [.play(.jump, seconds: nil)]
         case .roomCleaned, .needRecovered, .recovered, .checkupDone:
             return [.play(.happy, seconds: nil)]
         case let .miniGameRewarded(_, _, _, newRecord):

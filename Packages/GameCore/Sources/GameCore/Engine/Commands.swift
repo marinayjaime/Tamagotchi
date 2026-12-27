@@ -18,6 +18,10 @@ public enum GameCommand: Equatable, Sendable {
     case bath(quality: Double)
     case useToilet
     case cleanRoom(RoomID)
+    case cleanMess(UUID)
+    /// La escena dice dónde ha caído. Solo una vez.
+    case placeMess(UUID, x: Double, z: Double)
+    case flushToilet
     case startSleep
     case wake
     case setLamp(on: Bool)
@@ -113,6 +117,12 @@ public enum GameEvent: Equatable, Sendable {
     case playedAlone
     case bathed
     case usedToilet
+    /// Empieza a tener ganas.
+    case urge
+    case toiletPraised
+    case flushed
+    case messScooped(id: String)
+    case messWiped(id: String)
     case accident(room: RoomID)
     case roomCleaned(RoomID)
     case fellAsleep(kind: SleepKind, automatic: Bool)

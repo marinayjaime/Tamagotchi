@@ -2,6 +2,18 @@
 
 ## 0.1.0 (sin publicar)
 
+### Cacas, luz, espacio y física (27-12-2026)
+- **Hace caca y pis.** Salen de lo que ha comido y bebido, con su tiempo de digestión. Avisa cuando tiene ganas; si no llega al baño, lo hace donde esté y se queda en ese sitio exacto aunque se cierre la app. Mucho dulce la deja blanda; poca agua, dura.
+- **Hay que limpiar.** La caca se recoge con un toque y el charco se frota con el dedo. «Limpiar» recorre la casa cosa por cosa. Lo que se deja huele, atrae moscas, ensucia el cuarto y puede ponerla enferma. Lo recogido se guarda como abono.
+- Aprende a ir sola si la llevas a tiempo y la acaricias al terminar. A veces no tira de la cadena.
+- Séptimo medidor, el baño, y un apartado en «Estado» con las últimas visitas.
+- **Luz coherente**: el sol cambia de sitio según la hora y todas las sombras caen hacia el mismo lado. De noche los faroles y el fuego iluminan también a la criatura y a los juguetes. Fuera las sombras huecas y las rayas de puntos de las paredes.
+- **Nada se atraviesa**: casa recolocada pieza a pieza y pasos más anchos. `ArtStudio/solapes.py` mide los cruces: en el primer hogar había 96 y ahora hay 0 en los ocho.
+- La criatura ocupa en el suelo lo que mide de verdad, ya no roza muebles y crece con la edad sin dejar de caber.
+- **Física**: pelota, ovillo, peluche y cubos ruedan, rebotan y chocan; se cogen y se lanzan con el dedo, y la criatura los aparta al andar. El columpio cuelga y se balancea con ella encima. Cortinas, toallas, calcetines, hierba y flores se mueven a su paso.
+- **Sonidos de agua rehechos**: la ducha eran ruidos continuos y sonaba a torrente; ahora son gotas sueltas y, al cerrar, un goteo. También más suaves la sacudida, el chapoteo, la cisterna, la esponja, la comida y el cascarón. Los que se repiten ya no suenan siempre igual.
+- Corregido: si se le daba de comer mientras celebraba un nivel, a veces no iba al plato. Cuidarla va siempre primero.
+
 ### El tiempo pasa y puede morir (27-12-2026)
 - **Puede morir** si no se atienden sus necesidades. Antes hay estado grave, con aviso en pantalla y el tiempo que queda, y cuidados de urgencia para salvarla. La muerte es definitiva: despedida, recuerdo en el Cuaderno y un huevo nuevo que hereda parte de lo que sabía. Sustituye al refugio.
 - Dos horas sin abrir se notan. Las necesidades bajan más rápido y unas arrastran a otras.

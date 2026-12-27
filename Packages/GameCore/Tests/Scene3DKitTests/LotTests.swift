@@ -27,7 +27,7 @@ final class LotTests: XCTestCase {
             }
             XCTAssertGreaterThanOrEqual(layout.spots.count, 20, biome)
             for point in stands {
-                let end = try XCTUnwrap(nav.path(from: layout.spawn, to: point, radius: 0.26).last)
+                let end = try XCTUnwrap(nav.path(from: layout.spawn, to: point, radius: 0.44).last)
                 XCTAssertLessThan(end.groundDistance(to: point), 0.3, "\(biome): no llega a \(point)")
             }
         }
@@ -62,6 +62,21 @@ final class LotTests: XCTestCase {
             if !actor.isBusy { break }
         }
         return out
+    }
+
+    /// Si la llaman a comer mientras celebra algo, va a comer: la orden no se pierde en la cola.
+    func testCareComesBeforeCelebrations() throws {
+        let pets = try grown()
+        var director = try director(pet: pets.born, form: pets.form)
+        for _ in 0..<20 { director.handle([.leveledUp(level: 2), .needRecovered(.hygiene)]) }
+        XCTAssertGreaterThan(director.actor?.steps.count ?? 0, 20)
+        director.handle([.ate(foodID: "x", preference: .neutral, newlyDiscovered: false), .leveledUp(level: 3)])
+        guard case .move? = director.actor?.steps.first else { return XCTFail("tendría que ir al plato") }
+        // Un segundo cuidado espera su turno en vez de cortar el primero.
+        director.handle([.drank])
+        let clips = watch(&director, seconds: 60).clips
+        let eat = try XCTUnwrap(clips.firstIndex(of: .eat)), drink = try XCTUnwrap(clips.firstIndex(of: .drink))
+        XCTAssertLessThan(eat, drink)
     }
 
     func testTheEggOpensBeforeTheCreatureIsBorn() throws {

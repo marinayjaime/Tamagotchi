@@ -80,6 +80,8 @@ public struct DigestionEvent: Codable, Equatable, Sendable {
     public var id: UUID
     public var dueAt: Date
     public var amount: Double
+    /// Comida o bebida. Opcional: antes no se distinguía.
+    public var solid: Bool?
 }
 
 /// Evento de cuidado abierto: una necesidad en estado crítico. Se abre una vez y se cierra al corregirla.
@@ -171,6 +173,8 @@ public struct Pet: Codable, Equatable, Sendable, Identifiable {
     public var skills: [String: SkillState]?
     /// Opcional por el mismo motivo.
     public var vital: VitalState?
+    /// Opcional por el mismo motivo.
+    public var gut: GutState?
 
     public var hasHatched: Bool { stage != .egg }
 
@@ -251,6 +255,11 @@ public struct HomeState: Codable, Equatable, Sendable {
     public var lampOn: Bool
     /// Suciedad de la estancia 0–100 (distinta de la higiene de la criatura).
     public var roomDirt: [String: Double]
+    /// Lo que hay por el suelo. Opcionales: las partidas anteriores no los traen.
+    public var messes: [Mess]?
+    public var toiletFull: Bool?
+    /// Cacas recogidas: sirven de abono.
+    public var compost: Int?
 
     public init() {
         lampOn = true

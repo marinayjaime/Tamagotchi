@@ -37,7 +37,7 @@ const GROWN = '{ vec3 n = normalize(objectNormal); transformed += n * uLength * 
 
 /** Pelaje pintado: color plano con pinceladas cortas de pelo, sin capas ni brillo. */
 function furMaterial(length, shared) {
-  const material = new THREE.MeshLambertMaterial({ vertexColors: true });
+  const material = new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide });
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, shared, { uStrands: { value: strandMap() }, uLength: { value: length } });
     shader.vertexShader = shader.vertexShader
@@ -52,7 +52,7 @@ function furMaterial(length, shared) {
         float stroke = smoothstep(.66, .8, texture2D(uStrands, q * vec2(1.5, .55)).r) * smoothstep(.1, .5, vLen);
         vec3 tone = lively(individual(vColor.rgb, uShift));
         diffuseColor.rgb = pow(tone, vec3(2.2)) * (1. - .13 * stroke) * mix(1., .8, uWet);`);
-    flat(shader, { soft: .04 });
+    flat(shader, { soft: .04, lamps: true });
   };
   material.customProgramCacheKey = () => 'fur';
   return material;
@@ -65,7 +65,7 @@ export function trimMaterial(shared) {
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = 1. - color.a;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uShift; uniform float uTime; uniform float uDark; varying float vGlow; ${TINT}`)
       .replace('#include <color_fragment>', 'diffuseColor.rgb = pow(lively(individual(vColor.rgb, uShift * .6)), vec3(2.2)); diffuseColor.a = 1.;');
-    flat(shader, { soft: .04, after: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * (1.1 + .2 * sin(uTime * 2.4)) * (1. + uDark * .5), vGlow);' });
+    flat(shader, { soft: .04, lamps: true, after: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * (1.1 + .2 * sin(uTime * 2.4)) * (1. + uDark * .5), vGlow);' });
   };
   material.customProgramCacheKey = () => 'trim';
   return material;
@@ -101,7 +101,7 @@ function eyeAtlas(tint, style) {
   };
   const rest = style === 'sleepy' ? () => { open(1.08, 1.05); } : style === 'almond' ? () => { open(); star(.33, -.3, .1); } : style === 'sparkle' ? () => { open(1, 1.12); star(.36, -.2, .13); } : () => open();
   const star = (cx, cy, r) => { x.beginPath(); for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, k = i % 2 ? r * .36 : r; x.lineTo(cx + Math.sin(a) * k, cy - Math.cos(a) * k); } x.fillStyle = '#fff'; x.fill(); };
-  at(0, rest); at(1, () => arc(.05, .3)); at(2, () => arc(.28, -.42, .22)); at(3, () => { open(1.05, 1.15); disc(0, .74, .55, .12, 'rgba(210,235,255,.75)'); lid(-.5); });
+  at(0, rest); at(1, () => arc(.05, .3)); at(2, () => arc(.28, -.42, .22)); at(3, () => { open(1.06, 1.3); disc(0, .66, .62, .2, 'rgba(214,238,255,.9)'); disc(-.42, .5, .1, .12, 'rgba(255,255,255,.9)'); });      // llorosos y redondos: con párpado, al agachar la cabeza parecía enfado
   at(4, () => { open(.9, 1.2); star(.32, -.16, .22); star(-.02, .5, .15); }); at(5, () => { open(); lid(.1); }); at(6, () => open(.72, 1.05));
   at(7, () => { x.beginPath(); for (let a = 0; a < 15; a += .2) x.lineTo(Math.cos(a) * a * .046, Math.sin(a) * a * .046); x.lineWidth = .13; x.lineCap = 'round'; x.strokeStyle = ink; x.stroke(); });
   return texture(canvas);

@@ -120,6 +120,11 @@ extension GameEngine {
             mood = wellbeing >= 82 && wish == nil ? .radiant : (wellbeing >= 62 ? .happy : .content)
         }
 
+        // Con ganas de ir al baño no hay nada más urgente; y lo que hay en el suelo va antes que los caprichos.
+        let urge = pet.needs.bathroom <= balance.toilet.signalThreshold && !pet.sleep.isAsleep
+        let pressing = wish.flatMap { bands[$0]?.order }.map { $0 <= NeedBand.low.order } ?? false
+        let suggestion: CareSuggestion? = unwell ? .clinic : urge ? .toilet : save.home.messes != nil && !pressing ? .clean : wish.map(GameEngine.suggestion(for:))
+
         let info = balance.levelInfo(totalXP: pet.totalXP)
         var stageProgress: Double?
         var nextStage: LifeStage?
@@ -132,14 +137,14 @@ extension GameEngine {
             secondsLeft = max(0, next.threshold - pet.developmentSeconds)
         }
         return PetSnapshot(
-            mood: mood, wish: wish, suggestion: unwell ? .clinic : wish.map(GameEngine.suggestion(for:)), bands: bands,
+            mood: mood, wish: wish, suggestion: suggestion, bands: bands,
             level: info.level, levelProgress: info.needed > 0 ? Double(info.intoLevel) / Double(info.needed) : 1,
             xpIntoLevel: info.intoLevel, xpNeeded: info.needed,
             bondPercent: balance.bondPercent(for: pet.bondXP), bondTier: balance.bondTier(for: pet.bondXP),
             isNight: isNight(now, timeZone, save.settings), phase: dayPhase(at: now, timeZone: timeZone),
             stageProgress: stageProgress, nextStage: nextStage, secondsToNextStage: secondsLeft,
             affectionCharge: affectionCharge(pet, at: now), playCharge: playCharge(pet, at: now),
-            roomDirt: save.home.dirt(pet.room)
+            roomDirt: dirt(save, pet.room)
         )
     }
 
