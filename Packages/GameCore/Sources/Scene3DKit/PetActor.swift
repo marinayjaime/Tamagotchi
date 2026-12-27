@@ -89,6 +89,8 @@ public struct PetActor: Sendable {
     public var restPoint: V3
     /// Paseos espontáneos cuando está tranquila.
     public var wanders = true
+    /// Orientación a la que vuelve cuando descansa (hacia la cámara).
+    public var restYaw: Float = 0
 
     private var rng: SeededRNG
     private var stepElapsed: Float = 0
@@ -134,7 +136,7 @@ public struct PetActor: Sendable {
             } else {
                 position = restPoint
             }
-            yaw = 0
+            yaw = newBase == .sleeping ? 0 : restYaw
             apply(baseClip, loop: true, fade: 0)
             return
         }
@@ -247,7 +249,7 @@ public struct PetActor: Sendable {
 
         if steps.isEmpty {
             apply(baseClip, loop: true)
-            if base != .sleeping { _ = turn(to: 0, dt: dt, rate: 4) }
+            if base != .sleeping { _ = turn(to: restYaw, dt: dt, rate: 4) }
             switch base {
             case .idle:
                 idleTimer -= dt

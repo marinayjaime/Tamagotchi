@@ -22,6 +22,7 @@ final class GameStore: ObservableObject {
     let haptics = Haptics()
     /// Reloj con desfase para el panel de depuración. `nil` si se inyectó otro reloj.
     let offsetClock: OffsetClock?
+    private let persistsOffset: Bool
     private var toastTask: Task<Void, Never>?
 
     static let debugOffsetKey = "nido.debug.clockOffset"
@@ -46,12 +47,14 @@ final class GameStore: ObservableObject {
         if let clock {
             chosenClock = clock
             offsetClock = clock as? OffsetClock
+            persistsOffset = false
         } else {
             // El desfase solo existe en compilaciones de depuración; en Release el reloj es el real.
             let stored = GameStore.isDebugBuild ? UserDefaults.standard.double(forKey: GameStore.debugOffsetKey) : 0
             let offset = OffsetClock(offset: stored)
             chosenClock = offset
             offsetClock = offset
+            persistsOffset = true
         }
         session = GameSession(engine: engine, store: SaveFileStore(directory: directory ?? GameStore.defaultDirectory()),
                               clock: chosenClock, seed: seed)
@@ -216,7 +219,7 @@ final class GameStore: ObservableObject {
     func timeTravel(_ seconds: TimeInterval) {
         guard GameStore.isDebugBuild, let offsetClock else { return }
         offsetClock.advance(by: seconds)
-        UserDefaults.standard.set(offsetClock.currentOffset, forKey: GameStore.debugOffsetKey)
+        if persistsOffset { UserDefaults.standard.set(offsetClock.currentOffset, forKey: GameStore.debugOffsetKey) }
         tick()
     }
 }

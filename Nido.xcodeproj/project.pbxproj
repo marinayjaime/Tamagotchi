@@ -9,10 +9,29 @@
 /* Begin PBXBuildFile section */
 		0C6A2A6B1665C79C0A5F2339 /* NidoApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B628A1B233D592C7530E0E8 /* NidoApp.swift */; };
 		11A638BA2A2F0BE6CFB384D3 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 3DCDD3EDCF320D3DD6018025 /* Assets.xcassets */; };
+		1B633E420C5476D812CFF621 /* Stage3DView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 48F8385C995D2D519836D2FF /* Stage3DView.swift */; };
+		30D163DFDF9148F933243142 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = FF93395FD4BD7D834EB5E885 /* Localizable.strings */; };
+		3D8665DD2D93E6BBE509DDC6 /* MainView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ECC239CAD12DFFEAFFE29E6 /* MainView.swift */; };
+		3DBA62B6DFCB472BD98F3E47 /* world in Resources */ = {isa = PBXBuildFile; fileRef = 3DEE429D8EF8839AE133734A /* world */; };
 		3F255BDA6066A8D625E0F636 /* GameCore in Frameworks */ = {isa = PBXBuildFile; productRef = E69371A806B7172ADA4B7E7B /* GameCore */; };
 		472D9D1346B638DFA334DBE0 /* NidoTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 87FF20CCD2D22784E196663D /* NidoTests.swift */; };
 		4AAC2EE30D1A93E6C219DE59 /* GameCore in Frameworks */ = {isa = PBXBuildFile; productRef = ADDCFA772059F8D53A2E46B1 /* GameCore */; };
+		54B472E12484BA73A98F1BBF /* Scene3DKit in Frameworks */ = {isa = PBXBuildFile; productRef = 224D5966B1D0951A51F44015 /* Scene3DKit */; };
+		5974C272CBDCC8C4486912E4 /* models in Resources */ = {isa = PBXBuildFile; fileRef = B6C9B3CF2CBE509938D2D547 /* models */; };
+		5EC588F334C09CEE7395FC41 /* SoundEngine.swift in Sources */ = {isa = PBXBuildFile; fileRef = 306D3191AF3871B598E24079 /* SoundEngine.swift */; };
+		63E8D622F48CB91FA6EA1242 /* GameStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90717307EA7DA4E6353F3224 /* GameStore.swift */; };
+		6556CCA65B5BD9C1EE0EEF2E /* RootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8D02BFED8F129C3B29325164 /* RootView.swift */; };
+		7410C790B668108EBB3E737A /* Sheets.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDD8A4340C00103C516F2C1C /* Sheets.swift */; };
+		852C16E487F1F73E2EADC4D3 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = 72E787772C58AEC29B6F0F43 /* Theme.swift */; };
 		87A5CFA97880B6FADE135F30 /* NidoUITests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9B8DCE8EDC63F266838622FE /* NidoUITests.swift */; };
+		9395F0F6CDD5C18329186053 /* Stage3D.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6F056E262CCDE4778630233E /* Stage3D.swift */; };
+		A43BE00B4E1E0788F154FB9D /* GalleryView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 818C9C1201F15DB9EC372EF3 /* GalleryView.swift */; };
+		B0BBEBEED00BE1E407C024C9 /* RainGameView.swift in Sources */ = {isa = PBXBuildFile; fileRef = E4D7C4196F94F089D37762FE /* RainGameView.swift */; };
+		C7EEA6F0043C33D8952252D5 /* Scene3DKit in Frameworks */ = {isa = PBXBuildFile; productRef = EF97E98750380B049AE62122 /* Scene3DKit */; };
+		D62AEA580B6AA4C1F835C802 /* ModelNode.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59C29785DE995B3ABAAC9084 /* ModelNode.swift */; };
+		D8298C8FB71C687106DA26E4 /* manifest.json in Resources */ = {isa = PBXBuildFile; fileRef = 83425913068D593D904D89D7 /* manifest.json */; };
+		E57EDF2561145964FF91EF2B /* L10n.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AEF5D393B87CB42B542E9C2 /* L10n.swift */; };
+		EEC60A6B7DF745E058983F73 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 712D1113535E3F59F1E5F13C /* Haptics.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -34,13 +53,31 @@
 
 /* Begin PBXFileReference section */
 		1B628A1B233D592C7530E0E8 /* NidoApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NidoApp.swift; sourceTree = "<group>"; };
+		1DE3BD9DE012E538ED46676E /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		306D3191AF3871B598E24079 /* SoundEngine.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SoundEngine.swift; sourceTree = "<group>"; };
 		3DCDD3EDCF320D3DD6018025 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		3DEE429D8EF8839AE133734A /* world */ = {isa = PBXFileReference; lastKnownFileType = folder; name = world; path = ArtDirection/world; sourceTree = SOURCE_ROOT; };
+		48F8385C995D2D519836D2FF /* Stage3DView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stage3DView.swift; sourceTree = "<group>"; };
 		54C86B0C556576C0697E1AA3 /* NidoUITests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NidoUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		59C29785DE995B3ABAAC9084 /* ModelNode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ModelNode.swift; sourceTree = "<group>"; };
+		6F056E262CCDE4778630233E /* Stage3D.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Stage3D.swift; sourceTree = "<group>"; };
+		712D1113535E3F59F1E5F13C /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
+		72E787772C58AEC29B6F0F43 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
+		818C9C1201F15DB9EC372EF3 /* GalleryView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GalleryView.swift; sourceTree = "<group>"; };
+		83425913068D593D904D89D7 /* manifest.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = manifest.json; sourceTree = "<group>"; };
 		87FF20CCD2D22784E196663D /* NidoTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NidoTests.swift; sourceTree = "<group>"; };
 		897B3A2BDD900B73EC53E043 /* Nido.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = Nido.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		8AEF5D393B87CB42B542E9C2 /* L10n.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = L10n.swift; sourceTree = "<group>"; };
+		8D02BFED8F129C3B29325164 /* RootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RootView.swift; sourceTree = "<group>"; };
+		90717307EA7DA4E6353F3224 /* GameStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GameStore.swift; sourceTree = "<group>"; };
 		9B8DCE8EDC63F266838622FE /* NidoUITests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NidoUITests.swift; sourceTree = "<group>"; };
+		9ECC239CAD12DFFEAFFE29E6 /* MainView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MainView.swift; sourceTree = "<group>"; };
 		A87DCD8892FADCC81C7BF0B5 /* NidoTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = NidoTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		AB4E49191A2259387BAB8807 /* GameCore */ = {isa = PBXFileReference; lastKnownFileType = folder; name = GameCore; path = Packages/GameCore; sourceTree = SOURCE_ROOT; };
+		B6C9B3CF2CBE509938D2D547 /* models */ = {isa = PBXFileReference; lastKnownFileType = folder; name = models; path = ArtDirection/models; sourceTree = SOURCE_ROOT; };
+		C77F5E4377A15F9F0376D550 /* es */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = es; path = es.lproj/Localizable.strings; sourceTree = "<group>"; };
+		E4D7C4196F94F089D37762FE /* RainGameView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RainGameView.swift; sourceTree = "<group>"; };
+		EDD8A4340C00103C516F2C1C /* Sheets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Sheets.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -49,6 +86,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				3F255BDA6066A8D625E0F636 /* GameCore in Frameworks */,
+				C7EEA6F0043C33D8952252D5 /* Scene3DKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -57,6 +95,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				4AAC2EE30D1A93E6C219DE59 /* GameCore in Frameworks */,
+				54B472E12484BA73A98F1BBF /* Scene3DKit in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -67,9 +106,28 @@
 			isa = PBXGroup;
 			children = (
 				4A615BE023E923947CF33CEE /* App */,
+				796AC758F7081C5C6C28C6F4 /* ArtDirection */,
 				ACA6D26B9343526A4FEDDE60 /* Packages */,
 				CBAE19490662788DE857DF7A /* Products */,
 			);
+			sourceTree = "<group>";
+		};
+		13F732D599FD5E7E2C058A55 /* Scene3D */ = {
+			isa = PBXGroup;
+			children = (
+				59C29785DE995B3ABAAC9084 /* ModelNode.swift */,
+				6F056E262CCDE4778630233E /* Stage3D.swift */,
+				48F8385C995D2D519836D2FF /* Stage3DView.swift */,
+			);
+			path = Scene3D;
+			sourceTree = "<group>";
+		};
+		1C832175056546D0E37EB596 /* Audio */ = {
+			isa = PBXGroup;
+			children = (
+				306D3191AF3871B598E24079 /* SoundEngine.swift */,
+			);
+			path = Audio;
 			sourceTree = "<group>";
 		};
 		2A4E0D8F7C9A21FFD8A787DC /* NidoUITests */ = {
@@ -78,6 +136,18 @@
 				9B8DCE8EDC63F266838622FE /* NidoUITests.swift */,
 			);
 			path = NidoUITests;
+			sourceTree = "<group>";
+		};
+		37795B7BE191C7E96D7B8AD3 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				818C9C1201F15DB9EC372EF3 /* GalleryView.swift */,
+				9ECC239CAD12DFFEAFFE29E6 /* MainView.swift */,
+				E4D7C4196F94F089D37762FE /* RainGameView.swift */,
+				8D02BFED8F129C3B29325164 /* RootView.swift */,
+				EDD8A4340C00103C516F2C1C /* Sheets.swift */,
+			);
+			path = Views;
 			sourceTree = "<group>";
 		};
 		4A615BE023E923947CF33CEE /* App */ = {
@@ -90,10 +160,32 @@
 			path = App;
 			sourceTree = "<group>";
 		};
+		5092F767D8D55E10D8E24154 /* Core */ = {
+			isa = PBXGroup;
+			children = (
+				90717307EA7DA4E6353F3224 /* GameStore.swift */,
+				712D1113535E3F59F1E5F13C /* Haptics.swift */,
+				8AEF5D393B87CB42B542E9C2 /* L10n.swift */,
+				72E787772C58AEC29B6F0F43 /* Theme.swift */,
+			);
+			path = Core;
+			sourceTree = "<group>";
+		};
+		796AC758F7081C5C6C28C6F4 /* ArtDirection */ = {
+			isa = PBXGroup;
+			children = (
+				83425913068D593D904D89D7 /* manifest.json */,
+				B6C9B3CF2CBE509938D2D547 /* models */,
+				3DEE429D8EF8839AE133734A /* world */,
+			);
+			path = ArtDirection;
+			sourceTree = "<group>";
+		};
 		AB6F4F09AC477846DAF678F9 /* Resources */ = {
 			isa = PBXGroup;
 			children = (
 				3DCDD3EDCF320D3DD6018025 /* Assets.xcassets */,
+				FF93395FD4BD7D834EB5E885 /* Localizable.strings */,
 			);
 			path = Resources;
 			sourceTree = "<group>";
@@ -120,7 +212,11 @@
 			isa = PBXGroup;
 			children = (
 				1B628A1B233D592C7530E0E8 /* NidoApp.swift */,
+				1C832175056546D0E37EB596 /* Audio */,
+				5092F767D8D55E10D8E24154 /* Core */,
 				AB6F4F09AC477846DAF678F9 /* Resources */,
+				13F732D599FD5E7E2C058A55 /* Scene3D */,
+				37795B7BE191C7E96D7B8AD3 /* Views */,
 			);
 			path = Nido;
 			sourceTree = "<group>";
@@ -151,6 +247,7 @@
 			name = NidoTests;
 			packageProductDependencies = (
 				ADDCFA772059F8D53A2E46B1 /* GameCore */,
+				224D5966B1D0951A51F44015 /* Scene3DKit */,
 			);
 			productName = NidoTests;
 			productReference = A87DCD8892FADCC81C7BF0B5 /* NidoTests.xctest */;
@@ -171,6 +268,7 @@
 			name = Nido;
 			packageProductDependencies = (
 				E69371A806B7172ADA4B7E7B /* GameCore */,
+				EF97E98750380B049AE62122 /* Scene3DKit */,
 			);
 			productName = Nido;
 			productReference = 897B3A2BDD900B73EC53E043 /* Nido.app */;
@@ -216,6 +314,7 @@
 			hasScannedForEncodings = 0;
 			knownRegions = (
 				Base,
+				en,
 				es,
 			);
 			mainGroup = 018A7C7291F917D93A378A19;
@@ -241,6 +340,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				11A638BA2A2F0BE6CFB384D3 /* Assets.xcassets in Resources */,
+				30D163DFDF9148F933243142 /* Localizable.strings in Resources */,
+				D8298C8FB71C687106DA26E4 /* manifest.json in Resources */,
+				5974C272CBDCC8C4486912E4 /* models in Resources */,
+				3DBA62B6DFCB472BD98F3E47 /* world in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -259,7 +362,20 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				A43BE00B4E1E0788F154FB9D /* GalleryView.swift in Sources */,
+				63E8D622F48CB91FA6EA1242 /* GameStore.swift in Sources */,
+				EEC60A6B7DF745E058983F73 /* Haptics.swift in Sources */,
+				E57EDF2561145964FF91EF2B /* L10n.swift in Sources */,
+				3D8665DD2D93E6BBE509DDC6 /* MainView.swift in Sources */,
+				D62AEA580B6AA4C1F835C802 /* ModelNode.swift in Sources */,
 				0C6A2A6B1665C79C0A5F2339 /* NidoApp.swift in Sources */,
+				B0BBEBEED00BE1E407C024C9 /* RainGameView.swift in Sources */,
+				6556CCA65B5BD9C1EE0EEF2E /* RootView.swift in Sources */,
+				7410C790B668108EBB3E737A /* Sheets.swift in Sources */,
+				5EC588F334C09CEE7395FC41 /* SoundEngine.swift in Sources */,
+				9395F0F6CDD5C18329186053 /* Stage3D.swift in Sources */,
+				1B633E420C5476D812CFF621 /* Stage3DView.swift in Sources */,
+				852C16E487F1F73E2EADC4D3 /* Theme.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -285,6 +401,18 @@
 			targetProxy = A73F6213DF508DD81E4528EA /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
+
+/* Begin PBXVariantGroup section */
+		FF93395FD4BD7D834EB5E885 /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				1DE3BD9DE012E538ED46676E /* en */,
+				C77F5E4377A15F9F0376D550 /* es */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
+/* End PBXVariantGroup section */
 
 /* Begin XCBuildConfiguration section */
 		07B824EF288D0E0E65BF1C6A /* Release */ = {
@@ -583,6 +711,10 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCSwiftPackageProductDependency section */
+		224D5966B1D0951A51F44015 /* Scene3DKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Scene3DKit;
+		};
 		ADDCFA772059F8D53A2E46B1 /* GameCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = GameCore;
@@ -590,6 +722,10 @@
 		E69371A806B7172ADA4B7E7B /* GameCore */ = {
 			isa = XCSwiftPackageProductDependency;
 			productName = GameCore;
+		};
+		EF97E98750380B049AE62122 /* Scene3DKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Scene3DKit;
 		};
 /* End XCSwiftPackageProductDependency section */
 	};

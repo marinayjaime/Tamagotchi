@@ -26,6 +26,11 @@ jobs:
       - name: Simulación de ritmos (30 días)
         working-directory: Packages/GameCore
         run: swift run -c release nido-sim --days 30
+      - name: Recursos 3D (lotes, triángulos y tiempos de carga)
+        working-directory: Packages/GameCore
+        run: swift run -c release nido-3d stats ../../ArtDirection
+      - name: Textos de interfaz
+        run: python3 scripts/textos.py comprobar
 
   app:
     name: App iOS (simulador)
@@ -60,7 +65,7 @@ jobs:
             -project Nido.xcodeproj -scheme Nido \
             -destination "platform=iOS Simulator,id=${{ steps.sim.outputs.udid }}" \
             -derivedDataPath build -resultBundlePath build/resultado.xcresult \
-            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error|warning: unre|Test Case|Test Suite|BUILD|TEST|Executed" || true
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build.log | grep -E "error|warning: unre|Test Case|Test Suite|BUILD|TEST|Executed|NIDO-PERF" || true
           grep -q "\*\* TEST SUCCEEDED \*\*" build.log
       - name: Resumen de errores
         if: failure()

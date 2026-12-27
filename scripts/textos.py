@@ -1,0 +1,209 @@
+#!/usr/bin/env python3
+"""Genera y comprueba los textos de interfaz (es / en).
+
+  python3 scripts/textos.py generar     escribe los Localizable.strings a partir de la tabla
+  python3 scripts/textos.py comprobar   falla si el código usa una clave que no existe
+
+Solo hay etiquetas funcionales de interfaz. Los diálogos y textos narrativos no se escriben aquí.
+"""
+import pathlib, re, sys
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+T = {
+    # Comunes
+    "common.ok": ("Aceptar", "OK"), "common.cancel": ("Cancelar", "Cancel"), "common.close": ("Cerrar", "Close"),
+    # Alta
+    "onboarding.name": ("Nombre", "Name"), "onboarding.name.placeholder": ("Nombre de la criatura", "Creature name"),
+    "onboarding.lineage": ("Linaje", "Lineage"), "onboarding.mode": ("Modo de cuidado", "Care mode"),
+    "onboarding.start": ("Empezar", "Start"),
+    "lineage.brumal": ("Brumal", "Brumal"), "lineage.nacar": ("Nácar", "Nacar"), "lineage.lucero": ("Lucero", "Lucero"),
+    "mode.serene": ("Sereno", "Serene"), "mode.standard": ("Estándar", "Standard"), "mode.challenge": ("Reto", "Challenge"),
+    "mode.serene.detail": ("Las necesidades bajan despacio y nunca llegan a estado crítico.",
+                           "Needs drop slowly and never become critical."),
+    "mode.standard.detail": ("Ritmo normal. Tras una ausencia larga la criatura va al refugio, sin pérdidas.",
+                             "Normal pace. After a long absence the creature goes to the shelter, with no loss."),
+    "mode.challenge.detail": ("Las necesidades bajan más rápido. Sin pérdidas por defecto.",
+                              "Needs drop faster. No loss by default."),
+    # Escena
+    "scene.egg": ("Casa. El huevo se incuba en la cama.", "Home. The egg is incubating in the bed."),
+    "scene.pet": ("%1$@, %2$@. %3$@", "%1$@, %2$@. %3$@"),
+    "scene.missing": ("Faltan los recursos 3D en la app.", "3D assets are missing from the app."),
+    "place.home": ("Casa", "Home"), "place.garden": ("Jardín", "Garden"),
+    "room.den": ("Dormitorio", "Bedroom"), "room.washKitchen": ("Cocina y baño", "Kitchen and bath"),
+    # Cabecera
+    "hud.level": ("Nivel %@", "Level %@"), "hud.seeds": ("%@ semillas", "%@ seeds"),
+    # Huevo
+    "egg.title": ("Huevo", "Egg"), "egg.remaining": ("Faltan %@", "%@ left"), "egg.warm": ("Dar calor", "Warm"),
+    # Acciones
+    "action.feed": ("Comer", "Feed"), "action.water": ("Agua", "Water"), "action.caress": ("Mimar", "Pet"),
+    "action.play": ("Jugar", "Play"), "action.bath": ("Baño", "Bath"), "action.toilet": ("Aseo", "Toilet"),
+    "action.sleep": ("Dormir", "Sleep"), "action.wake": ("Despertar", "Wake"), "action.lamp": ("Luz", "Lamp"),
+    "action.clean": ("Limpiar", "Clean"), "action.game": ("Minijuego", "Minigame"),
+    # Necesidades
+    "needs.title": ("Estado", "Status"), "needs.level": ("Nivel", "Level"), "needs.bond": ("Vínculo", "Bond"),
+    "needs.stage": ("Etapa", "Stage"), "needs.nextStage": ("Siguiente etapa", "Next stage"), "needs.mode": ("Modo", "Mode"),
+    "need.satiety": ("Saciedad", "Satiety"), "need.hydration": ("Hidratación", "Hydration"), "need.energy": ("Energía", "Energy"),
+    "need.happiness": ("Felicidad", "Happiness"), "need.hygiene": ("Higiene", "Hygiene"), "need.comfort": ("Comodidad", "Comfort"),
+    "need.social": ("Compañía", "Company"), "need.health": ("Salud", "Health"), "need.stimulation": ("Estímulo", "Stimulation"),
+    "need.bathroom": ("Aseo", "Toilet"),
+    "band.critical": ("Crítico", "Critical"), "band.low": ("Bajo", "Low"), "band.attention": ("Atención", "Attention"),
+    "band.good": ("Bien", "Good"), "band.great": ("Muy bien", "Great"),
+    "mood.asleep": ("Durmiendo", "Asleep"), "mood.sick": ("Malestar", "Unwell"), "mood.hungry": ("Hambre", "Hungry"),
+    "mood.thirsty": ("Sed", "Thirsty"), "mood.exhausted": ("Cansancio", "Tired"), "mood.dirty": ("Necesita baño", "Needs a bath"),
+    "mood.needsToilet": ("Necesita aseo", "Needs the toilet"), "mood.sad": ("Tristeza", "Sad"), "mood.lonely": ("Soledad", "Lonely"),
+    "mood.bored": ("Aburrimiento", "Bored"), "mood.uncomfortable": ("Incomodidad", "Uncomfortable"),
+    "mood.content": ("Tranquilidad", "Content"), "mood.happy": ("Alegría", "Happy"), "mood.radiant": ("Radiante", "Radiant"),
+    "stage.egg": ("Huevo", "Egg"), "stage.newborn": ("Recién nacido", "Newborn"), "stage.baby": ("Bebé", "Baby"),
+    "stage.child": ("Infancia", "Child"), "stage.juvenile": ("Juvenil", "Juvenile"), "stage.teen": ("Adolescente", "Teen"),
+    "stage.youngAdult": ("Adulto joven", "Young adult"), "stage.adult": ("Adulto", "Adult"), "stage.veteran": ("Veterano", "Veteran"),
+    "bond.strangers": ("Desconocidos", "Strangers"), "bond.firstTrust": ("Primera confianza", "First trust"),
+    "bond.companions": ("Compañeros", "Companions"), "bond.greatFriends": ("Grandes amigos", "Great friends"),
+    "bond.deepBond": ("Vínculo profundo", "Deep bond"),
+    "trait.sociability": ("Sociabilidad", "Sociability"), "trait.curiosity": ("Curiosidad", "Curiosity"), "trait.vigor": ("Vigor", "Vigor"),
+    "trait.creativity": ("Creatividad", "Creativity"), "trait.patience": ("Paciencia", "Patience"), "trait.courage": ("Valentía", "Courage"),
+    "trait.independence": ("Independencia", "Independence"), "trait.order": ("Orden", "Order"),
+    "trait.sensitivity": ("Sensibilidad", "Sensitivity"), "trait.perseverance": ("Perseverancia", "Perseverance"),
+    "trait.empathy": ("Empatía", "Empathy"), "trait.humor": ("Humor", "Humor"), "trait.exploration": ("Exploración", "Exploration"),
+    "trait.nature": ("Naturaleza", "Nature"),
+    # Comida
+    "food.title": ("Despensa", "Pantry"), "food.market": ("Mercado", "Market"), "food.free": ("Gratis", "Free"),
+    "food.owned": ("Tienes %@", "You have %@"), "food.buy": ("Comprar %1$@ por %2$@ semillas", "Buy %1$@ for %2$@ seeds"),
+    "food.category.basic": ("Básico", "Basic"), "food.category.fruit": ("Fruta", "Fruit"),
+    "food.category.vegetable": ("Verdura", "Vegetable"), "food.category.cooked": ("Cocinado", "Cooked"),
+    "food.category.soup": ("Sopa", "Soup"), "food.category.dessert": ("Postre", "Dessert"),
+    "food.category.snack": ("Tentempié", "Snack"), "food.category.drink": ("Bebida", "Drink"),
+    "food.papilla_valle": ("Papilla del valle", "Valley porridge"), "food.bayas_silvestres": ("Bayas silvestres", "Wild berries"),
+    "food.sopa_nube": ("Sopa de nube", "Cloud soup"), "food.tostada_semilla_dorada": ("Tostada de semilla dorada", "Golden seed toast"),
+    "food.perlas_rocio": ("Perlas de rocío", "Dew pearls"), "food.crema_calabaza": ("Crema de calabaza", "Pumpkin cream"),
+    "food.bayas_lunares": ("Bayas lunares", "Moon berries"), "food.galletas_hojarasca": ("Galletas de hojarasca", "Leaf-litter cookies"),
+    "food.infusion_petalo": ("Infusión de pétalo", "Petal infusion"), "food.brochetas_bosque": ("Brochetas del bosque", "Forest skewers"),
+    "food.compota_brumosa": ("Compota brumosa", "Misty compote"), "food.ensalada_trebol": ("Ensalada de trébol", "Clover salad"),
+    "food.pudin_niebla": ("Pudin de niebla", "Fog pudding"), "food.arroz_lenteja_nube": ("Arroz con lenteja de nube", "Cloud lentil rice"),
+    "food.nectar_flor_papel": ("Néctar de flor de papel", "Paper flower nectar"),
+    "food.rollito_alga_dulce": ("Rollito de alga dulce", "Sweet seaweed roll"),
+    # Minijuego
+    "game.rain.title": ("Rocío veloz", "Quick dew"),
+    "game.rain.how": ("Arrastra para mover el cuenco. Azul +1, dorada +5, barro −2.",
+                      "Drag to move the bowl. Blue +1, golden +5, mud −2."),
+    "game.start": ("Jugar", "Play"), "game.score": ("%@ puntos", "%@ points"),
+    "game.reward": ("+%1$@ semillas · +%2$@ XP", "+%1$@ seeds · +%2$@ XP"), "game.record": ("Nuevo récord", "New record"),
+    "game.noReward": ("Sin recompensa esta vez.", "No reward this time."),
+    # Momentos
+    "moment.hatched": ("Nacimiento: %@", "Hatched: %@"), "moment.evolved": ("Nueva forma: %@", "New form: %@"),
+    "moment.stageGrew": ("Nueva etapa: %@", "New stage: %@"), "moment.levelUp": ("Nivel %@", "Level %@"),
+    "moment.bondTier": ("Vínculo: %@", "Bond: %@"),
+    # Ausencia
+    "away.title": ("Ausencia: %@", "Away: %@"), "away.toiletAuto": ("Usó el aseo", "Used the toilet"),
+    "away.accident": ("Accidente en casa", "Accident at home"), "away.caretaker": ("Cuidado automático", "Automatic care"),
+    "away.sheltered": ("Entrada en el refugio", "Went to the shelter"), "away.sleptNight": ("Durmió por la noche", "Slept at night"),
+    "away.napped": ("Siesta", "Nap"), "away.selfPlay": ("Jugó por su cuenta", "Played alone"),
+    "away.critical": ("Necesidad crítica: %2$@", "Critical need: %2$@"), "away.hatched": ("Nacimiento", "Hatched"),
+    "away.evolved": ("Nueva forma: %2$@", "New form: %2$@"), "away.stage": ("Nueva etapa: %2$@", "New stage: %2$@"),
+    # Diario
+    "journal.title": ("Diario", "Journal"), "journal.empty": ("Sin entradas", "No entries"), "journal.favorite": ("Favorito", "Favorite"),
+    "journal.born": ("Nacimiento: %1$@ (%2$@)", "Hatched: %1$@ (%2$@)"), "journal.evolved": ("Nueva forma: %@", "New form: %@"),
+    "journal.stage": ("Nueva etapa: %@", "New stage: %@"), "journal.level": ("Nivel %@", "Level %@"),
+    "journal.bondTier": ("Vínculo: %@", "Bond: %@"), "journal.favoriteFood": ("Comida favorita: %@", "Favorite food: %@"),
+    "journal.renamed": ("Cambio de nombre: %1$@ → %2$@", "Renamed: %1$@ → %2$@"),
+    "journal.firstBath": ("Primer baño", "First bath"), "journal.firstCaress": ("Primera caricia", "First caress"),
+    "journal.firstGame": ("Primer minijuego", "First minigame"), "journal.firstMeal": ("Primera comida", "First meal"),
+    "journal.firstPlay": ("Primer juego", "First play"), "journal.firstSleep": ("Primer sueño", "First sleep"),
+    "journal.firstWater": ("Primer trago de agua", "First drink"), "journal.caretaker": ("Cuidado automático", "Automatic care"),
+    "journal.shelterIn": ("Entrada en el refugio", "Went to the shelter"), "journal.shelterOut": ("Salida del refugio", "Left the shelter"),
+    # Ajustes
+    "settings.title": ("Ajustes", "Settings"), "settings.game": ("Partida", "Game"), "settings.language": ("Idioma", "Language"),
+    "settings.bedtime": ("Hora de dormir: %@", "Bedtime: %@"), "settings.wake": ("Hora de despertar: %@", "Wake time: %@"),
+    "settings.pause": ("Pausa", "Pause"), "settings.leaveShelter": ("Salir del refugio", "Leave the shelter"),
+    "settings.rename": ("Cambiar nombre", "Rename"), "settings.sound": ("Sonido y movimiento", "Sound and motion"),
+    "settings.soundEnabled": ("Sonido", "Sound"), "settings.haptics": ("Vibración", "Haptics"),
+    "settings.reduceMotion": ("Reducir movimiento", "Reduce motion"), "settings.data": ("Datos", "Data"),
+    "settings.export": ("Exportar copia", "Export backup"), "settings.import": ("Importar copia", "Import backup"),
+    "settings.export.done": ("Copia exportada", "Backup exported"), "settings.import.done": ("Copia importada", "Backup imported"),
+    "settings.import.failed": ("No se pudo importar la copia", "The backup could not be imported"),
+    "settings.reset": ("Empezar de nuevo", "Start over"),
+    "settings.reset.confirm": ("Se archivará la partida actual y empezará una nueva.",
+                               "The current game will be archived and a new one will start."),
+    "settings.about": ("NIDO 0.1.0 · Sin cuentas, anuncios ni compras. Los datos se guardan solo en este dispositivo.",
+                       "NIDO 0.1.0 · No accounts, ads or purchases. Data stays on this device."),
+    # Recuperación
+    "recovery.title": ("No se puede leer la partida", "The saved game cannot be read"),
+    "recovery.body": ("El archivo está dañado y no hay copias válidas. No se ha modificado nada.",
+                      "The file is damaged and there are no valid backups. Nothing has been changed."),
+    "recovery.startOver": ("Empezar de nuevo", "Start over"),
+    # Errores
+    "error.generic": ("No se pudo completar la acción", "The action could not be completed"),
+    "error.asleep": ("Está durmiendo", "It is asleep"), "error.paused": ("La partida está en pausa", "The game is paused"),
+    "error.sheltered": ("Está en el refugio", "It is in the shelter"), "error.tooTired": ("Demasiado cansancio", "Too tired"),
+    "error.notSleepy": ("No tiene sueño", "Not sleepy"), "error.notNeeded": ("Ahora no hace falta", "Not needed right now"),
+    "error.notAsleep": ("No está durmiendo", "It is not asleep"), "error.invalidName": ("Nombre no válido", "Invalid name"),
+    "error.invalidSchedule": ("Horario no válido", "Invalid schedule"),
+    "error.stageTooYoung": ("Disponible desde la etapa: %@", "Available from stage: %@"),
+    "error.notInInventory": ("No queda en la despensa", "None left in the pantry"),
+    "error.insufficientSeeds": ("Faltan semillas: %1$@ de %2$@", "Not enough seeds: %2$@ of %1$@ needed"),
+    # Duraciones
+    "duration.days": ("%1$@ d %2$@ h", "%1$@ d %2$@ h"), "duration.hours": ("%1$@ h %2$@ min", "%1$@ h %2$@ min"),
+    "duration.minutes": ("%@ min", "%@ min"), "duration.seconds": ("%@ s", "%@ s"),
+}
+
+def write():
+    for index, code in enumerate(("es", "en")):
+        lines = ["/* Generado por scripts/textos.py. No editar a mano. */"]
+        for key in sorted(T):
+            value = T[key][index].replace("\\", "\\\\").replace('"', '\\"')
+            lines.append(f'"{key}" = "{value}";')
+        path = ROOT / "App/Nido/Resources" / f"{code}.lproj" / "Localizable.strings"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+def check():
+    problems = []
+    used = set()
+    families = set()
+    for path in (ROOT / "App/Nido").rglob("*.swift"):
+        text = path.read_text(encoding="utf-8")
+        for key in re.findall(r'"([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9_]+)+)"', text):
+            if key.split(".")[0] in {k.split(".")[0] for k in T}: used.add(key)
+        families.update(re.findall(r'L\("([a-zA-Z.]+\.)\\\(', text))
+    ignore_prefixes = ("nido.", "onboarding.name", "hud.", "action.", "food.", "egg.", "moment.", "away.", "sheet.", "game.",
+                       "gallery.", "debug.", "scene.")
+    for key in sorted(used):
+        if key not in T and not (key.startswith(ignore_prefixes) and not re.search(rf'L\("{re.escape(key)}"', "".join(
+                p.read_text(encoding="utf-8") for p in (ROOT / "App/Nido").rglob("*.swift")))):
+            problems.append(f"clave sin texto: {key}")
+    for family in sorted(families):
+        if not any(k.startswith(family) for k in T): problems.append(f"familia sin textos: {family}")
+    for code in ("es", "en"):
+        path = ROOT / "App/Nido/Resources" / f"{code}.lproj" / "Localizable.strings"
+        found = set(re.findall(r'^"([^"]+)" = ', path.read_text(encoding="utf-8"), re.M)) if path.exists() else set()
+        if found != set(T): problems.append(f"{code}.lproj no coincide con la tabla: ejecuta 'generar'")
+    for key, (es, en) in T.items():
+        if sorted(re.findall(r"%(?:\d\$)?@", es)) != sorted(re.findall(r"%(?:\d\$)?@", en)):
+            problems.append(f"parámetros distintos entre idiomas: {key}")
+    # Las familias dinámicas deben cubrir todos los valores del motor.
+    core = ROOT / "Packages/GameCore/Sources/GameCore"
+    basics = (core / "Model/Basics.swift").read_text(encoding="utf-8")
+    def cases(enum):
+        body = re.search(rf"enum {enum}\b[^{{]*{{(.*?)\n}}", basics, re.S)
+        names = []
+        for line in re.findall(r"^\s*case ([A-Za-z, ]+)$", body.group(1) if body else "", re.M):
+            names += [n.strip() for n in line.split(",")]
+        return names
+    for enum, prefix in (("NeedKind", "need."), ("NeedBand", "band."), ("LifeStage", "stage."), ("CareMode", "mode."),
+                         ("BondTier", "bond."), ("TraitKind", "trait."), ("Lineage", "lineage."), ("RoomID", "room.")):
+        for name in cases(enum):
+            if prefix + name not in T: problems.append(f"falta {prefix}{name}")
+    import json
+    catalog = json.loads((core / "Resources/catalog.json").read_text(encoding="utf-8"))
+    for food in catalog["foods"]:
+        if "food." + food["id"] not in T: problems.append(f"falta food.{food['id']}")
+        if "food.category." + food["category"] not in T: problems.append(f"falta food.category.{food['category']}")
+    for problem in problems: print("ERROR:", problem)
+    print(f"{len(T)} claves, {len(problems)} problemas")
+    return 1 if problems else 0
+
+if __name__ == "__main__":
+    command = sys.argv[1] if len(sys.argv) > 1 else "comprobar"
+    if command == "generar":
+        write()
+        sys.exit(check())
+    sys.exit(check())

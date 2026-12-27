@@ -2,23 +2,27 @@ import SwiftUI
 import GameCore
 
 extension Color {
-    init(_ c: RGBA) {
-        self.init(.sRGB, red: c.r, green: c.g, blue: c.b, opacity: c.a)
+    init(hex: String) {
+        var value: UInt64 = 0
+        Scanner(string: hex.hasPrefix("#") ? String(hex.dropFirst()) : hex).scanHexInt64(&value)
+        self.init(.sRGB, red: Double((value >> 16) & 0xFF) / 255, green: Double((value >> 8) & 0xFF) / 255,
+                  blue: Double(value & 0xFF) / 255, opacity: 1)
     }
 }
 
+/// Colores de la interfaz, tomados de los materiales de los escenarios de ArtDirection.
 enum Theme {
-    static let cream = Color(Palette.cream)
-    static let paper = Color(Palette.paper)
-    static let sage = Color(Palette.sage)
-    static let moss = Color(Palette.moss)
-    static let night = Color(Palette.night)
-    static let terracotta = Color(Palette.terracotta)
-    static let coral = Color(Palette.coral)
-    static let gold = Color(Palette.gold)
-    static let water = Color(Palette.water)
-    static let ink = Color(Palette.ink)
-    static let wood = Color(Palette.woodDark)
+    static let cream = Color(hex: "#FFF1D8")
+    static let paper = Color(hex: "#FDF9EF")
+    static let sage = Color(hex: "#A0BA91")
+    static let moss = Color(hex: "#668B68")
+    static let night = Color(hex: "#727DAF")
+    static let terracotta = Color(hex: "#D69D7F")
+    static let coral = Color(hex: "#F2A18F")
+    static let gold = Color(hex: "#EAC782")
+    static let water = Color(hex: "#72B9C9")
+    static let ink = Color(hex: "#3A2E2A")
+    static let wood = Color(hex: "#805D48")
 
     static func title(_ size: CGFloat) -> Font { .system(size: size, weight: .heavy, design: .rounded) }
     static let headline = Font.system(.headline, design: .rounded).weight(.bold)
@@ -29,11 +33,11 @@ enum Theme {
 
     static func bandColor(_ band: NeedBand) -> Color {
         switch band {
-        case .critical: return Color(RGBA(hex: "#D9534F"))
-        case .low: return Color(RGBA(hex: "#E8875A"))
-        case .attention: return Color(RGBA(hex: "#E6B84D"))
-        case .good: return Color(RGBA(hex: "#7FB07A"))
-        case .great: return Color(RGBA(hex: "#4FA3A0"))
+        case .critical: return Color(hex: "#D4636B")
+        case .low: return Color(hex: "#E8875A")
+        case .attention: return Color(hex: "#DFAE4E")
+        case .good: return Color(hex: "#668B68")
+        case .great: return Color(hex: "#4E9FB0")
         }
     }
 
@@ -122,41 +126,6 @@ struct RingGauge: View {
         }
         .frame(width: size, height: size)
         .animation(.easeOut(duration: 0.5), value: value)
-    }
-}
-
-/// Imagen de una pieza del arte vectorial, rasterizada y guardada en caché.
-struct ArtView: View {
-    let part: ArtPart
-    let key: String
-    var height: CGFloat
-
-    var body: some View {
-        let scale = UIScreen.main.scale
-        let image = ArtCache.shared.image("view:\(key)") {
-            ArtRenderer.fittedImage(of: part, scale: scale * 1.5)?.image ?? UIImage()
-        }
-        Image(uiImage: image)
-            .resizable()
-            .scaledToFit()
-            .frame(height: height)
-            .accessibilityHidden(true)
-    }
-}
-
-/// Retrato de la criatura con su forma y su genoma.
-struct CreaturePortrait: View {
-    let pet: Pet
-    let catalog: Catalog
-    var height: CGFloat = 120
-
-    var body: some View {
-        if let form = pet.formID.flatMap({ catalog.form($0) }) {
-            ArtView(part: CreatureArt.build(look: form.look, genome: pet.genome, stage: pet.stage),
-                    key: "pet:\(form.id):\(pet.stage.rawValue):\(pet.genome.seed)", height: height)
-        } else {
-            ArtView(part: EggArt.build(pet.lineage), key: "egg:\(pet.lineage.rawValue)", height: height)
-        }
     }
 }
 

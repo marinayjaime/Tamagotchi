@@ -25,8 +25,20 @@ targets:
     platform: iOS
     sources:
       - path: App/Nido
+      # Recursos 3D de ArtDirection: se copian tal cual, como carpetas, sin duplicarlos en el repositorio.
+      - path: ArtDirection/models
+        type: folder
+        buildPhase: resources
+      - path: ArtDirection/world
+        type: folder
+        buildPhase: resources
+      - path: ArtDirection/manifest.json
+        buildPhase: resources
     dependencies:
       - package: GameCore
+        product: GameCore
+      - package: GameCore
+        product: Scene3DKit
     settings:
       base:
         PRODUCT_NAME: $(NIDO_PRODUCT_NAME)
@@ -51,6 +63,9 @@ targets:
     dependencies:
       - target: Nido
       - package: GameCore
+        product: GameCore
+      - package: GameCore
+        product: Scene3DKit
     settings:
       base:
         GENERATE_INFOPLIST_FILE: YES
