@@ -1,10 +1,11 @@
 {
   "status": "in_progress",
-  "phase": "world_asset_upload",
+  "phase": "remote_verification",
   "creatureModelsPublished": 33,
-  "worldsPublished": 16,
+  "worldsPublished": 24,
   "previewsPublished": 8,
   "eggPublished": true,
+  "manifestPublished": true,
   "localValidation": "passed",
   "ready": false
 }
