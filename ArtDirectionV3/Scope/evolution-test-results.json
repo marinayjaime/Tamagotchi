@@ -1,0 +1,40 @@
+{
+  "status": "pass",
+  "engineGitBlob": "41518ac5a709a1bbd0c09d2d84532c40c2be6d70",
+  "results": [
+    {
+      "lineage": "brumal",
+      "actual": [
+        "brumin",
+        "hojuelo",
+        "helechin",
+        "brumel"
+      ],
+      "historyLength": 4,
+      "finalStage": "youngAdult"
+    },
+    {
+      "lineage": "nacar",
+      "actual": [
+        "nacarin",
+        "burbujel",
+        "espumela",
+        "nacaro"
+      ],
+      "historyLength": 4,
+      "finalStage": "youngAdult"
+    },
+    {
+      "lineage": "lucero",
+      "actual": [
+        "lucin",
+        "chispin",
+        "cometin",
+        "luminza"
+      ],
+      "historyLength": 4,
+      "finalStage": "youngAdult"
+    }
+  ],
+  "limitations": "Fresh save progression checked in Node using actual Swift WASM. Legacy imports, Safari rendering and mobile performance are not tested."
+}

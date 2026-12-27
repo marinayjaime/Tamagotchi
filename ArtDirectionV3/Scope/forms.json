@@ -1,0 +1,563 @@
+{
+  "version": 1,
+  "forms": [
+    {
+      "id": "brumin",
+      "tier": "neonatal",
+      "lineage": "brumal",
+      "from": [],
+      "careTarget": 0.7,
+      "traits": {},
+      "activities": {},
+      "environment": {
+        "forest": 1
+      },
+      "perk": {
+        "need": "comfort",
+        "decayMultiplier": 0.9
+      },
+      "look": {
+        "body": "round",
+        "bodyWidth": 1,
+        "bodyHeight": 0.86,
+        "headSize": 1.18,
+        "ears": "leaf",
+        "earSize": 0.7,
+        "tail": "puff",
+        "arms": "paw",
+        "pattern": "none",
+        "extras": [
+          "cheekFluff"
+        ],
+        "eyes": "round",
+        "eyeSize": 1.12,
+        "base": "#A9C5A0",
+        "belly": "#F4EBDD",
+        "accent": "#6E9A6B",
+        "detail": "#4E6B4B",
+        "eye": "#3A2E2A",
+        "scale": 0.62
+      }
+    },
+    {
+      "id": "hojuelo",
+      "tier": "infantile",
+      "lineage": "brumal",
+      "from": [
+        "brumin"
+      ],
+      "careTarget": 0.72,
+      "traits": {
+        "curiosity": 1,
+        "vigor": 0.6,
+        "exploration": 0.5
+      },
+      "activities": {
+        "play": 1,
+        "variety": 0.6
+      },
+      "environment": {
+        "forest": 1,
+        "day": 0.5
+      },
+      "perk": {
+        "need": "stimulation",
+        "decayMultiplier": 0.9
+      },
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1,
+        "bodyHeight": 1,
+        "headSize": 1.08,
+        "ears": "leafLong",
+        "earSize": 1,
+        "tail": "leaf",
+        "arms": "paw",
+        "pattern": "freckles",
+        "extras": [],
+        "eyes": "round",
+        "eyeSize": 1.05,
+        "base": "#9CC08F",
+        "belly": "#F6EEDC",
+        "accent": "#D98C5F",
+        "detail": "#4F7048",
+        "eye": "#3A2E2A",
+        "scale": 0.74
+      }
+    },
+    {
+      "id": "helechin",
+      "tier": "juvenile",
+      "lineage": "brumal",
+      "from": [
+        "hojuelo"
+      ],
+      "careTarget": 0.78,
+      "traits": {
+        "creativity": 1,
+        "sensitivity": 0.6,
+        "empathy": 0.5
+      },
+      "activities": {
+        "affection": 1,
+        "variety": 0.6,
+        "bath": 0.4
+      },
+      "environment": {
+        "forest": 0.8,
+        "home": 0.6
+      },
+      "perk": {
+        "need": "happiness",
+        "decayMultiplier": 0.88
+      },
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1,
+        "bodyHeight": 1.06,
+        "headSize": 1.04,
+        "ears": "plume",
+        "earSize": 1.1,
+        "tail": "leaf",
+        "arms": "paw",
+        "pattern": "freckles",
+        "extras": [
+          "collar",
+          "cheekFluff"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.04,
+        "base": "#A7C9A0",
+        "belly": "#FBF3E2",
+        "accent": "#E8A0B0",
+        "detail": "#5F8560",
+        "eye": "#3A2E2A",
+        "scale": 0.86
+      }
+    },
+    {
+      "id": "brumel",
+      "tier": "adult",
+      "lineage": "brumal",
+      "from": [
+        "helechin"
+      ],
+      "careTarget": 0.82,
+      "traits": {
+        "empathy": 1,
+        "patience": 0.8,
+        "sensitivity": 0.4
+      },
+      "activities": {
+        "affection": 1,
+        "rest": 0.8,
+        "bath": 0.4
+      },
+      "environment": {
+        "forest": 0.8,
+        "home": 0.8
+      },
+      "perk": {
+        "need": "comfort",
+        "decayMultiplier": 0.8
+      },
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.1,
+        "bodyHeight": 1.14,
+        "headSize": 0.96,
+        "ears": "tuft",
+        "earSize": 1.2,
+        "tail": "puff",
+        "arms": "paw",
+        "pattern": "belly",
+        "extras": [
+          "mane",
+          "cheekFluff",
+          "browTufts"
+        ],
+        "eyes": "sleepy",
+        "eyeSize": 0.98,
+        "base": "#8FAE96",
+        "belly": "#F4EBDD",
+        "accent": "#D9B26A",
+        "detail": "#4A6657",
+        "eye": "#2F2A26",
+        "scale": 1
+      }
+    },
+    {
+      "id": "nacarin",
+      "tier": "neonatal",
+      "lineage": "nacar",
+      "from": [],
+      "careTarget": 0.7,
+      "traits": {},
+      "activities": {},
+      "environment": {
+        "water": 1
+      },
+      "perk": {
+        "need": "hygiene",
+        "decayMultiplier": 0.9
+      },
+      "look": {
+        "body": "drop",
+        "bodyWidth": 0.96,
+        "bodyHeight": 0.9,
+        "headSize": 1.15,
+        "ears": "finEar",
+        "earSize": 0.7,
+        "tail": "fan",
+        "arms": "fin",
+        "pattern": "none",
+        "extras": [],
+        "eyes": "round",
+        "eyeSize": 1.12,
+        "base": "#A8D8E0",
+        "belly": "#F6F1FA",
+        "accent": "#F08A75",
+        "detail": "#5E9FB0",
+        "eye": "#2B3550",
+        "scale": 0.62
+      }
+    },
+    {
+      "id": "burbujel",
+      "tier": "infantile",
+      "lineage": "nacar",
+      "from": [
+        "nacarin"
+      ],
+      "careTarget": 0.72,
+      "traits": {
+        "humor": 1,
+        "vigor": 0.6,
+        "sociability": 0.5
+      },
+      "activities": {
+        "play": 1,
+        "bath": 0.6
+      },
+      "environment": {
+        "water": 1,
+        "day": 0.4
+      },
+      "perk": {
+        "need": "happiness",
+        "decayMultiplier": 0.9
+      },
+      "look": {
+        "body": "drop",
+        "bodyWidth": 1,
+        "bodyHeight": 1,
+        "headSize": 1.08,
+        "ears": "finEar",
+        "earSize": 1,
+        "tail": "ribbon",
+        "arms": "fin",
+        "pattern": "spots",
+        "extras": [],
+        "eyes": "round",
+        "eyeSize": 1.06,
+        "base": "#8CCBD6",
+        "belly": "#F4F6FB",
+        "accent": "#F08A75",
+        "detail": "#4C8FA3",
+        "eye": "#2B3550",
+        "scale": 0.74
+      }
+    },
+    {
+      "id": "espumela",
+      "tier": "juvenile",
+      "lineage": "nacar",
+      "from": [
+        "burbujel"
+      ],
+      "careTarget": 0.78,
+      "traits": {
+        "sociability": 1,
+        "humor": 0.6,
+        "empathy": 0.6
+      },
+      "activities": {
+        "affection": 1,
+        "play": 0.6,
+        "variety": 0.5
+      },
+      "environment": {
+        "water": 0.8,
+        "home": 0.6
+      },
+      "perk": {
+        "need": "social",
+        "decayMultiplier": 0.85
+      },
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.02,
+        "bodyHeight": 1.04,
+        "headSize": 1.06,
+        "ears": "crest",
+        "earSize": 1.05,
+        "tail": "fan",
+        "arms": "fin",
+        "pattern": "spots",
+        "extras": [
+          "collar",
+          "cheekFluff"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.05,
+        "base": "#A9DCE0",
+        "belly": "#FFFFFF",
+        "accent": "#F5A6B8",
+        "detail": "#5DA3B0",
+        "eye": "#2B3550",
+        "scale": 0.86
+      }
+    },
+    {
+      "id": "nacaro",
+      "tier": "adult",
+      "lineage": "nacar",
+      "from": [
+        "espumela"
+      ],
+      "careTarget": 0.84,
+      "traits": {
+        "patience": 1,
+        "order": 0.7,
+        "sensitivity": 0.6
+      },
+      "activities": {
+        "bath": 1,
+        "rest": 0.8,
+        "tidy": 0.6
+      },
+      "environment": {
+        "water": 0.9,
+        "home": 0.7
+      },
+      "perk": {
+        "need": "hygiene",
+        "decayMultiplier": 0.75
+      },
+      "look": {
+        "body": "tall",
+        "bodyWidth": 1,
+        "bodyHeight": 1.22,
+        "headSize": 0.94,
+        "ears": "crest",
+        "earSize": 1.35,
+        "tail": "fan",
+        "arms": "fin",
+        "pattern": "scales",
+        "extras": [
+          "collar",
+          "whiskers"
+        ],
+        "eyes": "almond",
+        "eyeSize": 0.96,
+        "base": "#E6E0F4",
+        "belly": "#FFFFFF",
+        "accent": "#B9A8E0",
+        "detail": "#9388C4",
+        "eye": "#3A3358",
+        "scale": 1,
+        "glow": "#FFFFFF"
+      }
+    },
+    {
+      "id": "lucin",
+      "tier": "neonatal",
+      "lineage": "lucero",
+      "from": [],
+      "careTarget": 0.7,
+      "traits": {},
+      "activities": {},
+      "environment": {
+        "sky": 1
+      },
+      "perk": {
+        "need": "energy",
+        "decayMultiplier": 0.92
+      },
+      "look": {
+        "body": "round",
+        "bodyWidth": 0.94,
+        "bodyHeight": 0.88,
+        "headSize": 1.16,
+        "ears": "antenna",
+        "earSize": 0.7,
+        "tail": "comet",
+        "arms": "wing",
+        "pattern": "none",
+        "extras": [
+          "glowTips"
+        ],
+        "eyes": "round",
+        "eyeSize": 1.12,
+        "base": "#7C86C9",
+        "belly": "#F4EBDD",
+        "accent": "#FFD98A",
+        "detail": "#4B5594",
+        "eye": "#232848",
+        "scale": 0.62,
+        "glow": "#FFE9A8"
+      }
+    },
+    {
+      "id": "chispin",
+      "tier": "infantile",
+      "lineage": "lucero",
+      "from": [
+        "lucin"
+      ],
+      "careTarget": 0.72,
+      "traits": {
+        "vigor": 1,
+        "courage": 0.6,
+        "humor": 0.4
+      },
+      "activities": {
+        "play": 1,
+        "variety": 0.4
+      },
+      "environment": {
+        "sky": 1,
+        "day": 0.6
+      },
+      "perk": {
+        "need": "energy",
+        "decayMultiplier": 0.9
+      },
+      "look": {
+        "body": "pear",
+        "bodyWidth": 0.96,
+        "bodyHeight": 1,
+        "headSize": 1.08,
+        "ears": "antenna",
+        "earSize": 1,
+        "tail": "comet",
+        "arms": "wing",
+        "pattern": "stars",
+        "extras": [
+          "glowTips"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.08,
+        "base": "#6F7FD0",
+        "belly": "#F6EEDC",
+        "accent": "#FFC95C",
+        "detail": "#44509A",
+        "eye": "#232848",
+        "scale": 0.74,
+        "glow": "#FFE08A"
+      }
+    },
+    {
+      "id": "cometin",
+      "tier": "juvenile",
+      "lineage": "lucero",
+      "from": [
+        "chispin"
+      ],
+      "careTarget": 0.76,
+      "traits": {
+        "humor": 1,
+        "sociability": 0.7,
+        "creativity": 0.4
+      },
+      "activities": {
+        "play": 0.9,
+        "affection": 0.9
+      },
+      "environment": {
+        "sky": 0.8,
+        "home": 0.5
+      },
+      "perk": {
+        "need": "happiness",
+        "decayMultiplier": 0.86
+      },
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1,
+        "bodyHeight": 1.04,
+        "headSize": 1.06,
+        "ears": "antennaCurl",
+        "earSize": 1.05,
+        "tail": "comet",
+        "arms": "wing",
+        "pattern": "stars",
+        "extras": [
+          "glowTips",
+          "cheekFluff"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.06,
+        "base": "#8A7FD6",
+        "belly": "#F8F0E8",
+        "accent": "#FF9E9E",
+        "detail": "#5548A6",
+        "eye": "#241E48",
+        "scale": 0.86,
+        "glow": "#FFE9A8"
+      }
+    },
+    {
+      "id": "luminza",
+      "tier": "adult",
+      "lineage": "lucero",
+      "from": [
+        "cometin"
+      ],
+      "careTarget": 0.8,
+      "traits": {
+        "creativity": 1,
+        "humor": 0.6,
+        "sociability": 0.6
+      },
+      "activities": {
+        "affection": 0.8,
+        "play": 0.8,
+        "variety": 0.7
+      },
+      "environment": {
+        "sky": 0.7,
+        "home": 0.6
+      },
+      "perk": {
+        "need": "happiness",
+        "decayMultiplier": 0.78
+      },
+      "look": {
+        "body": "pear",
+        "bodyWidth": 1.02,
+        "bodyHeight": 1.14,
+        "headSize": 1,
+        "ears": "antennaCurl",
+        "earSize": 1.35,
+        "tail": "curl",
+        "arms": "wing",
+        "pattern": "stars",
+        "extras": [
+          "glowTips",
+          "cheekFluff",
+          "collar"
+        ],
+        "eyes": "sparkle",
+        "eyeSize": 1.06,
+        "base": "#B48AE0",
+        "belly": "#FBF2FF",
+        "accent": "#FFC95C",
+        "detail": "#7A52B0",
+        "eye": "#2E1E4C",
+        "scale": 1,
+        "glow": "#FFE6B0"
+      }
+    }
+  ]
+}

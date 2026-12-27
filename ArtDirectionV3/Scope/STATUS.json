@@ -1,0 +1,22 @@
+{
+  "scope": "three-lineages-v3",
+  "catalog": "ready_for_integration",
+  "baseline": "f59e1230435bd5f3feb28aca051abb79a91a9f63",
+  "sourceFormsGitBlob": "db7f9b8e0080d06ea698a00769666380023c9716",
+  "testedEngineGitBlob": "41518ac5a709a1bbd0c09d2d84532c40c2be6d70",
+  "testedBalanceGitBlob": "66b4eb3bb25394a93c8ec91cba84bed2875f490e",
+  "playableLineages": 3,
+  "playableForms": 12,
+  "retiredForms": 21,
+  "freshSaveEvolutionTest": "passed",
+  "legacyMappingCoverage": "33/33",
+  "legacySaveMigration": "pending_implementation_and_test",
+  "integrationInClaudeBranch": "pending",
+  "art": {
+    "status": "pending_visual_approval",
+    "pilot": "brumin/mistwood/home",
+    "otherFormsAndRooms": "blocked_until_pilot_approved",
+    "runtimeAssets": "not_ready",
+    "mobileSafari": "not_tested"
+  }
+}

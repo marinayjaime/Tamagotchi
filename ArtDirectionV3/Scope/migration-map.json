@@ -1,0 +1,138 @@
+{
+  "catalogRevision": "three-lineages-v3",
+  "originalFormCount": 33,
+  "playableFormCount": 12,
+  "paths": {
+    "brumal": [
+      "brumin",
+      "hojuelo",
+      "helechin",
+      "brumel"
+    ],
+    "nacar": [
+      "nacarin",
+      "burbujel",
+      "espumela",
+      "nacaro"
+    ],
+    "lucero": [
+      "lucin",
+      "chispin",
+      "cometin",
+      "luminza"
+    ]
+  },
+  "legacyMap": {
+    "brumin": {
+      "to": "brumin"
+    },
+    "nacarin": {
+      "to": "nacarin"
+    },
+    "lucin": {
+      "to": "lucin"
+    },
+    "hojuelo": {
+      "to": "hojuelo"
+    },
+    "musguito": {
+      "to": "hojuelo"
+    },
+    "burbujel": {
+      "to": "burbujel"
+    },
+    "perlina": {
+      "to": "burbujel"
+    },
+    "chispin": {
+      "to": "chispin"
+    },
+    "velin": {
+      "to": "chispin"
+    },
+    "zarzal": {
+      "to": "helechin"
+    },
+    "helechin": {
+      "to": "helechin"
+    },
+    "cortezo": {
+      "to": "helechin"
+    },
+    "marejin": {
+      "to": "espumela"
+    },
+    "espumela": {
+      "to": "espumela"
+    },
+    "lagunel": {
+      "to": "espumela"
+    },
+    "brisel": {
+      "to": "cometin"
+    },
+    "cometin": {
+      "to": "cometin"
+    },
+    "nocturel": {
+      "to": "cometin"
+    },
+    "brumel": {
+      "to": "brumel"
+    },
+    "raizel": {
+      "to": "brumel"
+    },
+    "topazu": {
+      "to": "brumel"
+    },
+    "orelia": {
+      "to": "brumel"
+    },
+    "nacaro": {
+      "to": "nacaro"
+    },
+    "ondel": {
+      "to": "nacaro"
+    },
+    "lluviaz": {
+      "to": "nacaro"
+    },
+    "coralin": {
+      "to": "nacaro"
+    },
+    "nubel": {
+      "to": "luminza"
+    },
+    "alisca": {
+      "to": "luminza"
+    },
+    "sidera": {
+      "to": "luminza"
+    },
+    "luminza": {
+      "to": "luminza"
+    },
+    "aurorel": {
+      "byLineage": {
+        "brumal": "brumel",
+        "nacar": "nacaro",
+        "lucero": "luminza"
+      }
+    },
+    "umbrio": {
+      "byLineage": {
+        "brumal": "brumel",
+        "nacar": "nacaro",
+        "lucero": "luminza"
+      }
+    },
+    "floran": {
+      "byLineage": {
+        "brumal": "brumel",
+        "nacar": "nacaro",
+        "lucero": "luminza"
+      }
+    }
+  }
+}
