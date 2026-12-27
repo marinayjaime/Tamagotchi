@@ -40,6 +40,8 @@ public enum GameCommand: Equatable, Sendable {
     case treat(remedy: String)
     case brushTeeth
     case clinicCare
+    /// Recoger la recompensa de una misión cumplida.
+    case claimQuest(String)
     /// El cuidador ha abierto la app: cuenta como presencia.
     case checkIn
     case debugSetNeed(NeedKind, Double)
@@ -131,6 +133,9 @@ public enum GameEvent: Equatable, Sendable {
     case habitLearned(HabitID)
     case didHabit(HabitID)
     case scene(id: String, seeds: Int)
+    case questCompleted(id: String)
+    case questClaimed(id: String, seeds: Int, xp: Int)
+    case medalEarned(id: String, tier: Int)
     case sheltered
     case leftShelter
     case pauseStarted

@@ -145,6 +145,55 @@ T = {
     "habit.did.tidy": ("Ordena la casa", "Tidies the home"), "habit.did.brush": ("Se cepilla los dientes", "Brushes its teeth"),
     "scene.did.gift": ("Te trae %@ semillas", "Brings you %@ seeds"), "scene.did.dance": ("Se pone a bailar", "Starts dancing"), "scene.did.explore": ("Sale a curiosear", "Goes exploring"),
     "scene.did.greet": ("Viene a saludarte", "Comes to say hello"), "scene.did.practice": ("Practica saltos", "Practises jumping"),
+    # Misiones y medallas
+    "goals.book": ("Cuaderno", "Notebook"), "goals.tab": ("Misiones", "Missions"), "goals.medals": ("Medallas", "Medals"), "goals.starter": ("Primeros pasos", "First steps"), "goals.daily": ("Hoy", "Today"), "goals.weekly": ("Esta semana", "This week"),
+    "goals.daily.detail": ("Son opcionales. Cambian en %@.", "They are optional. New ones in %@."), "goals.claim": ("Recoger", "Collect"), "goals.claimed": ("Recogida", "Collected"), "goals.reward": ("%1$@ semillas · %2$@ XP", "%1$@ seeds · %2$@ XP"),
+    "goals.done": ("Misión cumplida: %@", "Mission complete: %@"), "goals.pending": ("Hay misiones por recoger", "Missions to collect"), "medal.earned": ("Medalla: %@", "Medal: %@"), "medal.hidden": ("Medalla secreta", "Secret medal"), "medal.hidden.detail": ("Alguien la traerá", "Someone will bring it"),
+    "medal.full": ("Completada", "Complete"), "medal.count": ("%1$@ de %2$@", "%1$@ of %2$@"),
+    "goal.meals.one": ("Dale una comida", "Give it a meal"), "goal.meals": ("Dale %@ comidas", "Give it %@ meals"),
+    "goal.drinks.one": ("Dale agua", "Give it water"), "goal.drinks": ("Dale agua %@ veces", "Give it water %@ times"),
+    "goal.caresses.one": ("Dale una caricia", "Give it a pat"), "goal.caresses": ("Dale %@ caricias", "Give it %@ pats"),
+    "goal.plays.one": ("Juega con un juguete", "Play with a toy"), "goal.plays": ("Juega %@ veces con un juguete", "Play with a toy %@ times"),
+    "goal.baths.one": ("Dale un baño", "Give it a bath"), "goal.baths": ("Dale %@ baños", "Give it %@ baths"),
+    "goal.sleeps.one": ("Ayúdale a dormirse", "Put it to bed"), "goal.sleeps": ("Ayúdale a dormirse %@ veces", "Put it to bed %@ times"),
+    "goal.games.one": ("Juega un minijuego", "Play a minigame"), "goal.games": ("Juega %@ minijuegos", "Play %@ minigames"),
+    "goal.evolutions.one": ("Vive una evolución", "See an evolution"), "goal.evolutions": ("Vive %@ evoluciones", "See %@ evolutions"),
+    "goal.checkups.one": ("Haz una revisión en la clínica", "Do a check-up at the clinic"), "goal.checkups": ("Haz %@ revisiones en la clínica", "Do %@ check-ups at the clinic"),
+    "goal.brushings.one": ("Cepilla sus dientes", "Brush its teeth"), "goal.brushings": ("Cepilla sus dientes %@ veces", "Brush its teeth %@ times"),
+    "goal.foods.one": ("Prueba un alimento nuevo", "Try a new food"), "goal.foods": ("Prueba %@ alimentos nuevos", "Try %@ new foods"),
+    "goal.tidies.one": ("Limpia la casa", "Clean the home"), "goal.tidies": ("Limpia la casa %@ veces", "Clean the home %@ times"),
+    "goal.gifts.one": ("Recibe un regalo", "Receive a gift"), "goal.gifts": ("Recibe %@ regalos", "Receive %@ gifts"),
+    "goal.purchases.one": ("Compra en el mercado", "Buy at the market"), "goal.purchases": ("Compra %@ veces en el mercado", "Buy at the market %@ times"),
+    "goal.quests.one": ("Completa una misión", "Complete a mission"), "goal.quests": ("Completa %@ misiones", "Complete %@ missions"),
+    "goal.habits.one": ("Enséñale una costumbre", "Teach it a habit"), "goal.habits": ("Enséñale %@ costumbres", "Teach it %@ habits"),
+    "goal.level": ("Llega al nivel %@", "Reach level %@"),
+    "goal.bond": ("Vínculo: %@", "Bond: %@"),
+    "goal.stage": ("Etapa: %@", "Stage: %@"),
+    "goal.days": ("Cumple %@ días de vida", "Reach %@ days of age"),
+    "goal.rainRecord": ("Consigue %@ puntos en Rocío veloz", "Score %@ in Quick dew"),
+    "goal.memoryRecord": ("Consigue %@ puntos en Bosque de memoria", "Score %@ in Memory woods"),
+    "medal.meals": ("Buena mesa", "Good table"),
+    "medal.drinks": ("Agua clara", "Clear water"),
+    "medal.caresses": ("Manos suaves", "Gentle hands"),
+    "medal.plays": ("Hora de jugar", "Playtime"),
+    "medal.baths": ("Burbujas", "Bubbles"),
+    "medal.tidies": ("Casa en orden", "Tidy home"),
+    "medal.sleeps": ("Dulces sueños", "Sweet dreams"),
+    "medal.foods": ("Paladar curioso", "Curious palate"),
+    "medal.games": ("Tarde de juegos", "Game afternoon"),
+    "medal.rainRecord": ("Lluvia de rocío", "Dew shower"),
+    "medal.memoryRecord": ("Memoria de bosque", "Woodland memory"),
+    "medal.level": ("Paso a paso", "Step by step"),
+    "medal.bond": ("Siempre cerca", "Always close"),
+    "medal.stage": ("Cómo has crecido", "How you have grown"),
+    "medal.evolutions": ("Nueva forma", "New form"),
+    "medal.habits": ("Buenas costumbres", "Good habits"),
+    "medal.checkups": ("Salud al día", "Health in check"),
+    "medal.brushings": ("Sonrisa limpia", "Clean smile"),
+    "medal.gifts": ("Pequeños tesoros", "Little treasures"),
+    "medal.purchases": ("Día de mercado", "Market day"),
+    "medal.quests": ("Con un propósito", "With a purpose"),
+    "medal.days": ("Nuestro tiempo", "Our time"),
     # Clínica ficticia: malestares inventados, sin relación con diagnósticos ni medicinas reales
     "clinic.title": ("Clínica", "Clinic"),
     "clinic.tooYoung": ("Las revisiones empiezan en la etapa: %@", "Checkups start at stage: %@"),
@@ -309,6 +358,10 @@ def check():
     wanted += [f"scene.did.{item['id']}" for item in routine["scenes"]]
     memory = (core / "MiniGames/MemoryGame.swift").read_text(encoding="utf-8")
     wanted += ["symbol." + name.strip() for name in re.search(r"enum Symbol[^{]*\{ case ([^}]*)\}", memory).group(1).split(",")]
+    goals = json.loads((core / "Resources/balance.json").read_text(encoding="utf-8"))["goals"]
+    wanted += [f"goal.{item['metric']}" + (".one" if item["target"] == 1 else "") for item in goals["quests"]]
+    for item in goals["medals"]:
+        wanted += [f"medal.{item['id']}"] + [f"goal.{item['metric']}" + (".one" if tier == 1 and item["metric"] not in ("bond", "stage", "level", "days") else "") for tier in item["tiers"]]
     problems += [f"falta {key}" for key in sorted(set(wanted)) if key not in T]
     for problem in problems: print("ERROR:", problem)
     print(f"{len(T)} claves, {len(problems)} problemas")

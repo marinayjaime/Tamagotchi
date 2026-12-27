@@ -171,6 +171,45 @@ public struct Balance: Codable, Sendable {
         public var oncePerDay: Bool
     }
 
+    public struct QuestRules: Codable, Sendable {
+        public var id: String
+        public var kind: QuestKind
+        public var metric: GoalMetric
+        public var target: Int
+        public var minStage: LifeStage
+    }
+
+    public struct MedalRules: Codable, Sendable {
+        public var id: String
+        public var metric: GoalMetric
+        public var tiers: [Int]
+        /// No se muestra hasta conseguirla.
+        public var secret: Bool
+    }
+
+    public struct QuestReward: Codable, Sendable {
+        public var count: Int
+        public var seeds: Int
+        public var xp: Int
+    }
+
+    /// Misiones y medallas.
+    public struct GoalRules: Codable, Sendable {
+        public var starter: QuestReward
+        public var daily: QuestReward
+        public var weekly: QuestReward
+        public var quests: [QuestRules]
+        public var medals: [MedalRules]
+
+        public func reward(_ kind: QuestKind) -> QuestReward {
+            switch kind {
+            case .starter: return starter
+            case .daily: return daily
+            case .weekly: return weekly
+            }
+        }
+    }
+
     /// Costumbres y escenas espontáneas.
     public struct RoutineRules: Codable, Sendable {
         public var habits: [HabitRules]
@@ -242,6 +281,7 @@ public struct Balance: Codable, Sendable {
     public var absence: AbsenceRules
     public var clinic: ClinicRules
     public var routine: RoutineRules
+    public var goals: GoalRules
     public var stages: StageRules
     public var incubation: IncubationRules
     public var feeding: FeedingRules
@@ -342,6 +382,13 @@ public struct Balance: Codable, Sendable {
         }
         for mode in CareMode.allCases where health.riskGraceHours[mode.rawValue] == nil {
             problems.append("health.riskGraceHours sin \(mode.rawValue)")
+        }
+        if Set(goals.quests.map(\.id)).count != goals.quests.count || Set(goals.medals.map(\.id)).count != goals.medals.count {
+            problems.append("goals: identificadores repetidos")
+        }
+        for item in goals.quests where item.target < 1 { problems.append("goals: \(item.id) sin meta") }
+        for item in goals.medals where item.tiers.isEmpty || item.tiers[0] < 1 || zip(item.tiers, item.tiers.dropFirst()).contains(where: { $0 >= $1 }) {
+            problems.append("goals: medalla \(item.id) con peldaños inválidos")
         }
         if Set(routine.habits.map(\.id)).count != HabitID.allCases.count || routine.habits.count != HabitID.allCases.count {
             problems.append("routine: cada costumbre debe aparecer una vez")

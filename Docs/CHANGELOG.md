@@ -6,6 +6,7 @@
 - Prólogo ilustrado, elección de hogar y linaje, nombres, huevo, nacimiento y primeros cuidados.
 - 10 necesidades, 33 formas con evolución ramificada, rasgos, vínculo, XP, diario, tienda de comida y un minijuego.
 - Clínica ficticia: seis malestares con causa visible, revisión con tres instrumentos, cuidados sin penalización por equivocarse, cepillado, cuidado gratuito e historial.
+- Misiones de primeros pasos, diarias y semanales, y 22 medallas con 61 peldaños, en el nuevo «Cuaderno».
 - Segundo minijuego, «Bosque de memoria», y una lista de minijuegos con el récord de cada uno.
 - Costumbres que aprende por repetición espaciada, vínculo y edad, y que luego hace por su cuenta.
 - Escenas espontáneas: saluda, baila, curiosea, practica saltos o trae semillas, según su personalidad.

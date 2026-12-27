@@ -40,7 +40,9 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | --- | --- |
 | XP 1–100, monedas y registro sin duplicados | hecho |
 | Tienda e inventario | parcial: comida |
-| 4 minijuegos más, misiones, logros, habilidades | pendiente |
+| Misiones (inicio, día, semana) y 61 peldaños de medalla | hecho (Swift y navegador) |
+| Misiones de historia por región y proyectos largos | pendiente: dependen de las zonas |
+| 4 minijuegos más y árbol de habilidades | pendiente |
 
 ## Fases 4 a 6 — pendientes
 Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vecinos, clima, generaciones y ampliación de contenido.
@@ -56,5 +58,5 @@ Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vec
 | Entornos propios de los 8 hogares | pendiente de arte; la app ya los carga si aparecen |
 
 ## Siguiente tarea
-**F3-02, misiones y logros**, y después el tercer minijuego.
+**F3-03, tercer minijuego**, y después el árbol de habilidades.
 Antes, si es posible: probar en un iPhone la fluidez, el sonido y el teclado.

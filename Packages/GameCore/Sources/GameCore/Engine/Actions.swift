@@ -12,7 +12,7 @@ extension GameEngine {
         if save.processedActionIDs.contains(action.id) { return .success([.duplicateIgnored]) }
         var copy = save
         var events = reconcile(&copy, to: action.at, timeZone: timeZone)
-        let now = copy.lastSimulatedAt
+        let now = copy.lastSimulatedAt, reconciled = events.count
         do {
             try apply(action.command, id: action.id, now: now, tz: timeZone, &copy, &events)
         } catch let error as GameError {
@@ -22,7 +22,9 @@ extension GameEngine {
         }
         var ctx = SimContext(tz: timeZone)
         settle(&copy, at: now, &ctx)
+        let caretaker = Array(events[reconciled...])
         events.append(contentsOf: ctx.events)
+        updateGoals(&copy, at: now, tz: timeZone, caretaker: caretaker, background: ctx.events, events: &events)
         copy.processedActionIDs.append(action.id)
         if copy.processedActionIDs.count > balance.limits.processedActionsMax {
             copy.processedActionIDs.removeFirst(copy.processedActionIDs.count - balance.limits.processedActionsMax)
@@ -372,6 +374,10 @@ extension GameEngine {
             pet.room = room
             save.pet = pet
             events.append(.movedRoom(room))
+
+        case let .claimQuest(questID):
+            _ = try hatchedPet(save)
+            try claimQuest(questID, transaction: id, &save, at: now, events: &events)
 
         case let .completeMiniGame(gameID, score, duration):
             var pet = try carePet(save)

@@ -287,4 +287,6 @@ public struct GameSave: Codable, Equatable, Sendable {
     public var nextAutoCareAt: Date?
     public var clockAnomalies: [ClockAnomaly]
     public var tutorialFlags: [String]
+    /// Misiones y medallas. Opcional: las partidas anteriores no lo tienen.
+    public var goals: GoalsState?
 }

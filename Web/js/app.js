@@ -42,7 +42,7 @@ const EVENT_SOUNDS = {
   fellAsleep: 'sleep', wokeUp: 'chirp', lampChanged: 'tap', bought: 'coin', miniGameRewarded: 'coin', leveledUp: 'levelUp', bondTierReached: 'sparkle',
   evolved: 'levelUp', hatched: 'hatch', eggWarmed: 'soft', eggCreated: 'sparkle', refusedFood: 'sad', refusedWater: 'sad', needBecameCritical: 'sad',
   fellIll: 'sad', examined: 'tap', treated: 'soft', recovered: 'sparkle', brushed: 'splash', caredAtClinic: 'sparkle',
-  habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp',
+  habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp', questCompleted: 'sparkle', questClaimed: 'coin', medalEarned: 'levelUp',
 };
 
 function send(op, args = {}, { silent = false } = {}) {
@@ -52,6 +52,8 @@ function send(op, args = {}, { silent = false } = {}) {
   for (const event of reply.events || []) {
     if (event.t === 'scene') toast(t('scene.did.' + event.id, event.seeds));
     else if (event.t === 'didHabit' && op !== 'resume') toast(t('habit.did.' + event.v0));
+    else if (event.t === 'questCompleted' && !sheetName) { const quest = quests().find(item => item.id === event.id); if (quest) toast(t('goals.done', goalText(quest.metric, quest.target))); }
+    else if (event.t === 'medalEarned') toast(t('medal.earned', t('medal.' + event.id)));
   }
   if (!reply.ok && !silent) toast(errorText(reply.error));
   return reply;
@@ -140,7 +142,7 @@ function talk(kind, extra = {}) {
 const SUGGESTIONS = {
   feed: () => openSheet('food'), water: () => command('giveWater'), caress: () => command('caress'), play: () => openTray('play'),
   bath: () => command('bath'), toilet: () => command('useToilet'), sleep: () => command('startSleep'), rest: () => command('startSleep'),
-  clean: () => command('cleanRoom', { room: pet().room }), clinic: () => openSheet('clinic'), journal: () => openSheet('journal'),
+  clean: () => command('cleanRoom', { room: pet().room }), clinic: () => openSheet('clinic'), journal: () => { bookTab = 'diary'; openSheet('journal'); },
 };
 const suggestionLabel = { feed: 'action.feed', water: 'action.water', caress: 'action.caress', play: 'action.play', bath: 'action.bath', toilet: 'action.toilet',
   sleep: 'action.sleep', rest: 'action.sleep', clean: 'action.clean', clinic: 'clinic.title', journal: 'journal.title' };
@@ -282,13 +284,13 @@ const moodText = () => state.save.pause ? t('settings.pause') : sheltered() ? t(
 
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '';
-  setChildren($('hud'), [language, pet().name, moodText(), worst, place, hatched(), asleep(), sheltered()].join('|'), () => [
+  setChildren($('hud'), [language, pet().name, moodText(), worst, place, hatched(), asleep(), sheltered(), !!state.goals, !!state.goals?.claimable].join('|'), () => [
     h('button', { class: 'tag', id: 'open-needs', onclick: () => hatched() && openSheet('needs') },
       h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
     h('div', { class: 'group' },
       hatched() && !asleep() && !sheltered() && h('button', { class: 'round', id: 'go-place', 'aria-label': t(place === 'home' ? 'dock.goGarden' : 'dock.goHome'),
         onclick: () => { sound.play('soft'); enterPlace(place === 'home' ? 'garden' : 'home').then(render); render(); } }, drawing(place === 'home' ? 'garden' : 'home', 27)),
-      h('button', { class: 'round', id: 'open-journal', 'aria-label': t('journal.title'), onclick: () => openSheet('journal') }, drawing('book', 27)),
+      h('button', { class: 'round' + (state.goals?.claimable ? ' news' : ''), id: 'open-journal', 'aria-label': t(state.goals ? 'goals.book' : 'journal.title') + (state.goals?.claimable ? '. ' + t('goals.pending') : ''), onclick: () => openSheet('journal') }, drawing('book', 27)),
       h('button', { class: 'round', id: 'open-settings', 'aria-label': t('settings.title'), onclick: () => openSheet('settings') }, drawing('gear', 27))),
   ]);
 }
@@ -399,14 +401,52 @@ const SHEETS = {
       h('span', { class: 'grow' }, t(`game.${look.text}.title`), h('small', {}, young ? t('dock.game.locked', t('stage.' + item.minStage)) : asleep() ? t('mood.asleep') : state.save.pause ? t('settings.pause') : best ? t('game.best', best) : t(`game.${look.text}.how`))));
   }) }),
   clinic: () => ({ title: t('clinic.title'), key: JSON.stringify([{ ...state.clinic, secondsLeft: duration(state.clinic.secondsLeft ?? 0) }, asleep()]), body: clinicBody }),
-  journal: () => ({ title: t('journal.title'), key: JSON.stringify(state.save.journal.map(e => [e.id, e.isFavorite])), body: () => state.save.journal.length
-    ? [...state.save.journal].reverse().map(entry => h('div', { class: 'row' }, drawing(JOURNAL_ART[entry.kind] || 'book', 34), h('span', { class: 'grow' }, journalText(entry), h('small', {}, date(entry.at))),
-      h('button', { class: 'star', 'aria-pressed': String(entry.isFavorite), 'aria-label': t('journal.favorite'),
-        onclick: () => command('setJournalFavorite', { id: entry.id, favorite: !entry.isFavorite }) }, icon('star'))))
-    : [h('p', { class: 'note' }, t('journal.empty'))] }),
+  journal: () => {
+    // Un huevo aún no tiene misiones: solo diario.
+    const tab = state.goals ? bookTab : 'diary', page = { goals: goalsPage, medals: medalsPage, diary: diaryPage }[tab]();
+    return { title: t(state.goals ? 'goals.book' : 'journal.title'), key: tab + page.key, body: () => [state.goals && h('div', { class: 'tabs', role: 'tablist' }, [['goals', 'goals.tab'], ['medals', 'goals.medals'], ['diary', 'journal.title']].map(([id, label]) =>
+      h('button', { role: 'tab', id: 'tab-' + id, 'aria-selected': String(tab === id), onclick: () => { bookTab = id; sound.play('tap'); renderSheet(); $('sheet').querySelector('.body').scrollTop = 0; } }, t(label)))), ...page.body()] };
+  },
   settings: () => ({ title: t('settings.title'), key: JSON.stringify([state.save.settings, !!state.save.pause, pet().status, pet().name]), body: settingsBody }),
   gallery: () => ({ title: 'Galería 3D', key: 'gallery' + gallery.form + gallery.clip + gallery.info, body: galleryBody }),
 };
+
+let bookTab = 'goals';
+const quests = () => state.goals ? [...state.goals.starter, ...state.goals.daily, ...state.goals.weekly] : [];
+const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower',
+  evolutions: 'garden', quests: 'book', foods: 'meal', habits: 'toilet', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom' };
+const goalText = (metric, target) => metric === 'bond' ? t('goal.bond', t('bond.' + BONDS[target])) : metric === 'stage' ? t('goal.stage', t('stage.' + STAGES[target])) : texts[language][`goal.${metric}.one`] && target === 1 ? t(`goal.${metric}.one`) : t('goal.' + metric, target);
+const BONDS = ['strangers', 'firstTrust', 'companions', 'greatFriends', 'deepBond'];
+
+function goalsPage() {
+  const g = state.goals, soon = duration(g.secondsToNextDay), openStarter = g.starter.filter(item => !item.claimed);
+  const quest = item => h('div', { class: 'row quest' + (item.claimed ? ' claimed' : ''), id: 'quest-' + item.id.replace('.', '-') }, drawing(GOAL_ART[item.metric], 36),
+    h('span', { class: 'grow' }, goalText(item.metric, item.target), h('small', {}, item.claimed ? t('goals.claimed') : t('goals.reward', item.seeds, item.xp)),
+      !item.completed && item.target > 1 && h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(item.progress / item.target * 100)}%` }))),
+    item.completed && !item.claimed ? h('button', { class: 'price claim', onclick: () => command('claimQuest', { id: item.id }) }, t('goals.claim')) : h('span', { class: 'value' }, `${item.progress}/${item.target}`));
+  return { key: JSON.stringify([g.starter, g.daily, g.weekly, soon]), body: () => [
+    h('h3', {}, t('goals.daily')), h('p', { class: 'note' }, t('goals.daily.detail', soon)), ...g.daily.map(quest),
+    ...(openStarter.length ? [h('h3', {}, t('goals.starter')), ...openStarter.map(quest)] : []),
+    h('h3', {}, t('goals.weekly')), ...g.weekly.map(quest),
+  ] };
+}
+
+function medalsPage() {
+  const list = state.goals.medals, earned = list.reduce((sum, item) => sum + item.tier, 0), all = list.reduce((sum, item) => sum + item.tiers, 0);
+  return { key: JSON.stringify(list), body: () => [h('p', { class: 'note', id: 'medal-count' }, t('medal.count', earned, all)), ...list.map(item => {
+    const full = item.tier === item.tiers, plain = ['bond', 'stage'].includes(item.metric), grade = item.tier ? Math.min(3, item.tier + 3 - Math.min(3, item.tiers)) : 0;
+    return h('div', { class: 'row', id: 'medal-' + item.id }, h('span', { class: 'medal g' + grade }, drawing(item.hidden ? 'book' : GOAL_ART[item.metric], 28)),
+      h('span', { class: 'grow' }, t(item.hidden ? 'medal.hidden' : 'medal.' + item.id), h('small', {}, item.hidden ? t('medal.hidden.detail') : full ? t('medal.full') + ' · ' + date(item.earnedAt) : goalText(item.metric, item.target)),
+        !full && !item.hidden && !plain && item.target > 1 && h('div', { class: 'meter' }, h('i', { style: `width:${Math.min(100, Math.round(item.value / item.target * 100))}%` }))),
+      !item.hidden && h('span', { class: 'value' }, `${item.tier}/${item.tiers}`));
+  })] };
+}
+
+const diaryPage = () => ({ key: JSON.stringify(state.save.journal.map(e => [e.id, e.isFavorite])), body: () => state.save.journal.length
+    ? [...state.save.journal].reverse().map(entry => h('div', { class: 'row' }, drawing(JOURNAL_ART[entry.kind] || 'book', 34), h('span', { class: 'grow' }, journalText(entry), h('small', {}, date(entry.at))),
+      h('button', { class: 'star', 'aria-pressed': String(entry.isFavorite), 'aria-label': t('journal.favorite'),
+        onclick: () => command('setJournalFavorite', { id: entry.id, favorite: !entry.isFavorite }) }, icon('star'))))
+    : [h('p', { class: 'note' }, t('journal.empty'))] });
 
 const WATCH_ART = { tired: 'sleep', mistCold: 'bath', tummy: 'sweet', teeth: 'brush', overwhelm: 'yarn', dust: 'clean' };
 const REMEDY_ART = { rest: 'sleep' };

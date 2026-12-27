@@ -51,6 +51,7 @@ extension GameEngine {
         advance(&save, to: now, &ctx)
         save.lastSimulatedAt = now
         if now > save.maxObservedTime { save.maxObservedTime = now }
+        updateGoals(&save, at: now, tz: timeZone, caretaker: [], background: ctx.events, events: &ctx.events)
 
         let gap = now.timeIntervalSince(start)
         if gap >= balance.absence.awayReportMinMinutes * 60, !ctx.away.isEmpty {

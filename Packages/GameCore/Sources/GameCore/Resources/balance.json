@@ -475,5 +475,395 @@
         "oncePerDay": true
       }
     ]
+  },
+  "goals": {
+    "starter": {
+      "count": 8,
+      "seeds": 8,
+      "xp": 15
+    },
+    "daily": {
+      "count": 3,
+      "seeds": 5,
+      "xp": 12
+    },
+    "weekly": {
+      "count": 3,
+      "seeds": 15,
+      "xp": 35
+    },
+    "quests": [
+      {
+        "id": "first.drinks",
+        "kind": "starter",
+        "metric": "drinks",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "first.meals",
+        "kind": "starter",
+        "metric": "meals",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "first.caresses",
+        "kind": "starter",
+        "metric": "caresses",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "first.plays",
+        "kind": "starter",
+        "metric": "plays",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "first.baths",
+        "kind": "starter",
+        "metric": "baths",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "first.sleeps",
+        "kind": "starter",
+        "metric": "sleeps",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "first.games",
+        "kind": "starter",
+        "metric": "games",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "first.evolutions",
+        "kind": "starter",
+        "metric": "evolutions",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.caresses",
+        "kind": "daily",
+        "metric": "caresses",
+        "target": 3,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.meals",
+        "kind": "daily",
+        "metric": "meals",
+        "target": 2,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.plays",
+        "kind": "daily",
+        "metric": "plays",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.games",
+        "kind": "daily",
+        "metric": "games",
+        "target": 1,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.checkups",
+        "kind": "daily",
+        "metric": "checkups",
+        "target": 1,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.brushings",
+        "kind": "daily",
+        "metric": "brushings",
+        "target": 1,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.foods",
+        "kind": "daily",
+        "metric": "foods",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.caresses",
+        "kind": "weekly",
+        "metric": "caresses",
+        "target": 15,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.meals",
+        "kind": "weekly",
+        "metric": "meals",
+        "target": 10,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.plays",
+        "kind": "weekly",
+        "metric": "plays",
+        "target": 8,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.games",
+        "kind": "weekly",
+        "metric": "games",
+        "target": 5,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.checkups",
+        "kind": "weekly",
+        "metric": "checkups",
+        "target": 3,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.foods",
+        "kind": "weekly",
+        "metric": "foods",
+        "target": 2,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.brushings",
+        "kind": "weekly",
+        "metric": "brushings",
+        "target": 4,
+        "minStage": "newborn"
+      }
+    ],
+    "medals": [
+      {
+        "id": "meals",
+        "metric": "meals",
+        "tiers": [
+          10,
+          100,
+          500
+        ],
+        "secret": false
+      },
+      {
+        "id": "drinks",
+        "metric": "drinks",
+        "tiers": [
+          10,
+          100
+        ],
+        "secret": false
+      },
+      {
+        "id": "caresses",
+        "metric": "caresses",
+        "tiers": [
+          10,
+          100,
+          500
+        ],
+        "secret": false
+      },
+      {
+        "id": "plays",
+        "metric": "plays",
+        "tiers": [
+          10,
+          100,
+          300
+        ],
+        "secret": false
+      },
+      {
+        "id": "baths",
+        "metric": "baths",
+        "tiers": [
+          1,
+          10,
+          50
+        ],
+        "secret": false
+      },
+      {
+        "id": "tidies",
+        "metric": "tidies",
+        "tiers": [
+          5,
+          50
+        ],
+        "secret": false
+      },
+      {
+        "id": "sleeps",
+        "metric": "sleeps",
+        "tiers": [
+          1,
+          25,
+          100
+        ],
+        "secret": false
+      },
+      {
+        "id": "foods",
+        "metric": "foods",
+        "tiers": [
+          3,
+          8,
+          16
+        ],
+        "secret": false
+      },
+      {
+        "id": "games",
+        "metric": "games",
+        "tiers": [
+          1,
+          25,
+          100
+        ],
+        "secret": false
+      },
+      {
+        "id": "rainRecord",
+        "metric": "rainRecord",
+        "tiers": [
+          25,
+          45,
+          65
+        ],
+        "secret": false
+      },
+      {
+        "id": "memoryRecord",
+        "metric": "memoryRecord",
+        "tiers": [
+          40,
+          80,
+          120
+        ],
+        "secret": false
+      },
+      {
+        "id": "level",
+        "metric": "level",
+        "tiers": [
+          5,
+          10,
+          25,
+          50
+        ],
+        "secret": false
+      },
+      {
+        "id": "bond",
+        "metric": "bond",
+        "tiers": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "secret": false
+      },
+      {
+        "id": "stage",
+        "metric": "stage",
+        "tiers": [
+          3,
+          4,
+          7
+        ],
+        "secret": false
+      },
+      {
+        "id": "evolutions",
+        "metric": "evolutions",
+        "tiers": [
+          1
+        ],
+        "secret": false
+      },
+      {
+        "id": "habits",
+        "metric": "habits",
+        "tiers": [
+          1,
+          3,
+          5
+        ],
+        "secret": false
+      },
+      {
+        "id": "checkups",
+        "metric": "checkups",
+        "tiers": [
+          1,
+          10,
+          30
+        ],
+        "secret": false
+      },
+      {
+        "id": "brushings",
+        "metric": "brushings",
+        "tiers": [
+          1,
+          20
+        ],
+        "secret": false
+      },
+      {
+        "id": "gifts",
+        "metric": "gifts",
+        "tiers": [
+          1,
+          10
+        ],
+        "secret": true
+      },
+      {
+        "id": "purchases",
+        "metric": "purchases",
+        "tiers": [
+          1,
+          25
+        ],
+        "secret": false
+      },
+      {
+        "id": "quests",
+        "metric": "quests",
+        "tiers": [
+          1,
+          20,
+          75
+        ],
+        "secret": false
+      },
+      {
+        "id": "days",
+        "metric": "days",
+        "tiers": [
+          7,
+          30,
+          100
+        ],
+        "secret": false
+      }
+    ]
   }
 }

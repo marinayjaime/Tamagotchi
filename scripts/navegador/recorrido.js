@@ -34,5 +34,6 @@ await tap('#dock-play');if(await p.isEnabled('#do-game')){await tap('#do-game');
 // Diálogo
 await p.waitForTimeout(500);await p.mouse.click(195,400);await p.waitForTimeout(900);console.log('    dice:',await p.isVisible('#bubble')&&await p.textContent('#bubble p'));
 // Gestos: dos dedos no aplicable; giro
-const o0=await st(()=>nido.stage.orbit);await p.mouse.move(60,650);await p.mouse.down();await p.mouse.move(220,650,{steps:6});await p.mouse.up();ok(await st(()=>nido.stage.orbit)!==o0,'arrastrar gira la cámara');
+// Tocarla puede subir de nivel: la tarjeta tapa la escena hasta cerrarla
+await L.clear(p);const o0=await st(()=>nido.stage.orbit);await p.mouse.move(60,650);await p.mouse.down();await p.mouse.move(220,650,{steps:6});await p.mouse.up();ok(await st(()=>nido.stage.orbit)!==o0,'arrastrar gira la cámara');
 console.log('errores de consola:',errors);console.log('FALLOS',bad);await b.close()})().catch(e=>{console.log('ROTO',e.message.slice(0,500));process.exit(1)});

@@ -49,6 +49,7 @@ struct Report {
     var caretaker = 0
     var sheltered = 0
     var visits = 0
+    var goalSeeds = 0
 }
 
 func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double, seed: UInt64) {
@@ -71,6 +72,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
             case .accident: report.accidents += 1
             case .caretakerHelped: report.caretaker += 1
             case .sheltered: report.sheltered += 1
+            case let .questClaimed(_, seeds, _): report.goalSeeds += seeds
             default: break
             }
         }
@@ -99,7 +101,11 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
             _ = run(.playWithToy(toyID: "ovillo_musgo"))
             if profile != "casual" || report.visits % 2 == 0 {
                 count(run(.completeMiniGame(gameID: "rocio_veloz", score: 70, durationSeconds: 60)))
+                count(run(.completeMiniGame(gameID: "bosque_memoria", score: 80, durationSeconds: 90)))
             }
+        }
+        if let goals = engine.goalsReport(of: save, at: now, timeZone: tz) {
+            for quest in goals.starter + goals.daily + goals.weekly where quest.completed && !quest.claimed { count(run(.claimQuest(quest.id))) }
         }
     }
 
@@ -130,6 +136,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
         profile.padding(toLength: 9, withPad: " ", startingAt: 0),
         "nivel \(String(level).padding(toLength: 3, withPad: " ", startingAt: 0))",
         "semillas \(String(save.wallet.seeds).padding(toLength: 5, withPad: " ", startingAt: 0))",
+        "de misiones \(String(report.goalSeeds).padding(toLength: 4, withPad: " ", startingAt: 0))",
         "etapa \(pet.stage.rawValue.padding(toLength: 10, withPad: " ", startingAt: 0))",
         "forma \((pet.formID ?? "-").padding(toLength: 9, withPad: " ", startingAt: 0))",
         "vínculo \(String(format: "%3.0f", engine.balance.bondPercent(for: pet.bondXP)))",

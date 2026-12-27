@@ -42,3 +42,10 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - El motor no envía a la pantalla lo que hay en una carta tapada.
 - Cada minijuego tiene su propia recarga de premio, así que con dos se gana más al día. El simulador de economía solo cuenta el primero: **hay que revisarlo** cuando haya más juegos.
 - Los símbolos son dibujos de interfaz. Codex puede sustituirlos en `Web/js/ui.js`.
+
+## Misiones y medallas (27-12-2026)
+- Son opcionales y no hay rachas. Lo cumplido y no recogido se cobra solo al cambiar el día o la semana.
+- Solo cuenta lo que hace el cuidador; lo que la criatura hace por su cuenta no completa misiones. Acariciar o jugar sin pausa tampoco.
+- Las del día salen de la partida y la fecha: recargar o retrasar el reloj no las cambia. Ninguna pide provocar una necesidad.
+- Las medallas no dan semillas y ninguna premia enfermar, descuidar ni ensuciar. Las partidas anteriores reciben las suyas sin avisos.
+- **Economía** (`nido-sim`, 30 días, dos minijuegos, sin comprar nada): 1540, 3168 y 5554 semillas según se juegue poco, medio o mucho; las misiones ponen entre 431 y 446. Sobran semillas para lo que hay en venta: hay que ajustar premios o precios al añadir muebles y ropa.
