@@ -295,4 +295,60 @@ public enum PropArt {
             .line(VectorPath.smoothOpen([Vec(-30, 6), Vec(-14, 12), Vec(0, 9), Vec(14, 12), Vec(30, 6)]), Palette.cream, width: 2.2, opacity: 0.8),
         ])
     }
+
+    // MARK: Efectos
+
+    public static func heart(_ color: RGBA = Palette.coral) -> ArtPart {
+        var path = VectorPath()
+        path.move(0, 9); path.cubic(-14, -2, -10, -13, 0, -5); path.cubic(10, -13, 14, -2, 0, 9); path.close()
+        return ArtPart("heart", shapes: [
+            ArtShape(path, fill: .vertical(color.lighter(0.2), color), stroke: color.darker(0.25).alpha(0.5), strokeWidth: 1),
+            .fill(.ellipse(cx: -4.5, cy: -4, rx: 2, ry: 1.4), .white, opacity: 0.7),
+        ])
+    }
+
+    public static func bubble() -> ArtPart {
+        ArtPart("bubble", shapes: [
+            ArtShape(.circle(cx: 0, cy: 0, r: 9), fill: .radial(inner: RGBA.white.alpha(0.15), outer: RGBA(hex: "#BFE6EE").alpha(0.75), center: Vec(0.5, 0.5), radius: 0.55),
+                     stroke: RGBA.white.alpha(0.9), strokeWidth: 1.2),
+            .fill(.ellipse(cx: -3, cy: -3.5, rx: 2.4, ry: 1.6), .white, opacity: 0.9),
+        ])
+    }
+
+    public static func twinkle(_ color: RGBA = Palette.gold) -> ArtPart {
+        ArtPart("twinkle", shapes: [
+            .fill(.circle(cx: 0, cy: 0, r: 9), color, opacity: 0.45, blur: 3),
+            .fill(.sparkle(cx: 0, cy: 0, r: 9), color.lighter(0.5)),
+        ])
+    }
+
+    public static func note() -> ArtPart {
+        var stem = VectorPath(); stem.move(4, 6); stem.line(4, -10); stem.quad(9, -9, 11, -4)
+        return ArtPart("note", shapes: [
+            .fill(VectorPath.ellipse(cx: 0, cy: 6, rx: 5, ry: 3.8).rotated(-0.3), RGBA(hex: "#8E86C8")),
+            .line(stem, RGBA(hex: "#8E86C8"), width: 2.2),
+        ])
+    }
+
+    public static func shellShard(_ lineage: Lineage, index: Int) -> ArtPart {
+        let color: RGBA
+        switch lineage {
+        case .brumal: color = RGBA(hex: "#B4CBA6")
+        case .nacar: color = RGBA(hex: "#CFE6EE")
+        case .lucero: color = RGBA(hex: "#6E66A8")
+        }
+        var rng = SeededRNG(seed: UInt64(index) + 90)
+        var points: [Vec] = []
+        for i in 0..<5 {
+            let angle = Double(i) / 5 * 2 * Double.pi + rng.nextDouble(in: -0.3...0.3)
+            let radius = rng.nextDouble(in: 7...15)
+            points.append(Vec(cos(angle) * radius, sin(angle) * radius))
+        }
+        return ArtPart("shard", shapes: [ArtShape(.polygon(points), fill: .volume(color), stroke: Palette.ink.alpha(0.35), strokeWidth: 1)])
+    }
+
+    public static func steam() -> ArtPart {
+        ArtPart("steam", shapes: [.fill(.circle(cx: 0, cy: 0, r: 10), .white, opacity: 0.5, blur: 4)])
+    }
 }
+

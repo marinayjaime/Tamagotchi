@@ -187,16 +187,7 @@ public enum RoomArt {
         f.append(.fill(.ellipse(cx: b.x, cy: b.y + 22, rx: 76, ry: 14), RGBA(hex: "#1B1A2A"), opacity: 0.2, blur: 5))
         f.append(ArtShape(.ellipse(cx: b.x, cy: b.y - 8, rx: 70, ry: 26), fill: .vertical(Palette.woodDark.darker(0.2), Palette.woodDark)))
         f.append(ArtShape(.ellipse(cx: b.x, cy: b.y - 6, rx: 60, ry: 20), fill: .radial(inner: RGBA(hex: "#FBF1E2"), outer: RGBA(hex: "#E9D3BC"), center: Vec(0.45, 0.4), radius: 0.7)))
-        var basket = VectorPath()
-        basket.move(b.x - 72, b.y - 8); basket.cubic(b.x - 70, b.y + 28, b.x - 40, b.y + 34, b.x, b.y + 34)
-        basket.cubic(b.x + 40, b.y + 34, b.x + 70, b.y + 28, b.x + 72, b.y - 8)
-        basket.cubic(b.x + 50, b.y + 12, b.x - 50, b.y + 12, b.x - 72, b.y - 8); basket.close()
-        f.append(ArtShape(basket, fill: .vertical(Palette.wood.lighter(0.12), Palette.woodDark), stroke: rim, strokeWidth: 1.5))
-        for i in 0..<9 {
-            let x = b.x - 56 + Double(i) * 14
-            var weave = VectorPath(); weave.move(x, b.y + 8); weave.quad(x + 4, b.y + 18, x, b.y + 30)
-            f.append(.line(weave, Palette.woodDark.darker(0.2), width: 1.3, opacity: 0.4))
-        }
+        f.append(contentsOf: bedFrontShapes(at: b))
         f.append(ArtShape(VectorPath.smoothClosed([Vec(b.x + 6, b.y - 16), Vec(b.x + 40, b.y - 20), Vec(b.x + 62, b.y - 6), Vec(b.x + 48, b.y + 10), Vec(b.x + 10, b.y + 12), Vec(b.x - 4, b.y)]),
                           fill: .vertical(RGBA(hex: "#B9A8E0"), RGBA(hex: "#8E86C8")), stroke: rim, strokeWidth: 1.2))
         f.append(.fill(.sparkle(cx: b.x + 30, cy: b.y - 6, r: 4), RGBA(hex: "#FFF6D8")))
@@ -317,20 +308,7 @@ public enum RoomArt {
         f.append(ArtShape(.ellipse(cx: b.x, cy: b.y - 32, rx: 82, ry: 20), fill: .vertical(Palette.woodDark.darker(0.15), Palette.woodDark)))
         f.append(ArtShape(.ellipse(cx: b.x, cy: b.y - 29, rx: 74, ry: 16), fill: .vertical(RGBA(hex: "#BFE6EE"), Palette.water)))
         f.append(.line(VectorPath.smoothOpen([Vec(b.x - 50, b.y - 30), Vec(b.x - 30, b.y - 34), Vec(b.x - 10, b.y - 30), Vec(b.x + 10, b.y - 34), Vec(b.x + 30, b.y - 30)]), .white, width: 2, opacity: 0.6))
-        var tub = VectorPath()
-        tub.move(b.x - 84, b.y - 32); tub.cubic(b.x - 80, b.y + 30, b.x - 60, b.y + 42, b.x, b.y + 42)
-        tub.cubic(b.x + 60, b.y + 42, b.x + 80, b.y + 30, b.x + 84, b.y - 32)
-        tub.cubic(b.x + 60, b.y - 8, b.x - 60, b.y - 8, b.x - 84, b.y - 32); tub.close()
-        f.append(ArtShape(tub, fill: .vertical(Palette.wood.lighter(0.15), Palette.woodDark), stroke: rim, strokeWidth: 1.6))
-        for i in 0..<8 {
-            let x = b.x - 63 + Double(i) * 18
-            var stave = VectorPath(); stave.move(x, b.y - 14 + abs(Double(i) - 3.5) * -1.5); stave.line(x + (Double(i) - 3.5) * -1.2, b.y + 38 - abs(Double(i) - 3.5) * 2.4)
-            f.append(.line(stave, Palette.woodDark.darker(0.25), width: 1.3, opacity: 0.4))
-        }
-        for y in [b.y + 2, b.y + 26] {
-            var hoop = VectorPath(); hoop.move(b.x - 80 + (y - b.y) * 0.25, y - 8); hoop.quad(b.x, y + 12, b.x + 80 - (y - b.y) * 0.25, y - 8)
-            f.append(.line(hoop, RGBA(hex: "#C9A24A"), width: 4, opacity: 0.9))
-        }
+        f.append(contentsOf: tubFrontShapes(at: b))
         // Toalla.
         f.append(ArtShape(.roundedRect(x: 196, y: 372, w: 26, h: 62, r: 4), fill: .vertical(RGBA(hex: "#F6C9B8"), Palette.coral), stroke: rim, strokeWidth: 1))
         f.append(.fill(.rect(x: 196, y: 418, w: 26, h: 5), Palette.paper, opacity: 0.8))
@@ -349,6 +327,57 @@ public enum RoomArt {
         lamp.append(.fill(.roundedRect(x: l.x - 18, y: l.y - 28, w: 36, h: 8, r: 3), Palette.woodDark))
         lamp.append(.fill(.roundedRect(x: l.x - 12, y: l.y + 16, w: 24, h: 6, r: 2), Palette.woodDark))
         return ArtPart("washKitchen", children: [ArtPart("room", shapes: s), washSky, ArtPart("front", z: 0.4, shapes: f), ArtPart("lamp", z: 1, shapes: lamp)])
+    }
+
+    static func bedFrontShapes(at b: Vec) -> [ArtShape] {
+        let rim = Palette.ink.alpha(0.3)
+        var s: [ArtShape] = []
+        var basket = VectorPath()
+        basket.move(b.x - 72, b.y - 8); basket.cubic(b.x - 70, b.y + 28, b.x - 40, b.y + 34, b.x, b.y + 34)
+        basket.cubic(b.x + 40, b.y + 34, b.x + 70, b.y + 28, b.x + 72, b.y - 8)
+        basket.cubic(b.x + 50, b.y + 12, b.x - 50, b.y + 12, b.x - 72, b.y - 8); basket.close()
+        s.append(ArtShape(basket, fill: .vertical(Palette.wood.lighter(0.12), Palette.woodDark), stroke: rim, strokeWidth: 1.5))
+        for i in 0..<9 {
+            let x = b.x - 56 + Double(i) * 14
+            var weave = VectorPath(); weave.move(x, b.y + 8); weave.quad(x + 4, b.y + 18, x, b.y + 30)
+            s.append(.line(weave, Palette.woodDark.darker(0.2), width: 1.3, opacity: 0.4))
+        }
+        return s
+    }
+
+    static func tubFrontShapes(at b: Vec) -> [ArtShape] {
+        let rim = Palette.ink.alpha(0.3)
+        var s: [ArtShape] = []
+        var tub = VectorPath()
+        tub.move(b.x - 84, b.y - 32); tub.cubic(b.x - 80, b.y + 30, b.x - 60, b.y + 42, b.x, b.y + 42)
+        tub.cubic(b.x + 60, b.y + 42, b.x + 80, b.y + 30, b.x + 84, b.y - 32)
+        tub.cubic(b.x + 60, b.y - 8, b.x - 60, b.y - 8, b.x - 84, b.y - 32); tub.close()
+        s.append(ArtShape(tub, fill: .vertical(Palette.wood.lighter(0.15), Palette.woodDark), stroke: rim, strokeWidth: 1.6))
+        for i in 0..<8 {
+            let x = b.x - 63 + Double(i) * 18
+            var stave = VectorPath(); stave.move(x, b.y - 14 + abs(Double(i) - 3.5) * -1.5); stave.line(x + (Double(i) - 3.5) * -1.2, b.y + 38 - abs(Double(i) - 3.5) * 2.4)
+            s.append(.line(stave, Palette.woodDark.darker(0.25), width: 1.3, opacity: 0.4))
+        }
+        for y in [b.y + 2, b.y + 26] {
+            var hoop = VectorPath(); hoop.move(b.x - 80 + (y - b.y) * 0.25, y - 8); hoop.quad(b.x, y + 12, b.x + 80 - (y - b.y) * 0.25, y - 8)
+            s.append(.line(hoop, RGBA(hex: "#C9A24A"), width: 4, opacity: 0.9))
+        }
+        return s
+    }
+
+    /// Frente de la cama, para dibujarlo por delante de la criatura cuando duerme dentro.
+    public static func bedFront() -> ArtPart {
+        ArtPart("bedFront", shapes: bedFrontShapes(at: .zero))
+    }
+
+    /// Frente de la bañera, para dibujarlo por delante de la criatura durante el baño.
+    public static func tubFront() -> ArtPart {
+        ArtPart("tubFront", shapes: tubFrontShapes(at: .zero))
+    }
+
+    /// Color del borde inferior del suelo, para prolongarlo bajo el lienzo.
+    public static func floorEdgeColor(_ room: RoomID) -> RGBA {
+        room == .den ? RGBA(hex: "#A97D52") : RGBA(hex: "#BDB3A0")
     }
 
     // MARK: Elementos móviles
