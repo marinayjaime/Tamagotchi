@@ -54,7 +54,7 @@ func scaled(_ part: ArtPart, _ k: Double) -> ArtPart {
 
 try write("formas.svg", SVGExporter.document(parts, width: cell * Double(columns), height: cell * Double(rows) + 10,
                                              origin: .zero, background: RGBA(hex: "#F4EBDD")))
-print("Arte exportado en \(output.path)")
+
 
 // Icono de la app: la forma neonatal del linaje brumal sobre el amanecer del valle.
 if let form = catalog.form("brumin") {
@@ -67,3 +67,62 @@ if let form = catalog.form("brumin") {
     ])
     try write("icono.svg", SVGExporter.document([sky, creature], width: 1024, height: 1024, origin: .zero))
 }
+
+// Huevos.
+var eggs: [ArtPart] = []
+for (index, lineage) in Lineage.allCases.enumerated() {
+    var nest = EggArt.nest(); nest.position = Vec(130 + Double(index) * 220, 250)
+    var egg = EggArt.build(lineage); egg.position = Vec(130 + Double(index) * 220, 246)
+    if index == 1, var shell = egg.children.last {
+        shell.children = shell.children.map { var c = $0; if c.name.hasPrefix("crack") { c.hidden = false }; return c }
+        egg.children[egg.children.count - 1] = shell
+    }
+    eggs.append(nest); eggs.append(egg)
+}
+try write("huevos.svg", SVGExporter.document(eggs, width: 700, height: 320, origin: .zero, background: Palette.cream))
+
+// Habitaciones y valle.
+func roomSheet(_ name: String, _ scenes: [(ArtPart, RGBA)]) throws {
+    var all: [ArtPart] = []
+    for (index, (scene, tint)) in scenes.enumerated() {
+        var copy = scene; copy.position = Vec(Double(index) * 400, 0)
+        all.append(copy)
+        all.append(ArtPart("tint", at: Vec(Double(index) * 400, 0), z: 5, shapes: [.fill(.rect(x: 0, y: 0, w: 390, h: 844), tint.alpha(1), opacity: tint.a)]))
+    }
+    try write(name, SVGExporter.document(all, width: Double(scenes.count) * 400 - 10, height: 844, origin: .zero, background: .white))
+}
+func withCreature(_ room: RoomID, _ phase: DayPhase, lamp: Bool, form: String) -> ArtPart {
+    var scene = RoomArt.background(room, phase: phase, lampOn: lamp)
+    if let f = catalog.form(form) {
+        let m = CreatureArt.metrics(for: f.look, stage: .baby)
+        var c = scaled(CreatureArt.build(look: f.look, stage: .baby), m.scale * 1.25)
+        c.position = RoomArt.anchors(room).creature
+        c.z = 3
+        scene.children.append(c)
+    }
+    var dirt = RoomArt.dirt(seed: 4); dirt.position = RoomArt.anchors(room).dirtSpots[0]; dirt.z = 2
+    scene.children.append(dirt)
+    var bowl = RoomArt.floorBowl(water: true); bowl.position = RoomArt.anchors(room).waterSpot; bowl.z = 2
+    scene.children.append(bowl)
+    return scene
+}
+try roomSheet("habitaciones.svg", [
+    (withCreature(.den, .day, lamp: false, form: "brumin"), RoomArt.ambient(.day, lampOn: false)),
+    (withCreature(.den, .night, lamp: true, form: "lucin"), RoomArt.ambient(.night, lampOn: true)),
+    (withCreature(.washKitchen, .dusk, lamp: false, form: "nacarin"), RoomArt.ambient(.dusk, lampOn: false)),
+    (ValleyArt.scene(.dawn), RGBA.clear),
+    (ValleyArt.scene(.night, meadow: true), RGBA.clear),
+])
+
+// Alimentos y objetos.
+var props: [ArtPart] = []
+for (index, food) in catalog.foods.enumerated() {
+    var part = PropArt.food(food); part.position = Vec(50 + Double(index % 8) * 90, 50 + Double(index / 8) * 90)
+    props.append(part)
+}
+for (index, part) in [PropArt.mossBall(), PropArt.drop("clean"), PropArt.drop("golden"), PropArt.drop("mud"), PropArt.catchBowl()].enumerated() {
+    var copy = part; copy.position = Vec(50 + Double(index) * 90, 240)
+    props.append(copy)
+}
+try write("objetos.svg", SVGExporter.document(props, width: 740, height: 300, origin: .zero, background: Palette.cream))
+print("Arte exportado en \(output.path)")

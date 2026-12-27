@@ -296,9 +296,12 @@ public struct ArtShape: Equatable, Sendable {
     public var strokeWidth: Double
     public var opacity: Double
     public var blur: Double
+    /// Regla par-impar: permite huecos dentro de un trazado.
+    public var evenOdd: Bool
 
     public init(_ path: VectorPath, fill: Paint? = nil, stroke: RGBA? = nil, strokeWidth: Double = 0,
-                opacity: Double = 1, blur: Double = 0) {
+                opacity: Double = 1, blur: Double = 0, evenOdd: Bool = false) {
+        self.evenOdd = evenOdd
         self.path = path
         self.fill = fill
         self.stroke = stroke
@@ -325,9 +328,13 @@ public struct ArtPart: Equatable, Sendable {
     public var rotation: Double
     public var hidden: Bool
     public var children: [ArtPart]
+    /// Recorte opcional (en coordenadas locales) de los trazados propios y de las hijas.
+    /// Solo se respeta al dibujar la pieza aplanada; no se usa en piezas articuladas.
+    public var clip: VectorPath?
 
     public init(_ name: String, at position: Vec = .zero, z: Double = 0, rotation: Double = 0, hidden: Bool = false,
-                shapes: [ArtShape] = [], children: [ArtPart] = []) {
+                shapes: [ArtShape] = [], children: [ArtPart] = [], clip: VectorPath? = nil) {
+        self.clip = clip
         self.name = name
         self.shapes = shapes
         self.position = position
@@ -352,6 +359,24 @@ public struct ArtPart: Equatable, Sendable {
             }
         }
         return result
+    }
+
+    /// Caja de la pieza completa (con hijas visibles) en coordenadas de su pieza madre.
+    public var treeBounds: (min: Vec, max: Vec)? {
+        guard !hidden else { return nil }
+        var corners: [Vec] = []
+        if let own = localBounds {
+            corners += [own.min, Vec(own.max.x, own.min.y), own.max, Vec(own.min.x, own.max.y)]
+        }
+        for child in children {
+            if let b = child.treeBounds {
+                corners += [b.min, Vec(b.max.x, b.min.y), b.max, Vec(b.min.x, b.max.y)]
+            }
+        }
+        guard !corners.isEmpty else { return nil }
+        let placed = corners.map { $0.rotated(rotation) + position }
+        return (Vec(placed.map(\.x).min() ?? 0, placed.map(\.y).min() ?? 0),
+                Vec(placed.map(\.x).max() ?? 0, placed.map(\.y).max() ?? 0))
     }
 
     public func find(_ name: String) -> ArtPart? {
@@ -392,7 +417,13 @@ public enum SVGExporter {
     static func render(_ part: ArtPart, _ defs: inout [String], _ counter: inout Int) -> String {
         guard !part.hidden else { return "" }
         let degrees = part.rotation * 180 / Double.pi
-        var out = "<g data-name=\"\(part.name)\" transform=\"translate(\(String(format: "%.2f", part.position.x)),\(String(format: "%.2f", part.position.y))) rotate(\(String(format: "%.2f", degrees)))\">\n"
+        var clipAttribute = ""
+        if let clip = part.clip {
+            counter += 1
+            defs.append("<clipPath id=\"c\(counter)\"><path d=\"\(clip.svgData)\"/></clipPath>")
+            clipAttribute = " clip-path=\"url(#c\(counter))\""
+        }
+        var out = "<g data-name=\"\(part.name)\"\(clipAttribute) transform=\"translate(\(String(format: "%.2f", part.position.x)),\(String(format: "%.2f", part.position.y))) rotate(\(String(format: "%.2f", degrees)))\">\n"
         // Las hijas con z negativa se dibujan detrás de los trazados propios.
         let behind = part.children.filter { $0.z < 0 }.sorted { $0.z < $1.z }
         let front = part.children.filter { $0.z >= 0 }.sorted { $0.z < $1.z }
@@ -418,6 +449,7 @@ public enum SVGExporter {
             if let stroke = shape.stroke, shape.strokeWidth > 0 {
                 attributes += " stroke=\"\(stroke.svg)\" stroke-width=\"\(shape.strokeWidth)\" stroke-linecap=\"round\" stroke-linejoin=\"round\""
             }
+            if shape.evenOdd { attributes += " fill-rule=\"evenodd\"" }
             if shape.opacity < 1 { attributes += " opacity=\"\(shape.opacity)\"" }
             if shape.blur > 0 {
                 counter += 1
