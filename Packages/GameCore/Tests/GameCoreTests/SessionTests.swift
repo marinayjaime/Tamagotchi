@@ -139,36 +139,7 @@ final class RainGameTests: XCTestCase {
     }
 }
 
-final class ArtTests: XCTestCase {
-    func testEveryFormBuildsACompleteRig() throws {
-        let catalog = try Catalog.load()
-        let required = ["shadow", "body", "head", "face", "eyeL", "eyeR", "lidL", "lidR", "eyesHappy", "eyesSleep",
-                        "cheeks", "footL", "footR", "armL", "armR"] + CreatureArt.mouthNames
-        for form in catalog.forms {
-            var rng = SeededRNG(seed: StableHash.fnv1a(form.id))
-            let rig = CreatureArt.build(look: form.look, genome: Genome.founder(rng: &rng), stage: .adult)
-            let names = Set(rig.allNames)
-            for name in required { XCTAssertTrue(names.contains(name), "\(form.id) no tiene \(name)") }
-            XCTAssertEqual(names.count, rig.allNames.count, "\(form.id) repite nombres de pieza")
-        }
-    }
-
-    func testFoodGlyphsAndScenesProduceShapes() throws {
-        let catalog = try Catalog.load()
-        for food in catalog.foods { XCTAssertFalse(PropArt.food(food).shapes.isEmpty, food.id) }
-        for lineage in Lineage.allCases {
-            let egg = EggArt.build(lineage)
-            for crack in ["crack1", "crack2", "crack3"] { XCTAssertNotNil(egg.find(crack)) }
-        }
-        for room in RoomID.allCases {
-            for phase in DayPhase.allCases {
-                let svg = SVGExporter.document([RoomArt.background(room, phase: phase, lampOn: true)], width: RoomArt.width,
-                                               height: RoomArt.height, origin: .zero)
-                XCTAssertTrue(svg.contains("<svg") && !svg.contains("nan"))
-            }
-        }
-    }
-
+final class DayPhaseTests: XCTestCase {
     func testDayPhases() {
         XCTAssertEqual(DayPhase.phase(forLocalMinutes: 7 * 60), .dawn)
         XCTAssertEqual(DayPhase.phase(forLocalMinutes: 12 * 60), .day)

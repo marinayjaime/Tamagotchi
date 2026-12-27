@@ -76,9 +76,6 @@ public struct FoodDefinition: Codable, Equatable, Sendable, Identifiable {
     public var minStage: LifeStage
     public var tags: [String]
     public var basic: Bool
-    public var glyph: String
-    public var color1: String
-    public var color2: String
 
     public static let categories = ["basic", "fruit", "vegetable", "cooked", "soup", "dessert", "snack", "drink"]
 }
@@ -90,8 +87,6 @@ public struct ToyDefinition: Codable, Equatable, Sendable, Identifiable {
     public var minStage: LifeStage
     public var happiness: Double
     public var stimulation: Double
-    public var color1: String
-    public var color2: String
 }
 
 public struct MiniGameDefinition: Codable, Equatable, Sendable, Identifiable {
@@ -240,7 +235,6 @@ public struct Catalog: Sendable {
             if values.contains(where: { !$0.isFinite || $0 < 0 || $0 > 100 }) { problems.append("\(food.id): efecto fuera de rango") }
             if food.price < 0 { problems.append("\(food.id): precio negativo") }
             if food.basic && food.price != 0 { problems.append("\(food.id): un alimento básico debe ser gratuito") }
-            if !isHex(food.color1) || !isHex(food.color2) { problems.append("\(food.id): color inválido") }
         }
         if !foods.contains(where: { $0.basic && $0.minStage == .newborn }) {
             problems.append("falta un alimento básico gratuito disponible desde recién nacido")

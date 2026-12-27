@@ -1,0 +1,197 @@
+import XCTest
+import GameCore
+@testable import Scene3DKit
+
+private let frame: Float = 1 / 60
+
+/// Ejecuta al actor hasta que vacía la cola o se agota el tiempo. Devuelve avisos y clips vistos.
+@discardableResult
+private func drive(_ actor: inout PetActor, seconds: Float, untilIdle: Bool = true) -> (signals: [String], clips: [PetClip]) {
+    var signals: [String] = []
+    var clips: [PetClip] = []
+    var elapsed: Float = 0
+    while elapsed < seconds {
+        signals += actor.update(frame)
+        if clips.last != actor.clip { clips.append(actor.clip) }
+        elapsed += frame
+        if untilIdle, !actor.isBusy { break }
+    }
+    return (signals, clips)
+}
+
+private func makeActor(seed: UInt64 = 7, form: String = "brumin") throws -> PetActor {
+    let home = try Assets.cached("world/home_diorama.glb")
+    let layout = try XCTUnwrap(SceneLayout.home(home))
+    var actor = PetActor(model: try Assets.cached("models/\(form).glb"), layout: layout, seed: seed)
+    actor.wanders = false
+    return actor
+}
+
+final class ClipPlayerTests: XCTestCase {
+    func testLoopWrapsAndOneShotStops() throws {
+        let model = try Assets.cached("models/brumin.glb")
+        var player = ClipPlayer(model: model)
+        XCTAssertTrue(player.play("Walk", loop: true, fade: 0))
+        for _ in 0..<150 { player.update(frame) }
+        XCTAssertLessThan(player.time, 1.0)
+        XCTAssertFalse(player.isFinished)
+        XCTAssertTrue(player.play("Jump", loop: false))
+        for _ in 0..<200 { player.update(frame) }
+        XCTAssertTrue(player.isFinished)
+        XCTAssertEqual(player.time, player.clipDuration, accuracy: 0.0001)
+        XCTAssertFalse(player.play("NoExiste", loop: true))
+        XCTAssertEqual(player.clipName, "Jump")
+    }
+
+    func testCrossFadeIsContinuous() throws {
+        let model = try Assets.cached("models/brumin.glb")
+        var player = ClipPlayer(model: model)
+        player.play("Dance", loop: true, fade: 0)
+        for _ in 0..<40 { player.update(frame) }
+        let before = player.pose
+        player.play("Sleep", loop: true, fade: 0.2)
+        player.update(frame)
+        let head = try XCTUnwrap(model.jointIndex(named: "head"))
+        let a = before.locals[head].r, b = player.pose.locals[head].r
+        let dot = abs(a.x * b.x + a.y * b.y + a.z * b.z + a.w * b.w)
+        XCTAssertGreaterThan(dot, 0.995, "el cambio de clip no debe dar un salto brusco")
+        for _ in 0..<30 { player.update(frame) }
+        var target = model.restPose
+        model.sample(try XCTUnwrap(model.clips["Sleep"]), at: player.time, into: &target)
+        XCTAssertEqual(player.pose.locals[head].r.w, target.locals[head].r.w, accuracy: 0.0005)
+    }
+
+    func testBlinkOverlayOnlyTouchesTheEyes() throws {
+        let model = try Assets.cached("models/brumin.glb")
+        var plain = ClipPlayer(model: model), blinking = ClipPlayer(model: model)
+        plain.play("Idle", loop: true, fade: 0); blinking.play("Idle", loop: true, fade: 0)
+        blinking.overlay("Blink", jointsNamed: "eye_")
+        for _ in 0..<12 { plain.update(frame); blinking.update(frame) }
+        var changed: [String] = []
+        for (index, joint) in model.joints.enumerated() where plain.pose.locals[index] != blinking.pose.locals[index] {
+            changed.append(joint.name)
+        }
+        XCTAssertEqual(Set(changed), ["eye_L", "eye_R"])
+    }
+}
+
+final class ActorTests: XCTestCase {
+    func testStartsIdleAtSpawn() throws {
+        var actor = try makeActor()
+        XCTAssertEqual(actor.position, actor.layout.spawn)
+        drive(&actor, seconds: 1, untilIdle: false)
+        XCTAssertEqual(actor.clip, .idle)
+        XCTAssertFalse(actor.isBusy)
+    }
+
+    func testFeedingWalksToTheTableEatsAndComesBack() throws {
+        var actor = try makeActor()
+        let layout = actor.layout
+        actor.perform(PetChoreography.steps(for: .ate(foodID: "x", preference: .favorite, newlyDiscovered: false),
+                                            layout: layout, rest: layout.spawn))
+        var reachedTable = false
+        var clips: [PetClip] = []
+        for _ in 0..<(60 * 30) {
+            _ = actor.update(frame)
+            if clips.last != actor.clip { clips.append(actor.clip) }
+            if actor.clip == .eat {
+                reachedTable = true
+                XCTAssertLessThan(actor.position.groundDistance(to: layout.food), 0.05)
+            }
+            if !actor.isBusy { break }
+        }
+        XCTAssertTrue(reachedTable)
+        XCTAssertEqual(clips, [.walk, .eat, .happy, .walk, .idle])
+        XCTAssertLessThan(actor.position.groundDistance(to: layout.spawn), 0.05)
+        XCTAssertEqual(actor.position.y, layout.spawn.y, accuracy: 0.001, "los pies siguen en el suelo")
+    }
+
+    func testSleepClimbsOnTheBedAndWakingComesDown() throws {
+        var actor = try makeActor()
+        let bed = try XCTUnwrap(actor.layout.bed)
+        actor.setBase(.sleeping)
+        let going = drive(&actor, seconds: 20)
+        XCTAssertEqual(going.clips.first, .walk)
+        XCTAssertTrue(going.clips.contains(.jump))
+        drive(&actor, seconds: 0.5, untilIdle: false)
+        XCTAssertEqual(actor.clip, .sleep)
+        XCTAssertEqual(actor.position, bed)
+
+        actor.setBase(.idle)
+        let waking = drive(&actor, seconds: 20)
+        XCTAssertEqual(waking.clips.first, .wake)
+        XCTAssertLessThan(actor.position.groundDistance(to: actor.layout.spawn), 0.05)
+        XCTAssertEqual(actor.position.y, actor.layout.spawn.y, accuracy: 0.001)
+    }
+
+    func testImmediateBasePlacesWithoutTransition() throws {
+        var actor = try makeActor()
+        actor.setBase(.sleeping, immediate: true)
+        XCTAssertEqual(actor.position, try XCTUnwrap(actor.layout.bed))
+        XCTAssertFalse(actor.isBusy)
+        drive(&actor, seconds: 0.2, untilIdle: false)
+        XCTAssertEqual(actor.clip, .sleep)
+    }
+
+    func testEvolutionSignalsTheSwapOnceAndKeepsPlace() throws {
+        var actor = try makeActor()
+        let layout = actor.layout
+        actor.perform([.move(to: layout.play, run: true)])
+        drive(&actor, seconds: 10)
+        let place = actor.position
+        actor.perform(PetChoreography.steps(for: .evolved(from: "brumin", to: "hojuelo"), layout: layout, rest: layout.spawn))
+        var signals: [String] = []
+        var clips: [PetClip] = []
+        for _ in 0..<(60 * 12) {
+            let fired = actor.update(frame)
+            signals += fired
+            if clips.last != actor.clip { clips.append(actor.clip) }
+            if fired.contains("swap:hojuelo") { actor.setModel(try Assets.cached("models/hojuelo.glb")) }
+            if !actor.isBusy { break }
+        }
+        XCTAssertEqual(signals, ["swap:hojuelo"])
+        XCTAssertEqual(clips, [.evolve, .happy, .idle])
+        XCTAssertEqual(actor.position, place)
+        XCTAssertEqual(actor.player.model.joints.first?.name, "hojuelo_ROOT")
+    }
+
+    func testEveryEngineEventMapsToClipsThatExist() throws {
+        let actorModel = try Assets.cached("models/brumin.glb")
+        let layout = try makeActor().layout
+        let events: [GameEvent] = [
+            .eggCreated, .eggWarmed(remainingSeconds: 1), .hatched(formID: "brumin"),
+            .ate(foodID: "x", preference: .neutral, newlyDiscovered: true), .refusedFood(reason: .full), .drank, .refusedWater,
+            .caressed(strength: 1), .played(toyID: "x", strength: 1), .playedAlone, .bathed, .usedToilet, .accident(room: .den),
+            .roomCleaned(.den), .fellAsleep(kind: .night, automatic: true), .wokeUp(automatic: true), .lampChanged(on: true),
+            .movedRoom(.washKitchen), .miniGameRewarded(gameID: "x", seeds: 1, xp: 1, newRecord: true),
+            .bought(itemID: "x", quantity: 1, cost: 1), .xpGained(1), .leveledUp(level: 2), .stageChanged(.baby),
+            .evolved(from: nil, to: "hojuelo"), .needBecameCritical(.satiety), .needRecovered(.satiety), .caretakerHelped,
+            .sheltered, .leftShelter, .pauseStarted, .pauseEnded, .settingsChanged, .clockAnomaly, .duplicateIgnored,
+        ]
+        for event in events {
+            for step in PetChoreography.steps(for: event, layout: layout, rest: layout.spawn) {
+                if case let .play(clip, _) = step { XCTAssertNotNil(actorModel.clips[clip.rawValue], "\(event)") }
+            }
+        }
+        for mood in PetMood.allCases { _ = PetChoreography.base(for: mood) }
+        XCTAssertEqual(PetChoreography.base(for: .asleep), .sleeping)
+        XCTAssertEqual(PetChoreography.base(for: .sick), .sick)
+    }
+
+    func testQueueIsBoundedAndIdleWanderStaysInsideTheRoom() throws {
+        var actor = try makeActor(seed: 99)
+        for _ in 0..<50 { actor.perform([.play(.happy, seconds: nil)]) }
+        XCTAssertLessThanOrEqual(actor.steps.count, PetActor.maxQueue)
+        actor.perform([], replacing: true)
+        actor.wanders = true
+        let home = try Assets.cached("world/home_diorama.glb")
+        for _ in 0..<(60 * 180) {
+            _ = actor.update(frame)
+            XCTAssertGreaterThan(actor.position.x, home.boundsMin.x + 0.4)
+            XCTAssertLessThan(actor.position.x, home.boundsMax.x - 0.4)
+            XCTAssertGreaterThan(actor.position.z, home.boundsMin.z + 0.4)
+            XCTAssertLessThan(actor.position.z, home.boundsMax.z - 0.3)
+            XCTAssertTrue(actor.pose.locals.allSatisfy { $0.t.x.isFinite && $0.r.w.isFinite && $0.s.x.isFinite })
+        }
+    }
+}
