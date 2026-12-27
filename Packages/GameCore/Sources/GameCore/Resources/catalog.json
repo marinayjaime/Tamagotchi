@@ -318,6 +318,25 @@
       "rechargeMinutes": 45,
       "costPerSession": 0.25,
       "bondXP": 2
+    },
+    {
+      "id": "bosque_memoria",
+      "minStage": "baby",
+      "maxScorePerSecond": 12.0,
+      "minDurationSeconds": 8,
+      "maxDurationSeconds": 300,
+      "seedsBase": 5,
+      "seedsPerPoint": 0.1,
+      "seedsMax": 20,
+      "xpBase": 10,
+      "xpPerPoint": 0.2,
+      "xpMax": 40,
+      "happiness": 12,
+      "stimulation": 20,
+      "energyCost": 4,
+      "rechargeMinutes": 45,
+      "costPerSession": 0.25,
+      "bondXP": 2
     }
   ]
 }

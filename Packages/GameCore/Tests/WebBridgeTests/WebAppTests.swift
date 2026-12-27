@@ -213,6 +213,27 @@ final class WebAppTests: XCTestCase {
         XCTAssertEqual(call(app, "gameReport")["error"]["code"], .str("noGame"))
     }
 
+    func testMemoryGameNeverRevealsHiddenCards() throws {
+        let (app, _) = try boot()
+        hatch(app)
+        XCTAssertEqual(call(app, "gameStart", ["id": .str("otro")])["error"]["code"], .str("badRequest"))
+        XCTAssertEqual(call(app, "gameTap", ["card": .num(0)])["error"]["code"], .str("noGame"))
+        var view = call(app, "gameStart", ["id": .str("bosque_memoria"), "seed": .num(5)])["extra"]
+        guard case let .arr(shown) = view["cards"] else { return XCTFail("sin cartas") }
+        XCTAssertEqual(shown.count, 8)
+        for _ in 0..<60 where view["phase"] != .str("play") { view = call(app, "gameStep", ["dt": .num(0.1)])["extra"] }
+        guard case let .arr(hidden) = view["cards"] else { return XCTFail("sin cartas") }
+        XCTAssertTrue(hidden.allSatisfy { $0["symbol"] == .null })
+        let second = shown.indices.dropFirst().first { shown[$0]["symbol"] == shown[0]["symbol"] }!
+        call(app, "gameTap", ["card": .num(0)])
+        call(app, "gameStep", ["dt": .num(0.1)])
+        call(app, "gameStep", ["dt": .num(0.1)])
+        view = call(app, "gameTap", ["card": .num(Double(second))])["extra"]
+        XCTAssertEqual(view["score"], .num(4))
+        XCTAssertEqual(call(app, "gameTap", ["card": .num(1.5)])["ok"], .bool(true))
+        XCTAssertEqual(call(app, "gameReport")["error"]["code"], .str("noGame"), "a medias no hay recompensa")
+    }
+
     // MARK: Prólogo, biomas y diálogos
 
     private func onboard(_ app: WebApp, biome: String, lineage: String = "brumal", name: String = "Miga") -> J {

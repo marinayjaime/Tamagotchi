@@ -19,6 +19,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | 10 necesidades, ausencias, refugio, cambio de reloj | hecho | Swift |
 | Guardado con recuperación, copia, dos pestañas | hecho | Swift y navegador |
 | Minijuego Rocío veloz | hecho | Swift y navegador |
+| Minijuego Bosque de memoria y lista con récords | hecho | Swift y navegador |
 | Caminar sin atravesar muebles | hecho | 33 formas en casa y jardín |
 | Prueba en iPhone real | **pendiente** | |
 
@@ -39,7 +40,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | --- | --- |
 | XP 1–100, monedas y registro sin duplicados | hecho |
 | Tienda e inventario | parcial: comida |
-| 5 minijuegos más, misiones, logros, habilidades | pendiente |
+| 4 minijuegos más, misiones, logros, habilidades | pendiente |
 
 ## Fases 4 a 6 — pendientes
 Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vecinos, clima, generaciones y ampliación de contenido.
@@ -55,5 +56,5 @@ Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vec
 | Entornos propios de los 8 hogares | pendiente de arte; la app ya los carga si aparecen |
 
 ## Siguiente tarea
-**F3-01, segundo minijuego**, y después misiones y logros.
+**F3-02, misiones y logros**, y después el tercer minijuego.
 Antes, si es posible: probar en un iPhone la fluidez, el sonido y el teclado.

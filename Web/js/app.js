@@ -4,6 +4,7 @@ import { loadArt } from './art.js';
 import { Stage } from './stage.js';
 import { Sound, haptic } from './sound.js';
 import { Prologue } from './prologue.js';
+import { MemoryBoard } from './memory.js';
 import { t, h, icon, drawing, setTexts, duration, clock, minutesOf, formName } from './ui.js';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -14,7 +15,7 @@ const STAGES = ['egg', 'newborn', 'baby', 'child', 'juvenile', 'teen', 'youngAdu
 
 let engine, stage, art, worlds, ambience;
 let state = null, onboarding = null, biome = null, place = 'home';
-let texts = {}, language = 'es', gameMinStage = 'baby';
+let texts = {}, language = 'es', gameMinStage = 'baby', gameList = [];
 let sheetName = null, trayName = null, overlayName = null, bubble = null, nextSpontaneous = Infinity;
 let received = 0;
 const sound = new Sound();
@@ -316,7 +317,7 @@ function renderDock() {
     const trays = {
       play: () => [
         pick('do-toy', 'yarn', t('dock.toy'), () => command('playWithToy', { toyID: state.basicToy })),
-        pick('do-game', 'rain', t('game.rain.title'), startGame, !canPlay ? { disabled: true, hint: t('dock.game.locked', t('stage.' + gameMinStage)) } : asleep() ? { disabled: true, hint: t('mood.asleep') } : state.save.pause ? { disabled: true, hint: t('settings.pause') } : {}),
+        pick('do-game', 'cards', t('game.list'), () => openSheet('games'), !canPlay ? { disabled: true, hint: t('dock.game.locked', t('stage.' + gameMinStage)) } : asleep() ? { disabled: true, hint: t('mood.asleep') } : state.save.pause ? { disabled: true, hint: t('settings.pause') } : {}),
       ],
       care: () => [
         pick('do-caress', 'hand', t('action.caress'), () => command('caress')), pick('do-bath', 'bath', t('action.bath'), () => command('bath')),
@@ -392,6 +393,11 @@ const SHEETS = {
     ...state.market.map(food => h('div', { class: 'row' }, drawing(FOOD_ART[food.category], 38), h('span', { class: 'grow' }, t('food.' + food.id), h('small', {}, t('food.owned', food.owned))),
       h('button', { class: 'price', id: 'buy-' + food.id, 'aria-label': t('food.buy', t('food.' + food.id), food.price), onclick: () => command('buy', { itemID: food.id, quantity: 1 }) }, icon('seed'), String(food.price)))),
   ] }),
+  games: () => ({ title: t('game.list'), key: JSON.stringify([state.save.miniGames, pet().stage, asleep(), !!state.save.pause]), body: () => gameList.map(item => {
+    const look = GAMES[item.id], best = state.save.miniGames[item.id]?.bestScore, young = STAGES.indexOf(pet().stage) < STAGES.indexOf(item.minStage);
+    return h('button', { class: 'row', id: 'game-' + item.id, disabled: young || asleep() || !!state.save.pause, onclick: () => { closeSheet(); startGame(item.id); } }, drawing(look.art, 44),
+      h('span', { class: 'grow' }, t(`game.${look.text}.title`), h('small', {}, young ? t('dock.game.locked', t('stage.' + item.minStage)) : asleep() ? t('mood.asleep') : state.save.pause ? t('settings.pause') : best ? t('game.best', best) : t(`game.${look.text}.how`))));
+  }) }),
   clinic: () => ({ title: t('clinic.title'), key: JSON.stringify([{ ...state.clinic, secondsLeft: duration(state.clinic.secondsLeft ?? 0) }, asleep()]), body: clinicBody }),
   journal: () => ({ title: t('journal.title'), key: JSON.stringify(state.save.journal.map(e => [e.id, e.isFavorite])), body: () => state.save.journal.length
     ? [...state.save.journal].reverse().map(entry => h('div', { class: 'row' }, drawing(JOURNAL_ART[entry.kind] || 'book', 34), h('span', { class: 'grow' }, journalText(entry), h('small', {}, date(entry.at))),
@@ -603,19 +609,26 @@ function renderOverlay() {
 // ---------- Minijuego ----------
 
 let game = null, prologue = null;
-function startGame() {
+// Dibujo y textos de cada juego del catálogo. Los que no estén aquí no se ofrecen.
+const GAMES = { rocio_veloz: { art: 'rain', text: 'rain' }, bosque_memoria: { art: 'cards', text: 'memory' } };
+function startGame(id) {
   hideBubble();
-  game = { view: engine.call('gameStart').extra, started: false, bowl: .5 };
+  game = { id, view: engine.call('gameStart', { id }).extra, started: false, bowl: .5 };
   const canvas = h('canvas'), score = h('span', {}, '0'), left = h('span', {}, '');
   const root = h('div', { class: 'game', style: `background-image:url("illustrations/${biome || 'mistwood'}.webp")` }, canvas, h('header', {}, score, left, h('button', { class: 'close', id: 'game-close', 'aria-label': t('common.close'), onclick: endGame }, icon('close'))));
   Object.assign(game, { canvas, score, left, root });
+  if (id === 'bosque_memoria') {
+    const current = game;
+    game.board = new MemoryBoard(card => { if (game === current && current.started && !current.view.finished) { current.view = engine.call('gameTap', { card }).extra; gameEvents(); } });
+    canvas.replaceWith(game.board.root);
+  }
   const move = event => { game.bowl = event.clientX / innerWidth; };
   canvas.addEventListener('pointerdown', move);
   canvas.addEventListener('pointermove', move);
   $('overlay').dataset.key = 'game';
   $('overlay').replaceChildren(root);
   render();
-  gameCard(t('game.rain.title'), t('game.rain.how'), t('game.start'), () => { game.started = true; game.card.remove(); });
+  gameCard(t(`game.${GAMES[id].text}.title`), t(`game.${GAMES[id].text}.how`), t('game.start'), () => { game.started = true; game.card.remove(); });
 }
 function gameCard(title, detail, label, action) {
   game.card = h('div', { class: 'moment' }, h('div', {}, h('h2', {}, title), h('p', {}, detail), h('button', { class: 'primary', id: 'game-main', onclick: action }, label)));
@@ -623,14 +636,21 @@ function gameCard(title, detail, label, action) {
 }
 function endGame() { game = null; $('overlay').dataset.key = ''; render(); }
 
+const GAME_SOUNDS = { flipped: 'tap', matched: 'pop', missed: 'soft', cleared: 'sparkle' };
+function gameEvents() {
+  for (const event of game.view.events) {
+    if (event.t === 'caught') { sound.play(event.kind === 'golden' ? 'sparkle' : event.kind === 'mud' ? 'soft' : 'pop'); if (event.kind !== 'clean') haptic(state.save.settings.hapticsEnabled); }
+    else if (event.t === 'combo') sound.play('coin');
+    else if (game.board && GAME_SOUNDS[event.t]) sound.play(GAME_SOUNDS[event.t]);
+    if (event.t === 'matched') haptic(state.save.settings.hapticsEnabled);
+  }
+}
+
 function stepGame(dt) {
   if (!game) return;
   if (game.started && !game.view.finished) {
     game.view = engine.call('gameStep', { dt, bowl: game.bowl }).extra;
-    for (const event of game.view.events) {
-      if (event.t === 'caught') { sound.play(event.kind === 'golden' ? 'sparkle' : event.kind === 'mud' ? 'soft' : 'pop'); if (event.kind !== 'clean') haptic(state.save.settings.hapticsEnabled); }
-      if (event.t === 'combo') sound.play('coin');
-    }
+    gameEvents();
     if (game.view.finished) {
       const current = game, reply = send('gameReport', {}, { silent: true });
       const prize = (reply.events || []).find(event => event.t === 'miniGameRewarded');
@@ -638,6 +658,11 @@ function stepGame(dt) {
         ? t('game.reward', prize.seeds, prize.xp) + (prize.newRecord ? ' · ' + t('game.record') : '') : t('game.noReward'), t('common.ok'), endGame);
     }
   }
+  if (!game) return;
+  game.score.textContent = game.view.score;
+  game.left.textContent = (game.board ? t('game.level', game.view.level, game.view.levels) + ' · ' : '') + Math.ceil(game.view.remaining) + ' s';
+  // Antes de empezar no se enseñan las cartas: el tiempo para mirarlas empieza al pulsar «Jugar».
+  if (game.board) { if (game.started) game.board.render(game.view); return; }
   const { canvas, view } = game, ratio = Math.min(2, devicePixelRatio || 1), w = innerWidth, height = innerHeight;
   if (canvas.width !== Math.round(w * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(height * ratio); }
   const c = canvas.getContext('2d');
@@ -663,8 +688,6 @@ function stepGame(dt) {
   c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
   c.fillStyle = '#5a3820'; c.beginPath(); c.ellipse(bx, by, half, 9, 0, 0, 7); c.fill();
   c.fillStyle = '#7fc0bd'; c.beginPath(); c.ellipse(bx, by + 2, half * .84, 5.5, 0, 0, 7); c.fill();
-  game.score.textContent = view.score;
-  game.left.textContent = Math.ceil(view.remaining) + ' s';
 }
 
 // ---------- Depuración ----------
@@ -796,7 +819,8 @@ async function main() {
   const mine = new URLSearchParams(location.hash.slice(1)).has('aqui') ? await claim(true) : await claim();
   if (location.hash) history.replaceState(null, '', location.pathname + location.search);
   if (!mine) return stopped(t('app.elsewhere'), '', t('app.useHere'), () => { location.hash = 'aqui'; location.reload(); });
-  gameMinStage = JSON.parse(catalog).miniGames.find(item => item.id === 'rocio_veloz')?.minStage || 'baby';
+  gameList = JSON.parse(catalog).miniGames.filter(item => GAMES[item.id]);
+  gameMinStage = gameList.map(item => item.minStage).sort((a, b) => STAGES.indexOf(a) - STAGES.indexOf(b))[0] || 'baby';
   const foodNames = Object.fromEntries(Object.entries(texts.es).filter(([key]) => /^food\.[a-z]+_/.test(key)).map(([key, value]) => [key.slice(5), value]));
   const reply = engine.call('boot', { balance, catalog, forms, dialogue, worlds: worldsText, saves: readSlots(), debug: DEBUG, clockOffset: Number(pref.get('offset')) || 0,
     foodNames, actions: ACTIONS, renderedBiomes: worlds.biomes.map(item => item.id).filter(id => art.hasBiome(id)) });

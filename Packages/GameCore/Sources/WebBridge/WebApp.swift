@@ -28,7 +28,7 @@ public final class WebApp {
     private var tzOffset = 0
     private var debug = false
     private var persistedRevision = 0
-    private var game: RainGame?
+    private var game: (any MiniGameSession)?
     private var signals: [String] = []
     private var signalCount = 0
 
@@ -481,18 +481,36 @@ public final class WebApp {
             return encode(Reply(extra: .obj(["tap": .str(kind.rawValue)])))
         case "gameStart":
             var generator = SystemRandomNumberGenerator()
-            game = RainGame(seed: args["seed"].double.map { UInt64(max(1, $0)) } ?? generator.next())
-            return encode(Reply(extra: gameState(events: [])))
+            let seed = args["seed"].double.map { UInt64(max(1, $0)) } ?? generator.next()
+            switch args["id"].string ?? RainGame.gameID {
+            case RainGame.gameID: game = RainGame(seed: seed)
+            case MemoryGame.gameID: game = MemoryGame(seed: seed)
+            default: return failure("badRequest")
+            }
+            return encode(Reply(extra: gameState()))
         case "gameStep":
-            guard var current = game else { return failure("noGame") }
-            if let bowl = args["bowl"].double { current.moveBowl(to: bowl) }
-            let events = current.step(min(0.1, max(0, args["dt"].double ?? 0)))
-            game = current
-            return encode(Reply(extra: gameState(events: events)))
+            let dt = min(0.1, max(0, args["dt"].double ?? 0))
+            if var rain = game as? RainGame {
+                if let bowl = args["bowl"].double { rain.moveBowl(to: bowl) }
+                let events = rain.step(dt)
+                game = rain
+                return encode(Reply(extra: rainState(rain, events: events)))
+            }
+            if var memory = game as? MemoryGame {
+                let events = memory.step(dt)
+                game = memory
+                return encode(Reply(extra: memoryState(memory, events: events)))
+            }
+            return failure("noGame")
+        case "gameTap":
+            guard var memory = game as? MemoryGame else { return failure("noGame") }
+            let events = memory.tap(args["card"].double.flatMap { Int(exactly: $0) } ?? -1)
+            game = memory
+            return encode(Reply(extra: memoryState(memory, events: events)))
         case "gameReport":
             guard let current = game, current.isFinished else { return failure("noGame") }
             game = nil
-            return perform(.completeMiniGame(gameID: RainGame.gameID, score: current.score, durationSeconds: current.elapsed))
+            return perform(.completeMiniGame(gameID: type(of: current).gameID, score: current.score, durationSeconds: current.elapsed))
         default:
             return failure("unknownOp", [op])
         }
@@ -596,8 +614,32 @@ public final class WebApp {
 
     // MARK: Minijuego
 
-    private func gameState(events: [RainGame.Event]) -> J {
-        guard let game else { return .null }
+    private func gameState() -> J {
+        if let rain = game as? RainGame { return rainState(rain, events: []) }
+        if let memory = game as? MemoryGame { return memoryState(memory, events: []) }
+        return .null
+    }
+
+    private func memoryState(_ game: MemoryGame, events: [MemoryGame.Event]) -> J {
+        let out: [J] = events.map { event in
+            switch event {
+            case .flipped: return .obj(["t": .str("flipped")])
+            case .missed: return .obj(["t": .str("missed")])
+            case let .matched(points): return .obj(["t": .str("matched"), "points": .num(Double(points))])
+            case .levelCleared: return .obj(["t": .str("cleared")])
+            case let .levelStarted(level): return .obj(["t": .str("level"), "level": .num(Double(level))])
+            case .finished: return .obj(["t": .str("finished")])
+            }
+        }
+        // Lo tapado no sale del motor.
+        return .obj([
+            "cards": .arr(game.cards.map { .obj(["symbol": $0.isUp ? .str($0.symbol.rawValue) : .null, "matched": .bool($0.isMatched)]) }),
+            "level": .num(Double(game.level + 1)), "levels": .num(Double(MemoryGame.pairsPerLevel.count)), "phase": .str(game.phase.rawValue),
+            "score": .num(Double(game.score)), "remaining": .num(game.remaining), "finished": .bool(game.isFinished), "events": .arr(out),
+        ])
+    }
+
+    private func rainState(_ game: RainGame, events: [RainGame.Event]) -> J {
         let kinds: [RainGame.DropKind: Double] = [.clean: 0, .golden: 1, .mud: 2]
         var out: [J] = []
         for event in events {

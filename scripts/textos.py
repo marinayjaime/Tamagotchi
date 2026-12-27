@@ -85,6 +85,12 @@ T = {
     "game.rain.title": ("Rocío veloz", "Quick dew"),
     "game.rain.how": ("Arrastra para mover el cuenco. Azul +1, dorada +5, barro −2.",
                       "Drag to move the bowl. Blue +1, golden +5, mud −2."),
+    "game.list": ("Minijuegos", "Minigames"), "game.best": ("Récord: %@", "Best: %@"), "game.level": ("Nivel %1$@ de %2$@", "Level %1$@ of %2$@"),
+    "game.memory.title": ("Bosque de memoria", "Memory woods"),
+    "game.memory.how": ("Mira las cartas y encuentra las parejas. Si las encadenas, suman más.", "Look at the cards and find the pairs. Chaining them scores more."),
+    "game.memory.card": ("Carta %1$@: %2$@", "Card %1$@: %2$@"), "game.memory.hidden": ("tapada", "face down"),
+    "symbol.leaf": ("hoja", "leaf"), "symbol.mushroom": ("seta", "mushroom"), "symbol.acorn": ("bellota", "acorn"), "symbol.flower": ("flor", "flower"),
+    "symbol.berry": ("bayas", "berries"), "symbol.shell": ("concha", "shell"), "symbol.moon": ("luna", "moon"), "symbol.drop": ("gota", "drop"),
     "game.start": ("Jugar", "Play"), "game.score": ("%@ puntos", "%@ points"),
     "game.reward": ("+%1$@ semillas · +%2$@ XP", "+%1$@ seeds · +%2$@ XP"), "game.record": ("Nuevo récord", "New record"),
     "game.noReward": ("Sin recompensa esta vez.", "No reward this time."),
@@ -301,6 +307,8 @@ def check():
     routine = json.loads((core / "Resources/balance.json").read_text(encoding="utf-8"))["routine"]
     for item in routine["habits"]: wanted += [f"habit.{item['id']}", f"habit.did.{item['id']}", f"away.habit.{item['id']}"]
     wanted += [f"scene.did.{item['id']}" for item in routine["scenes"]]
+    memory = (core / "MiniGames/MemoryGame.swift").read_text(encoding="utf-8")
+    wanted += ["symbol." + name.strip() for name in re.search(r"enum Symbol[^{]*\{ case ([^}]*)\}", memory).group(1).split(",")]
     problems += [f"falta {key}" for key in sorted(set(wanted)) if key not in T]
     for problem in problems: print("ERROR:", problem)
     print(f"{len(T)} claves, {len(problems)} problemas")

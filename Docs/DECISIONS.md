@@ -36,3 +36,9 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Las escenas solo ocurren con el cuidador presente. Si tocaba una durante la ausencia, espera a la vuelta.
 - La hora y la elección salen del azar guardado en la partida: recargar no las cambia. El regalo de semillas es como mucho uno al día.
 - Lo que se lee en esas escenas es un aviso de interfaz, no la voz de la criatura. **Pendiente de Codex**, si se quieren frases: costumbre aprendida, actuar por su cuenta y cada escena.
+
+## Bosque de memoria (27-12-2026)
+- Tres niveles de 4, 6 y 8 parejas y 120 segundos. El tiempo no corre mientras se enseñan las cartas. Fallar no resta.
+- El motor no envía a la pantalla lo que hay en una carta tapada.
+- Cada minijuego tiene su propia recarga de premio, así que con dos se gana más al día. El simulador de economía solo cuenta el primero: **hay que revisarlo** cuando haya más juegos.
+- Los símbolos son dibujos de interfaz. Codex puede sustituirlos en `Web/js/ui.js`.

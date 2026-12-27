@@ -27,7 +27,7 @@ for(const [w,hh] of sizes){const {b,p,errors}=await L.open({vp:{width:w,height:h
  await p.evaluate(()=>nido.command('treat',{remedy:'calm'}));await L.clear(p);
  await p.evaluate(()=>nido.speak({text:'He guardado una hoja muy bonita y una piedra redonda que encontré junto al estanque. ¿Quieres que te cuente dónde la encontré o prefieres que juguemos un rato?',mood:'happy',choices:[{id:'story',label:'Que comparta su aventura'},{id:'x',label:'Que explore un poco más'},{id:'quiet',label:'Un rato tranquilo'}],suggestion:'water'}));await p.waitForTimeout(500);await check('bubble');
  await p.click('#go-place');await p.waitForTimeout(4000);await check('garden');
- await p.click('#dock-play');await p.click('#do-game');await p.waitForTimeout(400);await check('game');await p.click('#game-main');await p.waitForTimeout(500);await p.click('#game-close');
+ await p.click('#dock-play');await p.click('#do-game');await p.waitForTimeout(400);await check('minijuegos');await p.click('#game-bosque_memoria');await p.waitForTimeout(400);await check('memoria-inicio');await p.click('#game-main');await p.waitForTimeout(700);await check('memoria');await p.click('#game-close');await p.waitForTimeout(300);await p.click('#dock-play');await p.click('#do-game');await p.click('#game-rocio_veloz');await p.waitForTimeout(400);await check('game');await p.click('#game-main');await p.waitForTimeout(500);await p.click('#game-close');
  await p.click('#open-settings');await p.evaluate(()=>document.querySelector('#open-gallery').scrollIntoView());await p.click('#open-gallery');await p.waitForTimeout(2500);await check('gallery');
  console.log(`${w}x${hh} listo, errores JS: ${errors.length}`);await b.close()}
 console.log('TOTAL',total)})();
