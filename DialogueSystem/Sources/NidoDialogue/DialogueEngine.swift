@@ -1,4 +1,8 @@
+#if os(WASI)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 // All dates are supplied by the game. The engine is deterministic and never changes gameplay.
 public enum DialogueStage: String, Codable, CaseIterable {
@@ -146,15 +150,22 @@ private func push<T>(_ item: T, into list: inout [T], limit: Int) {
 public struct DialogueEngine {
     let catalog: Catalog
     public let world: NarrativeWorld
+    #if !os(WASI)
     public init() throws {
         guard let url = Bundle.module.url(forResource: "catalog.es", withExtension: "json") else {
             throw DialogueLoadError.missingCatalog
         }
-        let decoded = try JSONDecoder().decode(Catalog.self, from: Data(contentsOf: url))
+        try self.init(catalog: Data(contentsOf: url), world: NarrativeWorld())
+    }
+    #endif
+
+    /// Integración web: el navegador descarga los JSON y los entrega ya leídos.
+    public init(catalog data: Data, world: NarrativeWorld) throws {
+        let decoded = try JSONDecoder().decode(Catalog.self, from: data)
         guard decoded.version == 1, !decoded.topics.isEmpty, !decoded.stories.isEmpty,
               Set(decoded.topics.map(\.id)).count == decoded.topics.count else { throw DialogueLoadError.invalidCatalog }
         catalog = decoded
-        world = try NarrativeWorld()
+        self.world = world
     }
 
     // Return nil for a silent moment. Persist nextState only if its bubble is actually displayed.
@@ -406,6 +417,7 @@ public struct DialogueEngine {
 }
 
 // One file per creature. Store only after a bubble is actually shown.
+#if !os(WASI)
 public enum DialoguePersistence {
     public static func load(from url: URL, petID: String) throws -> DialogueState {
         guard FileManager.default.fileExists(atPath: url.path) else { return DialogueState(petID: petID) }
@@ -418,3 +430,4 @@ public enum DialoguePersistence {
         try JSONEncoder().encode(state).write(to: url, options: [.atomic])
     }
 }
+#endif

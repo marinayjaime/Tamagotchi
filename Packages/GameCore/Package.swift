@@ -21,6 +21,7 @@ let package = Package(
         .executable(name: "nido-3d", targets: ["nido-3d"]),
         .executable(name: "nido-web", targets: ["nido-web"]),
     ],
+    dependencies: [.package(path: "../../DialogueSystem")],
     targets: [
         .target(
             name: "GameCore",
@@ -32,7 +33,7 @@ let package = Package(
         .executableTarget(name: "nido-sim", dependencies: ["GameCore"]),
         .executableTarget(name: "nido-3d", dependencies: ["Scene3DKit"]),
         // Puente con el navegador: partida, guardado y escena 3D detrás de una interfaz JSON.
-        .target(name: "WebBridge", dependencies: ["GameCore", "Scene3DKit"]),
+        .target(name: "WebBridge", dependencies: ["GameCore", "Scene3DKit", .product(name: "NidoDialogue", package: "DialogueSystem")]),
         .executableTarget(
             name: "nido-web", dependencies: ["WebBridge"],
             linkerSettings: [.unsafeFlags(["-Xclang-linker", "-mexec-model=reactor", "-Xlinker", "--strip-all"]

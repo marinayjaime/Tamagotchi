@@ -7,6 +7,7 @@ import Foundation
 #endif
 import GameCore
 import Scene3DKit
+import NidoDialogue
 
 public struct WebReply {
     public var json: Data
@@ -31,6 +32,36 @@ public final class WebApp {
     private var game: RainGame?
     private var signals: [String] = []
     private var signalCount = 0
+
+    // Diálogos y mundo narrativo (paquete DialogueSystem). Observan la partida; nunca la cambian.
+    static let dialogueSlot = "dialogo.json"
+    static let worldSlot = "mundo.json"
+    struct WorldProfile: Codable, Equatable {
+        var gameID: String
+        var petID: String
+        var biomeID: String
+    }
+    struct WorldFile: Codable {
+        var onboarding: NarrativeOnboarding
+        var profile: WorldProfile?
+    }
+    struct BackupFile: Codable {
+        var formato = "nido-copia"
+        var version = 1
+        var partida: String
+        var dialogo: String?
+        var mundo: String?
+    }
+    private var dialogue: DialogueEngine?
+    private var dialogueState: DialogueState?
+    public private(set) var onboarding = NarrativeOnboarding()
+    private var profile: WorldProfile?
+    private var aux: [String: String] = [:]
+    private var auxDirty = false
+    private var foodNames: [String: String] = [:]
+    private var enabledActions: Set<String> = []
+    /// Biomas cuyo escenario existe de verdad. Solo esos activan diálogos propios del mundo.
+    private var renderedBiomes: Set<String> = []
 
     public init() {
         frame = UnsafeMutablePointer<Float>.allocate(capacity: WebApp.frameCapacity)
@@ -115,16 +146,22 @@ public final class WebApp {
         var stage: StageDTO?
         var extra: J?
         var persist: [String: String]?
+        var say: DialogueUtterance?
+        var onboarding: NarrativeOnboarding?
+        var biome: String?
     }
 
     private func encode(_ reply: Reply, binary: [UInt8] = []) -> WebReply {
         var reply = reply
-        if store.revision != persistedRevision {
+        if store.revision != persistedRevision || auxDirty {
             persistedRevision = store.revision
-            var out: [String: String] = [:]
+            auxDirty = false
+            var out = aux
             for (name, data) in store.slots { out[name] = String(decoding: data, as: UTF8.self) }
             reply.persist = out
         }
+        if session?.save.pet == nil { reply.onboarding = onboarding }
+        reply.biome = profile?.biomeID
         let encoder = JSONEncoder()
         encoder.dateEncodingStrategy = .millisecondsSince1970
         let data = (try? encoder.encode(reply)) ?? Data(#"{"ok":false,"error":{"code":"encoding","args":[]}}"#.utf8)
@@ -197,10 +234,84 @@ public final class WebApp {
                       catalog: session.engine.catalog, immediate: immediate)
     }
 
-    private func done(events: [GameEvent] = [], extra: J? = nil, binary: [UInt8] = []) -> WebReply {
+    private func done(events: [GameEvent] = [], extra: J? = nil, binary: [UInt8] = [], say: DialogueUtterance? = nil) -> WebReply {
         if !events.isEmpty { director.handle(events) }
         syncStage(immediate: false)
-        return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState(), extra: extra), binary: binary)
+        return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState(), extra: extra, say: say),
+                      binary: binary)
+    }
+
+    // MARK: Diálogos
+
+    private func saveAux() {
+        let encoder = JSONEncoder()
+        if let dialogueState, let data = try? encoder.encode(dialogueState) {
+            aux[WebApp.dialogueSlot] = String(decoding: data, as: UTF8.self)
+        } else {
+            aux[WebApp.dialogueSlot] = nil
+        }
+        if let data = try? encoder.encode(WorldFile(onboarding: onboarding, profile: profile)) {
+            aux[WebApp.worldSlot] = String(decoding: data, as: UTF8.self)
+        }
+        auxDirty = true
+    }
+
+    /// Ajusta el prólogo y el estado de diálogo a la partida real, de forma conservadora.
+    private func reconcileNarrative() {
+        guard let session else { return }
+        let save = session.save
+        let before = WorldFile(onboarding: onboarding, profile: profile)
+        if let profile, profile.gameID != save.gameID.uuidString || profile.petID != save.pet?.id.uuidString { self.profile = nil }
+        if let pet = save.pet {
+            if onboarding.step == .creationPending, let world = dialogue?.world, let biome = onboarding.biomeID,
+               onboarding.apply(.eggCreated(petID: pet.id.uuidString), world: world) {
+                profile = WorldProfile(gameID: save.gameID.uuidString, petID: pet.id.uuidString, biomeID: biome)
+            }
+            if dialogueState?.petID != pet.id.uuidString { dialogueState = DialogueState(petID: pet.id.uuidString) }
+        } else {
+            if onboarding.step == .creationPending, let world = dialogue?.world { _ = onboarding.apply(.cancelCreation, world: world) }
+            if onboarding.step == .complete { onboarding = NarrativeOnboarding() }
+            dialogueState = nil
+        }
+        if before.onboarding != onboarding || before.profile != profile { saveAux() }
+    }
+
+    private func dialogueContext() -> DialogueContext? {
+        guard let session else { return nil }
+        let biome = profile?.biomeID
+        return DialogueBridge.context(session: session, offset: tzOffset, enabledActions: enabledActions, foodNames: foodNames,
+                                      activeBiomeID: biome.flatMap { renderedBiomes.contains($0) ? $0 : nil })
+    }
+
+    /// Pide una intervención al motor de diálogo. Si la hay, su estado queda guardado: el navegador la muestra siempre.
+    private func speak(_ request: DialogueRequest, _ context: DialogueContext?) -> DialogueUtterance? {
+        guard let dialogue, let context, let state = dialogueState, state.petID == context.petID,
+              let proposal = dialogue.propose(request, context: context, state: state) else { return nil }
+        dialogueState = proposal.nextState
+        saveAux()
+        return proposal.utterance
+    }
+
+    /// Como mucho una reacción por acción, la de mayor prioridad que el motor acepte.
+    private func react(to events: [GameEvent], actionID: UUID) -> DialogueUtterance? {
+        guard !events.isEmpty, let context = dialogueContext() else { return nil }
+        for reaction in DialogueBridge.reactions(events, actionID: actionID, context: context) {
+            if let utterance = speak(reaction.request, reaction.context) { return utterance }
+        }
+        return nil
+    }
+
+    private func perform(_ command: GameCommand) -> WebReply {
+        guard let session else { return failure("notBooted") }
+        let id = UUID()
+        switch session.perform(command, id: id) {
+        case let .success(events):
+            reconcileNarrative()
+            return done(events: events, say: react(to: events, actionID: id))
+        case let .failure(error):
+            let (code, values) = WebApp.describe(error)
+            return failure(code, values)
+        }
     }
 
     // MARK: Entrada
@@ -218,32 +329,109 @@ public final class WebApp {
         case "state":
             return done()
         case "tick":
-            return done(events: session.refresh())
+            // Tic periódico con la pantalla visible: lo que ocurra ahora mismo sí merece una reacción.
+            let events = session.refresh()
+            reconcileNarrative()
+            return done(events: events, say: react(to: events, actionID: UUID()))
+        case "resume":
+            // Al abrir o volver: se concilia el tiempo, se registra la presencia y, como mucho, un saludo.
+            let previous = session.save.lastInteractionAt
+            let events = session.refresh()
+            _ = session.perform(.checkIn)
+            reconcileNarrative()
+            var say: DialogueUtterance?
+            if let context = dialogueContext() {
+                if let back = DialogueBridge.returnReaction(previousInteraction: previous, resumeID: UUID(), context: context) {
+                    say = speak(back.request, back.context)
+                }
+                if say == nil { say = speak(.greeting, context) }
+            }
+            return done(events: events, say: say)
+        case "talk":
+            let request: DialogueRequest
+            switch args["kind"].string {
+            case "tap": request = .tap
+            case "spontaneous": request = .spontaneous
+            case "greeting": request = .greeting
+            case "choice":
+                guard let id = args["id"].string else { return failure("badRequest") }
+                request = .choice(id)
+            default: return failure("badRequest")
+            }
+            return encode(Reply(stage: stageState(), say: speak(request, dialogueContext())))
+        case "onboarding":
+            guard let world = dialogue?.world else { return failure("noNarrative") }
+            guard session.save.pet == nil else { return failure("petAlreadyExists") }
+            let action: OnboardingAction
+            switch args["action"].string {
+            case "next": action = .next
+            case "back": action = .back
+            case "selectBiome": action = .selectBiome(args["id"].string ?? "")
+            case "selectLineage": action = .selectLineage(args["id"].string ?? "")
+            case "names": action = .names(pet: args["pet"].string ?? "", caretaker: args["caretaker"].string ?? "")
+            default: return failure("badRequest")
+            }
+            guard onboarding.apply(action, world: world) else { return failure("onboardingRejected") }
+            saveAux()
+            return done()
+        case "onboardingCreate":
+            // La elección queda pendiente, se crea el huevo de verdad y solo entonces se da por completada.
+            guard let world = dialogue?.world, onboarding.step == .review, let lineage = onboarding.lineageID.flatMap(Lineage.init(rawValue:)),
+                  let mode = args["careMode"].string.flatMap(CareMode.init(rawValue:)),
+                  onboarding.apply(.confirm, world: world) else { return failure("onboardingRejected") }
+            let id = UUID()
+            let command = GameCommand.createEgg(
+                lineage: lineage, name: onboarding.petName, pronouns: args["pronouns"].string ?? "",
+                caretakerName: onboarding.caretakerName, careMode: mode,
+                bedtimeMinutes: args["bedtimeMinutes"].int ?? 22 * 60, wakeMinutes: args["wakeMinutes"].int ?? 7 * 60 + 30)
+            switch session.perform(command, id: id) {
+            case let .success(events):
+                reconcileNarrative()
+                syncStage(immediate: true)
+                return done(events: events, say: react(to: events, actionID: id))
+            case let .failure(error):
+                _ = onboarding.apply(.cancelCreation, world: world)
+                saveAux()
+                let (code, values) = WebApp.describe(error)
+                return failure(code, values)
+            }
         case "persist":
             session.persist()
             return done()
         case "cmd":
             guard let command = WebApp.command(from: args) else { return failure("unknownCommand", [args["name"].string ?? ""]) }
-            switch session.perform(command) {
-            case let .success(events): return done(events: events)
-            case let .failure(error):
-                let (code, values) = WebApp.describe(error)
-                return failure(code, values)
-            }
+            return perform(command)
         case "timeTravel":
             guard debug, let seconds = args["seconds"].double, seconds.isFinite, seconds > 0 else { return failure("debugOnly") }
             clock.advance(by: seconds)
             return done(events: session.refresh())
         case "startOver":
             do { try session.startOver() } catch { return failure("startOverFailed", ["\(error)"]) }
+            // El diálogo y el mundo de la partida anterior se apartan con ella; nunca se reutilizan para otra criatura.
+            aux["archivo." + WebApp.dialogueSlot] = aux[WebApp.dialogueSlot]
+            aux["archivo." + WebApp.worldSlot] = aux[WebApp.worldSlot]
+            dialogueState = nil
+            profile = nil
+            onboarding = NarrativeOnboarding()
+            saveAux()
             syncStage(immediate: true)
             return done()
         case "export":
-            guard let data = try? session.exportBackup() else { return failure("exportFailed") }
-            return done(extra: .obj(["text": .str(String(decoding: data, as: UTF8.self))]))
+            guard let data = try? session.exportBackup(),
+                  let bundle = try? JSONEncoder().encode(BackupFile(partida: String(decoding: data, as: UTF8.self),
+                                                                    dialogo: aux[WebApp.dialogueSlot], mundo: aux[WebApp.worldSlot]))
+            else { return failure("exportFailed") }
+            return done(extra: .obj(["text": .str(String(decoding: bundle, as: UTF8.self))]))
         case "import":
             guard let text = args["text"].string else { return failure("importFailed") }
-            do { try session.importBackup(Data(text.utf8)) } catch { return failure("importFailed", ["\(error)"]) }
+            // Admite la copia completa (partida + diálogo + mundo) y también una partida suelta.
+            let bundle = try? JSONDecoder().decode(BackupFile.self, from: Data(text.utf8))
+            do { try session.importBackup(Data((bundle?.partida ?? text).utf8)) } catch { return failure("importFailed", ["\(error)"]) }
+            aux[WebApp.dialogueSlot] = bundle?.dialogo
+            aux[WebApp.worldSlot] = bundle?.mundo
+            loadNarrative()
+            reconcileNarrative()
+            saveAux()
             syncStage(immediate: true)
             return done()
         case "world":
@@ -283,12 +471,7 @@ public final class WebApp {
         case "gameReport":
             guard let current = game, current.isFinished else { return failure("noGame") }
             game = nil
-            switch session.perform(.completeMiniGame(gameID: RainGame.gameID, score: current.score, durationSeconds: current.elapsed)) {
-            case let .success(events): return done(events: events)
-            case let .failure(error):
-                let (code, values) = WebApp.describe(error)
-                return failure(code, values)
-            }
+            return perform(.completeMiniGame(gameID: RainGame.gameID, score: current.score, durationSeconds: current.elapsed))
         default:
             return failure("unknownOp", [op])
         }
@@ -304,7 +487,21 @@ public final class WebApp {
             guard problems.isEmpty else { return failure("badContent", problems) }
             debug = args["debug"].bool ?? false
             var slots: [String: Data] = [:]
-            for (name, value) in args["saves"].object ?? [:] { if let text = value.string { slots[name] = Data(text.utf8) } }
+            aux = [:]
+            for (name, value) in args["saves"].object ?? [:] {
+                guard let text = value.string else { continue }
+                if name.hasSuffix(WebApp.dialogueSlot) || name.hasSuffix(WebApp.worldSlot) { aux[name] = text } else { slots[name] = Data(text.utf8) }
+            }
+            auxDirty = false
+            foodNames = [:]
+            for (id, name) in args["foodNames"].object ?? [:] { foodNames[id] = name.string }
+            enabledActions = Set((args["actions"].array ?? []).compactMap(\.string))
+            renderedBiomes = Set((args["renderedBiomes"].array ?? []).compactMap(\.string))
+            dialogue = nil
+            if let catalogText = args["dialogue"].string, let worldsText = args["worlds"].string,
+               let world = try? NarrativeWorld(data: Data(worldsText.utf8)) {
+                dialogue = try? DialogueEngine(catalog: Data(catalogText.utf8), world: world)
+            }
             store = SaveMemoryStore(slots: slots)
             persistedRevision = 0
             clock = OffsetClock(offset: debug ? (args["clockOffset"].double ?? 0) : 0)
@@ -315,9 +512,24 @@ public final class WebApp {
             director = StageDirector()
             let events = created.refresh()
             created.persist()
+            loadNarrative()
+            reconcileNarrative()
             return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState()))
         } catch {
             return failure("badContent", ["\(error)"])
+        }
+    }
+
+    private func loadNarrative() {
+        onboarding = NarrativeOnboarding()
+        profile = nil
+        dialogueState = nil
+        if let text = aux[WebApp.worldSlot], let file = try? JSONDecoder().decode(WorldFile.self, from: Data(text.utf8)) {
+            onboarding = file.onboarding
+            profile = file.profile
+        }
+        if let text = aux[WebApp.dialogueSlot] {
+            dialogueState = try? JSONDecoder().decode(DialogueState.self, from: Data(text.utf8))
         }
     }
 

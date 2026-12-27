@@ -13,6 +13,11 @@ final class WebAppTests: XCTestCase {
         try String(contentsOf: WebAppTests.resources.appendingPathComponent(name), encoding: .utf8)
     }
 
+    private func narrative(_ name: String) throws -> String {
+        try String(contentsOf: WebAppTests.root.appendingPathComponent("DialogueSystem/Sources/NidoDialogue/Resources/\(name)"),
+                   encoding: .utf8)
+    }
+
     private func request(_ op: String, _ args: [String: J] = [:]) -> Data {
         try! JSONEncoder().encode(J.obj(["op": .str(op), "args": .obj(args)]))
     }
@@ -27,7 +32,10 @@ final class WebAppTests: XCTestCase {
         let app = WebApp()
         let reply = call(app, "boot", ["balance": .str(try text("balance.json")), "catalog": .str(try text("catalog.json")),
                                        "forms": .str(try text("forms.json")), "saves": .obj(saves), "debug": .bool(debug),
-                                       "tz": .num(3600), "seed": .num(7), "clockOffset": .num(offset)])
+                                       "tz": .num(3600), "seed": .num(7), "clockOffset": .num(offset),
+                                       "dialogue": .str(try narrative("catalog.es.json")), "worlds": .str(try narrative("worlds.es.json")),
+                                       "actions": .arr(["feed", "water", "caress", "play", "bath", "toilet", "sleep", "clean", "journal"].map { .str($0) }),
+                                       "foodNames": .obj(["papilla_valle": .str("Papilla del valle")])])
         return (app, reply)
     }
 
@@ -194,5 +202,125 @@ final class WebAppTests: XCTestCase {
         XCTAssertEqual(report["ok"], .bool(true))
         XCTAssertGreaterThanOrEqual(report["state"]["save"]["wallet"]["seeds"].double ?? 0, seedsBefore)
         XCTAssertEqual(call(app, "gameReport")["error"]["code"], .str("noGame"))
+    }
+
+    // MARK: Prólogo, biomas y diálogos
+
+    private func onboard(_ app: WebApp, biome: String, lineage: String = "brumal", name: String = "Miga") -> J {
+        for _ in 0..<3 { XCTAssertEqual(call(app, "onboarding", ["action": .str("next")])["ok"], .bool(true)) }
+        XCTAssertEqual(call(app, "onboarding", ["action": .str("selectBiome"), "id": .str(biome)])["ok"], .bool(true))
+        XCTAssertEqual(call(app, "onboarding", ["action": .str("selectLineage"), "id": .str(lineage)])["ok"], .bool(true))
+        XCTAssertEqual(call(app, "onboarding", ["action": .str("names"), "pet": .str(name), "caretaker": .str("Jo")])["ok"], .bool(true))
+        return call(app, "onboardingCreate", ["careMode": .str("serene")])
+    }
+
+    func testPrologueWalksToTheEggAndSurvivesAReload() throws {
+        let (app, first) = try boot()
+        XCTAssertEqual(first["onboarding"]["step"], .str("prologue"))
+        XCTAssertEqual(call(app, "onboarding", ["action": .str("next")])["onboarding"]["page"], .num(1))
+        XCTAssertEqual(call(app, "onboarding", ["action": .str("back")])["onboarding"]["page"], .num(0))
+        for _ in 0..<3 { call(app, "onboarding", ["action": .str("next")]) }
+        XCTAssertEqual(call(app, "onboarding", ["action": .str("selectBiome"), "id": .str("nope")])["error"]["code"], .str("onboardingRejected"))
+        XCTAssertEqual(call(app, "onboardingCreate", ["careMode": .str("serene")])["error"]["code"], .str("onboardingRejected"))
+        let chosen = call(app, "onboarding", ["action": .str("selectBiome"), "id": .str("pearlcove")])
+        XCTAssertEqual(chosen["onboarding"]["step"], .str("chooseLineage"))
+        // Cierre inesperado a mitad: al volver, la elección sigue ahí.
+        let (again, resumed) = try boot(saves: try XCTUnwrap(chosen["persist"].object))
+        XCTAssertEqual(resumed["onboarding"]["biomeID"], .str("pearlcove"))
+        call(again, "onboarding", ["action": .str("selectLineage"), "id": .str("nacar")])
+        // Un nombre que el motor rechaza devuelve a la revisión sin perder nada ni crear huevo.
+        call(again, "onboarding", ["action": .str("names"), "pet": .str(String(repeating: "a", count: 30)), "caretaker": .str("")])
+        let rejected = call(again, "onboardingCreate", ["careMode": .str("serene")])
+        XCTAssertEqual(rejected["error"]["code"], .str("invalidName"))
+        XCTAssertEqual(rejected["onboarding"]["step"], .str("review"))
+        XCTAssertEqual(rejected["state"]["save"]["pet"], .null)
+        call(again, "onboarding", ["action": .str("back")])
+        call(again, "onboarding", ["action": .str("names"), "pet": .str("Perla"), "caretaker": .str("")])
+        let created = call(again, "onboardingCreate", ["careMode": .str("standard")])
+        XCTAssertEqual(created["ok"], .bool(true))
+        XCTAssertEqual(created["state"]["save"]["pet"]["name"], .str("Perla"))
+        XCTAssertEqual(created["state"]["save"]["pet"]["lineage"], .str("nacar"))
+        XCTAssertEqual(created["biome"], .str("pearlcove"))
+        XCTAssertEqual(created["onboarding"], .null)
+        // No se puede duplicar el huevo.
+        XCTAssertEqual(call(again, "onboardingCreate", ["careMode": .str("serene")])["ok"], .bool(false))
+        let (_, reopened) = try boot(saves: try XCTUnwrap(created["persist"].object))
+        XCTAssertEqual(reopened["biome"], .str("pearlcove"))
+        XCTAssertEqual(reopened["state"]["save"]["pet"]["name"], .str("Perla"))
+    }
+
+    func testAllEightBiomesLeadToAnEgg() throws {
+        let world = try JSONDecoder().decode(J.self, from: Data(try narrative("worlds.es.json").utf8))
+        let biomes = try XCTUnwrap(world["biomes"].array).compactMap { $0["id"].string }
+        XCTAssertEqual(biomes.count, 8)
+        for (index, biome) in biomes.enumerated() {
+            let (app, _) = try boot()
+            let created = onboard(app, biome: biome, lineage: ["brumal", "nacar", "lucero"][index % 3])
+            XCTAssertEqual(created["biome"], .str(biome))
+            XCTAssertNotEqual(created["state"]["save"]["pet"], .null)
+        }
+    }
+
+    func testCreatureSpeaksFromTheCatalogAndDoesNotRepeatItself() throws {
+        let (app, _) = try boot()
+        XCTAssertEqual(onboard(app, biome: "mistwood")["ok"], .bool(true))
+        // El huevo no habla: como mucho, gesto sin voz.
+        if let egg = call(app, "talk", ["kind": .str("tap")])["say"].object { XCTAssertEqual(egg["nonverbal"], .bool(true)) }
+        call(app, "timeTravel", ["seconds": .num(400)])
+        call(app, "cmd", ["name": .str("wake")])
+        let newborn = call(app, "talk", ["kind": .str("tap")])["say"]
+        if newborn != .null { XCTAssertEqual(newborn["nonverbal"], .bool(true), "un recién nacido no habla como un adulto") }
+        // Crece hasta la infancia y conversa.
+        for _ in 0..<4 {
+            call(app, "timeTravel", ["seconds": .num(30000)])
+            call(app, "cmd", ["name": .str("wake")])
+            for need in ["satiety", "hydration", "energy", "happiness", "hygiene", "social", "bathroom"] {
+                call(app, "cmd", ["name": .str("debugSetNeed"), "need": .str(need), "value": .num(90)])
+            }
+        }
+        var texts: [String] = []
+        var animations = Set<String>()
+        for _ in 0..<40 {
+            call(app, "timeTravel", ["seconds": .num(90)])
+            call(app, "cmd", ["name": .str("wake")])
+            let say = call(app, "talk", ["kind": .str("tap")])["say"]
+            if let text = say["text"].string {
+                texts.append(text)
+                if let animation = say["animation"].string { animations.insert(animation) }
+                XCTAssertFalse(text.contains("{"), "quedó un marcador sin sustituir: \(text)")
+            }
+        }
+        XCTAssertGreaterThan(texts.count, 10)
+        XCTAssertGreaterThan(Set(texts).count, texts.count * 8 / 10, "demasiadas repeticiones")
+        for (a, b) in zip(texts, texts.dropFirst()) { XCTAssertNotEqual(a, b) }
+        let clips = Set(PetClip.allCases.map(\.rawValue))
+        XCTAssertTrue(animations.isSubset(of: clips), "animaciones sin clip: \(animations.subtracting(clips))")
+        // Dormida no conversa.
+        call(app, "cmd", ["name": .str("debugSetNeed"), "need": .str("energy"), "value": .num(5)])
+        if call(app, "cmd", ["name": .str("startSleep")])["ok"] == .bool(true) {
+            XCTAssertEqual(call(app, "talk", ["kind": .str("spontaneous")])["say"], .null)
+        }
+    }
+
+    func testDialogueMemoryTravelsWithTheSaveAndNeverLeaksToAnotherPet() throws {
+        let (app, _) = try boot()
+        onboard(app, biome: "amberwood")
+        call(app, "timeTravel", ["seconds": .num(400)])
+        call(app, "cmd", ["name": .str("wake")])
+        var spoke = false
+        for _ in 0..<12 {
+            call(app, "timeTravel", ["seconds": .num(120)])
+            if call(app, "talk", ["kind": .str("tap")])["say"] != .null { spoke = true }
+        }
+        XCTAssertTrue(spoke)
+        let backup = try XCTUnwrap(call(app, "export")["extra"]["text"].string)
+        XCTAssertTrue(backup.contains("nido-copia"))
+        let slots = try XCTUnwrap(call(app, "startOver")["persist"].object)
+        XCTAssertNil(slots["dialogo.json"])
+        XCTAssertNotNil(slots["archivo.dialogo.json"])
+        XCTAssertEqual(call(app, "state")["onboarding"]["step"], .str("prologue"))
+        let restored = call(app, "import", ["text": .str(backup)])
+        XCTAssertEqual(restored["biome"], .str("amberwood"))
+        XCTAssertNotNil(restored["persist"]["dialogo.json"].string)
     }
 }

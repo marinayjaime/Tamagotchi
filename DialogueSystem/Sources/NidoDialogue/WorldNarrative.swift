@@ -1,4 +1,8 @@
+#if os(WASI)
+import FoundationEssentials
+#else
 import Foundation
+#endif
 
 public struct NarrativePage: Codable, Equatable {
     public let title, speaker, text: String
@@ -18,9 +22,16 @@ public struct NarrativeWorld: Codable {
     public let lineages: [NarrativeLineage]
     public let creation: [String]
     public let biomes: [NarrativeBiome]
+    #if !os(WASI)
     public init() throws {
         guard let url = Bundle.module.url(forResource: "worlds.es", withExtension: "json") else { throw DialogueLoadError.missingCatalog }
-        let world = try JSONDecoder().decode(NarrativeWorld.self, from: Data(contentsOf: url))
+        try self.init(data: Data(contentsOf: url))
+    }
+    #endif
+
+    /// Integración web: el navegador descarga el JSON y lo entrega ya leído.
+    public init(data: Data) throws {
+        let world = try JSONDecoder().decode(NarrativeWorld.self, from: data)
         guard world.version == 1, !world.intro.isEmpty, !world.biomes.isEmpty,
               Set(world.biomes.map(\.id)).count == world.biomes.count else { throw DialogueLoadError.invalidCatalog }
         self = world
