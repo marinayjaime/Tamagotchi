@@ -393,11 +393,15 @@ extension GameEngine {
             let available = charge(record.rewardCharge, since: record.rewardChargeAt ?? now, now: now,
                                    rechargeMinutes: game.rechargeMinutes)
             // Rendimientos decrecientes: jugar siempre da algo, pero no se puede farmear.
+            // La diversión se agota juego a juego; las semillas y la XP, entre todos.
             let factor = max(0.25, min(1, available / game.costPerSession))
             record.rewardCharge = max(0, available - game.costPerSession)
             record.rewardChargeAt = now
-            let seeds = Int((min(Double(game.seedsMax), game.seedsBase + game.seedsPerPoint * Double(score)) * factor).rounded())
-            let xp = Int((min(Double(game.xpMax), game.xpBase + game.xpPerPoint * Double(score)) * factor).rounded())
+            let prize = gamePrizeFactor(save, at: now)
+            save.gamePrizeCharge = max(0, gamePrizeCharge(save, at: now) - balance.gamePrizes.costPerSession)
+            save.gamePrizeChargeAt = now
+            let seeds = Int((min(Double(game.seedsMax), game.seedsBase + game.seedsPerPoint * Double(score)) * prize).rounded())
+            let xp = Int((min(Double(game.xpMax), game.xpBase + game.xpPerPoint * Double(score)) * prize).rounded())
             let newRecord = score > record.bestScore
             if newRecord { record.bestScore = score }
             record.plays += 1

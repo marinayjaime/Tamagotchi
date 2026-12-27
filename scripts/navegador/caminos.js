@@ -10,7 +10,7 @@ const res=await p.evaluate(async forms=>{const s=nido.stage,e=s.engine;s.paused=
    const run=(label,seconds)=>{let bad=0,worst=null,n=0,last;for(let i=0;i<seconds*30;i++){const f=e.frame(1/30);if(!f[1]){out.push(form+' sin actor');return}last=[f[2],f[3],f[4]];if(f[3]>.35&&place=='home')continue;n++;const q=rad*.7*f[6];if(!isFree(f[2],f[4])||![0,1,2,3,4,5,6,7].every(k=>isFree(f[2]+Math.cos(k*Math.PI/4)*q,f[4]+Math.sin(k*Math.PI/4)*q))){bad++;worst=[f[2].toFixed(2),f[3].toFixed(2),f[4].toFixed(2)]}if(i>30&&!f[13]&&label!='paseo')break}
      const f=e.frame(0);if(bad)out.push([place,form,label,'pisa',bad+'/'+n,worst,'r',rad.toFixed(2)].join(' '));if(label!='paseo'&&f[13])out.push([place,form,label,'no termina'].join(' '))};
    const set=(need,v)=>e.call('cmd',{name:'debugSetNeed',need,value:v});
-   for(const n of ['satiety','hydration','hygiene','bladder','energy','fun','affection'])set(n,40);
-   for(const [l,c] of [['comer',{name:'feed',foodID:'papilla_valle'}],['beber',{name:'giveWater'}],['jugar',{name:'playWithToy',toyID:nido.state.basicToy}],['baño',{name:'bath'}],['aseo',{name:'useToilet'}]]){const r=e.call('cmd',c);if(!r.ok&&form==forms[0])out.push(l+': '+JSON.stringify(r.error));run(l,25)}
+   for(const n of ['satiety','hydration','hygiene','bathroom','happiness','stimulation'])if(!set(n,40).ok&&form==forms[0])out.push('necesidad desconocida: '+n);
+   set('energy',90);for(const [l,c] of [['comer',{name:'feed',foodID:'papilla_valle'}],['beber',{name:'giveWater'}],['jugar',{name:'playWithToy',toyID:nido.state.basicToy}],['baño',{name:'bath'}],['aseo',{name:'useToilet'}]]){const r=e.call('cmd',c);if(!r.ok&&form==forms[0])out.push(l+': '+JSON.stringify(r.error));run(l,25)}
    run('paseo',40)}}
- return out},forms);console.log(res.length,res.slice(0,60).join('\n'),errors.slice(0,3));await b.close()})();
+ return out},forms);console.log(res.slice(0,60).join('\n'),errors.slice(0,3),'FALLOS',res.length);await b.close();process.exitCode=res.length?1:0})();

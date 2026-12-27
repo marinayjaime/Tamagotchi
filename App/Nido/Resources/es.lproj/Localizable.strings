@@ -158,13 +158,19 @@
 "food.title" = "Despensa";
 "food.tostada_semilla_dorada" = "Tostada de semilla dorada";
 "game.best" = "Récord: %@";
+"game.garden.cell" = "%1$@, fila %2$@, columna %3$@";
+"game.garden.how" = "Une tres o más plantas iguales y completa los tres encargos. Con seis o más, sale una semilla comodín.";
+"game.garden.title" = "Jardín de colores";
+"game.garden.won" = "¡Encargos completos!";
 "game.level" = "Nivel %1$@ de %2$@";
 "game.list" = "Minijuegos";
 "game.memory.card" = "Carta %1$@: %2$@";
 "game.memory.hidden" = "tapada";
 "game.memory.how" = "Mira las cartas y encuentra las parejas. Si las encadenas, suman más.";
 "game.memory.title" = "Bosque de memoria";
+"game.moves" = "Movimientos: %@";
 "game.noReward" = "Sin recompensa esta vez.";
+"game.prize" = "Ahora los premios están al %@ por ciento. Se recuperan solos en unas horas.";
 "game.rain.how" = "Arrastra para mover el cuenco. Azul +1, dorada +5, barro −2.";
 "game.rain.title" = "Rocío veloz";
 "game.record" = "Nuevo récord";
@@ -189,6 +195,7 @@
 "goal.foods.one" = "Prueba un alimento nuevo";
 "goal.games" = "Juega %@ minijuegos";
 "goal.games.one" = "Juega un minijuego";
+"goal.gardenRecord" = "Consigue %@ puntos en Jardín de colores";
 "goal.gifts" = "Recibe %@ regalos";
 "goal.gifts.one" = "Recibe un regalo";
 "goal.habits" = "Enséñale %@ costumbres";
@@ -301,6 +308,7 @@
 "medal.foods" = "Paladar curioso";
 "medal.full" = "Completada";
 "medal.games" = "Tarde de juegos";
+"medal.gardenRecord" = "Mano verde";
 "medal.gifts" = "Pequeños tesoros";
 "medal.habits" = "Buenas costumbres";
 "medal.hidden" = "Medalla secreta";
@@ -432,6 +440,7 @@
 "symbol.leaf" = "hoja";
 "symbol.moon" = "luna";
 "symbol.mushroom" = "seta";
+"symbol.seed" = "semilla dorada";
 "symbol.shell" = "concha";
 "tool.magnifier" = "Lupa";
 "tool.stethoscope" = "Estetoscopio";

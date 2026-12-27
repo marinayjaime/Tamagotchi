@@ -337,6 +337,25 @@
       "rechargeMinutes": 45,
       "costPerSession": 0.25,
       "bondXP": 2
+    },
+    {
+      "id": "jardin_colores",
+      "minStage": "child",
+      "maxScorePerSecond": 60.0,
+      "minDurationSeconds": 8,
+      "maxDurationSeconds": 7200,
+      "seedsBase": 5,
+      "seedsPerPoint": 0.07,
+      "seedsMax": 20,
+      "xpBase": 10,
+      "xpPerPoint": 0.14,
+      "xpMax": 40,
+      "happiness": 12,
+      "stimulation": 20,
+      "energyCost": 4,
+      "rechargeMinutes": 45,
+      "costPerSession": 0.25,
+      "bondXP": 2
     }
   ]
 }

@@ -476,6 +476,11 @@
       }
     ]
   },
+  "gamePrizes": {
+    "rechargeMinutes": 480,
+    "costPerSession": 0.25,
+    "minFactor": 0.25
+  },
   "goals": {
     "starter": {
       "count": 8,
@@ -754,6 +759,16 @@
           40,
           80,
           120
+        ],
+        "secret": false
+      },
+      {
+        "id": "gardenRecord",
+        "metric": "gardenRecord",
+        "tiers": [
+          80,
+          140,
+          190
         ],
         "secret": false
       },

@@ -234,6 +234,20 @@ final class WebAppTests: XCTestCase {
         XCTAssertEqual(call(app, "gameReport")["error"]["code"], .str("noGame"), "a medias no hay recompensa")
     }
 
+    func testGardenGameAnswersToGestures() throws {
+        let (app, _) = try boot()
+        hatch(app)
+        let start = call(app, "gameStart", ["id": .str("jardin_colores"), "seed": .num(8)])["extra"]
+        guard case let .arr(cells) = start["cells"] else { return XCTFail("sin tablero") }
+        XCTAssertEqual(cells.count, 42)
+        XCTAssertEqual(call(app, "gameTouch", ["kind": .str("begin"), "cell": .num(3)])["extra"]["path"], .arr([.num(3)]))
+        XCTAssertEqual(call(app, "gameTouch", ["kind": .str("cancel")])["extra"]["path"], .arr([]))
+        XCTAssertEqual(call(app, "gameTouch", ["kind": .str("begin"), "cell": .num(500)])["extra"]["path"], .arr([]))
+        XCTAssertEqual(call(app, "gameTouch", ["kind": .str("otro")])["error"]["code"], .str("badRequest"))
+        XCTAssertEqual(call(app, "gameTap", ["card": .num(0)])["error"]["code"], .str("noGame"))
+        XCTAssertEqual(call(app, "gameStep", ["dt": .num(0.05)])["extra"]["moves"], .num(18))
+    }
+
     // MARK: Prólogo, biomas y diálogos
 
     private func onboard(_ app: WebApp, biome: String, lineage: String = "brumal", name: String = "Miga") -> J {

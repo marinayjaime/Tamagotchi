@@ -85,11 +85,16 @@ T = {
     "game.rain.title": ("Rocío veloz", "Quick dew"),
     "game.rain.how": ("Arrastra para mover el cuenco. Azul +1, dorada +5, barro −2.",
                       "Drag to move the bowl. Blue +1, golden +5, mud −2."),
+    "game.prize": ("Ahora los premios están al %@ por ciento. Se recuperan solos en unas horas.", "Prizes are at %@ percent now. They recover on their own in a few hours."),
     "game.list": ("Minijuegos", "Minigames"), "game.best": ("Récord: %@", "Best: %@"), "game.level": ("Nivel %1$@ de %2$@", "Level %1$@ of %2$@"),
     "game.memory.title": ("Bosque de memoria", "Memory woods"),
     "game.memory.how": ("Mira las cartas y encuentra las parejas. Si las encadenas, suman más.", "Look at the cards and find the pairs. Chaining them scores more."),
     "game.memory.card": ("Carta %1$@: %2$@", "Card %1$@: %2$@"), "game.memory.hidden": ("tapada", "face down"),
-    "symbol.leaf": ("hoja", "leaf"), "symbol.mushroom": ("seta", "mushroom"), "symbol.acorn": ("bellota", "acorn"), "symbol.flower": ("flor", "flower"),
+    "game.garden.title": ("Jardín de colores", "Colour garden"),
+    "game.garden.how": ("Une tres o más plantas iguales y completa los tres encargos. Con seis o más, sale una semilla comodín.",
+                        "Link three or more matching plants and fill the three orders. Six or more leave a wild seed."),
+    "game.garden.cell": ("%1$@, fila %2$@, columna %3$@", "%1$@, row %2$@, column %3$@"), "game.moves": ("Movimientos: %@", "Moves: %@"), "game.garden.won": ("¡Encargos completos!", "All orders filled!"),
+    "symbol.seed": ("semilla dorada", "golden seed"), "symbol.leaf": ("hoja", "leaf"), "symbol.mushroom": ("seta", "mushroom"), "symbol.acorn": ("bellota", "acorn"), "symbol.flower": ("flor", "flower"),
     "symbol.berry": ("bayas", "berries"), "symbol.shell": ("concha", "shell"), "symbol.moon": ("luna", "moon"), "symbol.drop": ("gota", "drop"),
     "game.start": ("Jugar", "Play"), "game.score": ("%@ puntos", "%@ points"),
     "game.reward": ("+%1$@ semillas · +%2$@ XP", "+%1$@ seeds · +%2$@ XP"), "game.record": ("Nuevo récord", "New record"),
@@ -171,6 +176,7 @@ T = {
     "goal.stage": ("Etapa: %@", "Stage: %@"),
     "goal.days": ("Cumple %@ días de vida", "Reach %@ days of age"),
     "goal.rainRecord": ("Consigue %@ puntos en Rocío veloz", "Score %@ in Quick dew"),
+    "goal.gardenRecord": ("Consigue %@ puntos en Jardín de colores", "Score %@ in Colour garden"),
     "goal.memoryRecord": ("Consigue %@ puntos en Bosque de memoria", "Score %@ in Memory woods"),
     "medal.meals": ("Buena mesa", "Good table"),
     "medal.drinks": ("Agua clara", "Clear water"),
@@ -182,6 +188,7 @@ T = {
     "medal.foods": ("Paladar curioso", "Curious palate"),
     "medal.games": ("Tarde de juegos", "Game afternoon"),
     "medal.rainRecord": ("Lluvia de rocío", "Dew shower"),
+    "medal.gardenRecord": ("Mano verde", "Green thumb"),
     "medal.memoryRecord": ("Memoria de bosque", "Woodland memory"),
     "medal.level": ("Paso a paso", "Step by step"),
     "medal.bond": ("Siempre cerca", "Always close"),
@@ -362,6 +369,8 @@ def check():
     wanted += [f"goal.{item['metric']}" + (".one" if item["target"] == 1 else "") for item in goals["quests"]]
     for item in goals["medals"]:
         wanted += [f"medal.{item['id']}"] + [f"goal.{item['metric']}" + (".one" if tier == 1 and item["metric"] not in ("bond", "stage", "level", "days") else "") for tier in item["tiers"]]
+    garden = (core / "MiniGames/GardenGame.swift").read_text(encoding="utf-8")
+    wanted += ["symbol." + name.strip() for name in re.search(r"enum Plant[^{]*\{ case ([^}]*)\}", garden).group(1).split(",")]
     problems += [f"falta {key}" for key in sorted(set(wanted)) if key not in T]
     for problem in problems: print("ERROR:", problem)
     print(f"{len(T)} claves, {len(problems)} problemas")

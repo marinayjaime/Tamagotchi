@@ -281,6 +281,14 @@ public struct Balance: Codable, Sendable {
     public var absence: AbsenceRules
     public var clinic: ClinicRules
     public var routine: RoutineRules
+    /// Semillas y XP de minijuegos: una sola recarga para todos, así añadir juegos no multiplica los ingresos.
+    public struct GamePrizes: Codable, Sendable {
+        public var rechargeMinutes: Double
+        public var costPerSession: Double
+        public var minFactor: Double
+    }
+
+    public var gamePrizes: GamePrizes
     public var goals: GoalRules
     public var stages: StageRules
     public var incubation: IncubationRules
@@ -382,6 +390,9 @@ public struct Balance: Codable, Sendable {
         }
         for mode in CareMode.allCases where health.riskGraceHours[mode.rawValue] == nil {
             problems.append("health.riskGraceHours sin \(mode.rawValue)")
+        }
+        if gamePrizes.rechargeMinutes <= 0 || !(0.01...1).contains(gamePrizes.costPerSession) || !(0...1).contains(gamePrizes.minFactor) {
+            problems.append("gamePrizes: valores imposibles")
         }
         if Set(goals.quests.map(\.id)).count != goals.quests.count || Set(goals.medals.map(\.id)).count != goals.medals.count {
             problems.append("goals: identificadores repetidos")

@@ -3,12 +3,13 @@
 ## Automáticas
 | Batería | Orden | Último resultado (27-12-2026) |
 | --- | --- | --- |
-| Motor, guardado, escena, puente y diálogos | `swift test --package-path Packages/GameCore` | 145 de 145 |
-| Textos | `python3 scripts/textos.py comprobar` | 451 claves, 0 problemas |
+| Motor, guardado, escena, puente y diálogos | `swift test --package-path Packages/GameCore` | 155 de 155 |
+| Textos | `python3 scripts/textos.py comprobar` | 460 claves, 0 problemas |
 | Recorrido completo | `scripts/navegador/recorrido.js` | 0 fallos, 0 errores de consola |
 | Clínica | `scripts/navegador/clinica.js` | 0 fallos |
 | Costumbres y escenas | `scripts/navegador/costumbres.js` | 0 fallos |
 | Bosque de memoria | `scripts/navegador/juegos.js` | 0 fallos, vertical y apaisado |
+| Jardín de colores | `scripts/navegador/jardin.js` | 0 fallos |
 | Misiones y medallas | `scripts/navegador/misiones.js` | 0 fallos |
 | Condiciones difíciles | `scripts/navegador/condiciones.js` | 0 fallos |
 | Fallos ya corregidos | `scripts/navegador/regresiones.js` | 0 fallos |

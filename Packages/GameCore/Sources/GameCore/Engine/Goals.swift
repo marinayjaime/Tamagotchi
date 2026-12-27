@@ -8,10 +8,10 @@ import Foundation
 
 public enum QuestKind: String, Codable, CaseIterable, Sendable { case starter, daily, weekly }
 
-/// Lo que se puede contar. Los siete últimos se leen del estado; el resto son acciones acumuladas.
+/// Lo que se puede contar. Los de la segunda línea se leen del estado; el resto son acciones acumuladas.
 public enum GoalMetric: String, Codable, CaseIterable, Sendable {
     case meals, drinks, caresses, plays, baths, tidies, sleeps, games, checkups, brushings, purchases, gifts, evolutions, quests
-    case foods, habits, level, bond, stage, days, rainRecord, memoryRecord
+    case foods, habits, level, bond, stage, days, rainRecord, memoryRecord, gardenRecord
 }
 
 public struct QuestState: Codable, Equatable, Sendable {
@@ -85,6 +85,7 @@ extension GameEngine {
         case .days: return pet.bornAt.map { max(0, Int(save.lastSimulatedAt.timeIntervalSince($0) / 86400)) } ?? 0
         case .rainRecord: return save.miniGames[RainGame.gameID]?.bestScore ?? 0
         case .memoryRecord: return save.miniGames[MemoryGame.gameID]?.bestScore ?? 0
+        case .gardenRecord: return save.miniGames[GardenGame.gameID]?.bestScore ?? 0
         default: return goals.counts[metric.rawValue] ?? 0
         }
     }

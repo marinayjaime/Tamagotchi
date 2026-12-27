@@ -289,4 +289,7 @@ public struct GameSave: Codable, Equatable, Sendable {
     public var tutorialFlags: [String]
     /// Misiones y medallas. Opcional: las partidas anteriores no lo tienen.
     public var goals: GoalsState?
+    /// Recarga común de los premios de minijuegos; en partidas anteriores empieza llena.
+    public var gamePrizeCharge: Double?
+    public var gamePrizeChargeAt: Date?
 }

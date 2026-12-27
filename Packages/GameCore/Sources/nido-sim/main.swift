@@ -102,6 +102,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
             if profile != "casual" || report.visits % 2 == 0 {
                 count(run(.completeMiniGame(gameID: "rocio_veloz", score: 70, durationSeconds: 60)))
                 count(run(.completeMiniGame(gameID: "bosque_memoria", score: 80, durationSeconds: 90)))
+                count(run(.completeMiniGame(gameID: "jardin_colores", score: 150, durationSeconds: 120)))
             }
         }
         if let goals = engine.goalsReport(of: save, at: now, timeZone: tz) {

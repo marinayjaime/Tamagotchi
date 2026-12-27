@@ -191,6 +191,15 @@ public struct GameEngine: Sendable {
         return (stored + elapsed / (rechargeMinutes * 60)).clamped(0, 1)
     }
 
+    func gamePrizeCharge(_ save: GameSave, at now: Date) -> Double {
+        charge(save.gamePrizeCharge ?? 1, since: save.gamePrizeChargeAt ?? now, now: now, rechargeMinutes: balance.gamePrizes.rechargeMinutes)
+    }
+
+    /// Parte del premio que daría ahora un minijuego: 1 es completo.
+    public func gamePrizeFactor(_ save: GameSave, at now: Date) -> Double {
+        max(balance.gamePrizes.minFactor, min(1, gamePrizeCharge(save, at: now) / balance.gamePrizes.costPerSession))
+    }
+
     public func affectionCharge(_ pet: Pet, at now: Date) -> Double {
         charge(pet.affectionCharge, since: pet.affectionChargeAt, now: now, rechargeMinutes: balance.affection.rechargeMinutes)
     }

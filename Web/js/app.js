@@ -5,6 +5,7 @@ import { Stage } from './stage.js';
 import { Sound, haptic } from './sound.js';
 import { Prologue } from './prologue.js';
 import { MemoryBoard } from './memory.js';
+import { GardenBoard } from './garden.js';
 import { t, h, icon, drawing, setTexts, duration, clock, minutesOf, formName } from './ui.js';
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -395,11 +396,11 @@ const SHEETS = {
     ...state.market.map(food => h('div', { class: 'row' }, drawing(FOOD_ART[food.category], 38), h('span', { class: 'grow' }, t('food.' + food.id), h('small', {}, t('food.owned', food.owned))),
       h('button', { class: 'price', id: 'buy-' + food.id, 'aria-label': t('food.buy', t('food.' + food.id), food.price), onclick: () => command('buy', { itemID: food.id, quantity: 1 }) }, icon('seed'), String(food.price)))),
   ] }),
-  games: () => ({ title: t('game.list'), key: JSON.stringify([state.save.miniGames, pet().stage, asleep(), !!state.save.pause]), body: () => gameList.map(item => {
+  games: () => ({ title: t('game.list'), key: JSON.stringify([state.save.miniGames, pet().stage, asleep(), !!state.save.pause, Math.round(state.gamePrize * 100)]), body: () => [state.gamePrize < 1 && h('p', { class: 'note', id: 'game-prize' }, t('game.prize', Math.round(state.gamePrize * 100))), ...gameList.map(item => {
     const look = GAMES[item.id], best = state.save.miniGames[item.id]?.bestScore, young = STAGES.indexOf(pet().stage) < STAGES.indexOf(item.minStage);
     return h('button', { class: 'row', id: 'game-' + item.id, disabled: young || asleep() || !!state.save.pause, onclick: () => { closeSheet(); startGame(item.id); } }, drawing(look.art, 44),
       h('span', { class: 'grow' }, t(`game.${look.text}.title`), h('small', {}, young ? t('dock.game.locked', t('stage.' + item.minStage)) : asleep() ? t('mood.asleep') : state.save.pause ? t('settings.pause') : best ? t('game.best', best) : t(`game.${look.text}.how`))));
-  }) }),
+  })] }),
   clinic: () => ({ title: t('clinic.title'), key: JSON.stringify([{ ...state.clinic, secondsLeft: duration(state.clinic.secondsLeft ?? 0) }, asleep()]), body: clinicBody }),
   journal: () => {
     // Un huevo aún no tiene misiones: solo diario.
@@ -414,7 +415,7 @@ const SHEETS = {
 let bookTab = 'goals';
 const quests = () => state.goals ? [...state.goals.starter, ...state.goals.daily, ...state.goals.weekly] : [];
 const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower',
-  evolutions: 'garden', quests: 'book', foods: 'meal', habits: 'toilet', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom' };
+  evolutions: 'garden', quests: 'book', foods: 'meal', habits: 'toilet', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed' };
 const goalText = (metric, target) => metric === 'bond' ? t('goal.bond', t('bond.' + BONDS[target])) : metric === 'stage' ? t('goal.stage', t('stage.' + STAGES[target])) : texts[language][`goal.${metric}.one`] && target === 1 ? t(`goal.${metric}.one`) : t('goal.' + metric, target);
 const BONDS = ['strangers', 'firstTrust', 'companions', 'greatFriends', 'deepBond'];
 
@@ -650,16 +651,20 @@ function renderOverlay() {
 
 let game = null, prologue = null;
 // Dibujo y textos de cada juego del catálogo. Los que no estén aquí no se ofrecen.
-const GAMES = { rocio_veloz: { art: 'rain', text: 'rain' }, bosque_memoria: { art: 'cards', text: 'memory' } };
+const GAMES = {
+  rocio_veloz: { art: 'rain', text: 'rain' },
+  bosque_memoria: { art: 'cards', text: 'memory', board: act => new MemoryBoard(card => act('gameTap', { card })), status: view => t('game.level', view.level, view.levels) + ' · ' + Math.ceil(view.remaining) + ' s' },
+  jardin_colores: { art: 'flower', text: 'garden', board: act => new GardenBoard((kind, cell) => act('gameTouch', { kind, cell })), status: view => t('game.moves', view.moves) },
+};
 function startGame(id) {
   hideBubble();
   game = { id, view: engine.call('gameStart', { id }).extra, started: false, bowl: .5 };
   const canvas = h('canvas'), score = h('span', {}, '0'), left = h('span', {}, '');
   const root = h('div', { class: 'game', style: `background-image:url("illustrations/${biome || 'mistwood'}.webp")` }, canvas, h('header', {}, score, left, h('button', { class: 'close', id: 'game-close', 'aria-label': t('common.close'), onclick: endGame }, icon('close'))));
   Object.assign(game, { canvas, score, left, root });
-  if (id === 'bosque_memoria') {
+  if (GAMES[id].board) {
     const current = game;
-    game.board = new MemoryBoard(card => { if (game === current && current.started && !current.view.finished) { current.view = engine.call('gameTap', { card }).extra; gameEvents(); } });
+    game.board = GAMES[id].board((op, args) => { if (game === current && current.started && !current.view.finished) { current.view = engine.call(op, args).extra; gameEvents(); } });
     canvas.replaceWith(game.board.root);
   }
   const move = event => { game.bowl = event.clientX / innerWidth; };
@@ -676,13 +681,13 @@ function gameCard(title, detail, label, action) {
 }
 function endGame() { game = null; $('overlay').dataset.key = ''; render(); }
 
-const GAME_SOUNDS = { flipped: 'tap', matched: 'pop', missed: 'soft', cleared: 'sparkle' };
+const GAME_SOUNDS = { flipped: 'tap', matched: 'pop', missed: 'soft', cleared: 'sparkle', linked: 'tap', harvested: 'pop', seedGrown: 'chirp', orderDone: 'sparkle', shuffled: 'soft' };
 function gameEvents() {
   for (const event of game.view.events) {
     if (event.t === 'caught') { sound.play(event.kind === 'golden' ? 'sparkle' : event.kind === 'mud' ? 'soft' : 'pop'); if (event.kind !== 'clean') haptic(state.save.settings.hapticsEnabled); }
     else if (event.t === 'combo') sound.play('coin');
     else if (game.board && GAME_SOUNDS[event.t]) sound.play(GAME_SOUNDS[event.t]);
-    if (event.t === 'matched') haptic(state.save.settings.hapticsEnabled);
+    if (event.t === 'matched' || event.t === 'harvested') haptic(state.save.settings.hapticsEnabled);
   }
 }
 
@@ -694,13 +699,13 @@ function stepGame(dt) {
     if (game.view.finished) {
       const current = game, reply = send('gameReport', {}, { silent: true });
       const prize = (reply.events || []).find(event => event.t === 'miniGameRewarded');
-      if (game === current) gameCard(t('game.score', game.view.score), !reply.ok ? errorText(reply.error) : prize && (prize.seeds || prize.xp)
+      if (game === current) gameCard((game.view.won ? t('game.garden.won') + ' ' : '') + t('game.score', game.view.score), !reply.ok ? errorText(reply.error) : prize && (prize.seeds || prize.xp)
         ? t('game.reward', prize.seeds, prize.xp) + (prize.newRecord ? ' · ' + t('game.record') : '') : t('game.noReward'), t('common.ok'), endGame);
     }
   }
   if (!game) return;
   game.score.textContent = game.view.score;
-  game.left.textContent = (game.board ? t('game.level', game.view.level, game.view.levels) + ' · ' : '') + Math.ceil(game.view.remaining) + ' s';
+  game.left.textContent = game.board ? GAMES[game.id].status(game.view) : Math.ceil(game.view.remaining) + ' s';
   // Antes de empezar no se enseñan las cartas: el tiempo para mirarlas empieza al pulsar «Jugar».
   if (game.board) { if (game.started) game.board.render(game.view); return; }
   const { canvas, view } = game, ratio = Math.min(2, devicePixelRatio || 1), w = innerWidth, height = innerHeight;

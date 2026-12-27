@@ -8,6 +8,7 @@ Necesitan Node y Playwright con Chromium. Simulan un iPhone por tamaño y tacto,
     node scripts/navegador/clinica.js [parte]     # prevencion, malestar o todo
     node scripts/navegador/costumbres.js          # aprender, actuar sola y escenas
     node scripts/navegador/juegos.js              # Bosque de memoria, premio y récord
+    node scripts/navegador/jardin.js              # Jardín de colores: arrastre, teclado, semilla y récord
     node scripts/navegador/misiones.js            # misiones, medallas y cobro único
     node scripts/navegador/regresiones.js         # fallos ya corregidos
     node scripts/navegador/disposicion.js 390x844 # solapes, textos cortados y zonas táctiles

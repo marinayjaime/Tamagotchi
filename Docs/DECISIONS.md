@@ -49,3 +49,8 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Las del día salen de la partida y la fecha: recargar o retrasar el reloj no las cambia. Ninguna pide provocar una necesidad.
 - Las medallas no dan semillas y ninguna premia enfermar, descuidar ni ensuciar. Las partidas anteriores reciben las suyas sin avisos.
 - **Economía** (`nido-sim`, 30 días, dos minijuegos, sin comprar nada): 1540, 3168 y 5554 semillas según se juegue poco, medio o mucho; las misiones ponen entre 431 y 446. Sobran semillas para lo que hay en venta: hay que ajustar premios o precios al añadir muebles y ropa.
+
+## Jardín de colores y premios compartidos (27-12-2026)
+- Tablero de 6 × 7, 18 movimientos y tres encargos de 13. Va por movimientos, sin reloj. En partidas simuladas se gana el 5 % con cadenas de 3, el 46 % con cadenas de 4, el 61 % con 5 y casi siempre con cadenas largas. Perder también da premio.
+- Todos los minijuegos comparten una recarga de semillas y XP: cuatro partidas con premio completo, que se recuperan en 8 horas; después, el 25 %. La diversión y la energía siguen contando por juego.
+- Con tres juegos la simulación de 30 días da 2014, 4584 y 5739 semillas (poco, medio, mucho). Sin recarga común, jugar mucho daba 7249.

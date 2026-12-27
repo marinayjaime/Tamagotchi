@@ -130,6 +130,7 @@ public final class WebApp {
         var clinic: ClinicReport?
         var habits: [HabitReport]
         var goals: GoalsReport?
+        var gamePrize: Double
         var phase: String
         var eggProgress: Double?
         var eggRemaining: Double?
@@ -204,6 +205,7 @@ public final class WebApp {
             },
             clinic: session.engine.clinicReport(of: save, at: now, timeZone: timeZone), habits: session.engine.habitReports(of: save),
             goals: session.engine.goalsReport(of: save, at: now, timeZone: timeZone),
+            gamePrize: session.engine.gamePrizeFactor(save, at: now),
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
             eggRemaining: save.pet?.egg.map { max(0, $0.hatchDueAt.timeIntervalSince(now)) },
@@ -487,6 +489,7 @@ public final class WebApp {
             switch args["id"].string ?? RainGame.gameID {
             case RainGame.gameID: game = RainGame(seed: seed)
             case MemoryGame.gameID: game = MemoryGame(seed: seed)
+            case GardenGame.gameID: game = GardenGame(seed: seed)
             default: return failure("badRequest")
             }
             return encode(Reply(extra: gameState()))
@@ -503,7 +506,26 @@ public final class WebApp {
                 game = memory
                 return encode(Reply(extra: memoryState(memory, events: events)))
             }
+            if var garden = game as? GardenGame {
+                let events = garden.step(dt)
+                game = garden
+                return encode(Reply(extra: gardenState(garden, events: events)))
+            }
             return failure("noGame")
+        case "gameTouch":
+            guard var garden = game as? GardenGame else { return failure("noGame") }
+            let cell = args["cell"].double.flatMap { Int(exactly: $0) } ?? -1
+            var events: [GardenGame.Event] = []
+            switch args["kind"].string {
+            case "begin": events = garden.begin(cell)
+            case "extend": events = garden.extend(cell)
+            case "pick": events = garden.pick(cell)
+            case "release": events = garden.release()
+            case "cancel": garden.cancel()
+            default: return failure("badRequest")
+            }
+            game = garden
+            return encode(Reply(extra: gardenState(garden, events: events)))
         case "gameTap":
             guard var memory = game as? MemoryGame else { return failure("noGame") }
             let events = memory.tap(args["card"].double.flatMap { Int(exactly: $0) } ?? -1)
@@ -619,7 +641,27 @@ public final class WebApp {
     private func gameState() -> J {
         if let rain = game as? RainGame { return rainState(rain, events: []) }
         if let memory = game as? MemoryGame { return memoryState(memory, events: []) }
+        if let garden = game as? GardenGame { return gardenState(garden, events: []) }
         return .null
+    }
+
+    private func gardenState(_ game: GardenGame, events: [GardenGame.Event]) -> J {
+        let out: [J] = events.map { event in
+            switch event {
+            case let .linked(count): return .obj(["t": .str("linked"), "count": .num(Double(count))])
+            case let .harvested(count, points): return .obj(["t": .str("harvested"), "count": .num(Double(count)), "points": .num(Double(points))])
+            case .seedGrown: return .obj(["t": .str("seedGrown")])
+            case .orderDone: return .obj(["t": .str("orderDone")])
+            case .shuffled: return .obj(["t": .str("shuffled")])
+            case let .finished(won): return .obj(["t": .str("finished"), "won": .bool(won)])
+            }
+        }
+        return .obj([
+            "cells": .arr(game.cells.map { .arr([.num(Double($0.id)), .str($0.plant.rawValue)]) }), "path": .arr(game.path.map { .num(Double($0)) }),
+            "columns": .num(Double(GardenGame.columns)), "rows": .num(Double(GardenGame.rows)), "minChain": .num(Double(GardenGame.minChain)),
+            "orders": .arr(game.orders.map { .obj(["plant": .str($0.plant.rawValue), "target": .num(Double($0.target)), "left": .num(Double($0.left))]) }),
+            "moves": .num(Double(game.moves)), "score": .num(Double(game.score)), "won": .bool(game.won), "finished": .bool(game.isFinished), "events": .arr(out),
+        ])
     }
 
     private func memoryState(_ game: MemoryGame, events: [MemoryGame.Event]) -> J {
