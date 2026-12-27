@@ -194,4 +194,38 @@ final class ActorTests: XCTestCase {
             XCTAssertTrue(actor.pose.locals.allSatisfy { $0.t.x.isFinite && $0.r.w.isFinite && $0.s.x.isFinite })
         }
     }
+
+    // MARK: Suelo transitable
+
+    /// Sala de 4 × 4 m con un mueble en medio que deja un paso a la derecha.
+    private func room() throws -> NavGrid {
+        var free = [Bool](repeating: true, count: 40 * 40)
+        for r in 18..<22 { for c in 0..<30 { free[r * 40 + c] = false } }
+        return try XCTUnwrap(NavGrid(x0: 0, z0: 0, cell: 0.1, cols: 40, rows: 40, free: free))
+    }
+
+    func testPathGoesAroundFurniture() throws {
+        let grid = try room()
+        let start = V3(1, 0, 1), goal = V3(1, 0, 3)
+        let path = grid.path(from: start, to: goal, radius: 0.3)
+        XCTAssertGreaterThan(path.count, 1)
+        XCTAssertEqual(path.last, goal)
+        var previous = start
+        for point in path {
+            for i in 0...50 { XCTAssertTrue(grid.isFree(previous.mix(point, Float(i) / 50), radius: 0.25), "atraviesa el mueble en \(point)") }
+            previous = point
+        }
+        XCTAssertEqual(grid.path(from: start, to: V3(3, 0, 1), radius: 0.3).count, 1, "sin obstáculos va recta")
+    }
+
+    func testBlockedGoalsSettleNearby() throws {
+        let grid = try room()
+        let settled = grid.settle(V3(1, 0, 2), radius: 0.3)
+        XCTAssertTrue(grid.isFree(settled, radius: 0.3))
+        XCTAssertLessThan(settled.groundDistance(to: V3(1, 0, 2)), 0.7)
+        // Si no cabe por el paso, se queda en el punto alcanzable más cercano, sin atravesar nada.
+        let end = try XCTUnwrap(grid.path(from: V3(1, 0, 1), to: V3(1, 0, 3), radius: 0.55).last)
+        XCTAssertLessThan(end.z, 1.8)
+        XCTAssertNil(NavGrid(x0: 0, z0: 0, cell: 0.1, cols: 3, rows: 3, free: [true]))
+    }
 }

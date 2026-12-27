@@ -5,17 +5,30 @@ import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
 
 const CAMERA_OFFSET = new THREE.Vector3(2.6, 3.0, 5.6);
+// Luz cálida de tarde, como en la referencia Cozy V2.
 const LIGHTS = {
-  dawn: { key: [1.0, 0.84, 0.7], keyPower: 2.1, sky: [0.98, 0.86, 0.8], ground: [0.6, 0.5, 0.45], fill: 0.75, env: 0.55, back: [0.96, 0.85, 0.78] },
-  day: { key: [1.0, 0.96, 0.9], keyPower: 2.7, sky: [0.92, 0.96, 1.0], ground: [0.7, 0.66, 0.58], fill: 0.9, env: 0.7, back: [0.86, 0.92, 0.9] },
-  dusk: { key: [1.0, 0.72, 0.52], keyPower: 1.9, sky: [0.86, 0.72, 0.86], ground: [0.5, 0.42, 0.44], fill: 0.65, env: 0.5, back: [0.93, 0.76, 0.7] },
-  night: { key: [0.62, 0.7, 1.0], keyPower: 0.55, sky: [0.4, 0.46, 0.8], ground: [0.16, 0.17, 0.26], fill: 0.4, env: 0.16, back: [0.16, 0.18, 0.3] },
-  nightLit: { key: [1.0, 0.84, 0.6], keyPower: 1.25, sky: [0.62, 0.56, 0.78], ground: [0.34, 0.28, 0.3], fill: 0.55, env: 0.34, back: [0.2, 0.2, 0.33] },
+  dawn: { key: [1.0, 0.8, 0.58], keyPower: 2.3, sky: [1.0, 0.86, 0.72], ground: [0.55, 0.4, 0.28], fill: 0.5, env: 0.28 },
+  day: { key: [1.0, 0.86, 0.64], keyPower: 2.5, sky: [1.0, 0.93, 0.8], ground: [0.6, 0.45, 0.3], fill: 0.55, env: 0.3 },
+  dusk: { key: [1.0, 0.66, 0.38], keyPower: 2.2, sky: [0.98, 0.72, 0.6], ground: [0.5, 0.33, 0.25], fill: 0.5, env: 0.26 },
+  night: { key: [0.62, 0.68, 1.0], keyPower: 0.6, sky: [0.42, 0.45, 0.75], ground: [0.18, 0.16, 0.24], fill: 0.42, env: 0.14 },
+  nightLit: { key: [1.0, 0.76, 0.47], keyPower: 1.8, sky: [0.78, 0.6, 0.52], ground: [0.42, 0.28, 0.2], fill: 0.5, env: 0.2 },
 };
 
 function roleOf(name) {
   const cut = (name || '').indexOf('_');
   return cut < 0 ? name : name.slice(cut + 1);
+}
+
+function emberTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const c = canvas.getContext('2d'), g = c.createRadialGradient(64, 64, 0, 64, 64, 64);
+  g.addColorStop(0, 'rgba(255,226,150,1)'); g.addColorStop(.3, 'rgba(255,180,84,.55)'); g.addColorStop(1, 'rgba(255,150,50,0)');
+  c.fillStyle = g;
+  c.fillRect(0, 0, 128, 128);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
 }
 
 function dispose(root) {
@@ -35,7 +48,7 @@ export class Stage {
     this.art = art;               // catálogo de art.js
     this.clipNames = clipNames;
     this.canvas = canvas;
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.outputColorSpace = THREE.SRGBColorSpace;
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -60,6 +73,9 @@ export class Stage {
     this.petHolder = new THREE.Group();
     this.petHolder.visible = false;
     this.scene.add(this.worldHolder, this.petHolder);
+    this.ember = new THREE.Sprite(new THREE.SpriteMaterial({ map: emberTexture(), blending: THREE.AdditiveBlending, depthWrite: false, depthTest: false, transparent: true }));
+    this.ember.visible = false;
+    this.scene.add(this.ember);
     this.loader = new GLTFLoader();
     this.creatures = new Map();    // forma → registro
     this.loading = new Map();
@@ -71,8 +87,11 @@ export class Stage {
     this.offset = CAMERA_OFFSET;
     this.tint = [1, 1, 1];
     this.orbit = 0;
-    this.zoom = 1;
+    // Giro propio de la cámara para que ningún mueble tape a la criatura.
+    this.swing = 0; this.swingGoal = 0; this.swingCheck = 0;
+    this.zoom = .86;
     this.paused = false;
+    this.covered = false;
     this.lighting = { phase: 'day', lampOn: true };
     this.stats = { fps: 0, calls: 0, triangles: 0, loadMs: 0 };
     this.onSignals = null;
@@ -112,14 +131,36 @@ export class Stage {
     return response.arrayBuffer();
   }
 
-  prepare(root, { shadows = true, receive = false } = {}) {
-    const materials = [];
+  /**
+   * Acabado táctil. A los materiales lisos sin textura se les quita el brillo de plástico y se les da un borde
+   * suave de fieltro; los que ya traen texturas (Cozy V2) se respetan tal cual vienen del GLB.
+   */
+  finish(material, creature) {
+    const textured = material.map || material.normalMap || material.roughnessMap;
+    if (!material.isMeshStandardMaterial || material.isMeshPhysicalMaterial || textured) return material;
+    if (material.transparent || material.metalness > .3 || material.roughness < .35) return material;
+    if (material.emissive.r + material.emissive.g + material.emissive.b > 0) return material;
+    material.roughness = Math.max(.86, material.roughness);
+    if (!creature || !['Skin', 'Soft', 'Inner', 'Marking', 'Accent'].includes(roleOf(material.name))) return material;
+    const felt = new THREE.MeshPhysicalMaterial({ name: material.name, color: material.color, roughness: .92, metalness: 0, side: material.side,
+      sheen: .7, sheenRoughness: .5, sheenColor: new THREE.Color(.55, .52, .4) });
+    material.dispose();
+    return felt;
+  }
+
+  prepare(root, { shadows = true, receive = false, creature = false } = {}) {
+    const materials = [], done = new Map();
     root.traverse(node => {
       if (!node.isMesh) return;
       node.castShadow = shadows;
       node.receiveShadow = receive;
       node.frustumCulled = !node.isSkinnedMesh;
-      for (const material of [].concat(node.material)) if (!materials.includes(material)) materials.push(material);
+      const finished = [].concat(node.material).map(material => {
+        if (!done.has(material)) done.set(material, this.finish(material, creature));
+        return done.get(material);
+      });
+      node.material = Array.isArray(node.material) ? finished : finished[0];
+      for (const material of finished) if (!materials.includes(material)) materials.push(material);
     });
     return materials;
   }
@@ -138,7 +179,14 @@ export class Stage {
     const mixer = new THREE.AnimationMixer(gltf.scene);
     const ambient = gltf.animations.find(clip => clip.name === 'AmbientLoop') || gltf.animations[0];
     if (ambient) mixer.clipAction(ambient).play();
-    this.world = { root: gltf.scene, mixer, duration: ambient ? ambient.duration : 0,
+    // Lo que viaja por el aire (mariposas, polen, nubes) no estorba ni al caminar ni a la cámara.
+    const moving = new Set((ambient?.tracks || []).filter(track => track.name.endsWith('.position')).map(track => track.name.replace(/\.position$/, ''))), solid = [];
+    gltf.scene.traverse(node => {
+      if (!node.isMesh) return;
+      for (let n = node; n && n !== gltf.scene; n = n.parent) if (moving.has(n.name)) return;
+      solid.push(node);
+    });
+    this.world = { root: gltf.scene, mixer, solid, duration: ambient ? ambient.duration : 0,
                    glow: materials.filter(m => m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0)
                      .map(m => ({ material: m, base: m.emissiveIntensity })) };
     this.worldHolder.add(gltf.scene);
@@ -151,9 +199,53 @@ export class Stage {
     this.placeEgg();
     this.worldKey = entry.id;
     this.place = place;
+    this.engine.call('ground', this.walkable(gltf, solid));
     this.stats.loadMs = performance.now() - started;
     this.applyLighting();
     return reply;
+  }
+
+  /**
+   * Suelo libre del escenario, en celdas de 10 cm: hay piso a la altura de `anchor_spawn` y nada que estorbe por encima.
+   */
+  walkable(gltf, solid) {
+    const cell = .1, floorY = gltf.scene.getObjectByName('anchor_spawn').getWorldPosition(new THREE.Vector3()).y;
+    const bounds = new THREE.Box3().setFromObject(gltf.scene), x0 = bounds.min.x, z0 = bounds.min.z;
+    const cols = Math.min(400, Math.ceil((bounds.max.x - x0) / cell)), rows = Math.min(400, Math.ceil((bounds.max.z - z0) / cell));
+    const floor = new Uint8Array(cols * rows), blocked = new Uint8Array(cols * rows), v = [0, 1, 2].map(() => new THREE.Vector3());
+    for (const node of solid) {
+      const position = node.geometry.attributes.position, index = node.geometry.index, count = index ? index.count : position.count;
+      for (let i = 0; i < count; i += 3) {
+        for (let k = 0; k < 3; k++) v[k].fromBufferAttribute(position, index ? index.getX(i + k) : i + k).applyMatrix4(node.matrixWorld);
+        const low = Math.min(v[0].y, v[1].y, v[2].y), high = Math.max(v[0].y, v[1].y, v[2].y);
+        const isFloor = low > floorY - .3 && high < floorY + .1, stops = high >= floorY + .1 && low < floorY + 1.5;
+        if (!isFloor && !stops) continue;
+        const minC = Math.max(0, Math.floor((Math.min(v[0].x, v[1].x, v[2].x) - x0) / cell)), maxC = Math.min(cols - 1, Math.floor((Math.max(v[0].x, v[1].x, v[2].x) - x0) / cell));
+        const minR = Math.max(0, Math.floor((Math.min(v[0].z, v[1].z, v[2].z) - z0) / cell)), maxR = Math.min(rows - 1, Math.floor((Math.max(v[0].z, v[1].z, v[2].z) - z0) / cell));
+        const small = maxC - minC < 2 && maxR - minR < 2, area = (v[1].x - v[0].x) * (v[2].z - v[0].z) - (v[2].x - v[0].x) * (v[1].z - v[0].z);
+        const upright = Math.abs(area) < 1e-4, slack = cell * .5;
+        for (let r = minR; r <= maxR; r++) for (let c = minC; c <= maxC; c++) {
+          if (!small) {
+            const px = x0 + (c + .5) * cell, pz = z0 + (r + .5) * cell;
+            if (upright) {
+              // Pared vista desde arriba: una línea. Cuenta la celda si pasa cerca de su centro.
+              let near = false;
+              for (let k = 0; k < 3 && !near; k++) { const a = v[k], b = v[(k + 1) % 3], dx = b.x - a.x, dz = b.z - a.z, l = dx * dx + dz * dz, s = l ? Math.max(0, Math.min(1, ((px - a.x) * dx + (pz - a.z) * dz) / l)) : 0; near = Math.hypot(px - a.x - dx * s, pz - a.z - dz * s) < cell * .75; }
+              if (!near) continue;
+            } else {
+              const sign = Math.sign(area);
+              let inside = true;
+              for (let k = 0; k < 3 && inside; k++) { const a = v[k], b = v[(k + 1) % 3], l = Math.hypot(b.x - a.x, b.z - a.z) || 1; inside = sign * ((b.x - a.x) * (pz - a.z) - (b.z - a.z) * (px - a.x)) / l >= -slack; }
+              if (!inside) continue;
+            }
+          }
+          (isFloor ? floor : blocked)[r * cols + c] = 1;
+        }
+      }
+    }
+    let free = '';
+    for (let i = 0; i < floor.length; i++) free += floor[i] && !blocked[i] ? '1' : '0';
+    return { x0, z0, cell, cols, free };
   }
 
   /** Descarga un modelo de criatura, se lo enseña al director y lo deja listo para dibujar. */
@@ -166,7 +258,7 @@ export class Stage {
       const buffer = await this.fetchGLB(entry);
       const record = await this.buildCreature(buffer, form);
       this.creatures.set(form, record);
-      const reply = this.engine.call('creature', { form, immediate }, buffer);
+      const reply = this.engine.call('creature', { form, immediate, radius: record.radius }, buffer);
       if (!reply.ok) {
         this.creatures.delete(form);
         throw new Error('modelo no válido (' + form + '): ' + (reply.error?.args?.[0] || reply.error?.code));
@@ -179,7 +271,8 @@ export class Stage {
 
   async buildCreature(buffer, form) {
     const gltf = await this.loader.parseAsync(buffer, '');
-    const materials = this.prepare(gltf.scene, { shadows: true, receive: false });
+    const materials = this.prepare(gltf.scene, { shadows: true, receive: true, creature: true });
+    const lifts = this.measureGround(gltf);
     const mixer = new THREE.AnimationMixer(gltf.scene);
     const actions = new Map();
     for (const clip of gltf.animations) {
@@ -197,14 +290,37 @@ export class Stage {
       }
     }
     const box = new THREE.Box3().setFromObject(gltf.scene);
-    return { form, root: gltf.scene, mixer, actions, blink, materials, height: Math.max(0.3, box.max.y),
+    return { radius: Math.max(box.max.x - box.min.x, box.max.z - box.min.z) * .4, form, lifts, lift: 0, root: gltf.scene, mixer, actions, blink, materials, height: Math.max(0.3, box.max.y),
              clips: gltf.animations, current: null, tintRevision: -1 };
+  }
+
+  /**
+   * Cuánto hay que subir el modelo en cada clip para que apoye en el suelo sin hundirse.
+   * Al dormir se deja como viene: el cuerpo se hunde un poco en el colchón.
+   */
+  measureGround(gltf) {
+    const lifts = {}, box = new THREE.Box3(), mixer = new THREE.AnimationMixer(gltf.scene);
+    for (const clip of gltf.animations) {
+      if (clip.name === 'Sleep' || clip.name === 'Blink') continue;
+      const action = mixer.clipAction(clip).play();
+      let lowest = 0;
+      for (let i = 0; i < 4; i++) {
+        mixer.setTime(clip.duration * i / 4);
+        gltf.scene.updateMatrixWorld(true);
+        lowest = Math.min(lowest, box.setFromObject(gltf.scene, true).min.y);
+      }
+      if (lowest < -.004) lifts[clip.name] = -lowest;
+      action.stop();
+    }
+    mixer.uncacheRoot(gltf.scene);
+    return lifts;
   }
 
   /** Ajusta lo que se ve al estado que publica el director (forma mostrada, tinte, tamaño). */
   applyStage(stage) {
     if (!stage) return;
     this.stageInfo = stage;
+    this.eggVisible = !!stage.egg;
     if (stage.missing) this.onMissing?.(stage.missing);
     const record = stage.form ? this.creatures.get(stage.form) : null;
     this.showEgg(!!stage.egg);
@@ -267,7 +383,6 @@ export class Stage {
     this.fill.groundColor.setRGB(...look.ground);
     this.fill.intensity = look.fill;
     this.scene.environmentIntensity = look.env;
-    this.scene.background = new THREE.Color().setRGB(...tinted(look.back));
     const dark = phase === 'night' || phase === 'dusk';
     const glow = dark ? (lit ? 1.6 : 0.05) : 0.5;
     for (const item of this.world?.glow || []) item.material.emissiveIntensity = item.base * glow;
@@ -286,6 +401,17 @@ export class Stage {
       this.petHolder.scale.setScalar(f[6]);
       this.follow(this.shown, this.clipNames[f[7]], f[8], f[15] > 0, this.clipNames[f[10]], f[11], dt);
     }
+    // El huevo late bajo la manta: luz cálida en la cama hasta que nace.
+    const bed = this.eggVisible && this.world?.root.getObjectByName('anchor_bed');
+    this.ember.visible = !!bed;
+    if (bed) {
+      bed.getWorldPosition(this.ember.position);
+      this.ember.position.y += .1;
+      this.ember.position.z += .3;
+      const beat = .5 + .5 * Math.sin(time / 620);
+      this.ember.scale.setScalar(1.3 + beat * .3);
+      this.ember.material.opacity = .3 + beat * .3;
+    }
     if (this.world && this.world.duration > 0) this.world.mixer.setTime(f[9] % this.world.duration);
     if (f[0] !== this.revision || f[14] > 0 !== this.missingFlag) {
       this.revision = f[0];
@@ -303,12 +429,14 @@ export class Stage {
     } else {
       this.focus.set(f[16], f[17], f[18]);
     }
-    const c = Math.cos(this.orbit), s = Math.sin(this.orbit), o = this.offset.clone().multiplyScalar(this.zoom);
+    if (time > this.swingCheck) { this.swingCheck = time + 350; this.swingGoal = this.preview ? 0 : this.clearView(); }
+    this.swing += (this.swingGoal - this.swing) * Math.min(1, dt * 2.2);
+    const turn = this.orbit + this.swing, c = Math.cos(turn), s = Math.sin(turn), o = this.offset.clone().multiplyScalar(this.zoom);
     this.camera.position.set(this.focus.x + o.x * c + o.z * s, this.focus.y + o.y, this.focus.z - o.x * s + o.z * c);
     this.camera.lookAt(this.focus);
     this.key.target.position.copy(this.focus);
     this.key.position.set(this.focus.x - 4.5, this.focus.y + 8, this.focus.z + 5.5);
-    this.renderer.render(this.scene, this.camera);
+    if (!this.covered) this.renderer.render(this.scene, this.camera);
     this.frames += 1;
     if (time - this.fpsFrom >= 1000) {
       this.stats.fps = Math.round(this.frames * 1000 / (time - this.fpsFrom));
@@ -345,6 +473,34 @@ export class Stage {
       }
     }
     record.mixer.update(dt);
+    record.lift += ((record.lifts[clip] || 0) - record.lift) * Math.min(1, dt * 10);
+    record.root.position.y = record.lift;
+  }
+
+  /** Giro más pequeño con el que la criatura se ve entera desde la cámara. */
+  clearView() {
+    if (!this.world || !this.shown || !this.petHolder.visible) return 0;
+    const height = this.shown.height * this.petHolder.scale.y, o = this.offset.clone().multiplyScalar(this.zoom);
+    const eye = new THREE.Vector3(), target = new THREE.Vector3(), way = new THREE.Vector3();
+    let best = this.swingGoal, bestCost = Infinity;
+    for (const swing of [0, .25, -.25, .5, -.5, .75, -.75, 1, -1]) {
+      const turn = this.orbit + swing, c = Math.cos(turn), s = Math.sin(turn);
+      eye.set(this.focus.x + o.x * c + o.z * s, this.focus.y + o.y, this.focus.z - o.x * s + o.z * c);
+      let cost = Math.abs(swing) * .4 + Math.abs(swing - this.swingGoal) * .25;
+      if (cost >= bestCost) continue;
+      for (const level of [.2, .5, .85]) {
+        target.copy(this.petHolder.position);
+        target.y += height * level;
+        way.copy(target).sub(eye);
+        const distance = way.length();
+        this.raycaster.set(eye, way.divideScalar(distance));
+        this.raycaster.far = distance - .35;
+        if (this.raycaster.intersectObjects(this.world.solid, false).length) cost += 1;
+      }
+      this.raycaster.far = Infinity;
+      if (cost < bestCost) { bestCost = cost; best = swing; }
+    }
+    return best;
   }
 
   /** Qué hay bajo el dedo: la criatura o un punto del escenario (que el director traduce a cama, comida…). */
@@ -402,4 +558,39 @@ export class Stage {
 
   setOrbit(delta) { this.orbit = Math.max(-0.7, Math.min(0.7, this.orbit + delta)); }
   setZoom(factor) { this.zoom = Math.max(0.55, Math.min(3.2, this.zoom * factor)); }
+}
+
+/** Retratos de criaturas con los modelos reales, sobre fondo transparente. Un único contexto WebGL que se libera al acabar. */
+export async function portraits(art, forms, size = 420) {
+  const canvas = document.createElement('canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
+  renderer.setSize(size, size, false);
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(24, 1, .1, 40);
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), .04).texture;
+  scene.environmentIntensity = .6;
+  const key = new THREE.DirectionalLight(0xffe2b8, 2.6);
+  key.position.set(-3, 5, 4);
+  scene.add(key, new THREE.HemisphereLight(0xfff4dc, 0x8a7a55, .8));
+  const out = {};
+  try {
+    for (const form of forms) {
+      const response = await fetch(art.creature(form).url);
+      const gltf = await new GLTFLoader().parseAsync(await response.arrayBuffer(), '');
+      const mixer = new THREE.AnimationMixer(gltf.scene), idle = gltf.animations.find(clip => clip.name === 'Idle');
+      if (idle) { mixer.clipAction(idle).play(); mixer.update(.01); }
+      gltf.scene.rotation.y = .28;
+      scene.add(gltf.scene);
+      const box = new THREE.Box3().setFromObject(gltf.scene), center = box.getCenter(new THREE.Vector3()), extent = box.getSize(new THREE.Vector3());
+      const distance = Math.max(extent.y, extent.x) * .53 / Math.tan(THREE.MathUtils.degToRad(12)) + extent.z * .4;
+      camera.position.set(center.x, center.y + distance * .16, center.z + distance);
+      camera.lookAt(center);
+      renderer.render(scene, camera);
+      out[form] = canvas.toDataURL('image/png');
+      scene.remove(gltf.scene);
+      dispose(gltf.scene);
+    }
+  } finally { renderer.dispose(); renderer.forceContextLoss(); }
+  return out;
 }

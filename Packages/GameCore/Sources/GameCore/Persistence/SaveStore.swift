@@ -241,7 +241,13 @@ public final class SaveFileStore: SaveStoring, @unchecked Sendable {
     public func archiveAll() throws {
         lock.lock(); defer { lock.unlock() }
         let stamp = Int(Date().timeIntervalSince1970)
-        let archive = directory.appendingPathComponent("archivo-\(stamp)")
+        // Dos archivados en el mismo segundo no pueden compartir carpeta: el segundo chocaría con el primero.
+        var archive = directory.appendingPathComponent("archivo-\(stamp)")
+        var copy = 2
+        while fileManager.fileExists(atPath: archive.path) {
+            archive = directory.appendingPathComponent("archivo-\(stamp)-\(copy)")
+            copy += 1
+        }
         try fileManager.createDirectory(at: archive, withIntermediateDirectories: true)
         for name in [SaveFileStore.mainName] + SaveFileStore.backupNames {
             let url = directory.appendingPathComponent(name)

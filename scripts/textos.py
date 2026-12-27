@@ -33,7 +33,7 @@ T = {
     # Cabecera
     "hud.level": ("Nivel %@", "Level %@"), "hud.seeds": ("%@ semillas", "%@ seeds"),
     # Huevo
-    "egg.title": ("Huevo", "Egg"), "egg.remaining": ("Faltan %@", "%@ left"), "egg.warm": ("Dar calor", "Warm"),
+    "egg.title": ("Huevo", "Egg"), "egg.remaining": ("Nace en %@", "Hatches in %@"), "egg.warm": ("Dar calor", "Warm"),
     # Acciones
     "action.feed": ("Comer", "Feed"), "action.water": ("Agua", "Water"), "action.caress": ("Mimar", "Pet"),
     "action.play": ("Jugar", "Play"), "action.bath": ("Baño", "Bath"), "action.toilet": ("Aseo", "Toilet"),
@@ -95,6 +95,8 @@ T = {
     "app.crashed": ("NIDO se ha detenido", "NIDO stopped"), "app.crashed.detail": ("La partida está guardada hasta la última acción.", "The game is saved up to the last action."),
     "app.elsewhere": ("NIDO está abierto en otra pestaña", "NIDO is open in another tab"), "app.useHere": ("Usar aquí", "Use here"),
     "app.offline": ("Sin conexión", "Offline"),
+    "intro.start": ("Empezar", "Start"), "intro.previous": ("Hogar anterior", "Previous home"), "intro.following": ("Hogar siguiente", "Next home"),
+    "intro.features": ("Allí encontrará", "There it will find"),
     "intro.next": ("Seguir", "Next"), "intro.back": ("Atrás", "Back"), "intro.biome": ("Elige su hogar", "Choose its home"),
     "intro.biome.choose": ("Vivir aquí", "Live here"), "intro.climate": ("Clima", "Climate"), "intro.ambience": ("Sonidos", "Sounds"),
     "intro.biome.pending": ("Escenario propio en preparación. Hasta entonces vive en la casa común, con la luz y el sonido de este lugar.",
@@ -114,11 +116,11 @@ T = {
                          "The game is saved in this browser. The Home Screen app and Safari keep separate saves: use “Export backup” to move it."),
     "needs.biome": ("Hogar", "Home"),
     # Momentos
-    "moment.hatched": ("Nacimiento: %@", "Hatched: %@"), "moment.evolved": ("Nueva forma: %@", "New form: %@"),
+    "moment.hatched": ("Ha nacido %@", "%@ has hatched"), "moment.evolved": ("Nueva forma: %@", "New form: %@"),
     "moment.stageGrew": ("Nueva etapa: %@", "New stage: %@"), "moment.levelUp": ("Nivel %@", "Level %@"),
     "moment.bondTier": ("Vínculo: %@", "Bond: %@"),
     # Ausencia
-    "away.title": ("Ausencia: %@", "Away: %@"), "away.toiletAuto": ("Usó el aseo", "Used the toilet"),
+    "away.title": ("Mientras no estabas (%@)", "While you were away (%@)"), "away.toiletAuto": ("Usó el aseo", "Used the toilet"),
     "away.accident": ("Accidente en casa", "Accident at home"), "away.caretaker": ("Cuidado automático", "Automatic care"),
     "away.sheltered": ("Entrada en el refugio", "Went to the shelter"), "away.sleptNight": ("Durmió por la noche", "Slept at night"),
     "away.napped": ("Siesta", "Nap"), "away.selfPlay": ("Jugó por su cuenta", "Played alone"),

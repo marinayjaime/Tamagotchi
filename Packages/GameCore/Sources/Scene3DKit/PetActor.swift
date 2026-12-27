@@ -98,6 +98,13 @@ public struct PetActor: Sendable {
     /// Orientación a la que vuelve cuando descansa (hacia la cámara).
     public var restYaw: Float = 0
 
+    /// Suelo transitable del escenario y espacio que ocupa la criatura. Sin mapa camina en línea recta.
+    public var nav: NavGrid?
+    public var radius: Float = 0.3
+    /// Tramos que quedan del paso `move` en curso, y punto final ya ajustado del paso actual.
+    private var route: [V3] = []
+    private var goal: V3 = .zero
+
     private var rng: SeededRNG
     private var stepElapsed: Float = 0
     private var stepStarted = false
@@ -140,7 +147,7 @@ public struct PetActor: Sendable {
             if newBase == .sleeping, let bed = layout.bed {
                 position = bed
             } else {
-                position = restPoint
+                position = stand(restPoint)
             }
             yaw = newBase == .sleeping ? 0 : restYaw
             apply(baseClip, loop: true, fade: 0)
@@ -165,6 +172,9 @@ public struct PetActor: Sendable {
             steps.append(contentsOf: newSteps)
         }
     }
+
+    /// Punto donde cabe la criatura, lo más cerca posible del pedido.
+    public func stand(_ point: V3) -> V3 { nav?.settle(point, radius: radius) ?? point }
 
     private var baseClip: PetClip {
         switch base {
@@ -197,23 +207,39 @@ public struct PetActor: Sendable {
     public mutating func update(_ dt: Float) -> [String] {
         var signals: [String] = []
         var guardCount = 0
-        while let step = steps.first, guardCount < 8 {
+        while let step = steps.first, guardCount < 24 {
             guardCount += 1
             if !stepStarted {
                 stepStarted = true
                 stepElapsed = 0
                 stepOrigin = position
+                switch step {
+                case let .move(target, _):
+                    if position.y > target.y + 0.3 {
+                        // Está subida a algo (la cama): primero baja.
+                        steps.insert(.hop(to: V3(layout.bedApproach?.x ?? target.x, target.y, layout.bedApproach?.z ?? target.z)), at: 0)
+                        stepStarted = false
+                        continue
+                    }
+                    route = nav?.path(from: position, to: target, radius: radius) ?? [target]
+                case let .hop(target):
+                    goal = target.y < position.y - 0.3 ? stand(target) : target
+                default: break
+                }
             }
             var done = false
             switch step {
             case let .signal(name):
                 signals.append(name)
                 done = true
-            case let .move(target, run):
+            case let .move(_, run):
+                guard let target = route.first else { done = true; break }
                 let distance = position.groundDistance(to: target)
                 if distance < 0.03 {
                     position = target
-                    done = true
+                    route.removeFirst()
+                    done = route.isEmpty
+                    if !done { continue }
                 } else {
                     apply(run ? .run : .walk, loop: true)
                     _ = face(target, dt: dt)
@@ -222,7 +248,8 @@ public struct PetActor: Sendable {
                     position = V3(position.x + (target.x - position.x) * k, position.y + (target.y - position.y) * k,
                                   position.z + (target.z - position.z) * k)
                 }
-            case let .hop(target):
+            case .hop:
+                let target = goal
                 let duration = max(0.4, player.model.clips[PetClip.jump.rawValue]?.duration ?? 1)
                 if stepElapsed == 0 { apply(.jump, loop: false, restart: true) }
                 stepElapsed += dt

@@ -49,6 +49,9 @@ public struct StageDirector: Sendable {
     public var shownModel: Model3D? { shownForm.flatMap { models[$0] } }
 
     /// Cambia de escenario. La criatura se recoloca en el punto de descanso del nuevo lugar.
+    private var nav: NavGrid?
+    private var radii: [String: Float] = [:]
+
     public mutating func setWorld(_ model: Model3D, place: StagePlace) {
         self.place = place
         world = model
@@ -58,6 +61,7 @@ public struct StageDirector: Sendable {
         layout = place == .home ? SceneLayout.home(model) : SceneLayout.garden(model)
         if var current = actor, let layout {
             current.layout = layout
+            current.nav = nil
             current.restPoint = layout.rest(for: room)
             current.position = current.restPoint
             current.perform([], replacing: true)
@@ -66,6 +70,30 @@ public struct StageDirector: Sendable {
             actor = current
         }
         focus = nil
+        nav = nil
+    }
+
+    /// Mapa de suelo libre del escenario actual. Recoloca a la criatura si estaba encima de un mueble.
+    public mutating func setGround(_ grid: NavGrid) {
+        nav = grid
+        guard var current = actor else { return }
+        current.nav = grid
+        if current.steps.isEmpty, current.base != .sleeping, layout?.spawn.y ?? 0 > current.position.y - 0.3 {
+            current.position = current.stand(current.position)
+        }
+        actor = current
+    }
+
+    /// Espacio que ocupa cada criatura en el suelo, medido en su modelo.
+    public mutating func setRadius(_ radius: Float, formID: String) {
+        radii[formID] = radius
+        if shownForm == formID { applyRadius() }
+    }
+
+    private mutating func applyRadius() {
+        guard let shownForm else { return }
+        actor?.nav = nav
+        actor?.radius = max(0.12, min(0.55, (radii[shownForm] ?? 0.35) * (tint?.scale ?? 1)))
     }
 
     /// Añade un modelo ya leído. Solo se conservan el que se muestra y el que se espera.
@@ -152,6 +180,8 @@ public struct StageDirector: Sendable {
         pendingForm = nil
         if missingForm == formID { missingForm = nil }
         tint = looks[formID].map { GeneticTint(look: $0, genome: genome) }
+        applyRadius()
+        if var current = actor, current.steps.isEmpty, current.base != .sleeping { current.position = current.stand(current.position); actor = current }
         models = models.filter { $0.key == formID }
         appearanceRevision += 1
     }
@@ -162,7 +192,8 @@ public struct StageDirector: Sendable {
         for event in events {
             switch event {
             case .evolved, .hatched, .fellAsleep, .wokeUp: continue
-            default: current.perform(PetChoreography.steps(for: event, layout: layout, rest: layout.rest(for: room)))
+            // Dormida no se levanta a reaccionar: sigue durmiendo.
+            default: if current.base == .sleeping { continue }; current.perform(PetChoreography.steps(for: event, layout: layout, rest: layout.rest(for: room)))
             }
         }
         actor = current

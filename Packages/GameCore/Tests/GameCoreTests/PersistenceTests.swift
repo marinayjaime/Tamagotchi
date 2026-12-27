@@ -121,6 +121,19 @@ final class PersistenceTests: XCTestCase {
         XCTAssertLessThan(try SaveCodec.encode(h.save).count, 600_000, "la partida no crece sin límite")
     }
 
+    func testArchivingTwiceInTheSameSecondKeepsBoth() throws {
+        let dir = tempDirectory()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let store = SaveFileStore(directory: dir)
+        let h = try Harness()
+        for _ in 0..<3 {
+            try store.write(h.save)
+            try store.archiveAll()
+        }
+        let archives = try FileManager.default.contentsOfDirectory(atPath: dir.path).filter { $0.hasPrefix("archivo-") }
+        XCTAssertEqual(archives.count, 3)
+    }
+
     func testArchiveKeepsOldFiles() throws {
         let dir = tempDirectory()
         defer { try? FileManager.default.removeItem(at: dir) }

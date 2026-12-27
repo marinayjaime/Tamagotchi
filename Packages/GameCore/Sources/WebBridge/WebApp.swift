@@ -443,6 +443,13 @@ public final class WebApp {
             } catch { return failure("badModel", ["\(error)"]) }
             syncStage(immediate: director.shownForm == nil)
             return done()
+        case "ground":
+            guard let x0 = args["x0"].double, let z0 = args["z0"].double, let cell = args["cell"].double,
+                  let cols = args["cols"].double, let free = args["free"].string, cols >= 2,
+                  let grid = NavGrid(x0: Float(x0), z0: Float(z0), cell: Float(cell), cols: Int(cols), rows: free.utf8.count / Int(cols),
+                                     free: free.utf8.map { $0 == UInt8(ascii: "1") }) else { return failure("badRequest") }
+            director.setGround(grid)
+            return done()
         case "creature":
             guard let form = args["form"].string else { return failure("badRequest") }
             do {
@@ -450,6 +457,7 @@ public final class WebApp {
                 // Contrato mínimo de animación: sin estos clips la criatura no puede representarse.
                 let missing = PetClip.allCases.map(\.rawValue).filter { model.clips[$0] == nil }
                 guard missing.isEmpty else { return failure("badModel", ["faltan clips: " + missing.joined(separator: ", ")]) }
+                if let radius = args["radius"].double { director.setRadius(Float(radius), formID: form) }
                 director.addCreature(model, formID: form)
             } catch { return failure("badModel", ["\(error)"]) }
             syncStage(immediate: args["immediate"].bool ?? false)
