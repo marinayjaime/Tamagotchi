@@ -1,0 +1,6 @@
+{
+  "status": "in_progress",
+  "ready": false,
+  "checkpoint": "Source for V2 creature generation and preview; assets/worlds/QA pending. Do not integrate.",
+  "baseContract": "claude/amazing-archimedes-5o7kr6"
+}
