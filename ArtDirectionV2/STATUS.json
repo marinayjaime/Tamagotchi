@@ -3,6 +3,8 @@
   "phase": "world_asset_upload",
   "creatureModelsPublished": 33,
   "worldsPublished": 0,
+  "previewsPublished": 8,
+  "eggPublished": false,
   "localValidation": "passed",
   "ready": false
 }
