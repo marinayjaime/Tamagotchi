@@ -28,6 +28,34 @@ final class DialogueEngineTests: XCTestCase {
         XCTAssertEqual(p.utterance.intent,"need_satiety")
         XCTAssertTrue(p.utterance.choices.isEmpty)
     }
+    /// Un bebé solo dice palabras sueltas y a un niño no se le pega una coletilla de adulto.
+    func testBabyAndChildSpeakTheirAge() throws {
+        let engine = try DialogueEngine()
+        let closers = engine.catalog.closers.values.flatMap { $0 }
+        let baby = Set(engine.catalog.topics.flatMap(\.baby))
+        for stage in [DialogueStage.baby, .child] {
+            var spoken = 0
+            for pet in 0..<60 {
+                var c = context(stage)
+                c.petID = "pet-\(pet)"
+                c.archetype = engine.catalog.archetypes[pet % engine.catalog.archetypes.count]
+                c.mood = ["content", "happy", "radiant", "bored", "sad"][pet % 5]
+                c.facts = [["morning", "afternoon", "evening", "night"][pet % 4]]
+                var s = DialogueState(petID: c.petID)
+                for turn in 0..<60 {
+                    c.now = now.addingTimeInterval(Double(turn) * 2000)
+                    let request: DialogueRequest = turn % 3 == 0 ? .greeting : turn % 3 == 1 ? .tap : .spontaneous
+                    guard let p = engine.propose(request, context: c, state: s) else { continue }
+                    spoken += 1
+                    s = p.nextState
+                    let text = p.utterance.text
+                    if stage == .baby { XCTAssertTrue(baby.contains(text), text) }
+                    XCTAssertFalse(closers.contains { text.hasSuffix(" " + $0) }, text)
+                }
+            }
+            XCTAssertGreaterThan(spoken, 500)
+        }
+    }
     func testUrgentNeedAndUnavailableAction() throws {
         let engine = try DialogueEngine()
         var c = context(); c.need = .init("hydration",.critical); c.availableActions = []

@@ -100,4 +100,4 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - **Tamaño**: el radio máximo en el suelo es 0,44 y todos los sitios de la casa y el jardín son accesibles con él (`LotTests`).
 - Sin botón de «recuperar partida anterior» en la despedida: deshacía la muerte.
 - Sonido: Jaime oye la ducha como «un torrente». El agua se hace con gotas sueltas, nunca con ruido continuo; `sonido.js` falla si la ducha deja de ser gotas. El icono de necesidad sobre la cabeza, en vez de la palabra, le gusta: se queda.
-- Habla: durante las primeras 24 horas (recién nacida y bebé) solo hace sonidos y dice palabras sueltas. Se propuso adelantarlo y Jaime lo descarta: «tiene lógica». No se cambia.
+- Habla: durante las primeras 24 horas (recién nacida y bebé) solo hace sonidos y dice palabras sueltas. Se propuso adelantarlo y Jaime lo descarta: «tiene lógica». No se cambia. Una frase suelta no lleva detrás ninguna coletilla de adulto: el motor las pega solo desde la etapa juvenil (Jaime vio a su bebé decir «Te mando un saludo suave»). Cambio hecho en `DialogueEngine.swift`, sin tocar ningún texto de Codex; lo vigila `testBabyAndChildSpeakTheirAge`.

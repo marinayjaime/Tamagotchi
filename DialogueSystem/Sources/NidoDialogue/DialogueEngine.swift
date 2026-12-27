@@ -341,9 +341,10 @@ public struct DialogueEngine {
         var choices = t.choices.filter { $0 != "play" || c.availableActions.contains("play") }
         if c.stage.rank < DialogueStage.child.rank { choices = [] }
         if t.id == "riddle", c.stage.rank < DialogueStage.juvenile.rank { choices = [] }
-        let frame = allowFrames && !nonverbal && !t.id.hasPrefix("need_") && !catalog.unframed.contains(t.id)
+        // A baby only knows single words, and the closers are full adult sentences: never glue them to a baby or child line.
+        let frame = allowFrames && c.stage.rank >= DialogueStage.child.rank && !t.id.hasPrefix("need_") && !catalog.unframed.contains(t.id)
         let opening = catalog.openers[c.stage.rawValue] ?? []
-        let closing = catalog.closers[t.family] ?? []
+        let closing = c.stage.rank >= DialogueStage.juvenile.rank ? catalog.closers[t.family] ?? [] : []
         var fallback: (String, Int)?
         for _ in 0..<18 {
             let (i, core) = use[pick(use.count,&state)]
