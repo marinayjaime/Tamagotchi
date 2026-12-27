@@ -57,6 +57,59 @@ public struct Spot: Equatable, Sendable {
     }
 }
 
+/// Lo que el motor dice que está haciendo por su cuenta, ya con su sitio en el escenario.
+public struct StageJob: Equatable, Sendable {
+    public var id: String
+    /// Distingue dos tandas seguidas de lo mismo.
+    public var startedAt: Date
+    public var stand: V3
+    public var look: V3?
+    public var seat: V3?
+    public var beats: [String]
+    /// Lleva la herramienta en la mano mientras trabaja.
+    public var hold: String?
+    /// Lo que monta en el suelo, en `look`.
+    public var set: String?
+
+    /// Desde dónde trabaja: subida a su asiento o de pie.
+    var place: V3 { seat ?? stand }
+
+    /// Hacia dónde se vuelve: hacia lo que hace, pero abierta a cámara como en un teatro, para que se le vea la cara.
+    static func open(from at: V3, to look: V3) -> V3 {
+        let dx = look.x - at.x, dz = look.z - at.z, angle = atan2(dx, dz), size = abs(angle), free: Float = .pi / 3
+        guard size > free else { return look }
+        let turned = (free + (size - free) * 0.45) * (angle < 0 ? -1 : 1)
+        return V3(at.x + sin(turned), look.y, at.z + cos(turned))
+    }
+
+    /// Una tanda. `here` si ya está en su sitio, para no volver a llegar.
+    func steps(here: Bool, stand at: V3) -> [PetStep] {
+        var out: [PetStep] = here ? [] : [.move(to: at, run: false)] + (seat.map { [.hop(to: $0)] } ?? [])
+        var feet = at
+        func aim() -> PetStep { seat == nil ? look.map { .turn(toward: StageJob.open(from: feet, to: $0)) } ?? .faceCamera : .faceCamera }
+        out += [aim(), .signal("work:on")]
+        var side: Float = 1
+        for beat in beats {
+            let parts = beat.split(separator: ":"), name = String(parts.first ?? "")
+            switch name {
+            case "cam": out.append(.faceCamera)
+            case "side":
+                // Cambia de lado del bancal o de la obra sin soltar lo que lleva.
+                guard seat == nil, let look else { continue }
+                let dx = look.x - at.x, dz = look.z - at.z, l = max(0.01, (dx * dx + dz * dz).squareRoot())
+                feet = V3(at.x - dz / l * 0.34 * side, at.y, at.z + dx / l * 0.34 * side)
+                out += [.move(to: feet, run: false), aim()]
+                side = -side
+            default:
+                guard let clip = PetClip(rawValue: name) else { continue }
+                if clip.loops, PetClip.works.contains(clip), out.last == .faceCamera, seat == nil, set != nil { out.append(aim()) }
+                out.append(.play(clip, seconds: parts.count > 1 ? Float(parts[1]) : nil))
+            }
+        }
+        return out
+    }
+}
+
 /// Puntos de interés de la parcela, tomados de sus anclas: dormitorio, cocina, baño y jardín comparten el mismo suelo.
 public struct SceneLayout: Equatable, Sendable {
     public var spawn: V3
@@ -70,6 +123,9 @@ public struct SceneLayout: Equatable, Sendable {
     public var kitchen: V3
     /// Lo que puede hacer por su cuenta en toda la parcela.
     public var spots: [Spot]
+    /// Todas las anclas por su nombre: las actividades las usan como sitio.
+    public var places: [String: V3] = [:]
+    public func place(_ name: String) -> V3? { places[name] }
 
     /// `nil` si al modelo le falta alguna de las anclas del contrato (`Docs/CONTRATO_ARTE.md`).
     public static func lot(_ model: Model3D) -> SceneLayout? {
@@ -85,13 +141,17 @@ public struct SceneLayout: Equatable, Sendable {
             ("photo", .garden, .sit), ("fountain", .garden, .gaze), ("bridge", .garden, .gaze), ("bench", .garden, .sit), ("garden_bed_1", .garden, .peek),
             ("garden_bed_2", .garden, .peek), ("garden_bed_3", .garden, .admire), ("cottage", .garden, .peek), ("chest", .garden, .admire), ("meadow", .garden, .chase),
         ]
+        let world = model.worldMatrices(for: model.restPose)
+        var places: [String: V3] = [:]
+        for name in model.markers(prefix: "anchor_") { if let index = model.jointIndex(named: name) { places[String(name.dropFirst(7))] = world[index].translation } }
         return SceneLayout(
             spawn: spawn, bed: bed, bedApproach: bedApproach, food: food, foodLook: foodLook, water: water, waterLook: waterLook,
             play: play, playLook: playLook, bath: bath, bathApproach: bathApproach, toilet: toilet, toiletApproach: toiletApproach,
             care: care, kitchen: kitchen,
             spots: pastimes.compactMap { name, zone, deed in
                 at(name).map { Spot(id: name, zone: zone, stand: $0, look: at(name + "_look"), seat: at(name + "_seat"), deed: deed) }
-            }
+            },
+            places: places
         )
     }
 
@@ -151,6 +211,13 @@ public struct PetActor: Sendable {
     /// Lo que hace ahora es por gusto (pasear, sentarse): cualquier cuidado lo interrumpe.
     public private(set) var leisure = false
 
+    /// Lo que está haciendo por su cuenta. La repite, con algún descanso, hasta que el motor la da por terminada.
+    public private(set) var job: StageJob?
+    /// Está en su sitio y con la herramienta en la mano.
+    public private(set) var working = false
+    /// La cola actual es de trabajo.
+    private var jobbing = false
+
     private var rng: SeededRNG
     private var stepElapsed: Float = 0
     private var stepStarted = false
@@ -205,12 +272,34 @@ public struct PetActor: Sendable {
         }
     }
 
+    /// Cambia de ocupación. Con `immediate` se la encuentra ya en ello.
+    public mutating func setJob(_ next: StageJob?, immediate: Bool = false) {
+        guard next != job || immediate else { return }
+        let old = job
+        job = next
+        guard base == .idle else { return }
+        if immediate, let next, steps.isEmpty {
+            position = next.seat ?? stand(next.stand)
+            if next.seat == nil, let look = next.look.map({ StageJob.open(from: position, to: $0) }) { yaw = atan2(look.x - position.x, look.z - position.z) }
+        }
+        // Lo que hacía por gusto lo deja; un cuidado, una frase o una celebración terminan antes.
+        if next != nil, !isBusy || leisure { startJob() } else if next == nil, old != nil, jobbing { perform([], replacing: true); idleTimer = 0.4 }
+    }
+
+    private mutating func startJob() {
+        guard let job else { return }
+        let at = stand(job.stand), here = position.groundDistance(to: job.seat ?? at) < 0.5 && abs(position.y - job.place.y) < 0.2
+        perform(job.steps(here: here && (working || job.seat != nil), stand: at), replacing: true, leisure: true)
+        jobbing = true
+    }
+
     /// Añade una coreografía a la cola. `replacing` descarta lo pendiente.
     public mutating func perform(_ newSteps: [PetStep], replacing: Bool = false, leisure byChoice: Bool = false) {
         guard !newSteps.isEmpty || replacing else { return }
         if steps.isEmpty { caring = false }
         let interrupts = leisure
         leisure = byChoice
+        jobbing = false
         if replacing || interrupts {
             // Lo que quedó a medias (la pelota en el aire) se cierra antes de cambiar de idea.
             steps = (pendingOff.map { [.signal($0)] } ?? []) + newSteps
@@ -297,6 +386,7 @@ public struct PetActor: Sendable {
             switch step {
             case let .signal(name):
                 signals.append(name)
+                if name == "work:on" { working = true } else if name == "work:off" { working = false }
                 pendingOff = name.hasSuffix(":on") ? name.dropLast(2) + "off" : name.hasSuffix(":off") ? nil : pendingOff
                 done = true
             case let .move(_, wantsRun):
@@ -351,7 +441,15 @@ public struct PetActor: Sendable {
             break
         }
 
+        // Sigue con lo suyo sin guardar la herramienta; de vez en cuando para y se entretiene.
+        if steps.isEmpty, jobbing, job != nil, base == .idle, wanders, rng.nextDouble() < 0.86 { startJob() }
         if steps.isEmpty {
+            if working || pendingOff != nil {
+                if let off = pendingOff { signals.append(off) }
+                pendingOff = nil
+                working = false
+            }
+            jobbing = false
             leisure = false
             apply(baseClip, loop: true)
             if base != .sleeping { _ = turn(to: restYaw, dt: dt, rate: 4) }
@@ -361,7 +459,9 @@ public struct PetActor: Sendable {
                 if idleTimer <= 0, wanders {
                     idleTimer = 1.2 + Float(rng.nextDouble()) * 2.8
                     let roll = rng.nextDouble()
-                    if let plea, roll < 0.45 {
+                    if job != nil, roll < 0.8 {
+                        startJob()
+                    } else if let plea, roll < 0.45 {
                         perform([.move(to: plea, run: false), .faceCamera, .play(.curious, seconds: nil), .play(.wave, seconds: nil)], leisure: true)
                     } else if roll < 0.84, let next = pastime() {
                         perform(next.steps, leisure: true)
@@ -452,6 +552,14 @@ public enum PetChoreography {
             return [.play(.sad, seconds: nil)]
         case .urge:
             return [.faceCamera, .play(.dance, seconds: 1.6), .play(.wave, seconds: nil)]
+        case .harvested(_, _, alone: false):
+            return [.play(.jump, seconds: nil), .play(.happy, seconds: nil)]
+        case .projectDone:
+            return [.faceCamera, .play(.jump, seconds: nil), .play(.dance, seconds: 2.8), .play(.happy, seconds: nil)]
+        case .painted, .cooked, .sown:
+            return [.faceCamera, .play(.happy, seconds: nil)]
+        case .craftLevel:
+            return [.play(.jump, seconds: nil)]
         case .toiletPraised:
             return [.play(.jump, seconds: nil)]
         case .roomCleaned, .needRecovered, .recovered, .checkupDone:

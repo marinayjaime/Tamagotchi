@@ -12,6 +12,36 @@ public enum QuestKind: String, Codable, CaseIterable, Sendable { case starter, d
 public enum GoalMetric: String, Codable, CaseIterable, Sendable {
     case meals, drinks, caresses, plays, baths, tidies, sleeps, games, checkups, brushings, purchases, gifts, evolutions, quests
     case foods, habits, skill, level, bond, stage, days, rainRecord, memoryRecord, gardenRecord, pulseRecord
+    /// Vida propia. `tending` cuenta lo que hace quien juega en el huerto; el resto se lee de la casa.
+    case tending, harvests, crops, dishes, recipes, artworks, projects, craft, mastery
+
+    /// Se mide por lo que hay, no por lo hecho desde cierto momento.
+    var isLevel: Bool {
+        switch self {
+        case .foods, .habits, .skill, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .crops, .recipes, .projects, .craft, .mastery: return true
+        default: return false
+        }
+    }
+}
+
+/// Tareas de la etapa en curso.
+public struct GrowthState: Codable, Equatable, Sendable {
+    public var stage: LifeStage
+    public var base: [String: Int] = [:]
+    public var done: [String] = []
+}
+
+public struct GrowthReport: Codable, Equatable, Sendable {
+    public struct Task: Codable, Equatable, Sendable {
+        public var metric: String
+        public var target: Int
+        public var progress: Int
+        public var done: Bool
+    }
+    public var stage: String
+    public var need: Int
+    public var done: Int
+    public var tasks: [Task]
 }
 
 public struct QuestState: Codable, Equatable, Sendable {
@@ -32,6 +62,7 @@ public struct GoalsState: Codable, Equatable, Sendable {
     /// Peldaño alcanzado de cada medalla y cuándo se logró el último.
     public var medals: [String: Int] = [:]
     public var medalDates: [String: Date] = [:]
+    public var growth: GrowthState?
 
     public init() {}
 }
@@ -64,6 +95,7 @@ public struct GoalsReport: Codable, Equatable, Sendable {
     public var daily: [QuestReport]
     public var weekly: [QuestReport]
     public var medals: [MedalReport]
+    public var growth: GrowthReport?
     public var claimable: Int
     public var secondsToNextDay: Double
 }
@@ -77,7 +109,7 @@ extension GameEngine {
     private func value(_ metric: GoalMetric, _ save: GameSave, _ goals: GoalsState) -> Int {
         guard let pet = save.pet else { return 0 }
         switch metric {
-        case .foods: return pet.careProfile.foodsTried.count
+        case .foods: return pet.foodPreferences.count
         case .habits: return habitReports(of: save).filter(\.learned).count
         case .skill: return SkillID.allCases.map { skillLevel($0, of: pet) }.max() ?? 0
         case .level: return balance.levelInfo(totalXP: pet.totalXP).level
@@ -88,6 +120,14 @@ extension GameEngine {
         case .memoryRecord: return save.miniGames[MemoryGame.gameID]?.bestScore ?? 0
         case .gardenRecord: return save.miniGames[GardenGame.gameID]?.bestScore ?? 0
         case .pulseRecord: return save.miniGames[PulseGame.gameID]?.bestScore ?? 0
+        case .harvests: return save.yard?.harvested.values.reduce(0, +) ?? 0
+        case .crops: return save.yard?.harvested.count ?? 0
+        case .dishes: return save.yard?.cooked.values.reduce(0, +) ?? 0
+        case .artworks: return save.yard?.painted ?? 0
+        case .projects: return balance.life.projects.filter { (save.yard?.works[$0.id] ?? 0) >= $0.sessions }.count
+        case .recipes: return save.yard?.cooked.count ?? 0
+        case .mastery: return Craft.allCases.map { craftLevel($0, pet) }.reduce(0, +)
+        case .craft: return Craft.allCases.map { craftLevel($0, pet) }.max() ?? 0
         default: return goals.counts[metric.rawValue] ?? 0
         }
     }
@@ -110,6 +150,7 @@ extension GameEngine {
             case .miniGameRewarded where byCaretaker: metric = .games
             case .checkupDone where byCaretaker, .diagnosed where byCaretaker: metric = .checkups
             case .brushed where byCaretaker: metric = .brushings
+            case .tended where byCaretaker, .sown where byCaretaker: metric = .tending
             case .bought where byCaretaker: metric = .purchases
             default: metric = nil
             }
@@ -130,6 +171,7 @@ extension GameEngine {
         save.goals = goals
         renewQuests(&save, at: now, tz: tz, events: &events)
         completeQuests(&save, at: now, events: &events)
+        growUp(&save, events: &events)
         startSkills(&save)
         awardMedals(&save, at: now, silent: isNew, events: &events)
     }
@@ -169,7 +211,7 @@ extension GameEngine {
     /// La elección depende solo de la partida y de la fecha: recargar no la cambia.
     private func pickQuests(_ kind: QuestKind, period: Int, _ save: GameSave, _ goals: GoalsState) -> [QuestState] {
         guard let pet = save.pet else { return [] }
-        let untried = catalog.foods.filter { $0.minStage <= pet.stage && !pet.careProfile.foodsTried.contains($0.id) }.count
+        let untried = catalog.foods.filter { $0.homemade != true && $0.minStage <= pet.stage && pet.foodPreferences[$0.id] == nil }.count
         var pool = balance.goals.quests.filter { rule in
             rule.kind == kind && pet.stage >= rule.minStage && (rule.metric != .foods || untried >= rule.target)
         }
@@ -179,9 +221,49 @@ extension GameEngine {
         var chosen: [QuestState] = []
         while chosen.count < balance.goals.reward(kind).count, !pool.isEmpty {
             let rule = pool.remove(at: rng.nextInt(in: 0...(pool.count - 1)))
+            // Nunca dos iguales el mismo día.
+            pool.removeAll { $0.metric == rule.metric }
             chosen.append(QuestState(id: rule.id, base: value(rule.metric, save, goals)))
         }
         return chosen
+    }
+
+    private func growthRule(_ stage: LifeStage) -> Balance.GrowthRules? { balance.goals.growth.first { $0.stage == stage } }
+
+    /// ¿Ha vivido ya lo suficiente en esta etapa? El tiempo se mira aparte.
+    func hasGrown(_ save: GameSave) -> Bool {
+        guard !growsFreely, let pet = save.pet, let rule = growthRule(pet.stage) else { return true }
+        guard let state = save.goals?.growth, state.stage == pet.stage else { return false }
+        return state.done.count >= rule.need
+    }
+
+    /// Una tarea cumplida no se descumple.
+    private func growUp(_ save: inout GameSave, events: inout [GameEvent]) {
+        guard var goals = save.goals, let pet = save.pet else { return }
+        guard let rule = growthRule(pet.stage) else { goals.growth = nil; save.goals = goals; return }
+        var state = goals.growth.flatMap { $0.stage == pet.stage ? $0 : nil } ?? {
+            var fresh = GrowthState(stage: pet.stage)
+            for name in rule.tasks.keys { if let metric = GoalMetric(rawValue: name), !metric.isLevel { fresh.base[name] = value(metric, save, goals) } }
+            return fresh
+        }()
+        for name in rule.tasks.keys.sorted() where !state.done.contains(name) {
+            guard let metric = GoalMetric(rawValue: name), value(metric, save, goals) - (state.base[name] ?? 0) >= rule.tasks[name]! else { continue }
+            state.done.append(name)
+            events.append(.growthTask(metric: name, done: state.done.count, need: rule.need))
+        }
+        goals.growth = state
+        save.goals = goals
+    }
+
+    private func growthReport(_ save: GameSave, _ goals: GoalsState) -> GrowthReport? {
+        guard let pet = save.pet, let rule = growthRule(pet.stage), let state = goals.growth, state.stage == pet.stage else { return nil }
+        let order = GoalMetric.allCases.map(\.rawValue)
+        let tasks = order.compactMap { name -> GrowthReport.Task? in
+            guard let target = rule.tasks[name], let metric = GoalMetric(rawValue: name) else { return nil }
+            let done = state.done.contains(name)
+            return .init(metric: name, target: target, progress: done ? target : min(target, max(0, value(metric, save, goals) - (state.base[name] ?? 0))), done: done)
+        }
+        return GrowthReport(stage: pet.stage.rawValue, need: rule.need, done: state.done.count, tasks: tasks)
     }
 
     private func completeQuests(_ save: inout GameSave, at now: Date, events: inout [GameEvent]) {
@@ -257,7 +339,7 @@ extension GameEngine {
             return MedalReport(id: rule.id, metric: rule.metric.rawValue, tier: tier, tiers: rule.tiers.count, value: value(rule.metric, save, goals),
                                target: rule.tiers[min(tier, rule.tiers.count - 1)], hidden: rule.secret && tier == 0, earnedAt: goals.medalDates[rule.id])
         }
-        return GoalsReport(starter: starter, daily: daily, weekly: weekly, medals: medals,
+        return GoalsReport(starter: starter, daily: daily, weekly: weekly, medals: medals, growth: growthReport(save, goals),
                            claimable: (starter + daily + weekly).filter { $0.completed && !$0.claimed }.count,
                            secondsToNextDay: GameEngine.nextTimeOfDay(0, after: now, timeZone).timeIntervalSince(now))
     }

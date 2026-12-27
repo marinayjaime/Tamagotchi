@@ -145,10 +145,10 @@
       "newborn": 0,
       "baby": 7200,
       "child": 86400,
-      "juvenile": 259200,
-      "teen": 604800,
-      "youngAdult": 1209600,
-      "adult": 2592000
+      "juvenile": 432000,
+      "teen": 1036800,
+      "youngAdult": 2160000,
+      "adult": 4320000
     }
   },
   "incubation": {
@@ -180,7 +180,11 @@
     "autoUseTraining": 80
   },
   "gut": {
-    "pace": { "newborn": 0.25, "baby": 0.4, "child": 0.7 },
+    "pace": {
+      "newborn": 0.25,
+      "baby": 0.4,
+      "child": 0.7
+    },
     "hatchBathroom": 54,
     "hatchBowel": 20,
     "poopFrom": 22,
@@ -193,8 +197,16 @@
     "maxMesses": 8,
     "logMax": 10,
     "compostMax": 30,
-    "dirt": { "poop": 22, "puddle": 12, "stain": 8 },
-    "smellPerHour": { "poop": 2, "puddle": 1, "stain": 0.3 },
+    "dirt": {
+      "poop": 22,
+      "puddle": 12,
+      "stain": 8
+    },
+    "smellPerHour": {
+      "poop": 2,
+      "puddle": 1,
+      "stain": 0.3
+    },
     "dirtyHygiene": 1.4,
     "aloneTraining": 3,
     "praiseMinutes": 4,
@@ -774,12 +786,12 @@
       "xp": 15
     },
     "daily": {
-      "count": 3,
+      "count": 5,
       "seeds": 5,
       "xp": 12
     },
     "weekly": {
-      "count": 3,
+      "count": 4,
       "seeds": 15,
       "xp": 35
     },
@@ -848,10 +860,38 @@
         "minStage": "newborn"
       },
       {
+        "id": "day.caresses.6",
+        "kind": "daily",
+        "metric": "caresses",
+        "target": 6,
+        "minStage": "newborn"
+      },
+      {
         "id": "day.meals",
         "kind": "daily",
         "metric": "meals",
         "target": 2,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.meals.4",
+        "kind": "daily",
+        "metric": "meals",
+        "target": 4,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.drinks",
+        "kind": "daily",
+        "metric": "drinks",
+        "target": 2,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.drinks.4",
+        "kind": "daily",
+        "metric": "drinks",
+        "target": 4,
         "minStage": "newborn"
       },
       {
@@ -862,10 +902,52 @@
         "minStage": "newborn"
       },
       {
+        "id": "day.plays.3",
+        "kind": "daily",
+        "metric": "plays",
+        "target": 3,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.baths",
+        "kind": "daily",
+        "metric": "baths",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.tidies",
+        "kind": "daily",
+        "metric": "tidies",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.tidies.2",
+        "kind": "daily",
+        "metric": "tidies",
+        "target": 2,
+        "minStage": "newborn"
+      },
+      {
+        "id": "day.sleeps",
+        "kind": "daily",
+        "metric": "sleeps",
+        "target": 1,
+        "minStage": "newborn"
+      },
+      {
         "id": "day.games",
         "kind": "daily",
         "metric": "games",
         "target": 1,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.games.3",
+        "kind": "daily",
+        "metric": "games",
+        "target": 3,
         "minStage": "baby"
       },
       {
@@ -883,6 +965,13 @@
         "minStage": "baby"
       },
       {
+        "id": "day.brushings.2",
+        "kind": "daily",
+        "metric": "brushings",
+        "target": 2,
+        "minStage": "baby"
+      },
+      {
         "id": "day.foods",
         "kind": "daily",
         "metric": "foods",
@@ -890,10 +979,73 @@
         "minStage": "newborn"
       },
       {
+        "id": "day.tending",
+        "kind": "daily",
+        "metric": "tending",
+        "target": 2,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.tending.5",
+        "kind": "daily",
+        "metric": "tending",
+        "target": 5,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.harvests",
+        "kind": "daily",
+        "metric": "harvests",
+        "target": 4,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.harvests.8",
+        "kind": "daily",
+        "metric": "harvests",
+        "target": 8,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.purchases",
+        "kind": "daily",
+        "metric": "purchases",
+        "target": 1,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.artworks",
+        "kind": "daily",
+        "metric": "artworks",
+        "target": 1,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.dishes",
+        "kind": "daily",
+        "metric": "dishes",
+        "target": 1,
+        "minStage": "child"
+      },
+      {
+        "id": "day.dishes.2",
+        "kind": "daily",
+        "metric": "dishes",
+        "target": 2,
+        "minStage": "child"
+      },
+      {
         "id": "week.caresses",
         "kind": "weekly",
         "metric": "caresses",
         "target": 15,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.caresses.40",
+        "kind": "weekly",
+        "metric": "caresses",
+        "target": 40,
         "minStage": "newborn"
       },
       {
@@ -904,10 +1056,52 @@
         "minStage": "newborn"
       },
       {
+        "id": "week.meals.20",
+        "kind": "weekly",
+        "metric": "meals",
+        "target": 20,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.drinks",
+        "kind": "weekly",
+        "metric": "drinks",
+        "target": 15,
+        "minStage": "newborn"
+      },
+      {
         "id": "week.plays",
         "kind": "weekly",
         "metric": "plays",
         "target": 8,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.plays.18",
+        "kind": "weekly",
+        "metric": "plays",
+        "target": 18,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.baths",
+        "kind": "weekly",
+        "metric": "baths",
+        "target": 5,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.tidies",
+        "kind": "weekly",
+        "metric": "tidies",
+        "target": 6,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.sleeps",
+        "kind": "weekly",
+        "metric": "sleeps",
+        "target": 4,
         "minStage": "newborn"
       },
       {
@@ -918,10 +1112,31 @@
         "minStage": "newborn"
       },
       {
+        "id": "week.games.14",
+        "kind": "weekly",
+        "metric": "games",
+        "target": 14,
+        "minStage": "newborn"
+      },
+      {
         "id": "week.checkups",
         "kind": "weekly",
         "metric": "checkups",
         "target": 3,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.brushings",
+        "kind": "weekly",
+        "metric": "brushings",
+        "target": 4,
+        "minStage": "newborn"
+      },
+      {
+        "id": "week.brushings.9",
+        "kind": "weekly",
+        "metric": "brushings",
+        "target": 9,
         "minStage": "newborn"
       },
       {
@@ -932,11 +1147,60 @@
         "minStage": "newborn"
       },
       {
-        "id": "week.brushings",
+        "id": "week.tending",
         "kind": "weekly",
-        "metric": "brushings",
+        "metric": "tending",
+        "target": 15,
+        "minStage": "baby"
+      },
+      {
+        "id": "week.tending.30",
+        "kind": "weekly",
+        "metric": "tending",
+        "target": 30,
+        "minStage": "baby"
+      },
+      {
+        "id": "week.harvests",
+        "kind": "weekly",
+        "metric": "harvests",
+        "target": 20,
+        "minStage": "baby"
+      },
+      {
+        "id": "week.harvests.45",
+        "kind": "weekly",
+        "metric": "harvests",
+        "target": 45,
+        "minStage": "baby"
+      },
+      {
+        "id": "week.purchases",
+        "kind": "weekly",
+        "metric": "purchases",
+        "target": 5,
+        "minStage": "baby"
+      },
+      {
+        "id": "week.artworks",
+        "kind": "weekly",
+        "metric": "artworks",
         "target": 4,
-        "minStage": "newborn"
+        "minStage": "baby"
+      },
+      {
+        "id": "week.dishes",
+        "kind": "weekly",
+        "metric": "dishes",
+        "target": 6,
+        "minStage": "child"
+      },
+      {
+        "id": "week.quests",
+        "kind": "weekly",
+        "metric": "quests",
+        "target": 15,
+        "minStage": "baby"
       }
     ],
     "medals": [
@@ -944,9 +1208,11 @@
         "id": "meals",
         "metric": "meals",
         "tiers": [
-          10,
-          100,
-          500
+          30,
+          200,
+          800,
+          2500,
+          6000
         ],
         "secret": false
       },
@@ -954,8 +1220,11 @@
         "id": "drinks",
         "metric": "drinks",
         "tiers": [
-          10,
-          100
+          30,
+          200,
+          800,
+          2500,
+          6000
         ],
         "secret": false
       },
@@ -963,9 +1232,11 @@
         "id": "caresses",
         "metric": "caresses",
         "tiers": [
-          10,
-          100,
-          500
+          50,
+          350,
+          1500,
+          5000,
+          12000
         ],
         "secret": false
       },
@@ -973,9 +1244,11 @@
         "id": "plays",
         "metric": "plays",
         "tiers": [
-          10,
-          100,
-          300
+          30,
+          200,
+          800,
+          2500,
+          6000
         ],
         "secret": false
       },
@@ -983,9 +1256,11 @@
         "id": "baths",
         "metric": "baths",
         "tiers": [
-          1,
-          10,
-          50
+          5,
+          30,
+          120,
+          400,
+          1000
         ],
         "secret": false
       },
@@ -993,8 +1268,11 @@
         "id": "tidies",
         "metric": "tidies",
         "tiers": [
-          5,
-          50
+          10,
+          60,
+          250,
+          800,
+          2000
         ],
         "secret": false
       },
@@ -1002,9 +1280,11 @@
         "id": "sleeps",
         "metric": "sleeps",
         "tiers": [
-          1,
-          25,
-          100
+          5,
+          30,
+          120,
+          300,
+          700
         ],
         "secret": false
       },
@@ -1012,9 +1292,11 @@
         "id": "foods",
         "metric": "foods",
         "tiers": [
-          3,
-          8,
-          16
+          6,
+          14,
+          22,
+          30,
+          40
         ],
         "secret": false
       },
@@ -1022,9 +1304,11 @@
         "id": "games",
         "metric": "games",
         "tiers": [
-          1,
-          25,
-          100
+          20,
+          150,
+          600,
+          2000,
+          5000
         ],
         "secret": false
       },
@@ -1073,9 +1357,11 @@
         "metric": "level",
         "tiers": [
           5,
-          10,
-          25,
-          50
+          15,
+          30,
+          50,
+          75,
+          100
         ],
         "secret": false
       },
@@ -1096,6 +1382,8 @@
         "tiers": [
           3,
           4,
+          5,
+          6,
           7
         ],
         "secret": false
@@ -1104,7 +1392,9 @@
         "id": "evolutions",
         "metric": "evolutions",
         "tiers": [
-          1
+          1,
+          2,
+          3
         ],
         "secret": false
       },
@@ -1132,9 +1422,10 @@
         "id": "checkups",
         "metric": "checkups",
         "tiers": [
-          1,
-          10,
-          30
+          3,
+          20,
+          80,
+          250
         ],
         "secret": false
       },
@@ -1142,8 +1433,11 @@
         "id": "brushings",
         "metric": "brushings",
         "tiers": [
-          1,
-          20
+          5,
+          50,
+          200,
+          600,
+          1500
         ],
         "secret": false
       },
@@ -1151,8 +1445,10 @@
         "id": "gifts",
         "metric": "gifts",
         "tiers": [
-          1,
-          10
+          3,
+          20,
+          80,
+          250
         ],
         "secret": true
       },
@@ -1160,8 +1456,10 @@
         "id": "purchases",
         "metric": "purchases",
         "tiers": [
-          1,
-          25
+          10,
+          60,
+          250,
+          800
         ],
         "secret": false
       },
@@ -1169,9 +1467,11 @@
         "id": "quests",
         "metric": "quests",
         "tiers": [
-          1,
-          20,
-          75
+          10,
+          60,
+          250,
+          800,
+          2000
         ],
         "secret": false
       },
@@ -1181,9 +1481,285 @@
         "tiers": [
           7,
           30,
-          100
+          100,
+          200,
+          365
         ],
         "secret": false
+      },
+      {
+        "id": "tending",
+        "metric": "tending",
+        "tiers": [
+          20,
+          150,
+          600,
+          2000,
+          5000
+        ],
+        "secret": false
+      },
+      {
+        "id": "harvests",
+        "metric": "harvests",
+        "tiers": [
+          25,
+          200,
+          1000,
+          4000,
+          10000
+        ],
+        "secret": false
+      },
+      {
+        "id": "crops",
+        "metric": "crops",
+        "tiers": [
+          3,
+          6,
+          9,
+          12
+        ],
+        "secret": false
+      },
+      {
+        "id": "dishes",
+        "metric": "dishes",
+        "tiers": [
+          5,
+          40,
+          200,
+          700
+        ],
+        "secret": false
+      },
+      {
+        "id": "recipes",
+        "metric": "recipes",
+        "tiers": [
+          3,
+          7,
+          12
+        ],
+        "secret": false
+      },
+      {
+        "id": "artworks",
+        "metric": "artworks",
+        "tiers": [
+          5,
+          40,
+          150,
+          500
+        ],
+        "secret": false
+      },
+      {
+        "id": "projects",
+        "metric": "projects",
+        "tiers": [
+          1,
+          4,
+          8,
+          13
+        ],
+        "secret": false
+      },
+      {
+        "id": "craft",
+        "metric": "craft",
+        "tiers": [
+          2,
+          4,
+          8,
+          12
+        ],
+        "secret": false
+      },
+      {
+        "id": "mastery",
+        "metric": "mastery",
+        "tiers": [
+          5,
+          20,
+          50,
+          96
+        ],
+        "secret": false
+      }
+    ],
+    "growth": [
+      {
+        "stage": "newborn",
+        "need": 5,
+        "tasks": {
+          "meals": 2,
+          "drinks": 2,
+          "caresses": 4,
+          "plays": 2,
+          "baths": 1,
+          "tidies": 1,
+          "sleeps": 1
+        }
+      },
+      {
+        "stage": "baby",
+        "need": 11,
+        "tasks": {
+          "meals": 5,
+          "drinks": 5,
+          "caresses": 10,
+          "plays": 5,
+          "baths": 1,
+          "tidies": 2,
+          "sleeps": 1,
+          "games": 2,
+          "brushings": 1,
+          "checkups": 1,
+          "foods": 4,
+          "tending": 3,
+          "harvests": 4,
+          "artworks": 1,
+          "quests": 4
+        }
+      },
+      {
+        "stage": "child",
+        "need": 14,
+        "tasks": {
+          "meals": 16,
+          "drinks": 16,
+          "caresses": 30,
+          "plays": 15,
+          "baths": 4,
+          "tidies": 6,
+          "sleeps": 3,
+          "games": 9,
+          "brushings": 4,
+          "checkups": 2,
+          "foods": 9,
+          "tending": 14,
+          "harvests": 30,
+          "crops": 3,
+          "dishes": 4,
+          "artworks": 4,
+          "habits": 1,
+          "craft": 1,
+          "quests": 12
+        }
+      },
+      {
+        "stage": "juvenile",
+        "need": 16,
+        "tasks": {
+          "meals": 28,
+          "drinks": 28,
+          "caresses": 55,
+          "plays": 28,
+          "baths": 7,
+          "tidies": 12,
+          "games": 18,
+          "brushings": 9,
+          "checkups": 4,
+          "foods": 14,
+          "tending": 32,
+          "harvests": 70,
+          "crops": 5,
+          "recipes": 3,
+          "dishes": 10,
+          "artworks": 9,
+          "projects": 1,
+          "habits": 2,
+          "craft": 3,
+          "skill": 4,
+          "quests": 25
+        }
+      },
+      {
+        "stage": "teen",
+        "need": 17,
+        "tasks": {
+          "meals": 50,
+          "drinks": 50,
+          "caresses": 100,
+          "plays": 50,
+          "baths": 13,
+          "tidies": 22,
+          "games": 35,
+          "brushings": 18,
+          "checkups": 8,
+          "foods": 20,
+          "tending": 60,
+          "harvests": 140,
+          "crops": 7,
+          "recipes": 5,
+          "dishes": 22,
+          "artworks": 18,
+          "projects": 3,
+          "habits": 3,
+          "craft": 5,
+          "skill": 7,
+          "quests": 48,
+          "level": 15
+        }
+      },
+      {
+        "stage": "youngAdult",
+        "need": 18,
+        "tasks": {
+          "meals": 95,
+          "drinks": 95,
+          "caresses": 190,
+          "plays": 95,
+          "baths": 25,
+          "tidies": 42,
+          "games": 65,
+          "brushings": 34,
+          "checkups": 15,
+          "foods": 26,
+          "tending": 110,
+          "harvests": 270,
+          "crops": 9,
+          "recipes": 8,
+          "dishes": 45,
+          "artworks": 34,
+          "projects": 6,
+          "habits": 4,
+          "craft": 7,
+          "mastery": 25,
+          "skill": 10,
+          "quests": 90,
+          "level": 25
+        }
+      },
+      {
+        "stage": "adult",
+        "need": 20,
+        "tasks": {
+          "meals": 400,
+          "drinks": 400,
+          "caresses": 900,
+          "plays": 400,
+          "baths": 110,
+          "tidies": 180,
+          "games": 300,
+          "brushings": 150,
+          "checkups": 60,
+          "foods": 36,
+          "tending": 500,
+          "harvests": 1200,
+          "crops": 12,
+          "recipes": 12,
+          "dishes": 220,
+          "artworks": 160,
+          "projects": 13,
+          "habits": 5,
+          "craft": 10,
+          "mastery": 60,
+          "skill": 18,
+          "quests": 420,
+          "level": 50
+        }
       }
     ]
   },
@@ -1199,5 +1775,1175 @@
     "doseMinutes": 40,
     "doseBondXP": 6,
     "legacy": 0.25
+  },
+  "life": {
+    "presenceMinutes": 4,
+    "presentMin": 0.8,
+    "presentMax": 1.7,
+    "presentRestMin": 0.12,
+    "presentRestMax": 0.4,
+    "awayMin": 16,
+    "awayMax": 36,
+    "awayRestMin": 6,
+    "awayRestMax": 20,
+    "arriveMinutes": 0.8,
+    "recentCount": 5,
+    "recentFactor": 0.12,
+    "urgentFactor": 2.2,
+    "craftMinutes": 60,
+    "craftMax": 12,
+    "craftXP": 25,
+    "plots": 3,
+    "dryHours": 10,
+    "dryGrowth": 0.25,
+    "weedMinHours": 12,
+    "weedMaxHours": 34,
+    "weedGrowth": 0.55,
+    "compostGrowth": 1.3,
+    "compostYield": 2,
+    "ripeWaitHours": 2.5,
+    "seedsBack": 1,
+    "starterSeeds": {
+      "radish": 3,
+      "lettuce": 3,
+      "carrot": 3
+    },
+    "wildCrops": [
+      "radish",
+      "lettuce",
+      "carrot"
+    ],
+    "materials": [
+      "wood",
+      "stone",
+      "fibre",
+      "clay"
+    ],
+    "gatherMin": 1,
+    "gatherMax": 3,
+    "materialMax": 40,
+    "foodMax": 30,
+    "projectXP": 80,
+    "artworksMax": 40,
+    "subjects": [
+      "self",
+      "home",
+      "garden",
+      "heart",
+      "moon",
+      "flower",
+      "fish",
+      "star",
+      "food",
+      "rainbow",
+      "friend",
+      "tree"
+    ],
+    "activities": [
+      {
+        "id": "water",
+        "craft": "garden",
+        "job": "water",
+        "at": [
+          "plot"
+        ],
+        "weight": 3,
+        "minStage": "baby",
+        "traits": [
+          "nature",
+          "patience"
+        ],
+        "cooldownHours": 0,
+        "needs": {
+          "stimulation": 4,
+          "happiness": 3,
+          "energy": -2,
+          "hygiene": -4
+        },
+        "clip": "Water",
+        "hold": "can",
+        "beats": [
+          "Water:3.6",
+          "side",
+          "Water:3.2",
+          "cam",
+          "Happy"
+        ]
+      },
+      {
+        "id": "till",
+        "craft": "garden",
+        "job": "till",
+        "at": [
+          "plot"
+        ],
+        "weight": 2.6,
+        "minStage": "baby",
+        "traits": [
+          "vigor",
+          "nature"
+        ],
+        "cooldownHours": 0,
+        "needs": {
+          "stimulation": 4,
+          "happiness": 3,
+          "energy": -2,
+          "hygiene": -4
+        },
+        "clip": "Dig",
+        "hold": "hoe",
+        "beats": [
+          "Dig:4.8",
+          "side",
+          "Dig:4.2",
+          "LookAround"
+        ]
+      },
+      {
+        "id": "sow",
+        "craft": "garden",
+        "job": "sow",
+        "at": [
+          "plot"
+        ],
+        "weight": 2.8,
+        "minStage": "baby",
+        "traits": [
+          "nature",
+          "patience"
+        ],
+        "cooldownHours": 0,
+        "needs": {
+          "stimulation": 4,
+          "happiness": 3,
+          "energy": -2,
+          "hygiene": -4
+        },
+        "clip": "Pick",
+        "hold": "pouch",
+        "beats": [
+          "Pick:2.6",
+          "side",
+          "Pick:2.6",
+          "side",
+          "Pick:2",
+          "cam",
+          "Wave"
+        ]
+      },
+      {
+        "id": "weed",
+        "craft": "garden",
+        "job": "weed",
+        "at": [
+          "plot"
+        ],
+        "weight": 2.6,
+        "minStage": "baby",
+        "traits": [
+          "order",
+          "nature"
+        ],
+        "cooldownHours": 0,
+        "needs": {
+          "stimulation": 4,
+          "happiness": 3,
+          "energy": -2,
+          "hygiene": -4
+        },
+        "clip": "Pick",
+        "beats": [
+          "Pick:2.6",
+          "side",
+          "Pick:2.6",
+          "Curious"
+        ]
+      },
+      {
+        "id": "harvest",
+        "craft": "garden",
+        "job": "harvest",
+        "at": [
+          "plot"
+        ],
+        "weight": 4,
+        "minStage": "baby",
+        "traits": [
+          "nature",
+          "vigor"
+        ],
+        "cooldownHours": 0,
+        "needs": {
+          "stimulation": 6,
+          "happiness": 8,
+          "energy": -2,
+          "hygiene": -3
+        },
+        "clip": "Pick",
+        "hold": "basket",
+        "beats": [
+          "Pick:2.6",
+          "side",
+          "Pick:2.6",
+          "cam",
+          "Jump",
+          "Happy"
+        ]
+      },
+      {
+        "id": "compost",
+        "craft": "garden",
+        "job": "compost",
+        "at": [
+          "plot"
+        ],
+        "weight": 1.6,
+        "minStage": "child",
+        "traits": [
+          "order",
+          "nature"
+        ],
+        "cooldownHours": 0,
+        "needs": {
+          "stimulation": 4,
+          "happiness": 3,
+          "energy": -2,
+          "hygiene": -4
+        },
+        "clip": "Dig",
+        "hold": "shovel",
+        "beats": [
+          "Dig:3.6",
+          "side",
+          "Dig:3.6",
+          "Reject"
+        ]
+      },
+      {
+        "id": "gather",
+        "craft": "nature",
+        "job": "gather",
+        "at": [
+          "meadow",
+          "bridge",
+          "chest",
+          "cottage",
+          "garden_bed_2"
+        ],
+        "weight": 2.2,
+        "minStage": "baby",
+        "traits": [
+          "exploration",
+          "curiosity"
+        ],
+        "cooldownHours": 0.7,
+        "needs": {
+          "stimulation": 6,
+          "happiness": 3,
+          "energy": -3,
+          "hygiene": -3
+        },
+        "clip": "Pick",
+        "hold": "basket",
+        "beats": [
+          "Pick:2.4",
+          "LookAround",
+          "Pick:2.4",
+          "Curious"
+        ]
+      },
+      {
+        "id": "build",
+        "craft": "build",
+        "job": "build",
+        "at": [
+          "site"
+        ],
+        "weight": 3.4,
+        "minStage": "child",
+        "traits": [
+          "perseverance",
+          "vigor"
+        ],
+        "cooldownHours": 2.4,
+        "needs": {
+          "stimulation": 6,
+          "happiness": 5,
+          "energy": -4,
+          "hygiene": -4
+        },
+        "clip": "Hammer",
+        "hold": "hammer",
+        "beats": [
+          "Hammer:4.4",
+          "Curious",
+          "side",
+          "Hammer:4.4",
+          "LookAround"
+        ]
+      },
+      {
+        "id": "cook",
+        "craft": "cook",
+        "job": "cook",
+        "at": [
+          "stove"
+        ],
+        "weight": 2.6,
+        "minStage": "child",
+        "traits": [
+          "creativity",
+          "patience"
+        ],
+        "cooldownHours": 2,
+        "needs": {
+          "stimulation": 5,
+          "happiness": 5,
+          "energy": -1
+        },
+        "clip": "Stir",
+        "hold": "spoon",
+        "beats": [
+          "Stir:5.2",
+          "Curious",
+          "Stir:4.2",
+          "cam",
+          "Happy"
+        ]
+      },
+      {
+        "id": "paint",
+        "craft": "art",
+        "job": "paint",
+        "at": [
+          "easel"
+        ],
+        "weight": 2,
+        "minStage": "baby",
+        "traits": [
+          "creativity",
+          "sensitivity"
+        ],
+        "cooldownHours": 5,
+        "needs": {
+          "stimulation": 9,
+          "happiness": 6,
+          "hygiene": -3
+        },
+        "clip": "Paint",
+        "hold": "brush",
+        "set": "easel",
+        "beats": [
+          "Paint:5",
+          "Curious",
+          "Paint:4.6",
+          "cam",
+          "Happy"
+        ]
+      },
+      {
+        "id": "sweep",
+        "craft": "home",
+        "job": "sweep",
+        "at": [
+          "kitchen",
+          "play_side",
+          "petting",
+          "mat"
+        ],
+        "weight": 1.7,
+        "minStage": "baby",
+        "traits": [
+          "order"
+        ],
+        "cooldownHours": 3,
+        "needs": {
+          "happiness": 2,
+          "comfort": 6,
+          "energy": -2
+        },
+        "clip": "Sweep",
+        "hold": "broom",
+        "beats": [
+          "Sweep:4.4",
+          "side",
+          "Sweep:4.4",
+          "LookAround"
+        ]
+      },
+      {
+        "id": "read",
+        "craft": "letters",
+        "job": "none",
+        "at": [
+          "sofa",
+          "bench",
+          "stool"
+        ],
+        "weight": 1.7,
+        "minStage": "baby",
+        "traits": [
+          "curiosity",
+          "patience"
+        ],
+        "cooldownHours": 1.2,
+        "needs": {
+          "stimulation": 9,
+          "comfort": 3
+        },
+        "clip": "Read",
+        "hold": "book",
+        "beats": [
+          "Read:7",
+          "LookAround",
+          "Read:6"
+        ]
+      },
+      {
+        "id": "music",
+        "craft": "music",
+        "job": "none",
+        "at": [
+          "fire",
+          "radio",
+          "meadow"
+        ],
+        "weight": 1.7,
+        "minStage": "baby",
+        "traits": [
+          "creativity",
+          "humor"
+        ],
+        "cooldownHours": 1.6,
+        "needs": {
+          "stimulation": 7,
+          "happiness": 6,
+          "social": 2
+        },
+        "clip": "Strum",
+        "hold": "lute",
+        "beats": [
+          "cam",
+          "Strum:6.4",
+          "Happy",
+          "cam",
+          "Strum:5.4"
+        ]
+      },
+      {
+        "id": "fish",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "fountain"
+        ],
+        "weight": 1.4,
+        "minStage": "child",
+        "traits": [
+          "patience",
+          "nature"
+        ],
+        "cooldownHours": 2.4,
+        "needs": {
+          "stimulation": 6,
+          "comfort": 3
+        },
+        "clip": "Fish",
+        "hold": "rod",
+        "beats": [
+          "Fish:7.5",
+          "Curious",
+          "Fish:6",
+          "Jump"
+        ]
+      },
+      {
+        "id": "knit",
+        "craft": "art",
+        "job": "none",
+        "at": [
+          "sofa",
+          "fire"
+        ],
+        "weight": 1.2,
+        "minStage": "child",
+        "traits": [
+          "patience",
+          "sensitivity"
+        ],
+        "cooldownHours": 2,
+        "needs": {
+          "stimulation": 6,
+          "comfort": 5
+        },
+        "clip": "Tinker",
+        "hold": "needles",
+        "beats": [
+          "cam",
+          "Tinker:7",
+          "LookAround",
+          "cam",
+          "Tinker:5"
+        ]
+      },
+      {
+        "id": "write",
+        "craft": "letters",
+        "job": "none",
+        "at": [
+          "stool",
+          "sofa"
+        ],
+        "weight": 1.2,
+        "minStage": "juvenile",
+        "traits": [
+          "sensitivity",
+          "empathy"
+        ],
+        "cooldownHours": 2.4,
+        "needs": {
+          "stimulation": 7,
+          "social": 2
+        },
+        "clip": "Tinker",
+        "hold": "quill",
+        "beats": [
+          "cam",
+          "Tinker:5",
+          "Curious",
+          "cam",
+          "Tinker:5"
+        ]
+      },
+      {
+        "id": "blocks",
+        "craft": "build",
+        "job": "none",
+        "at": [
+          "blocks"
+        ],
+        "weight": 1.9,
+        "minStage": "newborn",
+        "traits": [
+          "creativity",
+          "curiosity"
+        ],
+        "cooldownHours": 1.4,
+        "needs": {
+          "stimulation": 9,
+          "happiness": 4
+        },
+        "clip": "Tinker",
+        "set": "blocks",
+        "beats": [
+          "Tinker:4.6",
+          "Curious",
+          "Tinker:4",
+          "Happy"
+        ]
+      },
+      {
+        "id": "bubbles",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "photo",
+          "mat",
+          "meadow"
+        ],
+        "weight": 1.5,
+        "minStage": "newborn",
+        "traits": [
+          "humor",
+          "sensitivity"
+        ],
+        "cooldownHours": 1.4,
+        "needs": {
+          "stimulation": 6,
+          "happiness": 6
+        },
+        "clip": "Sip",
+        "hold": "wand",
+        "beats": [
+          "cam",
+          "Sip:3.4",
+          "LookAround",
+          "cam",
+          "Sip:3",
+          "Jump"
+        ]
+      },
+      {
+        "id": "butterflies",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "meadow",
+          "photo",
+          "bridge"
+        ],
+        "weight": 1.6,
+        "minStage": "baby",
+        "phases": [
+          "dawn",
+          "day"
+        ],
+        "traits": [
+          "vigor",
+          "exploration"
+        ],
+        "cooldownHours": 1.4,
+        "needs": {
+          "stimulation": 8,
+          "happiness": 5,
+          "energy": -4
+        },
+        "clip": "Swing",
+        "hold": "net",
+        "beats": [
+          "Swing:2.4",
+          "side",
+          "Swing:2.4",
+          "LookAround",
+          "Jump"
+        ]
+      },
+      {
+        "id": "tea",
+        "craft": "cook",
+        "job": "none",
+        "at": [
+          "sofa",
+          "stool",
+          "photo"
+        ],
+        "weight": 1.1,
+        "minStage": "baby",
+        "traits": [
+          "sociability",
+          "patience"
+        ],
+        "cooldownHours": 2.2,
+        "needs": {
+          "comfort": 6,
+          "happiness": 3
+        },
+        "clip": "Sip",
+        "hold": "cup",
+        "beats": [
+          "cam",
+          "Sip:4",
+          "LookAround",
+          "cam",
+          "Sip:4",
+          "Happy"
+        ]
+      },
+      {
+        "id": "stars",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "meadow",
+          "photo"
+        ],
+        "weight": 2,
+        "minStage": "baby",
+        "phases": [
+          "dusk",
+          "night"
+        ],
+        "traits": [
+          "curiosity",
+          "exploration"
+        ],
+        "cooldownHours": 3,
+        "needs": {
+          "stimulation": 8,
+          "comfort": 2
+        },
+        "clip": "Gaze",
+        "hold": "spyglass",
+        "beats": [
+          "Gaze:6",
+          "cam",
+          "Happy",
+          "Gaze:5"
+        ]
+      },
+      {
+        "id": "flowers",
+        "craft": "home",
+        "job": "none",
+        "at": [
+          "window",
+          "shelf",
+          "mirror"
+        ],
+        "weight": 1.1,
+        "minStage": "baby",
+        "traits": [
+          "sensitivity",
+          "order"
+        ],
+        "cooldownHours": 3,
+        "needs": {
+          "happiness": 5,
+          "comfort": 4
+        },
+        "clip": "Pick",
+        "hold": "flowers",
+        "beats": [
+          "Pick:2.2",
+          "Curious",
+          "cam",
+          "Happy"
+        ]
+      },
+      {
+        "id": "dust",
+        "craft": "home",
+        "job": "none",
+        "at": [
+          "shelf",
+          "radio",
+          "window"
+        ],
+        "weight": 1,
+        "minStage": "child",
+        "traits": [
+          "order"
+        ],
+        "cooldownHours": 3,
+        "needs": {
+          "comfort": 6,
+          "energy": -1
+        },
+        "clip": "Sweep",
+        "hold": "duster",
+        "beats": [
+          "Sweep:4",
+          "Curious",
+          "Sweep:3.4"
+        ]
+      },
+      {
+        "id": "birds",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "photo",
+          "bridge",
+          "exit"
+        ],
+        "weight": 1.2,
+        "minStage": "baby",
+        "phases": [
+          "dawn",
+          "day",
+          "dusk"
+        ],
+        "traits": [
+          "empathy",
+          "nature"
+        ],
+        "cooldownHours": 2.4,
+        "needs": {
+          "social": 4,
+          "happiness": 4,
+          "stimulation": 3
+        },
+        "clip": "Swing",
+        "hold": "pouch",
+        "beats": [
+          "Swing:2.2",
+          "LookAround",
+          "Swing:2.2",
+          "Happy"
+        ]
+      },
+      {
+        "id": "gym",
+        "craft": "home",
+        "job": "none",
+        "at": [
+          "exit",
+          "meadow",
+          "petting"
+        ],
+        "weight": 1.2,
+        "minStage": "baby",
+        "traits": [
+          "vigor",
+          "perseverance"
+        ],
+        "cooldownHours": 2,
+        "needs": {
+          "stimulation": 6,
+          "energy": -5,
+          "happiness": 3
+        },
+        "clip": "Jump",
+        "beats": [
+          "cam",
+          "Jump",
+          "Jump",
+          "Dance:3.4",
+          "Jump",
+          "Happy"
+        ]
+      },
+      {
+        "id": "juggle",
+        "craft": "music",
+        "job": "none",
+        "at": [
+          "photo",
+          "play",
+          "spawn"
+        ],
+        "weight": 1,
+        "minStage": "juvenile",
+        "traits": [
+          "humor",
+          "courage"
+        ],
+        "cooldownHours": 2.4,
+        "needs": {
+          "stimulation": 8,
+          "happiness": 5,
+          "energy": -2
+        },
+        "clip": "Strum",
+        "hold": "balls",
+        "beats": [
+          "cam",
+          "Strum:4.6",
+          "Jump",
+          "Happy"
+        ]
+      }
+    ],
+    "crops": [
+      {
+        "id": "radish",
+        "food": "huerto_rabano",
+        "hours": 4,
+        "yieldMin": 3,
+        "yieldMax": 5,
+        "level": 0,
+        "price": 2
+      },
+      {
+        "id": "lettuce",
+        "food": "huerto_lechuga",
+        "hours": 7,
+        "yieldMin": 2,
+        "yieldMax": 4,
+        "level": 0,
+        "price": 2
+      },
+      {
+        "id": "carrot",
+        "food": "huerto_zanahoria",
+        "hours": 11,
+        "yieldMin": 3,
+        "yieldMax": 5,
+        "level": 0,
+        "price": 3
+      },
+      {
+        "id": "strawberry",
+        "food": "huerto_fresa",
+        "hours": 16,
+        "yieldMin": 3,
+        "yieldMax": 6,
+        "level": 1,
+        "price": 5
+      },
+      {
+        "id": "pea",
+        "food": "huerto_guisante",
+        "hours": 20,
+        "yieldMin": 4,
+        "yieldMax": 7,
+        "level": 2,
+        "price": 5
+      },
+      {
+        "id": "tomato",
+        "food": "huerto_tomate",
+        "hours": 26,
+        "yieldMin": 3,
+        "yieldMax": 6,
+        "level": 3,
+        "price": 7
+      },
+      {
+        "id": "sunflower",
+        "food": "huerto_girasol",
+        "hours": 34,
+        "yieldMin": 2,
+        "yieldMax": 4,
+        "level": 4,
+        "price": 8
+      },
+      {
+        "id": "corn",
+        "food": "huerto_maiz",
+        "hours": 40,
+        "yieldMin": 2,
+        "yieldMax": 4,
+        "level": 5,
+        "price": 9
+      },
+      {
+        "id": "blueberry",
+        "food": "huerto_arandano",
+        "hours": 30,
+        "yieldMin": 4,
+        "yieldMax": 8,
+        "level": 6,
+        "price": 10
+      },
+      {
+        "id": "pumpkin",
+        "food": "huerto_calabaza",
+        "hours": 60,
+        "yieldMin": 1,
+        "yieldMax": 2,
+        "level": 7,
+        "price": 14
+      },
+      {
+        "id": "melon",
+        "food": "huerto_melon",
+        "hours": 72,
+        "yieldMin": 1,
+        "yieldMax": 2,
+        "level": 8,
+        "price": 16
+      },
+      {
+        "id": "starfruit",
+        "food": "huerto_estrella",
+        "hours": 96,
+        "yieldMin": 2,
+        "yieldMax": 3,
+        "level": 9,
+        "price": 22
+      }
+    ],
+    "recipes": [
+      {
+        "food": "casero_ensalada_huerta",
+        "uses": {
+          "lettuce": 2,
+          "radish": 1
+        },
+        "level": 0
+      },
+      {
+        "food": "casero_crema_zanahoria",
+        "uses": {
+          "carrot": 2
+        },
+        "level": 0
+      },
+      {
+        "food": "casero_mermelada_fresa",
+        "uses": {
+          "strawberry": 3
+        },
+        "level": 1
+      },
+      {
+        "food": "casero_sopa_guisantes",
+        "uses": {
+          "pea": 3,
+          "carrot": 1
+        },
+        "level": 1
+      },
+      {
+        "food": "casero_tarta_fresa",
+        "uses": {
+          "strawberry": 2,
+          "carrot": 1
+        },
+        "level": 2
+      },
+      {
+        "food": "casero_pisto_jardin",
+        "uses": {
+          "tomato": 2,
+          "radish": 1
+        },
+        "level": 2
+      },
+      {
+        "food": "casero_pan_girasol",
+        "uses": {
+          "sunflower": 2
+        },
+        "level": 3
+      },
+      {
+        "food": "casero_palomitas",
+        "uses": {
+          "corn": 1
+        },
+        "level": 3
+      },
+      {
+        "food": "casero_bizcocho_arandano",
+        "uses": {
+          "blueberry": 3
+        },
+        "level": 4
+      },
+      {
+        "food": "casero_guiso_calabaza",
+        "uses": {
+          "pumpkin": 1,
+          "pea": 2
+        },
+        "level": 5
+      },
+      {
+        "food": "casero_sorbete_melon",
+        "uses": {
+          "melon": 1
+        },
+        "level": 6
+      },
+      {
+        "food": "casero_banquete_estrella",
+        "uses": {
+          "starfruit": 1,
+          "tomato": 1,
+          "corn": 1
+        },
+        "level": 7
+      }
+    ],
+    "projects": [
+      {
+        "id": "scarecrow",
+        "sessions": 3,
+        "materials": {
+          "wood": 4,
+          "fibre": 4
+        },
+        "level": 0
+      },
+      {
+        "id": "birdhouse",
+        "sessions": 4,
+        "materials": {
+          "wood": 7
+        },
+        "level": 0
+      },
+      {
+        "id": "mushrooms",
+        "sessions": 5,
+        "materials": {
+          "clay": 8
+        },
+        "level": 1
+      },
+      {
+        "id": "ducks",
+        "sessions": 5,
+        "materials": {
+          "clay": 6,
+          "fibre": 4
+        },
+        "level": 1
+      },
+      {
+        "id": "statue",
+        "sessions": 8,
+        "materials": {
+          "stone": 14
+        },
+        "level": 2
+      },
+      {
+        "id": "lanterns",
+        "sessions": 8,
+        "materials": {
+          "fibre": 10,
+          "clay": 4
+        },
+        "level": 2
+      },
+      {
+        "id": "beehive",
+        "sessions": 9,
+        "materials": {
+          "wood": 14,
+          "fibre": 4
+        },
+        "level": 3
+      },
+      {
+        "id": "gallery",
+        "sessions": 10,
+        "materials": {
+          "wood": 16,
+          "fibre": 4
+        },
+        "level": 3
+      },
+      {
+        "id": "arch",
+        "sessions": 12,
+        "materials": {
+          "wood": 14,
+          "fibre": 12
+        },
+        "level": 4
+      },
+      {
+        "id": "well",
+        "sessions": 14,
+        "materials": {
+          "stone": 24,
+          "wood": 8
+        },
+        "level": 5
+      },
+      {
+        "id": "deck",
+        "sessions": 16,
+        "materials": {
+          "wood": 26,
+          "stone": 8
+        },
+        "level": 6
+      },
+      {
+        "id": "windmill",
+        "sessions": 20,
+        "materials": {
+          "wood": 28,
+          "fibre": 14,
+          "stone": 8
+        },
+        "level": 7
+      },
+      {
+        "id": "greenhouse",
+        "sessions": 26,
+        "materials": {
+          "wood": 24,
+          "stone": 16,
+          "clay": 16
+        },
+        "level": 8
+      }
+    ]
   }
 }

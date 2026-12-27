@@ -8,6 +8,7 @@ from embreex.mesh_construction import TriangleMesh
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = ROOT + '/Art/worlds'
 from house import House, X0, X1, Z0, Z1
 from garden import Garden, SW, stream, pond
+from life import Works
 SPAN = 24.
 class Parts(list):
     """Cada pieza recuerda qué línea la puso: así la auditoría de solapes puede señalarla."""
@@ -15,7 +16,7 @@ class Parts(list):
         f = sys._getframe(1)
         while f.f_code.co_name in ('put', 'append', '<listcomp>', 'spread'): f = f.f_back
         p.tag = (f.f_code.co_name, f.f_lineno, len(s)); super().append(p)
-class World(House, Garden):
+class World(House, Garden, Works):
     def mover(s, name, p, x, y, z): s.movers.append((name, p, (x, y, z)))       # pieza suelta que se mueve sola
     def toy(s, name, p, x, y, z): s.mover(name, p, x, y, z)       # suelta y con física
     def __init__(s, name):
@@ -57,8 +58,15 @@ class World(House, Garden):
         for x in s.water: F.append(x[2]+k); k += len(x[0])
         g.node('water', top, mesh=g.mesh('water', 'Water', w[0], w[1], np.concatenate(F), color=np.column_stack([np.tile(C(s.t['water']), (len(w[0]), 1)), np.ones(len(w[0]))]), uv=w[2], detail=np.column_stack([w[3], np.zeros((len(w[0]), 2))])))
         for name, (p, q, c) in s.scatter.items(): g.node('scatter_'+name, top, mesh=g.mesh('scatter_'+name, 'Scatter', p, np.tile([0, 1, 0], (len(p), 1)), np.arange(len(p)//3*3).reshape(-1, 3), color=np.column_stack([c, np.ones(len(c))]), uv=q))
+        site = lambda name, p, at, extras=None: g.node(name, top, t=at, extras=extras, s=[SPAN]*3, mesh=g.mesh(name, 'Toy', p.v, p.n, p.f, color=np.column_stack([p.c, np.ones(len(p.v))]), detail=np.column_stack([(np.round(p.d[:, 0]*8)*3+np.argmax(np.abs(p.g), 1))/32, p.d[:, 1:]]), span=SPAN))
         meal = join([ball(.085, .06, .08, c='#e9a24f', nu=14, nv=8, lump=.12, layer='none').at(-.02, .03), ball(.04, c='#e8574f', nu=10, nv=7, layer='none').at(.05, .06, .03), ball(.035, c='#9fc75a', nu=10, nv=7, layer='none').at(.02, .08, -.04), ball(.03, c='#ffe08a', nu=10, nv=7, layer='none').at(-.05, .08, .04)]); s.mover('meal', meal, *s.anchors['plate'])
         for name, p, at in s.movers: g.node('mover_'+name, top, t=at, s=[SPAN]*3, mesh=g.mesh('mover_'+name, 'Toy', p.v, p.n, p.f, color=np.column_stack([p.c, np.ones(len(p.v))]), detail=np.column_stack([(np.round(p.d[:, 0]*8)*3+np.argmax(np.abs(p.g), 1))/32, p.d[:, 1:]]), span=SPAN))
+        for name, phases in s.yard.items():      # obras del jardín: el navegador enseña la fase que toque
+            x, z = s.SITES[name][:2]
+            for phase, p in phases.items():
+                if phase == 'spin':
+                    for i, q in enumerate(p['part']): site(f'site_{name}_{p["kind"]}_{i}', q, (x+p['at'][0], p['at'][1], z+p['at'][2]))
+                else: site(f'site_{name}_{phase}', p, (x, 0, z), {'cut': s.cuts[name]} if phase == 2 else None)
         for name, p in s.anchors.items(): g.node('anchor_'+name, top, t=p)
         d = g.node('breeze', top); g.animation('AmbientLoop', [0, 4, 8], [(d, 'translation', [[0, 0, 0], [0, .01, 0], [0, 0, 0]])]); os.makedirs(OUT, exist_ok=True); out = g.save(f'{OUT}/lot_{s.name}.glb.gz')
         return {'id': 'lot_'+s.name, 'file': f'worlds/lot_{s.name}.glb.gz', **out, 'triangles': int(tri), 'vertices': int(nv), 'meshCount': len(np.unique(zone))+1, 'attachments': sorted('anchor_'+a for a in s.anchors), 'animations': {'AmbientLoop': {'durationSeconds': 8, 'channels': 1, 'movingChannels': 1, 'loop': True}}}

@@ -175,6 +175,8 @@ public struct Pet: Codable, Equatable, Sendable, Identifiable {
     public var vital: VitalState?
     /// Opcional por el mismo motivo.
     public var gut: GutState?
+    /// Lo que hace por su cuenta y los oficios que aprende. Opcional por el mismo motivo.
+    public var life: LifeState?
 
     public var hasHatched: Bool { stage != .egg }
 
@@ -311,4 +313,8 @@ public struct GameSave: Codable, Equatable, Sendable {
     /// Desde cuándo puede morir por desatención. Vacío en partidas anteriores a esa regla.
     public var mortalSince: Date?
     public var memorials: [Memorial]?
+    /// Huerto, obras, cocina y cuadros: son de la casa, no de una criatura.
+    public var yard: YardState?
+    /// Última vez que había alguien mirando la pantalla.
+    public var watchedAt: Date?
 }

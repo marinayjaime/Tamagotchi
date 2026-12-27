@@ -49,6 +49,10 @@ public struct StageDirector: Sendable {
     private var looks: [String: CreatureLook] = [:]
     private var swapWaiting: String?
     private var focus: V3?
+    /// Lo que hace por su cuenta, según el motor.
+    public private(set) var job: StageJob?
+    /// Obras del jardín que ya ocupan sitio.
+    private var works: [String] = []
 
     public init() {}
 
@@ -129,7 +133,9 @@ public struct StageDirector: Sendable {
     }
 
     /// Ajusta la escena a la partida. Con `immediate` coloca todo sin transiciones (al abrir o restaurar).
-    public mutating func sync(pet: Pet?, snapshot: PetSnapshot?, catalog: Catalog, immediate: Bool) {
+    public mutating func sync(pet: Pet?, snapshot: PetSnapshot?, catalog: Catalog, immediate: Bool,
+                              doing: Doing? = nil, activity: Balance.LifeRules.Activity? = nil) {
+        job = doing.flatMap { stageJob($0, activity) }
         guard let pet, pet.hasHatched, let formID = pet.formID, let form = catalog.form(formID) else {
             actor = nil
             if shownForm != nil { appearanceRevision += 1 }
@@ -179,6 +185,7 @@ public struct StageDirector: Sendable {
                                      .play(.happy, seconds: nil), .play(.wave, seconds: nil)], replacing: true)
                 } else {
                     current.setBase(base, immediate: true)
+                    if job != nil { current.setJob(job, immediate: true) }
                 }
                 actor = current
             }
@@ -202,6 +209,7 @@ public struct StageDirector: Sendable {
             current.restPoint = layout.rest(for: room)
             if pendingForm == nil { current.setBase(base) }
             current.plea = urge > 0 ? layout.toiletApproach : layout.plea(for: snapshot?.mood ?? .content)
+            if pendingForm == nil { current.setJob(job) }
             actor = current
         }
     }
@@ -227,6 +235,20 @@ public struct StageDirector: Sendable {
         appearanceRevision += 1
     }
 
+    private func stageJob(_ doing: Doing, _ activity: Balance.LifeRules.Activity?) -> StageJob? {
+        guard let layout, let activity, let stand = layout.place(doing.place) else { return nil }
+        return StageJob(id: doing.id, startedAt: doing.startedAt, stand: stand, look: layout.place(doing.place + "_look"),
+                        seat: layout.place(doing.place + "_seat"), beats: activity.beats, hold: activity.hold, set: activity.set)
+    }
+
+    /// Las obras empezadas ocupan su sitio: nadie las atraviesa.
+    public mutating func setWorks(_ ids: [String]) {
+        guard ids != works else { return }
+        works = ids
+        refreshNav()
+        actor?.nav = nav; actor?.open = ground
+    }
+
     /// Se entra y se sale de la bañera por un punto del suelo donde quepa la criatura.
     private func standing(_ layout: SceneLayout, _ actor: PetActor) -> SceneLayout {
         var out = layout
@@ -236,7 +258,12 @@ public struct StageDirector: Sendable {
     }
 
     private mutating func refreshNav() {
-        nav = ground?.blocking(messes.filter { !$0.hidden && $0.mess.kind != .stain }.map { ($0.at, 0.17 * Float($0.mess.size)) })
+        guard let ground else { return }
+        let solid: [(V3, Float)] = works.compactMap { id in
+            guard let layout, let at = layout.place("site_\(id)_look"), let edge = layout.place("site_\(id)_edge") else { return nil }
+            return (at, at.groundDistance(to: edge))
+        }
+        nav = ground.blocking(solid + messes.filter { !$0.hidden && $0.mess.kind != .stain }.map { ($0.at, 0.17 * Float($0.mess.size)) })
     }
 
     /// Coloca en el suelo lo que hay que limpiar. Devuelve los sitios nuevos para que la partida los recuerde.
@@ -309,6 +336,8 @@ public struct StageDirector: Sendable {
                 case .ate, .drank, .played, .bathed, .usedToilet:
                     current.perform(steps, replacing: !current.caring)
                     current.caring = true
+                // Solo celebra lo que acaba de hacer a la vista, no lo de hace horas.
+                case .cooked, .painted, .projectDone, .craftLevel: if events.count < 6 { current.perform(steps) }
                 default: current.perform(steps)
                 }
             }
@@ -323,7 +352,7 @@ public struct StageDirector: Sendable {
         guard var current = actor, pendingForm == nil, !current.isBusy || current.leisure, current.base != .sleeping else { return false }
         var clip = PetClip(rawValue: name) ?? .talk
         // Lo que necesita su sitio (bañera, plato, cuenco) o cambia de estado no se gesticula en cualquier parte.
-        if [.idle, .sleep, .wake, .evolve, .walk, .run, .blink, .birth, .bathe, .eat, .drink].contains(clip) { clip = .talk }
+        if [.idle, .sleep, .wake, .evolve, .walk, .run, .blink, .birth, .bathe, .eat, .drink].contains(clip) || PetClip.works.contains(clip) { clip = .talk }
         guard shownModel?.clips[clip.rawValue] != nil else { return false }
         current.perform([.faceCamera,
                          .play(clip, seconds: clip.loops ? 2.4 : nil)])

@@ -36,7 +36,8 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Cacas y pis: digestión, aviso, accidente, limpieza con el dedo, retrete, aprendizaje y consecuencias | hecho (Swift y navegador, `cacas.js`). **Sin probar en un iPhone real** |
 | Física de juguetes, columpio y telas; auditoría de solapes; sombras y faroles coherentes | hecho (navegador, `cacas.js`, `caminos.js`, `solapes.py`). **Sin probar en un iPhone real** |
 | Costumbres (beber, comer, ordenar, cepillarse, aseo) y 5 escenas espontáneas según la personalidad | hecho (Swift y navegador) |
-| Leer, regar y guardar juguetes por su cuenta | pendiente: dependen de muebles y huerto |
+| Vida propia: 26 actividades, huerto, obras, cocina, cuadros y 8 oficios, también con la app cerrada | hecho (Swift y navegador). **Sin probar en un iPhone real** |
+| Etapas con lista de tareas y medallas largas | hecho (Swift y simulación) |
 | Notificaciones con la app cerrada | fuera sin servidor |
 
 ## Fase 3: juegos y progresión — parcial
@@ -53,7 +54,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | 2 minijuegos más | pendiente |
 
 ## Fases 4 a 6 — pendientes
-Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vecinos, clima, generaciones y ampliación de contenido.
+Editor de casa, armario, escuela, mundo explorable, vecinos, clima, generaciones y ampliación de contenido.
 
 ## Fase 7: integraciones de Apple — fuera
 ## Fase 8: distribución — sustituida por GitHub Pages

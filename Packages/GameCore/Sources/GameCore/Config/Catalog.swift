@@ -82,6 +82,8 @@ public struct FoodDefinition: Codable, Equatable, Sendable, Identifiable {
     public var minStage: LifeStage
     public var tags: [String]
     public var basic: Bool
+    /// Sale del huerto o de su cocina: no se vende.
+    public var homemade: Bool?
 
     public static let categories = ["basic", "fruit", "vegetable", "cooked", "soup", "dessert", "snack", "drink"]
 }

@@ -13,6 +13,8 @@ public struct GameEngine: Sendable {
     public let catalog: Catalog
     /// Los comandos de depuración solo se aceptan si el anfitrión lo permite (compilaciones Debug).
     public var allowsDebugCommands: Bool
+    /// Solo para pruebas: se crece por edad aunque falten tareas de la etapa.
+    public var growsFreely = false
 
     public init(balance: Balance, catalog: Catalog, allowsDebugCommands: Bool = false) {
         self.balance = balance
@@ -121,7 +123,7 @@ public struct GameEngine: Sendable {
         }
     }
 
-    static let milestoneKinds: Set<String> = ["born", "evolved", "stage", "bondTier", "favoriteFood", "shelterOut", "died", "survived"]
+    static let milestoneKinds: Set<String> = ["born", "evolved", "stage", "bondTier", "favoriteFood", "project", "firstDish", "firstHarvest", "shelterOut", "died", "survived"]
 
     func moment(_ save: inout GameSave, at: Date, _ kind: String, _ params: [String: String] = [:]) {
         // Las subidas de nivel se funden en un único momento pendiente.

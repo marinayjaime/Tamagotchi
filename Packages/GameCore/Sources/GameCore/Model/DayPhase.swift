@@ -7,7 +7,7 @@ import Foundation
 #endif
 
 /// Tramo del día según la hora local. Lo usan la iluminación de las escenas y los textos.
-public enum DayPhase: String, CaseIterable, Sendable {
+public enum DayPhase: String, Codable, CaseIterable, Sendable {
     case dawn, day, dusk, night
 
     /// Fase del día a partir de los minutos locales desde medianoche.

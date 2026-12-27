@@ -19,6 +19,7 @@ const again=await items();ok('sigue ahí al volver a abrir',again.length===list.
 // Con el dedo
 const look=m=>p.evaluate(m=>{const s=nido.stage;s.careUntil=0;s.zoom=5;s.lookAt(m.x,m.z,30)},m);
 let poop=again.find(m=>m.kind==='poop');await look(poop);await p.waitForTimeout(3000);let at=await where(poop);const compost=await p.evaluate(()=>nido.state.save.home.compost||0);
+for(let i=0;i<25&&(await p.evaluate(a=>nido.stage.pick(a.x,a.y),at))!=='mess:'+poop.id;i++){await p.waitForTimeout(800);at=await where(poop)}
 ok('se puede señalar',(await p.evaluate(a=>nido.stage.pick(a.x,a.y),at))==='mess:'+poop.id,JSON.stringify(at));await p.mouse.click(at.x,at.y);await p.waitForTimeout(1500);
 ok('un toque la recoge',!(await saved()).some(m=>m.id===poop.id));ok('y sirve de abono',await p.evaluate(()=>nido.state.save.home.compost||0)>compost);
 // Pis: hay que frotar

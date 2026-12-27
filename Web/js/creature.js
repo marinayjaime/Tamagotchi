@@ -79,6 +79,8 @@ const FACES = {
   Idle: ['open', 'smile'], Walk: ['open', 'smile'], Run: ['open', 'open'], Happy: ['happy', 'open'], Sad: ['sad', 'sad'], Sleep: ['closed', 'small'], Eat: ['happy', 'chew', 'open', 3.4],
   Drink: ['closed', 'small'], Pet: ['happy', 'smile'], Sick: ['dizzy', 'wavy'], Wave: ['sparkle', 'open'], Jump: ['wide', 'open'], Dance: ['happy', 'open'], Bathe: ['happy', 'open', 'smile', 1.2],
   Curious: ['wide', 'small'], Evolve: ['closed', 'smile'], Wake: ['closed', 'yawn'], Reject: ['closed', 'flat'], Birth: ['sparkle', 'open'], Talk: ['open', 'open', 'smile', 5], Sit: ['open', 'smile'], LookAround: ['wide', 'smile'],
+  Water: ['open', 'smile'], Dig: ['open', 'flat', 'small', 1.5], Pick: ['open', 'smile'], Hammer: ['open', 'flat', 'smile', 1.2], Stir: ['happy', 'smile', 'open', .6], Paint: ['sparkle', 'small', 'smile', .5], Sweep: ['happy', 'smile'], Read: ['half', 'smile', 'small', .5], Strum: ['happy', 'open', 'smile', 2.4],
+  Fish: ['open', 'flat', 'small', .4], Tinker: ['open', 'small', 'smile', .4], Sip: ['happy', 'small'], Swing: ['wide', 'open'], Gaze: ['sparkle', 'small', 'open', .3],
 };
 
 function eyeAtlas(tint, style) {

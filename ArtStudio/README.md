@@ -8,4 +8,13 @@ Genera todo el arte 3D de `Art/`. Necesita Python 3 con `numpy`, `Pillow` y `tri
     python3 solapes.py      # nada puede atravesar nada: tiene que dar 0 en los ocho hogares
     python3 comprobar.py    # huellas, clips y anclas; no necesita instalar nada
 
+Comida y objetos se esculpen aparte (hace falta además `scipy`, `scikit-image`, `fast-simplification` y `numba`), solo si cambia alguno:
+
+    python3 props.py                               # piezas para la escena, en build/esculpido.pkl
+    node ../scripts/navegador/iconos.js            # fotografía las 13 obras del jardín (con el servidor encendido)
+    python3 iconos.py [nombre…]                    # dibujos de los menús: Art/icons/atlas.webp
+    python3 egg.py                                 # otra vez, para apuntar la huella
+
+`sculpt.py` es el taller: formas que se funden, relieve, color por punto, y de ahí un dibujo (`render`) o triángulos (`mesh`). `foods.py` tiene los 40 alimentos, `things.py` las herramientas, los materiales y los dibujos de los botones, y `deco.py` lo que hay suelto por la casa y el jardín, con los colores de cada hogar.
+
 `themes.py` tiene los colores de cada bioma, `house.py` la casa, `garden.py` el jardín, `kit.py` las piezas y `glb.py` la escritura. `visor.html` y `parcela.html` sirven para mirar un modelo suelto.

@@ -93,7 +93,28 @@ extension GameEngine {
             result.append(item)
             if result.count == 5 { break }
         }
-        return result.sorted { $0.at < $1.at }
+        return result.sorted { $0.at < $1.at } + lifeSummary(items)
+    }
+
+    /// Lo que ha hecho por su cuenta, sumado por actividad y resultado: primero lo que deja algo.
+    private static func lifeSummary(_ items: [AwayItem]) -> [AwayItem] {
+        let order = ["build", "harvest", "cook", "paint", "sow", "gather", "water", "compost", "weed", "till", "sweep"]
+        var merged: [String: AwayItem] = [:]
+        for item in items where item.kind.hasPrefix("life.") {
+            let id = String(item.kind.dropFirst(5)), key = ["harvest", "cook", "build"].contains(id) ? item.kind + ":" + (item.params["what"] ?? "") : item.kind
+            var next = item
+            if let old = merged[key] {
+                for name in ["count", "minutes", "amount"] {
+                    let fallback = name == "count" ? 1 : 0
+                    next.params[name] = String((Int(old.params[name] ?? "") ?? fallback) + (Int(item.params[name] ?? "") ?? fallback))
+                }
+                if id == "build" { next.params["amount"] = item.params["amount"] }
+            } else if next.params["count"] == nil { next.params["count"] = "1" }
+            merged[key] = next
+        }
+        func rank(_ item: AwayItem) -> Int { order.firstIndex(of: String(item.kind.dropFirst(5))) ?? order.count }
+        func minutes(_ item: AwayItem) -> Int { Int(item.params["minutes"] ?? "") ?? 0 }
+        return Array(merged.sorted { rank($0.value) != rank($1.value) ? rank($0.value) < rank($1.value) : minutes($0.value) != minutes($1.value) ? minutes($0.value) > minutes($1.value) : $0.key < $1.key }.map(\.value).prefix(7))
     }
 
     func advance(_ save: inout GameSave, to target: Date, _ ctx: inout SimContext) {
@@ -202,6 +223,7 @@ extension GameEngine {
         for event in pet.digestion { consider(event.dueAt) }
         for date in clinicBoundaries(pet) { consider(date) }
         for date in routineBoundaries(pet) { consider(date) }
+        for date in lifeBoundaries(save) { consider(date) }
         if let last = pet.lastSelfPlayAt {
             consider(last.addingTimeInterval(balance.autonomy.selfPlayCooldownHours * 3600))
         }
@@ -275,6 +297,8 @@ extension GameEngine {
         }
         for (room, rate) in rates.dirt { save.home.roomDirt[room] = min(100, (save.home.roomDirt[room] ?? 0) + rate * dt / 3600) }
         pet.developmentSeconds += rates.development * dt
+        // Mientras le queden cosas por vivir en esta etapa, el tiempo de la siguiente no corre.
+        if let next = balance.nextStage(after: pet.stage), pet.developmentSeconds > next.threshold, !hasGrown(save) { pet.developmentSeconds = next.threshold }
         if rates.tracksCare {
             pet.careProfile.wellbeingIntegral += (before + pet.needs.wellbeing) / 2 * dt
             pet.careProfile.seconds += dt
@@ -311,7 +335,7 @@ extension GameEngine {
         guard save.pause == nil else { return false }
 
         // Cambio de etapa y posible evolución.
-        if let next = balance.nextStage(after: pet.stage), pet.developmentSeconds >= next.threshold - 1e-6 {
+        if let next = balance.nextStage(after: pet.stage), pet.developmentSeconds >= next.threshold - 1e-6, hasGrown(save) {
             changeStage(&save, to: next.stage, at: t, &ctx)
             return true
         }
@@ -450,6 +474,8 @@ extension GameEngine {
                 return true
             }
         }
+        // Su vida: huerto, oficios y aficiones.
+        if settleLife(&save, at: t, &ctx) { return true }
         // Lo último: una escena espontánea, cuando no hay nada más importante.
         return settleScene(&save, at: t, &ctx)
     }

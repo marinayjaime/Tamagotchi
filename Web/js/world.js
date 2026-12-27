@@ -76,6 +76,8 @@ function toyMaterial(shared, loose = false) {
      if (pane > .5) { float s = step(.45, fract(vFine.y * .5 + .1)); vec3 view = mix(uPaneLow, uPane, s); view += .14 * step(abs(fract((vFine.x + vFine.z + vFine.y) * .7) - .5), .07); totalEmissiveRadiance += view * view; }`, { soft: .05, occ: 'smoothstep(.12, .62, vAO)', lamps: loose });
 }
 
+export const looseMaterial = shared => toyMaterial(shared, true);
+
 function waterMaterial(shared) {
   return patch(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true }), 'water', shared,
     'attribute vec4 _detail; uniform float uTime; varying vec4 vDetail; varying vec2 vFlow;',
@@ -130,9 +132,9 @@ export function dressWorld(gltf, uniforms) {
       for (let i = 0; i < p.count; i++) { many.setMatrixAt(i, m.compose(at.fromBufferAttribute(p, i), turn.setFromAxisAngle(up, q.getX(i)), size.setScalar(q.getY(i)))); many.setColorAt(i, colour.setRGB(c.getX(i), c.getY(i), c.getZ(i))); }
       many.receiveShadow = true; many.frustumCulled = false; many.name = node.name; node.parent.add(many); node.parent.remove(node); node.geometry.dispose();
     } else if (node.name.startsWith('water')) { node.material = water; node.receiveShadow = true; node.renderOrder = 1; }
-    else { node.material = node.name.startsWith('mover_') ? loose : toy; if (!/zone_2\d/.test(node.name)) inks.push(node); node.castShadow = !/zone_2\d/.test(node.name); node.receiveShadow = true; solid.push(node); }
+    else { const free = /^(mover|site)_/.test(node.name); node.material = free ? loose : toy; if (!/zone_2\d/.test(node.name)) inks.push(node); node.castShadow = !/zone_2\d/.test(node.name); node.receiveShadow = true; solid.push(node); }
   }
-  for (const node of inks) { const line = new THREE.Mesh(node.geometry, ink); line.position.copy(node.position); line.quaternion.copy(node.quaternion); line.scale.copy(node.scale); line.name = 'ink'; node.parent.add(line); if (node.name.startsWith('mover_')) { node.add(line); line.position.set(0, 0, 0); line.quaternion.identity(); line.scale.setScalar(1); } }
+  for (const node of inks) { const line = new THREE.Mesh(node.geometry, ink); line.position.copy(node.position); line.quaternion.copy(node.quaternion); line.scale.copy(node.scale); line.name = 'ink'; node.parent.add(line); if (/^(mover|site)_/.test(node.name)) { node.add(line); line.position.set(0, 0, 0); line.quaternion.identity(); line.scale.setScalar(1); } }
   uniforms.uSky.value.set(info.sky);
   return { root, info, solid, materials: [toy, loose, water, scatter, ink] };
 }

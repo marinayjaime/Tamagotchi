@@ -31,7 +31,7 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - No está en recién nacidos. En modo sereno, la ausencia no puede causar ninguno.
 - El nombre del malestar no llega a la interfaz hasta terminar la revisión.
 - `DialogueSystem` no tiene frases propias para la clínica. Se usan `need_health` y `need_recovered`, que encajan. **Pendiente de Codex**, si se quieren: malestar, revisión, cuidado equivocado, cuidado acertado y cepillado.
-- Los dibujos de los instrumentos son iconos de interfaz; Cozy V2 puede sustituirlos.
+- Los dibujos de los instrumentos son iconos de interfaz; Cozy V2 puede sustituirlos. (sustituidos por esculturas propias; ver «Comida y objetos»)
 
 ## Costumbres y escenas (27-12-2026)
 - Una práctica cuenta como mucho una vez cada 3 o 6 horas: repetir seguido no enseña más.
@@ -101,3 +101,12 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Sin botón de «recuperar partida anterior» en la despedida: deshacía la muerte.
 - Sonido: Jaime oye la ducha como «un torrente». El agua se hace con gotas sueltas, nunca con ruido continuo; `sonido.js` falla si la ducha deja de ser gotas. El icono de necesidad sobre la cabeza, en vez de la palabra, le gusta: se queda.
 - Habla: durante las primeras 24 horas (recién nacida y bebé) solo hace sonidos y dice palabras sueltas. Se propuso adelantarlo y Jaime lo descarta: «tiene lógica». No se cambia. Una frase suelta no lleva detrás ninguna coletilla de adulto: el motor las pega solo desde la etapa juvenil (Jaime vio a su bebé decir «Te mando un saludo suave»). Cambio hecho en `DialogueEngine.swift`, sin tocar ningún texto de Codex; lo vigila `testBabyAndChildSpeakTheirAge`.
+
+## Vida propia y avance lento (27-12-2026)
+- Jaime: «tiene que hacer actividades mientras yo no cuido de él», «no puede ser que en dos días haya hecho la mayoría de logros y medallas», «en cada etapa haya que hacer mil cosas».
+- La vida propia es del motor (`Engine/Life.swift`, números en `balance.json` → `life`) y avanza también con la app cerrada, con su propio azar: no cambia ninguna otra decisión del juego.
+- **Las necesidades van delante**: con una crítica, enferma o dormida no empieza nada y suelta lo que tenga entre manos.
+- Lo maduro espera dos horas y media antes de que lo recoja sola, por si quiere cogerlo quien juega.
+- **Crecer pide edad y tareas.** Con la edad cumplida y la lista a medias se queda en su etapa, sin castigo. Se cuenta lo hecho en toda la partida.
+- `rehearse` prepara escenas para rodarlas y solo existe en modo depuración.
+- **Comida y objetos**: Jaime los vio «patéticos, geométricos y sin alma». Ya no se montan con esferas y cajas: se esculpen con campos de distancia (`sculpt.py`), que dejan fundir formas, arrugar, trenzar y poner cara. La misma escultura da el dibujo del menú y la pieza de la escena, así no pueden desentonar.

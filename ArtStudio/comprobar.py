@@ -12,5 +12,7 @@ for kind in ('creatures', 'worlds', 'props'):
         data = gzip.decompress(raw); size = struct.unpack('<I', data[12:16])[0]; gltf = json.loads(data[20:20+size])
         if kind == 'creatures': bad += [f'{name}: falta el clip {c}' for c in CLIPS if c not in {a['name'] for a in gltf['animations']}]
         if kind == 'worlds': bad += [f'{name}: falta anchor_{s}' for s in SPOTS if 'anchor_'+s not in {n.get('name') for n in gltf['nodes']}]
+icons = m.get('icons'); raw = (root/icons['file']).read_bytes() if icons and (root/icons['file']).exists() else b''
+if hashlib.sha256(raw).hexdigest() != (icons or {}).get('sha256'): bad.append('la lámina de iconos no coincide')
 if (len(m['creatures']), len(m['worlds'])) != (33, 8): bad.append('no hay 33 criaturas y 8 parcelas')
 print('\n'.join(bad) or f'{len(m["creatures"])} criaturas, {len(m["worlds"])} parcelas y {len(m["props"])} objeto correctos ({total/1e6:.0f} MB)'); sys.exit(bool(bad))

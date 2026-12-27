@@ -26,6 +26,7 @@ def points(p):
 def audit(name, every=False):
     w = World(name); L = []
     for n, p, at in w.movers: p.at(*at).tag = ('suelta', n, 0)
+    for n, ph in w.yard.items(): ph[3].at(w.SITES[n][0], 0, w.SITES[n][1]).tag = ('obra', n, 0); w.parts.insert(0, ph[3])
     for p in list(w.parts)+[p for n, p, _ in w.movers if n not in ('flame', 'meal')]:
         if not len(p.f): continue
         q = p.v[np.unique(p.f)]; lo, hi = q.min(0), q.max(0)

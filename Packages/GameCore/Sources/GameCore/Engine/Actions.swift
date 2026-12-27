@@ -459,7 +459,7 @@ extension GameEngine {
         case let .buy(itemID, quantity):
             guard (1...99).contains(quantity) else { throw GameError.invalidQuantity }
             guard let price = catalog.price(of: itemID) else { throw GameError.unknownItem(itemID) }
-            if catalog.food(itemID)?.basic == true || catalog.toy(itemID)?.basic == true { throw GameError.notNeeded }
+            if catalog.food(itemID)?.basic == true || catalog.food(itemID)?.homemade == true || catalog.toy(itemID)?.basic == true { throw GameError.notNeeded }
             let cost = price * quantity
             guard save.wallet.seeds >= cost else {
                 throw GameError.insufficientSeeds(needed: cost, available: save.wallet.seeds)
@@ -552,7 +552,12 @@ extension GameEngine {
         case .intensiveCare: try intensiveCare(&save, now: now, tz: tz, events: &events)
         case .sayGoodbye: try sayGoodbye(&save, events: &events)
 
+        case .tend, .sowPlot, .buySeeds, .wantProject:
+            _ = try carePet(save)
+            try applyLife(command, now: now, tz: tz, &save, &events)
+
         case .checkIn:
+            watch(&save, at: now)
             save.lastInteractionAt = now
             refreshAutoCare(&save)
 

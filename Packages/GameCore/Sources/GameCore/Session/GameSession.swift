@@ -17,7 +17,7 @@ public enum SessionState: Equatable, Sendable {
 /// Orquesta una partida: carga, reconcilia el tiempo, aplica comandos y guarda.
 /// No depende de ninguna interfaz; la app la envuelve para publicar cambios.
 public final class GameSession {
-    public let engine: GameEngine
+    public private(set) var engine: GameEngine
     public let store: any SaveStoring
     public let clock: GameClock
     public var timeZone: () -> TimeZone
@@ -67,10 +67,23 @@ public final class GameSession {
     public var now: Date { clock.now() }
 
     /// Avanza la simulación hasta el instante actual.
+    /// Ensayo para las pruebas: deja el huerto, las obras y lo que hace como se pida.
+    public func rehearse(_ scene: Rehearsal) { if engine.rehearse(scene, &save, at: clock.now()) { dirty = true } }
+
+    /// Viaje de prueba: aplica el tiempo sin exigir las tareas de la etapa.
     @discardableResult
-    public func refresh() -> [GameEvent] {
+    public func refreshGrowing() -> [GameEvent] {
+        engine.growsFreely = engine.allowsDebugCommands
+        defer { engine.growsFreely = false }
+        return refresh()
+    }
+
+    /// `present`: hay alguien mirando la pantalla.
+    @discardableResult
+    public func refresh(present: Bool = false) -> [GameEvent] {
         let before = save
         let events = engine.reconcile(&save, to: clock.now(), timeZone: timeZone())
+        if present { engine.watch(&save, at: save.lastSimulatedAt) }
         if save != before { dirty = true }
         return events
     }

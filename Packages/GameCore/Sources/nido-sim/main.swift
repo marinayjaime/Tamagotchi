@@ -2,7 +2,7 @@ import Foundation
 import GameCore
 
 // Simulador de ritmos y economía. Uso:
-//   nido-sim [--days N] [--mode serene|standard|challenge] [--profile casual|moderate|intensive|absent|all] [--seed N]
+//   nido-sim [--days N] [--mode serene|standard|challenge] [--profile casual|moderate|intensive|absent|all] [--seed N] [--tasks yes|no]
 // Recorre el tiempo con un cuidador sintético y resume necesidades, eventos críticos, nivel y saldo.
 
 struct Options {
@@ -10,6 +10,8 @@ struct Options {
     var modes: [CareMode] = CareMode.allCases
     var profiles = ["casual", "moderate", "intensive", "absent"]
     var seed: UInt64 = 2027
+    /// Hace las tareas de la etapa que le faltan, o solo cuida.
+    var follows = true
 }
 
 func parse() -> Options {
@@ -23,6 +25,7 @@ func parse() -> Options {
         case "--days": options.days = Double(value) ?? options.days
         case "--mode": if let mode = CareMode(rawValue: value) { options.modes = [mode] }
         case "--profile": if value != "all" { options.profiles = [value] }
+        case "--tasks": options.follows = value != "no"
         case "--seed": options.seed = UInt64(value) ?? options.seed
         default: break
         }
@@ -55,13 +58,14 @@ struct Report {
     var goalSeeds = 0
 }
 
-func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double, seed: UInt64) {
+func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double, seed: UInt64, follows: Bool) {
     let tz = TimeZone(identifier: "Europe/Madrid")!
     // 15 de enero de 2027, 07:00 locales.
     var now = Date(timeIntervalSince1970: 1_799_992_800)
     let start = now
     var save = engine.newGame(now: now, seed: seed, timeZoneID: tz.identifier)
     var report = Report()
+    let hours = visitHours(profile)
 
     func run(_ command: GameCommand) -> [GameEvent] {
         (try? engine.perform(GameAction(at: now, command: command), on: &save, timeZone: tz).get()) ?? []
@@ -83,7 +87,8 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
         }
     }
 
-    func visit() {
+    var visit = 0.0, grew: [String] = [], stage = save.pet?.stage
+    func attend() {
         guard let pet = save.pet, pet.hasHatched else { return }
         report.visits += 1
         _ = run(.checkIn)
@@ -113,6 +118,29 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
                 count(run(.completeMiniGame(gameID: "latidos_luz", score: 130, durationSeconds: 55)))
             }
         }
+        // Quien mira la pestaña «Etapa» hace lo que le falta.
+        if follows, let growth = engine.goalsReport(of: save, at: now, timeZone: tz)?.growth, let current = save.pet, !current.sleep.isAsleep {
+            for task in growth.tasks where !task.done {
+                switch task.metric {
+                case "plays": _ = run(.playWithToy(toyID: "ovillo_musgo"))
+                case "baths": _ = run(.bath(quality: 0.9))
+                case "brushings": _ = run(.brushTeeth)
+                case "checkups": for tool in engine.balance.clinic.tools { _ = run(.examine(tool: tool)) }
+                case "sleeps": if visit == hours.last { _ = run(.startSleep) }
+                case "foods":
+                    if let food = engine.catalog.foods.first(where: { food in
+                        food.minStage <= current.stage && !current.careProfile.foodsTried.contains(food.id) && (food.basic || (save.inventory[food.id] ?? 0) > 0 || food.homemade != true && food.price < save.wallet.seeds / 2)
+                    }) {
+                        if !food.basic, (save.inventory[food.id] ?? 0) == 0 { _ = run(.buy(itemID: food.id, quantity: 1)) }
+                        _ = run(.feed(foodID: food.id))
+                    }
+                default: break
+                }
+            }
+            for (index, plot) in (engine.lifeReport(of: save, at: now)?.plots ?? []).enumerated() {
+                if plot.stage == "ripe" { _ = run(.tend(plot: index, .harvest)) } else if plot.weeds { _ = run(.tend(plot: index, .weed)) } else if plot.crop != nil, plot.moisture < 0.4 { _ = run(.tend(plot: index, .water)) }
+            }
+        }
         for skill in engine.skillsReport(of: save, at: now, timeZone: tz)?.skills ?? [] {
             for level in Set(skill.talents.map(\.level)) where !skill.talents.contains(where: { $0.level == level && $0.chosen }) {
                 if let talent = skill.talents.first(where: { $0.level == level && $0.unlocked }) { _ = run(.chooseTalent(talent.id)) }
@@ -124,13 +152,13 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
     }
 
     let end = now.addingTimeInterval(days * 86400)
-    let hours = visitHours(profile)
     let step: TimeInterval = 15 * 60
     while now < end {
         now = now.addingTimeInterval(step)
         count(engine.reconcile(&save, to: now, timeZone: tz))
         let local = (now.timeIntervalSince1970 + Double(tz.secondsFromGMT(for: now))).truncatingRemainder(dividingBy: 86400) / 3600
-        if hours.contains(where: { abs($0 - local) < 0.01 }) { visit() }
+        if hours.contains(where: { abs($0 - local) < 0.01 }) { visit = hours.min { abs($0 - local) < abs($1 - local) } ?? 0; attend() }
+        if let next = save.pet?.stage, next != stage { stage = next; grew.append("\(next.rawValue) " + String(format: "%.1f", now.timeIntervalSince(start) / 86400)) }
         if let pet = save.pet, pet.hasHatched, pet.status == .active {
             report.samples += 1
             for kind in NeedKind.allCases {
@@ -161,6 +189,10 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
             + " hig \(avg(.hygiene)) soc \(avg(.social)) est \(avg(.stimulation)) sal \(avg(.health))",
     ].joined(separator: "  ")
     print(line)
+    if !grew.isEmpty { print("          crece: " + grew.joined(separator: " · ")) }
+    if let growth = engine.goalsReport(of: save, at: now, timeZone: tz)?.growth { print("          le falta: \(growth.done)/\(growth.need) · " + growth.tasks.filter { !$0.done }.map { "\($0.metric) \($0.progress)/\($0.target)" }.joined(separator: ", ")) }
+    let medals = engine.goalsReport(of: save, at: now, timeZone: tz)?.medals ?? []
+    print("          medallas: \(medals.reduce(0) { $0 + $1.tier }) de \(medals.reduce(0) { $0 + $1.tiers }) peldaños")
 }
 
 let options = parse()
@@ -169,7 +201,7 @@ do {
     print("NIDO · simulación de \(Int(options.days)) días (semilla \(options.seed))")
     for mode in options.modes {
         for profile in options.profiles {
-            simulate(engine: engine, mode: mode, profile: profile, days: options.days, seed: options.seed)
+            simulate(engine: engine, mode: mode, profile: profile, days: options.days, seed: options.seed, follows: options.follows)
         }
     }
 } catch {

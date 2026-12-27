@@ -51,6 +51,11 @@ public enum GameCommand: Equatable, Sendable {
     /// Recoger la recompensa de una misión cumplida.
     case claimQuest(String)
     case chooseTalent(String)
+    /// Huerto y obras del jardín.
+    case tend(plot: Int, TendAction)
+    case sowPlot(Int, crop: String)
+    case buySeeds(crop: String, quantity: Int)
+    case wantProject(String)
     /// El cuidador ha abierto la app: cuenta como presencia.
     case checkIn
     case debugSetNeed(NeedKind, Double)
@@ -153,9 +158,21 @@ public enum GameEvent: Equatable, Sendable {
     case talentChosen(id: String)
     case didHabit(HabitID)
     case scene(id: String, seeds: Int)
+    /// Vida propia: ha terminado algo por su cuenta.
+    case activityDone(id: String, what: String, amount: Int)
+    case harvested(crop: String, amount: Int, alone: Bool)
+    case tended(action: TendAction, crop: String)
+    case sown(crop: String)
+    case cooked(food: String)
+    case painted(subject: String, number: Int)
+    case projectDone(id: String)
+    case projectWanted(id: String)
+    case craftLevel(craft: Craft, level: Int)
     case questCompleted(id: String)
     case questClaimed(id: String, seeds: Int, xp: Int)
     case medalEarned(id: String, tier: Int)
+    /// Tarea de la etapa cumplida.
+    case growthTask(metric: String, done: Int, need: Int)
     case becameGrave
     case pulledThrough
     case died

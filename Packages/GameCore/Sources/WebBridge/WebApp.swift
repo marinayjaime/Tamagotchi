@@ -122,6 +122,19 @@ public final class WebApp {
         var messes: [MessDTO]
         var toiletFull: Bool
         var urge: Float
+        var job: JobDTO?
+    }
+
+    /// Lo que tiene entre manos: el navegador pone la herramienta y monta lo que haga falta.
+    struct JobDTO: Encodable {
+        var id: String
+        var clip: String
+        var hold: String?
+        var set: String?
+        var what: String?
+        var plot: Int?
+        var stand: [Float]
+        var look: [Float]?
     }
 
     struct MessDTO: Encodable {
@@ -146,6 +159,7 @@ public final class WebApp {
         var goals: GoalsReport?
         var gamePrize: Double
         var skills: SkillsReport?
+        var life: LifeReport?
         var phase: String
         var eggProgress: Double?
         var eggRemaining: Double?
@@ -224,6 +238,7 @@ public final class WebApp {
             goals: session.engine.goalsReport(of: save, at: now, timeZone: timeZone),
             gamePrize: session.engine.gamePrizeFactor(save, at: now),
             skills: session.engine.skillsReport(of: save, at: now, timeZone: timeZone),
+            life: session.engine.lifeReport(of: save, at: now),
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
             eggRemaining: save.pet?.egg.map { max(0, $0.hatchDueAt.timeIntervalSince(now)) },
@@ -255,16 +270,27 @@ public final class WebApp {
                                MessDTO(id: $0.mess.id.uuidString, kind: $0.mess.kind.rawValue, stool: $0.mess.stool.rawValue, size: $0.mess.size,
                                        at: $0.mess.at.timeIntervalSince1970 * 1000, place: [$0.at.x, $0.at.y, $0.at.z])
                            },
-                           toiletFull: director.toiletFull, urge: director.urge)
+                           toiletFull: director.toiletFull, urge: director.urge, job: jobState())
         if drainSignals { signals.removeAll() }
         return out
     }
 
+    private func activity(_ doing: Doing?) -> Balance.LifeRules.Activity? {
+        doing.flatMap { doing in session?.engine.balance.life.activities.first { $0.id == doing.id } }
+    }
+
+    private func jobState() -> JobDTO? {
+        guard let job = director.job, let doing = session?.save.pet?.life?.doing, let item = activity(doing) else { return nil }
+        return JobDTO(id: job.id, clip: item.clip, hold: job.hold, set: job.set, what: doing.what, plot: doing.plot,
+                      stand: [job.stand.x, job.stand.y, job.stand.z], look: job.look.map { [$0.x, $0.y, $0.z] })
+    }
+
     private func syncStage(immediate: Bool) {
         guard let session else { return }
-        let save = session.save
+        let save = session.save, doing = save.pet?.life?.doing
+        director.setWorks((save.yard?.works ?? [:]).filter { $0.value > 0 }.keys.sorted())
         director.sync(pet: save.pet, snapshot: session.engine.snapshot(of: save, at: session.now, timeZone: timeZone),
-                      catalog: session.engine.catalog, immediate: immediate)
+                      catalog: session.engine.catalog, immediate: immediate, doing: doing, activity: activity(doing))
     }
 
     /// Lo que hay por el suelo se coloca una vez y la partida recuerda el sitio.
@@ -377,7 +403,7 @@ public final class WebApp {
             return done()
         case "tick":
             // Tic periódico con la pantalla visible: lo que ocurra ahora mismo sí merece una reacción.
-            let events = session.refresh()
+            let events = session.refresh(present: true)
             reconcileNarrative()
             return done(events: events, say: react(to: events, actionID: UUID()))
         case "resume":
@@ -454,7 +480,19 @@ public final class WebApp {
         case "timeTravel":
             guard debug, let seconds = args["seconds"].double, seconds.isFinite, seconds > 0 else { return failure("debugOnly") }
             clock.advance(by: seconds)
-            return done(events: session.refresh())
+            return done(events: args["grow"].bool == false ? session.refresh() : session.refreshGrowing())
+        case "rehearse":
+            guard debug else { return failure("debugOnly") }
+            var scene = Rehearsal()
+            scene.activity = args["activity"].string; scene.place = args["place"].string; scene.what = args["what"].string
+            scene.plot = args["plot"].double.map { Int($0) }
+            scene.well = args["well"].bool ?? false
+            scene.minutes = args["minutes"].double ?? 10
+            if case let .obj(works) = args["works"] { for (id, value) in works { scene.works[id] = Int(value.double ?? 0) } }
+            if case let .arr(crops) = args["crops"] { scene.crops = crops.map { ($0["crop"].string ?? "", $0["grown"].double ?? 0) } }
+            if case let .arr(list) = args["artworks"] { scene.artworks = list.compactMap(\.string) }
+            session.rehearse(scene)
+            return done()
         case "startOver":
             do { try session.startOver() } catch { return failure("startOverFailed", ["\(error)"]) }
             // El diálogo y el mundo de la partida anterior se apartan con ella; nunca se reutilizan para otra criatura.
@@ -672,6 +710,7 @@ public final class WebApp {
         frame[13] = director.actor?.isBusy == true ? 1 : 0
         frame[14] = director.missingForm == nil ? 0 : 1
         let focus = director.cameraFocus
+        frame[19] = director.actor?.working == true ? 1 : 0
         frame[16] = focus.x; frame[17] = focus.y; frame[18] = focus.z
     }
 
@@ -854,6 +893,14 @@ public final class WebApp {
         case "intensiveCare": return .intensiveCare
         case "sayGoodbye": return .sayGoodbye
         case "claimQuest": return s("id").map { .claimQuest($0) }
+        case "tend":
+            guard let plot = i("plot"), let action = s("action").flatMap(TendAction.init(rawValue:)) else { return nil }
+            return .tend(plot: plot, action)
+        case "sowPlot":
+            guard let plot = i("plot"), let crop = s("crop") else { return nil }
+            return .sowPlot(plot, crop: crop)
+        case "buySeeds": return s("crop").map { .buySeeds(crop: $0, quantity: i("quantity") ?? 1) }
+        case "wantProject": return s("id").map { .wantProject($0) }
         case "chooseTalent": return s("id").map { .chooseTalent($0) }
         case "checkIn": return .checkIn
         case "debugSetNeed":

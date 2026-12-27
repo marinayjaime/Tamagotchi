@@ -280,6 +280,451 @@
         "sea"
       ],
       "basic": false
+    },
+    {
+      "id": "huerto_rabano",
+      "category": "vegetable",
+      "satiety": 12,
+      "hydration": 8,
+      "happiness": 2,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 2,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_lechuga",
+      "category": "vegetable",
+      "satiety": 10,
+      "hydration": 14,
+      "happiness": 2,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 2,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_zanahoria",
+      "category": "vegetable",
+      "satiety": 15,
+      "hydration": 6,
+      "happiness": 2,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 3,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green",
+        "sweet"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_fresa",
+      "category": "fruit",
+      "satiety": 11,
+      "hydration": 10,
+      "happiness": 4,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 5,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "fruit",
+        "sweet"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_guisante",
+      "category": "vegetable",
+      "satiety": 14,
+      "hydration": 6,
+      "happiness": 2,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 5,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_tomate",
+      "category": "vegetable",
+      "satiety": 13,
+      "hydration": 12,
+      "happiness": 2,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 7,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_girasol",
+      "category": "snack",
+      "satiety": 14,
+      "hydration": 0,
+      "happiness": 2,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 8,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_maiz",
+      "category": "vegetable",
+      "satiety": 19,
+      "hydration": 5,
+      "happiness": 2,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 9,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_arandano",
+      "category": "fruit",
+      "satiety": 12,
+      "hydration": 11,
+      "happiness": 4,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 10,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "fruit",
+        "sweet"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_calabaza",
+      "category": "vegetable",
+      "satiety": 26,
+      "hydration": 8,
+      "happiness": 2,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 14,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green",
+        "sweet"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_melon",
+      "category": "fruit",
+      "satiety": 20,
+      "hydration": 26,
+      "happiness": 4,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 16,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "fruit",
+        "sweet"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_estrella",
+      "category": "fruit",
+      "satiety": 18,
+      "hydration": 16,
+      "happiness": 4,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 22,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "fruit",
+        "sweet"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_ensalada_huerta",
+      "category": "vegetable",
+      "satiety": 30,
+      "hydration": 14,
+      "happiness": 8,
+      "energy": 3,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 8,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_crema_zanahoria",
+      "category": "soup",
+      "satiety": 36,
+      "hydration": 26,
+      "happiness": 8,
+      "energy": 0,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 8,
+      "minStage": "baby",
+      "tags": [
+        "soft",
+        "warm",
+        "sweet"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_mermelada_fresa",
+      "category": "dessert",
+      "satiety": 24,
+      "hydration": 10,
+      "happiness": 16,
+      "energy": 2,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 10,
+      "minStage": "baby",
+      "tags": [
+        "sweet",
+        "fruit",
+        "soft"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_sopa_guisantes",
+      "category": "soup",
+      "satiety": 36,
+      "hydration": 26,
+      "happiness": 8,
+      "energy": 0,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 10,
+      "minStage": "baby",
+      "tags": [
+        "warm",
+        "green",
+        "mild"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_tarta_fresa",
+      "category": "dessert",
+      "satiety": 24,
+      "hydration": 10,
+      "happiness": 17,
+      "energy": 2,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 12,
+      "minStage": "baby",
+      "tags": [
+        "sweet",
+        "fruit"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_pisto_jardin",
+      "category": "cooked",
+      "satiety": 46,
+      "hydration": 12,
+      "happiness": 13,
+      "energy": 5,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 12,
+      "minStage": "baby",
+      "tags": [
+        "savory",
+        "warm"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_pan_girasol",
+      "category": "snack",
+      "satiety": 24,
+      "hydration": 0,
+      "happiness": 12,
+      "energy": 3,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 14,
+      "minStage": "baby",
+      "tags": [
+        "crunchy",
+        "savory"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_palomitas",
+      "category": "snack",
+      "satiety": 24,
+      "hydration": 0,
+      "happiness": 12,
+      "energy": 3,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 14,
+      "minStage": "baby",
+      "tags": [
+        "crunchy",
+        "savory"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_bizcocho_arandano",
+      "category": "dessert",
+      "satiety": 24,
+      "hydration": 10,
+      "happiness": 18,
+      "energy": 2,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 16,
+      "minStage": "baby",
+      "tags": [
+        "sweet",
+        "fruit",
+        "soft"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_guiso_calabaza",
+      "category": "cooked",
+      "satiety": 46,
+      "hydration": 12,
+      "happiness": 14,
+      "energy": 5,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 18,
+      "minStage": "baby",
+      "tags": [
+        "warm",
+        "savory",
+        "sweet"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_sorbete_melon",
+      "category": "dessert",
+      "satiety": 24,
+      "hydration": 10,
+      "happiness": 19,
+      "energy": 2,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 20,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "sweet",
+        "fruit"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_banquete_estrella",
+      "category": "cooked",
+      "satiety": 46,
+      "hydration": 12,
+      "happiness": 15,
+      "energy": 5,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 22,
+      "minStage": "baby",
+      "tags": [
+        "rare",
+        "savory",
+        "warm"
+      ],
+      "basic": false,
+      "homemade": true
     }
   ],
   "starterInventory": {

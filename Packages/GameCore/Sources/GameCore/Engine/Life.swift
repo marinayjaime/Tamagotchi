@@ -1,0 +1,609 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
+import Foundation
+#endif
+
+/// Un bancal. Lo que ha crecido se guarda hasta `since`; el resto se calcula, así que da igual cada cuánto se mire.
+public struct Plot: Codable, Equatable, Sendable {
+    public var tilled = false
+    public var crop: String?
+    /// Segundos de crecimiento con riego.
+    public var grown: Double = 0
+    public var since: Date
+    public var wateredAt: Date?
+    /// Cuándo salen (o salieron) malas hierbas.
+    public var weedsAt: Date?
+    public var fed = false
+}
+
+public struct Artwork: Codable, Equatable, Sendable {
+    public var number: Int
+    public var at: Date
+    public var subject: String
+    public var seed: Int
+    /// Nivel de arte con el que lo hizo.
+    public var skill: Int
+}
+
+/// Lo que va quedando en casa: huerto, materiales, obras, platos y cuadros. No se pierde si cambia de criatura.
+public struct YardState: Codable, Equatable, Sendable {
+    public var plots: [Plot] = []
+    public var stock: [String: Int] = [:]
+    public var materials: [String: Int] = [:]
+    /// Ratos trabajados en cada obra.
+    public var works: [String: Int] = [:]
+    /// Obra elegida por quien juega.
+    public var wanted: String?
+    public var harvested: [String: Int] = [:]
+    public var cooked: [String: Int] = [:]
+    public var artworks: [Artwork] = []
+    public var painted = 0
+}
+
+/// Lo que está haciendo ahora mismo.
+public struct Doing: Codable, Equatable, Sendable {
+    public var id: String
+    /// Ancla de la escena donde lo hace.
+    public var place: String
+    public var plot: Int?
+    /// Cultivo, plato, obra o tema, según la actividad.
+    public var what: String?
+    public var startedAt: Date
+    public var endsAt: Date
+}
+
+public struct LifeState: Codable, Equatable, Sendable {
+    /// Azar propio: su vida no altera ninguna otra decisión del juego.
+    public var rng: SeededRNG
+    public var doing: Doing?
+    public var nextAt: Date?
+    public var recent: [String] = []
+    public var lastAt: [String: Date] = [:]
+    /// Minutos dedicados a cada oficio.
+    public var minutes: [String: Double] = [:]
+    public var times: [String: Int] = [:]
+}
+
+public struct PlotReport: Codable, Equatable, Sendable {
+    public var index: Int
+    public var crop: String?
+    public var food: String?
+    /// bare, tilled, sprout, young, grown, ripe
+    public var stage: String
+    public var progress: Double
+    public var secondsLeft: Double?
+    public var moisture: Double
+    public var weeds: Bool
+    public var fed: Bool
+}
+
+public struct CraftReport: Codable, Equatable, Sendable {
+    public var id: String
+    public var level: Int
+    public var into: Double
+    public var needed: Double
+}
+
+public struct CropReport: Codable, Equatable, Sendable {
+    public var id: String
+    public var food: String
+    public var level: Int
+    public var price: Int
+    public var hours: Double
+    public var stock: Int
+    public var known: Bool
+}
+
+public struct ProjectReport: Codable, Equatable, Sendable {
+    public var id: String
+    public var level: Int
+    public var done: Int
+    public var sessions: Int
+    /// 0 sin empezar, 1 y 2 en obras, 3 terminada.
+    public var phase: Int
+    public var materials: [String: Int]
+    public var known: Bool
+    public var current: Bool
+}
+
+public struct RecipeReport: Codable, Equatable, Sendable {
+    public var food: String
+    public var uses: [String: Int]
+    public var level: Int
+    public var times: Int
+    public var known: Bool
+}
+
+public struct LifeReport: Codable, Equatable, Sendable {
+    public var doing: Doing?
+    public var secondsLeft: Double?
+    public var plots: [PlotReport]
+    public var crafts: [CraftReport]
+    public var crops: [CropReport]
+    public var projects: [ProjectReport]
+    public var recipes: [RecipeReport]
+    public var materials: [String: Int]
+    public var materialMax: Int
+    public var compost: Int
+    public var artworks: [Artwork]
+    /// Lo que más le gusta, por carácter.
+    public var likes: [String]
+}
+
+public enum TendAction: String, Codable, CaseIterable, Sendable { case till, water, weed, harvest, compost }
+
+/// Escena de prueba: solo la acepta un motor en modo depuración.
+public struct Rehearsal: Sendable {
+    public var activity: String?
+    public var place: String?
+    public var plot: Int?
+    public var what: String?
+    public var minutes = 10.0
+    /// Ratos trabajados en cada obra.
+    public var works: [String: Int] = [:]
+    /// Cultivo y parte crecida de cada bancal.
+    public var crops: [(crop: String, grown: Double)] = []
+    public var artworks: [String] = []
+    /// Sin dolencias: para rodar sin que enferme a mitad.
+    public var well = false
+    public init() {}
+}
+
+extension GameEngine {
+    func rehearse(_ scene: Rehearsal, _ save: inout GameSave, at t: Date) -> Bool {
+        guard allowsDebugCommands, var yard = save.yard, var state = save.pet?.life else { return false }
+        if scene.well { save.pet?.clinic?.current = nil; save.pet?.vital?.graveSince = nil }
+        for (id, done) in scene.works { yard.works[id] = done }
+        for (index, item) in scene.crops.enumerated() where yard.plots.indices.contains(index) {
+            guard let crop = crop(item.crop) else { yard.plots[index] = Plot(since: t); continue }
+            yard.plots[index] = Plot(tilled: true, crop: crop.id, grown: crop.hours * 3600 * item.grown, since: t, wateredAt: t.addingTimeInterval(-Double(index) * 0.4 * life.dryHours * 3600), weedsAt: t.addingTimeInterval(index == 2 ? -60 : 86400))
+        }
+        for subject in scene.artworks { yard.painted += 1; yard.artworks.append(Artwork(number: yard.painted, at: t, subject: subject, seed: yard.painted * 7919, skill: yard.painted % 10)) }
+        if let id = scene.activity, let item = life.activities.first(where: { $0.id == id }) {
+            let place = scene.plot.map { "garden_bed_\($0 + 1)" } ?? (item.at == ["site"] ? "site_" + (scene.what ?? "") : scene.place ?? item.at[0])
+            state.doing = Doing(id: id, place: place, plot: scene.plot, what: scene.what, startedAt: t, endsAt: t.addingTimeInterval(scene.minutes * 60))
+        }
+        save.yard = yard
+        save.pet?.life = state
+        return true
+    }
+
+    private var life: Balance.LifeRules { balance.life }
+
+    // MARK: Huerto
+
+    func crop(_ id: String?) -> Balance.LifeRules.Crop? { id.flatMap { id in life.crops.first { $0.id == id } } }
+
+    /// Lo que ha crecido hasta `t`: deprisa con agua, despacio en seco, a medias con malas hierbas.
+    func growth(_ plot: Plot, at t: Date) -> Double {
+        guard plot.crop != nil, t > plot.since else { return plot.grown }
+        let dry = plot.wateredAt?.addingTimeInterval(life.dryHours * 3600) ?? plot.since, weeds = plot.weedsAt ?? .distantFuture
+        var total = plot.grown, from = plot.since
+        for edge in [dry, weeds, t].sorted() where edge > from {
+            let to = min(edge, t)
+            let rate = (from < dry ? 1 : life.dryGrowth) * (from >= weeds ? life.weedGrowth : 1) * (plot.fed ? life.compostGrowth : 1)
+            total += to.timeIntervalSince(from) * rate
+            from = to
+            if from >= t { break }
+        }
+        return total
+    }
+
+    /// Fija lo crecido antes de cambiar algo que altera el ritmo.
+    private func advance(_ plot: inout Plot, to t: Date) {
+        plot.grown = growth(plot, at: t)
+        plot.since = max(plot.since, t)
+    }
+
+    func ripe(_ plot: Plot, at t: Date) -> Bool { crop(plot.crop).map { growth(plot, at: t) >= $0.hours * 3600 - 1e-6 } ?? false }
+    func moisture(_ plot: Plot, at t: Date) -> Double { plot.wateredAt.map { (1 - t.timeIntervalSince($0) / (life.dryHours * 3600)).clamped(0, 1) } ?? 0 }
+    func weedy(_ plot: Plot, at t: Date) -> Bool { plot.crop != nil && plot.weedsAt.map { t >= $0 } ?? false }
+
+    /// Cuánto falta con el ritmo actual, contando cuándo se secará.
+    private func secondsLeft(_ plot: Plot, at t: Date) -> Double? {
+        guard let crop = crop(plot.crop) else { return nil }
+        let need = crop.hours * 3600 - growth(plot, at: t)
+        guard need > 0 else { return 0 }
+        let base = (weedy(plot, at: t) ? life.weedGrowth : 1) * (plot.fed ? life.compostGrowth : 1), wet = moisture(plot, at: t) * life.dryHours * 3600
+        return need <= wet * base ? need / base : wet + (need - wet * base) / (base * life.dryGrowth)
+    }
+
+    private func sow(_ id: String, _ plot: inout Plot, at t: Date, _ rng: inout SeededRNG) {
+        plot = Plot(tilled: true, crop: id, grown: 0, since: t, wateredAt: plot.wateredAt, weedsAt: t.addingTimeInterval(rng.nextDouble(in: life.weedMinHours...life.weedMaxHours) * 3600), fed: plot.fed)
+    }
+
+    private func harvest(_ index: Int, _ save: inout GameSave, at t: Date, _ rng: inout SeededRNG) -> (crop: String, amount: Int)? {
+        guard var yard = save.yard, yard.plots.indices.contains(index), ripe(yard.plots[index], at: t), let crop = crop(yard.plots[index].crop) else { return nil }
+        let level = save.pet.map { craftLevel(.garden, $0) } ?? 0
+        let amount = rng.nextInt(in: crop.yieldMin...crop.yieldMax) + (yard.plots[index].fed ? life.compostYield : 0) + level / 4
+        save.inventory[crop.food] = min(life.foodMax, (save.inventory[crop.food] ?? 0) + amount)
+        yard.harvested[crop.id, default: 0] += amount
+        yard.stock[crop.id, default: 0] += life.seedsBack
+        yard.plots[index] = Plot(since: t)
+        save.yard = yard
+        if yard.harvested[crop.id] == amount { journal(&save, at: t, "firstHarvest", ["crop": crop.id]) }
+        return (crop.id, amount)
+    }
+
+    /// Un huerto con algo ya creciendo: nadie empieza mirando tierra vacía.
+    private func freshYard(at t: Date, _ rng: inout SeededRNG) -> YardState {
+        var yard = YardState()
+        yard.stock = life.starterSeeds
+        for index in 0..<life.plots {
+            var plot = Plot(since: t)
+            if index < 2, life.wildCrops.count > index {
+                let id = life.wildCrops[life.wildCrops.count - 1 - index]
+                sow(id, &plot, at: t, &rng)
+                plot.wateredAt = t.addingTimeInterval(-life.dryHours * 3600 * (index == 0 ? 0.3 : 0.85))
+                plot.grown = (crop(id)?.hours ?? 1) * 3600 * (index == 0 ? 0.62 : 0.3)
+            }
+            yard.plots.append(plot)
+        }
+        return yard
+    }
+
+    // MARK: Oficios
+
+    /// El nivel n pide `craftMinutes · n²` minutos: el último tarda meses.
+    public func craftLevel(_ craft: Craft, _ pet: Pet) -> Int {
+        min(life.craftMax, Int(((pet.life?.minutes[craft.rawValue] ?? 0) / life.craftMinutes).squareRoot() + 1e-9))
+    }
+
+    // MARK: Qué le apetece
+
+    private func able(_ save: GameSave, _ pet: Pet) -> Bool {
+        pet.status == .active && !pet.sleep.isAsleep && pet.vital?.graveSince == nil && pet.clinic?.current?.isUnwell != true
+            && !GameEngine.basics.contains { pet.needs[$0] <= balance.needs.criticalThreshold + GameEngine.epsilon }
+    }
+
+    /// Hay alguien mirando: ha tocado algo hace poco o tiene la pantalla abierta.
+    private func watched(_ save: GameSave, at t: Date) -> Bool {
+        t.timeIntervalSince(max(save.lastInteractionAt, save.watchedAt ?? .distantPast)) <= life.presenceMinutes * 60
+    }
+
+    /// Gusto innato por una actividad, de 0,5 a 1,5: cada individuo tiene sus aficiones.
+    private func fondness(_ id: String, _ pet: Pet) -> Double { 0.5 + pet.genome.affinity("life:" + id) }
+
+    private func phaseDone(_ project: Balance.LifeRules.Project, _ yard: YardState) -> Int {
+        let done = yard.works[project.id] ?? 0
+        return done <= 0 ? 0 : done >= project.sessions ? 3 : done * 2 < project.sessions ? 1 : 2
+    }
+
+    /// La obra en marcha; si no hay, la que se ha pedido, o la primera que se pueda pagar.
+    func currentProject(_ yard: YardState, _ pet: Pet) -> Balance.LifeRules.Project? {
+        let level = craftLevel(.build, pet), open = life.projects.filter { $0.level <= level && (yard.works[$0.id] ?? 0) < $0.sessions }
+        if let wanted = open.first(where: { $0.id == yard.wanted }) { return wanted }
+        return open.first { (yard.works[$0.id] ?? 0) > 0 } ?? open.first
+    }
+    private func affordable(_ project: Balance.LifeRules.Project, _ yard: YardState) -> Bool {
+        (yard.works[project.id] ?? 0) > 0 || project.materials.allSatisfy { (yard.materials[$0.key] ?? 0) >= $0.value }
+    }
+
+    private struct Idea {
+        var activity: Balance.LifeRules.Activity
+        var weight: Double
+        var plot: Int?
+        var what: String?
+    }
+
+    /// Lo que se puede hacer ahora, con cuánto le tira cada cosa.
+    private func ideas(_ save: GameSave, _ pet: Pet, _ state: LifeState, _ yard: YardState, at t: Date, tz: TimeZone, _ rng: inout SeededRNG) -> [Idea] {
+        let phase = dayPhase(at: t, timeZone: tz)
+        var out: [Idea] = []
+        for item in life.activities {
+            guard pet.stage >= item.minStage, item.phases?.contains(phase) ?? true else { continue }
+            if let last = state.lastAt[item.id], t < last.addingTimeInterval(item.cooldownHours * 3600) { continue }
+            var idea = Idea(activity: item, weight: item.weight, plot: nil, what: nil), urgent = false
+            func plot(_ fits: (Plot) -> Bool) -> Bool {
+                idea.plot = yard.plots.indices.first { fits(yard.plots[$0]) }
+                return idea.plot != nil
+            }
+            switch item.job {
+            case .none, .paint: break
+            case .sweep: guard save.home.roomDirt.values.contains(where: { $0 > 8 }) else { continue }
+            case .till: guard plot({ $0.crop == nil && !$0.tilled }) else { continue }; urgent = true
+            case .sow:
+                guard plot({ $0.crop == nil && $0.tilled }) else { continue }
+                urgent = true
+                let level = craftLevel(.garden, pet), growing = Set(yard.plots.compactMap(\.crop))
+                let kept = life.crops.filter { $0.level <= level && (yard.stock[$0.id] ?? 0) > 0 }.map(\.id)
+                let pool = kept.isEmpty ? life.wildCrops : kept, varied = pool.filter { !growing.contains($0) }
+                idea.what = rng.pick(varied.isEmpty ? pool : varied)
+            case .water: guard plot({ $0.crop != nil && moisture($0, at: t) < 0.3 && !ripe($0, at: t) }) else { continue }; urgent = true
+            case .weed: guard plot({ weedy($0, at: t) && !ripe($0, at: t) }) else { continue }; urgent = true
+            case .harvest:
+                guard plot({ ripe($0, at: t) && growth($0, at: t) - (crop($0.crop)?.hours ?? 0) * 3600 >= life.ripeWaitHours * 3600 * life.dryGrowth }) else { continue }
+                urgent = true
+                idea.what = yard.plots[idea.plot!].crop
+            case .compost: guard (save.home.compost ?? 0) > 0, plot({ $0.crop != nil && !$0.fed && !ripe($0, at: t) }) else { continue }
+            case .gather:
+                let short = life.materials.filter { (yard.materials[$0] ?? 0) < life.materialMax }
+                guard !short.isEmpty else { continue }
+                // Primero, lo que pide la próxima obra.
+                let wants = currentProject(yard, pet).map { p in (yard.works[p.id] ?? 0) > 0 ? [] : p.materials.filter { (yard.materials[$0.key] ?? 0) < $0.value }.map(\.key).sorted() } ?? []
+                idea.what = rng.chance(0.75) ? rng.pick(wants) ?? rng.pick(short) : rng.pick(short)
+            case .build:
+                guard let project = currentProject(yard, pet), affordable(project, yard) else { continue }
+                idea.what = project.id
+            case .cook:
+                let level = craftLevel(.cook, pet), can = life.recipes.filter { r in
+                    r.level <= level && (save.inventory[r.food] ?? 0) < life.foodMax && r.uses.allSatisfy { use in (save.inventory[crop(use.key)?.food ?? ""] ?? 0) >= use.value }
+                }
+                guard !can.isEmpty else { continue }
+                let new = can.filter { yard.cooked[$0.food] == nil }
+                idea.what = rng.pick(new.isEmpty ? can : new)?.food
+            }
+            if [.water, .weed, .compost].contains(item.job) { idea.what = idea.plot.flatMap { yard.plots[$0].crop } }
+            if item.job == .paint { idea.what = rng.pick(life.subjects) }
+            let mean = item.traits.map { pet.traits[$0] }.reduce(0, +) / Double(max(1, item.traits.count))
+            idea.weight *= max(0.15, mean * mean / 2500) * fondness(item.id, pet)
+            if urgent { idea.weight *= life.urgentFactor } else if state.recent.contains(item.id) { idea.weight *= life.recentFactor }
+            out.append(idea)
+        }
+        return out
+    }
+
+    // MARK: Simulación
+
+    func lifeBoundaries(_ save: GameSave) -> [Date] {
+        guard let state = save.pet?.life else { return [] }
+        return state.doing.map { [$0.endsAt] } ?? state.nextAt.map { [$0] } ?? []
+    }
+
+    /// Empieza y termina lo que hace por su cuenta. Es lo último que se decide: nunca pasa por delante de una necesidad.
+    func settleLife(_ save: inout GameSave, at t: Date, _ ctx: inout SimContext) -> Bool {
+        guard !life.activities.isEmpty, var pet = save.pet, pet.hasHatched else { return false }
+        var state = pet.life ?? LifeState(rng: SeededRNG(seed: pet.genome.seed).derived("life"))
+        if save.yard == nil { save.yard = freshYard(at: t, &state.rng); pet.life = state; save.pet = pet; return true }
+        let ready = able(save, pet)
+        if let doing = state.doing {
+            guard ready else {
+                state.doing = nil
+                state.nextAt = t.addingTimeInterval(60)
+                pet.life = state
+                save.pet = pet
+                return true
+            }
+            guard t >= doing.endsAt else { return false }
+            finish(doing, &save, state, at: t, &ctx)
+            return true
+        }
+        guard ready else { return false }
+        guard let next = state.nextAt else {
+            state.nextAt = t.addingTimeInterval(life.presentRestMax * 60)
+            pet.life = state
+            save.pet = pet
+            return true
+        }
+        guard t >= next, let yard = save.yard else { return false }
+        let seen = watched(save, at: t)
+        let list = ideas(save, pet, state, yard, at: t, tz: ctx.tz, &state.rng)
+        var roll = state.rng.nextDouble() * list.reduce(0) { $0 + $1.weight }
+        guard var chosen = list.last else {
+            state.nextAt = t.addingTimeInterval(life.awayRestMax * 60)
+            pet.life = state
+            save.pet = pet
+            return true
+        }
+        for idea in list { roll -= idea.weight; if roll < 0 { chosen = idea; break } }
+        let item = chosen.activity, name = state.rng.pick(item.at) ?? item.at[0]
+        let place = name == "plot" ? "garden_bed_\((chosen.plot ?? 0) + 1)" : name == "site" ? "site_" + (chosen.what ?? "") : name
+        let minutes = state.rng.nextDouble(in: seen ? life.presentMin...life.presentMax : life.awayMin...life.awayMax)
+        state.doing = Doing(id: item.id, place: place, plot: chosen.plot, what: chosen.what, startedAt: t, endsAt: t.addingTimeInterval(minutes * 60))
+        state.recent = Array((state.recent + [item.id]).suffix(life.recentCount))
+        pet.life = state
+        save.pet = pet
+        return true
+    }
+
+    private func finish(_ doing: Doing, _ save: inout GameSave, _ before: LifeState, at t: Date, _ ctx: inout SimContext) {
+        var state = before
+        guard let item = life.activities.first(where: { $0.id == doing.id }), var pet = save.pet, var yard = save.yard else {
+            state.doing = nil
+            save.pet?.life = state
+            return
+        }
+        let seen = watched(save, at: t), spent = max(0, doing.endsAt.timeIntervalSince(doing.startedAt)), craft = item.craft, was = craftLevel(craft, pet)
+        state.doing = nil
+        state.nextAt = t.addingTimeInterval(state.rng.nextDouble(in: seen ? life.presentRestMin...life.presentRestMax : life.awayRestMin...life.awayRestMax) * 60)
+        state.lastAt[item.id] = t
+        state.minutes[craft.rawValue, default: 0] += spent / 60
+        state.times[item.id, default: 0] += 1
+        for (name, perHour) in item.needs { if let kind = NeedKind(rawValue: name) { pet.needs[kind] = settled(pet.needs[kind], perHour * spent / 3600) } }
+        for trait in item.traits { pet.traits.nudge(trait, by: 0.01) }
+        var what = doing.what ?? "", amount = 0
+        func plot(_ change: (inout Plot) -> Void) {
+            guard let i = doing.plot, yard.plots.indices.contains(i) else { return }
+            advance(&yard.plots[i], to: t)
+            change(&yard.plots[i])
+        }
+        switch item.job {
+        case .none: break
+        case .sweep: for key in save.home.roomDirt.keys { save.home.roomDirt[key] = max(0, (save.home.roomDirt[key] ?? 0) - 14) }
+        case .till: plot { if $0.crop == nil { $0.tilled = true } }
+        case .water: plot { $0.wateredAt = t }
+        case .weed:
+            let next = t.addingTimeInterval(state.rng.nextDouble(in: life.weedMinHours...life.weedMaxHours) * 3600)
+            plot { $0.weedsAt = next }
+        case .compost:
+            if (save.home.compost ?? 0) > 0 { save.home.compost! -= 1; plot { $0.fed = true } }
+        case .sow:
+            if let i = doing.plot, yard.plots.indices.contains(i), yard.plots[i].crop == nil, yard.plots[i].tilled, crop(what) != nil {
+                if let left = yard.stock[what], left > 0 { yard.stock[what] = left - 1 }
+                sow(what, &yard.plots[i], at: t, &state.rng)
+            }
+        case .harvest:
+            save.pet = pet
+            if let i = doing.plot, let got = harvest(i, &save, at: t, &state.rng) { what = got.crop; amount = got.amount; ctx.events.append(.harvested(crop: got.crop, amount: got.amount, alone: true)) }
+            pet = save.pet ?? pet
+            yard = save.yard ?? yard
+        case .gather:
+            amount = min(life.materialMax - (yard.materials[what] ?? 0), state.rng.nextInt(in: life.gatherMin...life.gatherMax) + craftLevel(.nature, pet) / 3)
+            yard.materials[what, default: 0] += max(0, amount)
+        case .build:
+            if let project = life.projects.first(where: { $0.id == what }), affordable(project, yard) {
+                let old = phaseDone(project, yard)
+                if (yard.works[what] ?? 0) == 0 { for (key, cost) in project.materials { yard.materials[key, default: 0] -= cost } }
+                yard.works[what, default: 0] += 1
+                let phase = phaseDone(project, yard)
+                amount = phase
+                if phase == 3, old < 3 {
+                    if yard.wanted == what { yard.wanted = nil }
+                    journal(&save, at: t, "project", ["project": what])
+                    ctx.events.append(.projectDone(id: what))
+                    pet.life = state
+                    save.pet = pet
+                    save.yard = yard
+                    grantXP(life.projectXP, &save, at: t, events: &ctx.events)
+                    pet = save.pet ?? pet
+                }
+            }
+        case .cook:
+            if let recipe = life.recipes.first(where: { $0.food == what }), recipe.uses.allSatisfy({ (save.inventory[crop($0.key)?.food ?? ""] ?? 0) >= $0.value }) {
+                for (key, cost) in recipe.uses { if let food = crop(key)?.food { save.inventory[food, default: 0] -= cost } }
+                amount = 1 + (craftLevel(.cook, pet) >= 6 ? 1 : 0)
+                save.inventory[what] = min(life.foodMax, (save.inventory[what] ?? 0) + amount)
+                if yard.cooked[what] == nil { journal(&save, at: t, "firstDish", ["food": what]) }
+                yard.cooked[what, default: 0] += amount
+                ctx.events.append(.cooked(food: what))
+            }
+        case .paint:
+            yard.painted += 1
+            yard.artworks.append(Artwork(number: yard.painted, at: t, subject: what, seed: yard.painted * 7919, skill: craftLevel(.art, pet)))
+            if yard.artworks.count > life.artworksMax { yard.artworks.removeFirst(yard.artworks.count - life.artworksMax) }
+            ctx.events.append(.painted(subject: what, number: yard.painted))
+        }
+        pet.life = state
+        save.pet = pet
+        save.yard = yard
+        ctx.note(t, "life." + item.id, ["what": what, "amount": String(amount), "minutes": String(Int(spent / 60))])
+        ctx.events.append(.activityDone(id: item.id, what: what, amount: amount))
+        let now = craftLevel(craft, pet)
+        if now > was {
+            journal(&save, at: t, "craft", ["craft": craft.rawValue, "level": String(now)])
+            ctx.events.append(.craftLevel(craft: craft, level: now))
+            grantXP(life.craftXP, &save, at: t, events: &ctx.events)
+        }
+    }
+
+    /// Entretenerse no puede llevar una necesidad a zona crítica.
+    private func settled(_ value: Double, _ change: Double) -> Double {
+        let floor = balance.needs.attentionThreshold
+        return change < 0 ? (value <= floor ? value : max(floor, value + change)) : value + change
+    }
+
+    /// Alguien llega o sigue mirando: lo que hacía a su ritmo largo termina pronto y luego trabaja a ratos cortos.
+    public func watch(_ save: inout GameSave, at now: Date) {
+        let new = !watched(save, at: now)
+        save.watchedAt = now
+        if new { arrive(&save, at: now) }
+    }
+    func arrive(_ save: inout GameSave, at now: Date) {
+        guard var state = save.pet?.life else { return }
+        if var doing = state.doing { doing.endsAt = min(doing.endsAt, now.addingTimeInterval(life.arriveMinutes * 60)); state.doing = doing }
+        if let next = state.nextAt { state.nextAt = min(next, now.addingTimeInterval(life.presentRestMax * 60)) }
+        save.pet?.life = state
+    }
+
+    // MARK: Lo que hace quien juega
+
+    func applyLife(_ command: GameCommand, now: Date, tz: TimeZone, _ save: inout GameSave, _ events: inout [GameEvent]) throws {
+        guard var pet = save.pet, pet.hasHatched else { throw GameError.notHatched }
+        guard pet.status == .active else { throw GameError.dead }
+        guard var yard = save.yard, var state = pet.life else { throw GameError.notNeeded }
+        /// Si estaba con ese mismo bancal, busca otra cosa que hacer.
+        func free(_ index: Int) {
+            guard state.doing?.plot == index else { return }
+            state.doing = nil
+            state.nextAt = now.addingTimeInterval(life.presentRestMin * 60)
+        }
+        switch command {
+        case let .tend(index, action):
+            guard yard.plots.indices.contains(index) else { throw GameError.invalidValue }
+            var plot = yard.plots[index]
+            advance(&plot, to: now)
+            let crop = plot.crop ?? ""
+            switch action {
+            case .till: guard plot.crop == nil, !plot.tilled else { throw GameError.notNeeded }; plot.tilled = true
+            case .water: guard plot.crop != nil, moisture(plot, at: now) < 0.9, !ripe(plot, at: now) else { throw GameError.notNeeded }; plot.wateredAt = now
+            case .weed:
+                guard weedy(plot, at: now) else { throw GameError.notNeeded }
+                plot.weedsAt = now.addingTimeInterval(state.rng.nextDouble(in: life.weedMinHours...life.weedMaxHours) * 3600)
+            case .compost:
+                guard plot.crop != nil, !plot.fed, !ripe(plot, at: now) else { throw GameError.notNeeded }
+                guard (save.home.compost ?? 0) > 0 else { throw GameError.notInInventory("compost") }
+                save.home.compost! -= 1
+                plot.fed = true
+            case .harvest:
+                guard ripe(plot, at: now) else { throw GameError.notNeeded }
+                free(index)
+                let got = harvest(index, &save, at: now, &state.rng)
+                save.pet?.life = state
+                touch(&save, now: now, tz: tz)
+                if let got {
+                    events.append(.harvested(crop: got.crop, amount: got.amount, alone: false))
+                    events.append(.tended(action: action, crop: got.crop))
+                    careXP(&save, category: "harvest", meaningful: true, now: now, tz: tz, events: &events)
+                }
+                return
+            }
+            yard.plots[index] = plot
+            free(index)
+            events.append(.tended(action: action, crop: crop))
+        case let .sowPlot(index, id):
+            guard yard.plots.indices.contains(index), yard.plots[index].crop == nil else { throw GameError.invalidValue }
+            guard let crop = crop(id), crop.level <= craftLevel(.garden, pet) else { throw GameError.unknownItem(id) }
+            guard let left = yard.stock[id], left > 0 else { throw GameError.notInInventory(id) }
+            yard.stock[id] = left - 1
+            sow(id, &yard.plots[index], at: now, &state.rng)
+            free(index)
+            events.append(.sown(crop: id))
+        case let .buySeeds(id, quantity):
+            guard let crop = crop(id), crop.level <= craftLevel(.garden, pet) else { throw GameError.unknownItem(id) }
+            guard quantity > 0, quantity <= 20 else { throw GameError.invalidQuantity }
+            let cost = crop.price * quantity
+            guard save.wallet.seeds >= cost else { throw GameError.insufficientSeeds(needed: cost, available: save.wallet.seeds) }
+            save.wallet.seeds -= cost
+            yard.stock[id, default: 0] += quantity
+            ledger(&save, id: save.rng.nextUUID(), at: now, seeds: -cost, items: ["packet." + id: quantity], reason: "buy", source: id)
+            events.append(.bought(itemID: "packet." + id, quantity: quantity, cost: cost))
+        case let .wantProject(id):
+            guard let project = life.projects.first(where: { $0.id == id }), project.level <= craftLevel(.build, pet), (yard.works[id] ?? 0) < project.sessions else { throw GameError.unknownItem(id) }
+            yard.wanted = id
+            events.append(.projectWanted(id: id))
+        default: throw GameError.invalidValue
+        }
+        pet.life = state
+        save.pet = pet
+        save.yard = yard
+        touch(&save, now: now, tz: tz)
+    }
+
+    // MARK: Lectura
+
+    public func lifeReport(of save: GameSave, at now: Date) -> LifeReport? {
+        guard let pet = save.pet, pet.hasHatched, let yard = save.yard, let state = pet.life else { return nil }
+        let garden = craftLevel(.garden, pet), building = craftLevel(.build, pet), kitchen = craftLevel(.cook, pet), current = currentProject(yard, pet)?.id
+        return LifeReport(
+            doing: state.doing, secondsLeft: state.doing.map { max(0, $0.endsAt.timeIntervalSince(now)) },
+            plots: yard.plots.enumerated().map { index, plot in
+                let crop = crop(plot.crop), k = crop.map { growth(plot, at: now) / ($0.hours * 3600) } ?? 0
+                return PlotReport(index: index, crop: plot.crop, food: crop?.food,
+                                  stage: crop == nil ? (plot.tilled ? "tilled" : "bare") : ripe(plot, at: now) ? "ripe" : k < 0.18 ? "sprout" : k < 0.55 ? "young" : "grown",
+                                  progress: k.clamped(0, 1), secondsLeft: secondsLeft(plot, at: now), moisture: moisture(plot, at: now), weeds: weedy(plot, at: now), fed: plot.fed)
+            },
+            crafts: Craft.allCases.map { craft in
+                let level = craftLevel(craft, pet), minutes = state.minutes[craft.rawValue] ?? 0, from = life.craftMinutes * Double(level * level), to = life.craftMinutes * Double((level + 1) * (level + 1))
+                return CraftReport(id: craft.rawValue, level: level, into: level >= life.craftMax ? 0 : minutes - from, needed: level >= life.craftMax ? 0 : to - from)
+            },
+            crops: life.crops.map { CropReport(id: $0.id, food: $0.food, level: $0.level, price: $0.price, hours: $0.hours, stock: yard.stock[$0.id] ?? 0, known: $0.level <= garden) },
+            projects: life.projects.map { ProjectReport(id: $0.id, level: $0.level, done: yard.works[$0.id] ?? 0, sessions: $0.sessions, phase: phaseDone($0, yard), materials: $0.materials, known: $0.level <= building, current: $0.id == current) },
+            recipes: life.recipes.map { RecipeReport(food: $0.food, uses: $0.uses, level: $0.level, times: yard.cooked[$0.food] ?? 0, known: $0.level <= kitchen) },
+            materials: yard.materials, materialMax: life.materialMax, compost: save.home.compost ?? 0, artworks: yard.artworks,
+            likes: life.activities.filter { $0.job == .none || $0.job == .paint }.sorted { fondness($0.id, pet) > fondness($1.id, pet) }.prefix(3).map(\.id)
+        )
+    }
+}

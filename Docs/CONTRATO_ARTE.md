@@ -16,5 +16,8 @@ GLB comprimido con gzip (`.glb.gz`), Y hacia arriba, 1 unidad = 1 metro, la cria
 - `extras.ground`: rejilla de por dónde se puede andar. La calcula `world.py`.
 - `mover_ball`, `mover_duck` y `mover_meal`: objetos que mueve `Web/js/fx.js`.
 
+- Actividades: `anchor_garden_bed_N`, `anchor_site_<obra>` con `_look` y `_edge`, y `_seat` donde se sienta. `life.glb.gz` lleva cultivos, obras por fases y herramientas.
+- Clips de trabajo: `Dig Water Pick Hammer Stir Paint Sweep Read Strum Fish Tinker Sip Swing Gaze`.
+
 ## Avisos del motor a la escena
 `bath:on`, `bath:off`, `flush`, `ball:on`, `ball:off`, `swap:<forma>` y `thanks:<cuidado>`. Las reglas siguen en Swift: la escena solo los representa.

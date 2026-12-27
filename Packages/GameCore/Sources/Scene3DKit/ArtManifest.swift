@@ -62,15 +62,19 @@ public enum PetClip: String, CaseIterable, Sendable {
     case drink = "Drink", pet = "Pet", sick = "Sick", wave = "Wave", jump = "Jump", dance = "Dance", bathe = "Bathe"
     case curious = "Curious", evolve = "Evolve", wake = "Wake", blink = "Blink", reject = "Reject"
     case birth = "Birth", talk = "Talk", sit = "Sit", lookAround = "LookAround"
+    /// Trabajos y aficiones: con la herramienta en la mano derecha.
+    case water = "Water", dig = "Dig", pick = "Pick", hammer = "Hammer", stir = "Stir", paint = "Paint", sweep = "Sweep"
+    case read = "Read", strum = "Strum", fish = "Fish", tinker = "Tinker", sip = "Sip", swing = "Swing", gaze = "Gaze"
 
     /// Los que trae cualquier paquete de arte.
-    public static let required = allCases.filter { ![.birth, .talk, .sit, .lookAround].contains($0) }
+    public static let required = allCases.filter { ![.birth, .talk, .sit, .lookAround].contains($0) && !works.contains($0) }
+    public static let works: Set<PetClip> = [.water, .dig, .pick, .hammer, .stir, .paint, .sweep, .read, .strum, .fish, .tinker, .sip, .swing, .gaze]
 
     /// Clips pensados para repetirse, según el manifiesto.
     public var loops: Bool {
         switch self {
         case .idle, .walk, .run, .sleep, .eat, .drink, .sick, .dance, .bathe: return true
-        default: return false
+        default: return PetClip.works.contains(self)
         }
     }
 }

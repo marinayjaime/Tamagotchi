@@ -127,7 +127,7 @@ final class WebAppTests: XCTestCase {
         // Todo menos la hora actual y lo que se deriva de ella.
         func reply() -> [String] {
             String(decoding: app.call(request("state")).json, as: UTF8.self).components(separatedBy: ",")
-                .filter { !$0.hasPrefix("\"now\"") && !$0.hasPrefix("\"secondsTo") && !$0.hasPrefix("\"clockOffset") }
+                .filter { !$0.contains("\"moisture\"") && !$0.contains("\"progress\"") && !$0.hasPrefix("\"now\"") && !$0.contains("\"seconds") && !$0.hasPrefix("\"clockOffset") }
         }
         let first = reply()
         for _ in 0..<8 { XCTAssertEqual(reply(), first, "las claves deben salir siempre en el mismo orden") }

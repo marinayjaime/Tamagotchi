@@ -30,16 +30,18 @@ export async function loadArt(url) {
     lot: biome => (biome && find('worlds', 'id', 'lot_' + biome)) || find('worlds', 'id', packs[0]?.data.worlds[0].id),
     /** Objeto suelto (por ahora, `egg`). */
     prop: id => find('props', 'id', id),
+    /** Lámina con cada comida, material, herramienta, obra y signo. */
+    pictures() { const item = lead?.data.icons; return item ? { ...item, url: lead.base + item.file + '?v=' + item.sha256.slice(0, 12) } : null; },
     hasBiome: biome => !!find('worlds', 'id', 'lot_' + biome),
     /** Lo que hace falta para seguir jugando sin conexión: su hogar, su forma, las siguientes y el huevo. */
     nearby(biome, form) {
       const next = packs.flatMap(pack => (pack.data.creatures || []).filter(item => (item.from || []).includes(form)).map(item => item.formID));
-      return [this.lot(biome), ...[...new Set([form, ...next])].map(id => id && this.creature(id)), this.prop('egg')].filter(Boolean);
+      return [this.lot(biome), ...[...new Set([form, ...next])].map(id => id && this.creature(id)), this.prop('egg'), this.prop('life'), this.prop('food'), this.pictures()].filter(Boolean);
     },
     /** Todos los modelos que puede llegar a usar la app, sin repetir archivos. */
     all() {
       const worlds = [...new Set(packs.flatMap(pack => (pack.data.worlds || []).map(item => item.id)))].map(id => find('worlds', 'id', id));
-      return [...worlds, ...this.forms.map(id => find('creatures', 'formID', id))].concat(this.prop('egg') || []).filter((item, index, list) => list.findIndex(other => other.url === item.url) === index);
+      return [...worlds, ...this.forms.map(id => find('creatures', 'formID', id))].concat(this.prop('egg') || [], this.prop('life') || [], this.prop('food') || [], this.pictures() || []).filter((item, index, list) => list.findIndex(other => other.url === item.url) === index);
     },
   };
 }

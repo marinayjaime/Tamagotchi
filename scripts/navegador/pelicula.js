@@ -1,5 +1,5 @@
 // Uso: node pelicula.js <carpeta> [bioma] [WxH] [guion] — rueda escenas con el reloj parado y saca fotogramas exactos aunque aquí no haya GPU.
-// Guion: pasos separados por «;». `seg` avanza y captura · `!orden` manda un comando · `@zona` mira una zona · `z8` zoom · `>seg` avanza sin capturar · `#Clip` avanza hasta ese clip · `lnight` luz.
+// Guion: pasos separados por «;». `seg` avanza y captura · `!orden` manda un comando · `@zona` mira una zona (`@yo` vuelve con ella y quita el bocadillo) · `z8` zoom · `>seg` avanza sin capturar · `#Clip` avanza hasta ese clip · `%{"activity":"water","plot":0}` ensaya una actividad, cultivos u obras · `lnight` luz.
 const L=require('./lib.js');(async()=>{const [,,dir,biome='mistwood',size='390x844',script='0.1;z17;1.5;z8.4;1.5']=process.argv,[w,h]=size.split('x').map(Number);require('fs').mkdirSync(dir,{recursive:true});
 const all=['mistwood','dewmeadow','pearlcove','starlitgrove','cloudisles','amberwood','snowlantern','crystaloasis'];
 const {b,p,errors}=await L.open({vp:{width:w,height:h},q:'?debug=1&calidad=0'});
@@ -12,8 +12,9 @@ await p.evaluate(()=>{const s=nido.stage;for(const need of ['satiety','hydration
 let n=0;const shot=async(tag)=>{const file=`${dir}/${String(n++).padStart(2,'0')}.png`;await p.screenshot({path:file});console.log(file.split('/').pop(),tag)};
 await p.evaluate(()=>roll(12));
 for(const step of script.split(';')){const v=step.slice(1);
- if(step[0]==='z')await p.evaluate(v=>{nido.stage.zoom=+v},v);else if(step[0]==='@')await p.evaluate(v=>{nido.stage.look(v)},v);
+ if(step[0]==='z')await p.evaluate(v=>{nido.stage.zoom=+v},v);else if(step[0]==='@')await p.evaluate(v=>{v==='yo'?(nido.stage.looking=null,document.getElementById('bubble').style.display='none'):nido.stage.look(v)},v);
  else if(step[0]==='!'){const r=await p.evaluate(v=>nido.command(...JSON.parse(v)).ok,v[0]==='['?v:JSON.stringify([v]));if(!r)console.log('rechazado',v)}
+ else if(step[0]==='%'){await p.evaluate(v=>nido.rehearse(JSON.parse(v)),v)}
  else if(step[0]==='>')await p.evaluate(v=>roll(+v),v);else if(step[0]==='#')console.log(step,await p.evaluate(v=>roll(40,v),v));
  else if(step[0]==='l')await p.evaluate(v=>{const s=nido.stage;s.setLighting(v,true);Object.defineProperty(s,'lighting',{get:()=>({phase:v,lampOn:true}),set(){},configurable:true});s.applyLighting(true);s.applyMotes()},v);
  else{const r=await p.evaluate(v=>roll(+v),step);await shot(r.join(' '))}}

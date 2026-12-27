@@ -27,7 +27,7 @@ final class SessionTests: XCTestCase {
         XCTAssertEqual(second.save.pet?.name, "Olu")
         second.refresh()
         XCTAssertNotNil(second.save.awayReport)
-        XCTAssertEqual(second.save.pet?.stage, .baby)
+        XCTAssertEqual(second.save.pet?.stage, .newborn, "sin hacer nada con ella no crece")
     }
 
     func testCorruptedSaveIsNeverOverwrittenSilently() throws {

@@ -162,6 +162,6 @@ extension GameEngine {
     /// Alimentos a la venta para la etapa actual.
     public func marketFoods(in save: GameSave) -> [FoodDefinition] {
         guard let pet = save.pet else { return [] }
-        return catalog.foods.filter { !$0.basic && pet.stage >= $0.minStage }
+        return catalog.foods.filter { !$0.basic && $0.homemade != true && pet.stage >= $0.minStage }
     }
 }

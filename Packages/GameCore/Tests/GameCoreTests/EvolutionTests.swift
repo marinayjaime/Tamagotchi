@@ -22,11 +22,11 @@ final class EvolutionTests: XCTestCase {
         h.advance(day)
         XCTAssertEqual(h.pet.stage, .child)
         XCTAssertTrue(["hojuelo", "musguito"].contains(h.pet.formID!))
-        h.advance(13 * day)
+        h.advance(26 * day)
         XCTAssertEqual(h.pet.stage, .youngAdult)
         XCTAssertEqual(h.pet.evolutionHistory.count, 4, "neonatal, infantil, juvenil y adulta")
         XCTAssertEqual(h.engine.catalog.form(h.pet.formID!)!.tier, .adult)
-        h.advance(20 * day)
+        h.advance(30 * day)
         XCTAssertEqual(h.pet.stage, .adult)
         XCTAssertEqual(h.pet.evolutionHistory.count, 4)
         // Cada transición ocurre en orden y deja su registro.

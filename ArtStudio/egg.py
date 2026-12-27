@@ -42,5 +42,8 @@ def build():
 
 if __name__ == '__main__':
     load = lambda n: json.load(open(os.path.join(HERE, n)))
-    pack = {'schemaVersion': 1, 'generator': 'NIDO ArtStudio (ArtStudio/*.py)', 'coordinateSystem': 'glTF right-handed +Y up, creature faces +Z; root at feet', 'creatures': load('creatures.json'), 'worlds': load('worlds.json'), 'props': [build()]}
+    import life
+    pack = {'schemaVersion': 1, 'generator': 'NIDO ArtStudio (ArtStudio/*.py)', 'coordinateSystem': 'glTF right-handed +Y up, creature faces +Z; root at feet', 'creatures': load('creatures.json'), 'worlds': load('worlds.json'), 'props': [build(), life.build(), life.dishes()]}
+    import iconos
+    pack['icons'] = iconos.listing()
     json.dump(pack, open(OUT+'/manifest.json', 'w'), ensure_ascii=False, separators=(',', ':')); print({k: len(v) for k, v in pack.items() if isinstance(v, list)}, pack['props'][0]['bytes'])

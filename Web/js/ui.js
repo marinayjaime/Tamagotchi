@@ -84,7 +84,24 @@ const DRAWINGS = {
   berry: [['#5d7038', 'M15 3h2.500c0 4 4 6 6.500 10l-2 1.300c-2-3-4-4.300-5.500-6-1.500 3-3.500 4.500-6 7l-1.700-1.800C12 11 15 8 15 3Z'], ['#a9b75e', 'M17 5c3-3 7-3 10-1-2 3-6 4-10 1Z'], ['#7a5a96', 'M9 13.500a7 7 0 1 0 .1 0Zm14 0a7 7 0 1 0 .1 0Z'], ['#c4addb', 'M6.800 16.500a2 2 0 1 0 .1 0Zm14 0a2 2 0 1 0 .1 0Z']],
   shell: [['#d98f62', 'M16 4c8 0 13 6 13 12-1 4-6 8-9.500 10.500V29h-7v-2.500C9 24 4 20 3 16 3 10 8 4 16 4Z'], ['#f2c9a2', 'M15 5h2l.8 21h-3.600ZM9.500 6.800l2-.9L13 26h-1.500ZM22.500 6.800l-2-.9L19 26h1.500ZM5 11l1.500-1.700L11.500 25l-1-.7ZM27 11l-1.500-1.700L20.500 25l1-.7Z']],
 };
+let sheet = null, places = {};
+/** Una sola lámina con todos los alimentos, objetos y signos, esculpidos en `ArtStudio/foods.py` y `things.py`. */
+export function usePictures(info) {
+  if (!info) return;
+  sheet = info; places = Object.fromEntries(info.names.map((name, i) => [name, i]));
+  document.documentElement.style.setProperty('--atlas', `url("${new URL(info.url, document.baseURI).href}")`);
+}
+export const pictured = name => name in places;
+const cell = (name, size, kind) => {
+  const i = places[name], x = i % sheet.cols, y = Math.floor(i / sheet.cols), node = document.createElement('span');
+  node.className = kind; node.setAttribute('aria-hidden', 'true');
+  node.style.cssText = `--s:${size}px;background-size:${sheet.cols * 100}% ${sheet.rows * 100}%;background-position:${x / (sheet.cols - 1) * 100}% ${sheet.rows > 1 ? y / (sheet.rows - 1) * 100 : 0}%`;
+  return node;
+};
+export const pic = (name, size = 44, spare = '') => pictured(name) ? cell(name, size, 'pic') : drawing(spare || 'leaf', size);
+/** Signo de la interfaz. Los trazos de `DRAWINGS` quedan para cuando la lámina aún no ha llegado. */
 export function drawing(name, size = 32) {
+  if (pictured('ui_' + name)) return cell('ui_' + name, size, 'pic d');
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   for (const [key, value] of [['viewBox', '0 0 32 32'], ['width', size], ['height', size], ['class', 'd'], ['aria-hidden', 'true']]) svg.setAttribute(key, value);
   for (const [fill, d] of DRAWINGS[name] || DRAWINGS.meal) {

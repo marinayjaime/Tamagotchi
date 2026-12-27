@@ -6,6 +6,7 @@ import { fetchModel } from './models.js';
 import { dressCreature, trimMaterial } from './creature.js';
 import { dressWorld, worldUniforms } from './world.js';
 import { Effects } from './fx.js';
+import { Yard } from './yard.js';
 import { paint } from './paint.js';
 import { edgeTone, tall } from './screen.js';
 
@@ -49,7 +50,7 @@ async function raiseCreature(loader, buffer, form) {
   // Lo que ocupa a lo ancho a la altura de la barriga: con esto no atraviesa muebles.
   const p = body.geometry.attributes.position, wide = []; for (let i = 0; i < p.count; i++) if (p.getY(i) < body.geometry.boundingBox.max.y * .45) wide.push(Math.abs(p.getX(i)));
   const girth = wide.sort((a, b) => a - b)[Math.floor(wide.length * .97)] * gltf.scene.children[0].scale.x;
-  return { form, root: gltf.scene, dress, mixer, actions, bones, clips: gltf.animations, height, crown: gltf.scene.getObjectByName('socket_head'), girth, radius: girth * PRESENCE(height, girth), current: null, tintRevision: -1 };
+  return { form, root: gltf.scene, dress, mixer, actions, bones, clips: gltf.animations, height, crown: gltf.scene.getObjectByName('socket_head'), hand: gltf.scene.getObjectByName('socket_hand_R'), girth, radius: girth * PRESENCE(height, girth), current: null, tintRevision: -1 };
 }
 
 export class Stage {
@@ -76,6 +77,7 @@ export class Stage {
     this.scene.add(this.key, this.key.target, this.worldHolder, this.petHolder);
     this.fx = new Effects(this.scene, this.uniforms);
     this.fx.onCue = name => this.onCue?.(name);
+    this.yard = new Yard(this.scene, this.uniforms, this.fx);
     this.loader = new GLTFLoader();
     this.creatures = new Map();
     this.loading = new Map();
@@ -128,6 +130,7 @@ export class Stage {
     this.worldHolder.add(world.root);
     world.root.updateMatrixWorld(true);
     this.fx.setWorld(world.root, world.info, world.solid);
+    this.yard.setWorld(world.root); this.loadKit();
     paint.uLamps.value.forEach((lamp, i) => { const l = world.info.lamps[i]; lamp.set(...(l || [0, -50, 0, 0])); });
     this.syncThings();
     this.placeEgg();
@@ -140,6 +143,13 @@ export class Stage {
     this.applyMotes();
     this.renderer.shadowMap.needsUpdate = true;
     return reply;
+  }
+
+  /** Herramientas y cultivos. Si no llegan, la criatura sigue con sus gestos y se vuelve a intentar al cambiar de hogar. */
+  loadKit() {
+    const entry = !this.yard.kit && !this.kitting && this.art.prop('life'); if (!entry) return;
+    const food = this.art.prop('food');
+    this.kitting = fetchModel(entry).then(buffer => this.yard.load(this.loader, buffer)).then(() => food && fetchModel(food)).then(buffer => buffer && this.yard.loadDishes(this.loader, buffer)).catch(error => console.error(error)).finally(() => { this.kitting = null; });
   }
 
   /** Suelo libre en celdas de 10 cm. Viene calculado con el escenario. */
@@ -165,7 +175,7 @@ export class Stage {
   /** Ajusta lo que se ve al estado que publica el director (forma mostrada, tinte, tamaño). */
   applyStage(stage) {
     if (!stage) return;
-    this.stageInfo = stage;
+    this.stageInfo = stage; this.yard.setJob(stage.job);
     this.syncThings();
     if (stage.missing) this.onMissing?.(stage.missing);
     const record = stage.form ? this.creatures.get(stage.form) : null;
@@ -180,7 +190,7 @@ export class Stage {
       for (const [form, other] of this.creatures) if (other !== record && form !== stage.pending && form !== stage.missing) { other.dress.dispose(); dispose(other.root); this.creatures.delete(form); }
     }
     if (record && record.tintRevision !== stage.revision) {
-      record.tintRevision = stage.revision;
+      record.tintRevision = stage.revision; { const c = new THREE.Color(...(stage.tint.Skin || stage.reference.Skin || [1, .8, .6])); this.yard.skin = '#' + c.getHexString(); }
       // Cada individuo tiene su matiz: se gira el tono del pelo lo mismo que su genoma lo aparta del color de su especie.
       const mine = stage.tint.Skin, kind = stage.reference.Skin;
       let shift = mine && kind && hue(kind).s > .06 ? hue(mine).h - hue(kind).h : 0;
@@ -297,6 +307,7 @@ export class Stage {
       if (pet.crown) pet.crown.getWorldPosition(at.top); else at.top.set(f[2], f[3] + at.height, f[4]);
       if (visible && CARING.has(clip)) this.careUntil = Math.max(this.careUntil, this.clock + .8);
     }
+    this.yard.update(dt, { clip: visible ? clip : null, time: f[8], length: pet?.actions.get(clip)?.getClip().duration, working: f[19] > 0 && visible, hand: pet?.hand, pet: this.fx.pet, night: this.lighting.phase === 'night' || this.lighting.phase === 'dusk', still: this.fx.still });
     this.fx.update(dt, visible ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
     if (pet) { const s = pet.dress.shared; s.uWet.value = this.fx.level.wet; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2); }
     this.uniforms.uTime.value = this.clock;
@@ -399,7 +410,7 @@ export class Stage {
   pick(clientX, clientY) {
     const ray = this.ray(clientX, clientY), pet = this.fx.pet, at = new THREE.Vector3();
     if (this.egg) return ray.intersectsSphere(new THREE.Sphere(this.egg.root.position.clone().setY(this.egg.root.position.y + .4), .75)) ? 'egg' : null;
-    const found = [this.fx.messes.hit(ray), this.fx.physics.hit(ray)].filter(Boolean);
+    const found = [this.fx.messes.hit(ray), this.fx.physics.hit(ray), this.yard.hit(ray)].filter(Boolean);
     if (this.petHolder.visible && ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(pet.x, pet.y + pet.height * .5, pet.z), Math.max(.4, pet.height * .6)), at)) found.push({ far: at.distanceTo(ray.origin), target: 'pet' });
     return found.sort((a, b) => a.far - b.far)[0]?.target ?? null;
   }
@@ -422,6 +433,12 @@ export class Stage {
     if (!this.petHolder.visible || !this.shown) return null;
     const pet = this.fx.pet, top = new THREE.Vector3(pet.x, pet.y + pet.height + .16, pet.z).project(this.camera), rect = this.canvas.getBoundingClientRect();
     return { x: (top.x * .5 + .5) * rect.width, y: (-top.y * .5 + .5) * rect.height };
+  }
+  /** Dónde cae en pantalla el aire sobre un bancal. */
+  overBed(i) {
+    const bed = this.yard.beds[i]; if (!bed || !this.shown) return null;
+    const top = new THREE.Vector3(bed.at.x, bed.at.y + (this.yard.life?.plots[i]?.crop ? .72 : .3), bed.at.z).project(this.camera);
+    return { x: (top.x * .5 + .5) * this.size.width, y: (-top.y * .5 + .5) * this.size.height };
   }
   /** Un dedo arrastra la vista por la parcela. */
   drag(dx, dy) {

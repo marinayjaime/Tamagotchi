@@ -13,8 +13,13 @@ struct Harness {
     var tz: TimeZone
 
     init(seed: UInt64 = 42, mode: CareMode = .standard, lineage: Lineage = .brumal, start: Date = baseDate,
-         tz: TimeZone = madrid, debug: Bool = true) throws {
-        engine = try GameEngine.standard(allowsDebugCommands: debug)
+         tz: TimeZone = madrid, debug: Bool = true,
+         life: Bool = false, growth: Bool = false) throws {
+        // Las pruebas de reglas sueltas miden una sola cosa: sin actividades propias ni tareas de etapa salvo que se pidan.
+        var balance = try Balance.load()
+        if !life { balance.life.activities = [] }
+        if !growth { balance.goals.growth = [] }
+        engine = GameEngine(balance: balance, catalog: try Catalog.load(), allowsDebugCommands: debug)
         self.tz = tz
         now = start
         save = engine.newGame(now: start, seed: seed, timeZoneID: tz.identifier)

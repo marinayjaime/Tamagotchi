@@ -31,9 +31,9 @@ final class GoalTests: XCTestCase {
     func testDailyQuestsChangeWithTheDayAndSurviveReloading() throws {
         var h = try ready()
         let first = h.save.goals!
-        XCTAssertEqual(first.daily.count, 3)
-        XCTAssertEqual(first.weekly.count, 3)
-        XCTAssertEqual(Set(first.daily.map(\.id)).count, 3)
+        XCTAssertEqual(first.daily.count, 5)
+        XCTAssertEqual(first.weekly.count, 4)
+        XCTAssertEqual(Set(first.daily.map(\.id)).count, 5)
         let copy = try JSONDecoder().decode(GameSave.self, from: JSONEncoder().encode(h.save))
         XCTAssertEqual(copy.goals, first)
         h.advance(hour)
@@ -79,14 +79,14 @@ final class GoalTests: XCTestCase {
 
     func testOldSaveKeepsWhatWasAlreadyDone() throws {
         var h = try ready()
-        for _ in 0..<12 {
+        for _ in 0..<31 {
             h.save.pet?.needs[.satiety] = 40
             h.save.pet?.recentMeals = []
             try h.run(.feed(foodID: "papilla_valle"))
         }
         h.save.goals = nil
         let events = h.advance(60)
-        XCTAssertGreaterThanOrEqual(h.save.goals!.counts["meals"]!, 12)
+        XCTAssertGreaterThanOrEqual(h.save.goals!.counts["meals"]!, 31)
         XCTAssertEqual(h.save.goals?.medals["meals"], 1)
         XCTAssertFalse(events.contains { if case .medalEarned = $0 { return true }; return false }, "sin avalancha de avisos")
         XCTAssertTrue(report(h).starter.first { $0.id == "first.meals" }!.completed)
@@ -94,7 +94,7 @@ final class GoalTests: XCTestCase {
 
     func testMedalsClimbAndNeverGoDown() throws {
         var h = try ready()
-        h.save.goals!.counts["meals"] = 99
+        h.save.goals!.counts["meals"] = 199
         h.save.pet?.needs[.satiety] = 40
         XCTAssertTrue(try h.run(.feed(foodID: "papilla_valle")).contains(.medalEarned(id: "meals", tier: 2)))
         h.save.goals!.counts["meals"] = 0
@@ -110,7 +110,7 @@ final class GoalTests: XCTestCase {
         h.save.pet?.bondXP = 5000
         let start = h.save.goals!.counts
         for food in h.engine.catalog.foods {
-            if !food.basic { try h.run(.buy(itemID: food.id, quantity: 1)) }
+            if food.homemade == true { h.save.inventory[food.id] = 1 } else if !food.basic { try h.run(.buy(itemID: food.id, quantity: 1)) }
             h.fill()
             h.save.pet?.needs[.satiety] = 40
             h.save.pet?.needs[.hydration] = 40
@@ -136,15 +136,20 @@ final class GoalTests: XCTestCase {
         h.save.pet?.needs[.energy] = 10
         try h.run(.startSleep)
         if let quest = report(h).starter.first(where: { $0.completed && !$0.claimed }) { try h.run(.claimQuest(quest.id)) }
-        for _ in 0..<60 where h.save.goals!.counts["gifts", default: 0] == start["gifts", default: 0] {
+        for _ in 0..<400 where h.save.goals!.counts["gifts", default: 0] == start["gifts", default: 0] {
             h.advance(6 * hour)
             h.fill()
+            // Las escenas ocurren sin dolencias y con alguien delante.
+            h.save.pet?.clinic?.current = nil
             _ = h.attempt(.checkIn)
+            h.advance(60)
         }
         let counts = h.save.goals!.counts
         for metric in GoalMetric.allCases {
             switch metric {
             case .foods, .habits, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .skill: break
+            // Lo del huerto y los oficios se comprueba en LifeTests, con la vida propia en marcha.
+            case .tending, .harvests, .crops, .dishes, .recipes, .artworks, .projects, .craft, .mastery: break
             case .evolutions: XCTAssertGreaterThan(counts["evolutions"] ?? 0, 0)
             default: XCTAssertGreaterThan(counts[metric.rawValue] ?? 0, start[metric.rawValue] ?? 0, metric.rawValue)
             }

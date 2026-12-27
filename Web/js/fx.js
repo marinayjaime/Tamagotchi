@@ -178,7 +178,7 @@ export class Effects {
 
   /** Puntos y piezas sueltas de la parcela recién cargada. */
   setWorld(root, info, solid) {
-    this.messes.clear(); this.messes.floor = solid.filter(node => !/zone_2\d/.test(node.name) && !node.name.startsWith('mover_'));
+    this.messes.clear(); this.messes.floor = solid.filter(node => !/zone_2\d/.test(node.name) && !/^(mover|site)_/.test(node.name));
     this.anchor = {}; this.movers = {};
     root.traverse(node => {
       if (node.name.startsWith('anchor_')) this.anchor[node.name.slice(7)] = node.getWorldPosition(new THREE.Vector3());
@@ -224,7 +224,11 @@ export class Effects {
     }
   }
 
-  serve() { this.level.meal = .01; }
+  /** En la mesa aparece lo que has elegido, y se va comiendo. Si su modelo aún no ha llegado, queda el plato de siempre. */
+  serve(food) {
+    this.level.meal = .01; const meal = this.movers.meal, dish = this.dishes?.['food_' + food]; if (!meal || !dish) return;
+    meal.traverse(node => { if (node.isMesh) node.geometry = dish.geometry; });
+  }
   touch(x, z) { this.rings.add(x, .02, z, .34, .7, 1); this.sparkles(x, .15, z, 3, .15); }
 
   /** `often(clave, por segundo, dt)`: cuántas veces toca emitir en este fotograma, sin depender de los FPS. */

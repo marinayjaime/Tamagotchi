@@ -2,6 +2,17 @@
 
 ## 0.1.0 (sin publicar)
 
+### Vida propia, huerto, oficios y etapas largas (27-12-2026)
+- **Hace su vida sola**, con la app abierta o cerrada: 26 actividades con su gesto, su herramienta y su sitio en la casa o el jardín. Elige según su carácter, la hora, lo que hace falta y lo que ya ha hecho hace poco. Primero van siempre sus necesidades.
+- **Huerto** de tres bancales y doce cultivos que crecen en tiempo real. Hay que preparar la tierra, sembrar, regar, quitar hierbas y cosechar; lo hace la criatura o lo haces tú tocando el dibujo que sale sobre el bancal. Las cacas recogidas sirven de abono.
+- **Obras**: trae madera, piedra, fibra y arcilla de sus paseos y levanta 13 cosas en el jardín (pozo, molino, casita de pájaros…). Se ven a medio hacer y quedan puestas.
+- **Cocina** lo que cosecha y lo guarda en la despensa. **Pinta** cuadros que se quedan en su galería.
+- Ocho **oficios** que mejoran con la práctica y abren cultivos, recetas y obras.
+- Pantalla «Su vida» (la hoja) con cinco pestañas y etiqueta de lo que está haciendo ahora. Al volver, el resumen cuenta lo que ha hecho.
+- **Crecer ya no es solo esperar**: cada etapa tiene su lista de tareas y no pasa a la siguiente sin cumplir las necesarias. Pestaña «Etapa» en el Cuaderno. Medallas y niveles, bastante más largos.
+- **Comida y objetos esculpidos de nuevo**: 40 platos y hortalizas, 20 herramientas, materiales, los dibujos de todos los botones y lo que hay por la casa y el jardín (peluches, cestas, pan, olla, tetera, tarros, pelota, cubos, pato, merienda, calabazas y regalos). El plato que eliges es el que se ve en la mesa.
+- Corregido: un farol cerraba el paso a dos bancales. Los avisos ya no tapan lo que está haciendo.
+
 ### Cacas, luz, espacio y física (27-12-2026)
 - **Hace caca y pis.** Salen de lo que ha comido y bebido, con su tiempo de digestión. Avisa cuando tiene ganas; si no llega al baño, lo hace donde esté y se queda en ese sitio exacto aunque se cierre la app. Mucho dulce la deja blanda; poca agua, dura.
 - **Hay que limpiar.** La caca se recoge con un toque y el charco se frota con el dedo. «Limpiar» recorre la casa cosa por cosa. Lo que se deja huele, atrae moscas, ensucia el cuarto y puede ponerla enferma. Lo recogido se guarda como abono.

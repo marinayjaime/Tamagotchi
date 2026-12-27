@@ -177,6 +177,8 @@ extension GameEngine {
         save.home.toiletFull = nil
         save.goals?.day = .min
         save.goals?.week = .min
+        save.goals?.growth = nil
+        save.watchedAt = nil
         events.append(.saidGoodbye)
     }
 

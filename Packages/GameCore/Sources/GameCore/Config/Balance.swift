@@ -223,6 +223,13 @@ public struct Balance: Codable, Sendable {
         public var minStage: LifeStage
     }
 
+    public struct GrowthRules: Codable, Sendable {
+        public var stage: LifeStage
+        /// Cuántas de las tareas hacen falta.
+        public var need: Int
+        public var tasks: [String: Int]
+    }
+
     public struct MedalRules: Codable, Sendable {
         public var id: String
         public var metric: GoalMetric
@@ -244,6 +251,8 @@ public struct Balance: Codable, Sendable {
         public var weekly: QuestReward
         public var quests: [QuestRules]
         public var medals: [MedalRules]
+        /// Lo que hay que vivir en cada etapa para pasar a la siguiente. Vacío: solo cuenta el tiempo.
+        public var growth: [GrowthRules]
 
         public func reward(_ kind: QuestKind) -> QuestReward {
             switch kind {
@@ -365,6 +374,7 @@ public struct Balance: Codable, Sendable {
     public var gamePrizes: GamePrizes
     public var goals: GoalRules
     public var skills: SkillRules
+    public var life: LifeRules
     public var stages: StageRules
     public var incubation: IncubationRules
     public var feeding: FeedingRules
@@ -490,6 +500,7 @@ public struct Balance: Codable, Sendable {
         if Set(goals.quests.map(\.id)).count != goals.quests.count || Set(goals.medals.map(\.id)).count != goals.medals.count {
             problems.append("goals: identificadores repetidos")
         }
+        for item in goals.growth where item.need < 1 || item.need > item.tasks.count || item.tasks.contains(where: { GoalMetric(rawValue: $0.key) == nil || $0.value < 1 }) { problems.append("goals: etapa \(item.stage.rawValue) imposible") }
         for item in goals.quests where item.target < 1 { problems.append("goals: \(item.id) sin meta") }
         for item in goals.medals where item.tiers.isEmpty || item.tiers[0] < 1 || zip(item.tiers, item.tiers.dropFirst()).contains(where: { $0 >= $1 }) {
             problems.append("goals: medalla \(item.id) con peldaños inválidos")
@@ -529,6 +540,7 @@ public struct Balance: Codable, Sendable {
                 previous = t
             }
         }
+        problems += life.validate(nil)
         if xp.maxLevel < 2 { problems.append("xp.maxLevel inválido") }
         let weightSum = evolution.weights.values.reduce(0, +)
         if abs(weightSum - 1) > 0.001 { problems.append("los pesos de evolución no suman 1") }
