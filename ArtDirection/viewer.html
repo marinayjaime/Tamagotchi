@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1,viewport-fit=cover">
+<title>NIDO · Galería 3D de recursos</title>
+<style>
+:root{color-scheme:light;--paper:#f8f3e8;--ink:#293b32;--muted:#6d766d;--line:#d8dacd;--sage:#a9c5a0}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 system-ui,-apple-system,sans-serif}
+header{display:flex;align-items:center;justify-content:space-between;padding:18px 24px;border-bottom:1px solid var(--line);gap:14px}
+h1{font-size:20px;letter-spacing:-.04em;margin:0}header span{font-size:12px;color:var(--muted)}
+main{display:grid;grid-template-columns: minmax(0,1fr) 294px;min-height:calc(100dvh - 60px)}
+#viewer{position:relative;min-height:580px;overflow:hidden;background:radial-gradient(ellipse at 50% 40%,#faf8ef,#d6dfd0)}
+canvas{display:block;width:100%;height:100%;touch-action:none}#viewer canvas{position:absolute;inset:0}
+#status{position:absolute;bottom:16px;left:16px;background:#fff9eede;border:1px solid #d5dacd;border-radius:20px;padding:8px 13px;font-size:12px}
+aside{padding:21px;border-left:1px solid var(--line)}label{display:block;font-size:12px;font-weight:650;margin:16px 0 6px}
+select,button,input{width:100%;font:inherit}select,button{padding:11px;border:1px solid #cbd4c8;border-radius:10px;background:#fffdf7;color:var(--ink)}
+button{cursor:pointer;background:#d7e6cc;font-weight:650;margin-top:8px}button:hover{background:#c9dcbd}#meta{font-size:12px;color:var(--muted);margin:14px 0}
+#note{font-size:12px;color:var(--muted);padding-top:12px;border-top:1px solid var(--line);margin-top:22px}
+@media(max-width:720px){main{grid-template-columns:1fr}#viewer{min-height:58dvh}aside{border-left:none;border-top:1px solid var(--line)}header{padding:14px 16px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+</head>
+<body><header><h1>NIDO · Galería 3D</h1><span>Arte original · revisión de recursos</span></header>
+<main><div id="viewer"><div id="status">Cargando la galería…</div></div><aside>
+<label for="creature">Criatura</label><select id="creature"></select>
+<label for="world">Entorno</label><select id="world"><option value="">Estudio</option><option value="home">Casa</option><option value="garden">Jardín</option></select>
+<label for="clip">Animación</label><select id="clip"></select>
+<label for="rate">Velocidad de reproducción <span id="rateLabel">1×</span></label><input id="rate" type="range" min="0.35" max="1.50" step=".05" value="1">
+<button id="play">Reproducir clip</button><button id="reset">Restablecer cámara</button>
+<div id="meta"></div><p id="note">Arrastra para orbitar, haz zoom y pulsa sobre la criatura para acariciarla. El visor carga las mallas y los clips reales del repositorio. Requiere conexión a internet para la biblioteca de renderizado, pero no forma parte del juego iOS.</p>
+</aside></main>
+<script type="module">
+import * as THREE from 'three';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const $=id=>document.getElementById(id);
+const host=$('viewer'), status=$('status'), loader=new GLTFLoader();
+const manifest=await fetch('./manifest.json').then(r=>{if(!r.ok)throw Error('No se pudo leer el manifest');return r.json()});
+const scene=new THREE.Scene();scene.background=new THREE.Color('#e9eee2');
+scene.add(new THREE.HemisphereLight('#fff8e4','#95a7a4',2.4));
+const key=new THREE.DirectionalLight('#fff1cc',3.4);key.position.set(-4,7,5);key.castShadow=true;key.shadow.mapSize.set(2048,2048);Object.assign(key.shadow.camera,{left:-8,right:8,top:8,bottom:-8,near:.1,far:25});key.shadow.normalBias=.02;scene.add(key);
+const fill=new THREE.DirectionalLight('#c3e1ff',1.25);fill.position.set(6,4,-3);scene.add(fill);
+const camera=new THREE.PerspectiveCamera(42,1,.05,80);camera.position.set(3.2,2.1,5.6);
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.outputColorSpace=THREE.SRGBColorSpace;host.prepend(renderer.domElement);
+const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.target.set(0,.8,0);controls.minDistance=1.5;controls.maxDistance=20;controls.maxPolarAngle=Math.PI*.49;
+const floor=new THREE.Mesh(new THREE.CircleGeometry(3,80),new THREE.MeshStandardMaterial({color:'#d8dfce',roughness:.8}));floor.rotation.x=-Math.PI*.5;floor.position.y=-.018;floor.receiveShadow=true;scene.add(floor);
+let creature=null,worldScene=null,cm=null,wm=null,clips=[],action=null,modelVersion=0,worldVersion=0,currentInfo=null;
+function dispose(o){if(!o)return;o.traverse(n=>{if(n.isMesh){n.geometry?.dispose();for(const m of Array.isArray(n.material)?n.material:[n.material])m?.dispose()}});o.removeFromParent()}
+function setup(o){o.traverse(n=>{if(n.isMesh){n.castShadow=true;n.receiveShadow=true}})}
+function option(select,value,label){const x=document.createElement('option');x.value=value;x.textContent=label;select.append(x)}
+let groups=new Map();
+for(const f of manifest.creatures){const g=f.lineage==='any'?'Especiales':f.lineage[0].toUpperCase()+f.lineage.slice(1);if(!groups.has(g)){const el=document.createElement('optgroup');el.label=g;$('creature').append(el);groups.set(g,el)}option(groups.get(g),f.formID,f.formID[0].toUpperCase()+f.formID.slice(1)+' · '+f.tier)}
+function placeCreature(){if(!creature)return;const a=worldScene?.getObjectByName('anchor_spawn');const v=a?a.getWorldPosition(new THREE.Vector3()):new THREE.Vector3();creature.position.copy(v)}
+function frameCamera(){if($('world').value){controls.target.set(0,1,0);camera.position.set(8.7,7.2,10.3)}else{controls.target.set(0,.79,0);camera.position.set(2.7,1.9,5.0)}controls.update()}
+function play(name){if(!cm)return;const clip=clips.find(c=>c.name===name);if(!clip)return;const next=cm.clipAction(clip);next.reset();if(action&&action!==next)action.fadeOut(.16);
+const loop=currentInfo?.animations[name]?.loop===true;next.setLoop(loop?THREE.LoopRepeat:THREE.LoopOnce,loop?Infinity:1);next.clampWhenFinished=!loop;next.fadeIn(.16).play();action=next;$('clip').value=name}
+async function loadCreature(){const v=++modelVersion;const f=manifest.creatures.find(x=>x.formID===$('creature').value);status.textContent='Cargando '+f.formID+'…';
+try{const gltf=await loader.loadAsync('./'+f.file);if(v!==modelVersion){dispose(gltf.scene);return}cm?.stopAllAction();dispose(creature);creature=gltf.scene;setup(creature);scene.add(creature);currentInfo=f;clips=gltf.animations;cm=new THREE.AnimationMixer(creature);cm.timeScale=Number($('rate').value);action=null;cm.addEventListener('finished',e=>{if(e.action===action)play('Idle')});$('clip').replaceChildren();clips.forEach(c=>option($('clip'),c.name,c.name));placeCreature();play('Idle');status.textContent=f.formID+' · '+clips.length+' clips 3D';$('meta').textContent=f.lineage+' · '+f.tier+' · '+f.triangles.toLocaleString('es')+' triángulos'}catch(e){status.textContent='No se pudo cargar el modelo: '+e.message}}
+async function loadWorld(){const v=++worldVersion;const id=$('world').value;wm?.stopAllAction();dispose(worldScene);worldScene=null;wm=null;floor.visible=!id;placeCreature();frameCamera();if(!id)return;status.textContent='Cargando entorno…';try{const f=manifest.worlds.find(x=>x.id===id);const gltf=await loader.loadAsync('./'+f.file);if(v!==worldVersion){dispose(gltf.scene);return}worldScene=gltf.scene;setup(worldScene);scene.add(worldScene);wm=new THREE.AnimationMixer(worldScene);if(gltf.animations.length)wm.clipAction(gltf.animations[0]).play();placeCreature();status.textContent=id+' · entorno animado'}catch(e){status.textContent='Error en el entorno: '+e.message}}
+$('creature').onchange=loadCreature;$('world').onchange=loadWorld;$('clip').onchange=()=>play($('clip').value);$('play').onclick=()=>play($('clip').value);$('reset').onclick=frameCamera;
+$('rate').oninput=e=>{if(cm)cm.timeScale=Number(e.target.value);$('rateLabel').textContent=e.target.value+'×'};
+const ray=new THREE.Raycaster(),p=new THREE.Vector2();let down;
+renderer.domElement.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY]});
+renderer.domElement.addEventListener('pointerup',e=>{if(!creature||!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>5)return;const r=renderer.domElement.getBoundingClientRect();p.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(p,camera);if(ray.intersectObject(creature,true).length)play('Pet')});
+function resize(){const w=host.clientWidth,h=host.clientHeight;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}new ResizeObserver(resize).observe(host);resize();frameCamera();loadCreature();
+const clock=new THREE.Clock();renderer.setAnimationLoop(()=>{let dt=Math.min(.05,clock.getDelta());cm?.update(dt);wm?.update(dt);controls.update();renderer.render(scene,camera)});
+</script></body></html>
