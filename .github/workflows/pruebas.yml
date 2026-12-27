@@ -1,0 +1,35 @@
+name: Pruebas del motor
+
+on:
+  push:
+    branches: ["main", "claude/**"]
+  pull_request:
+
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  core:
+    name: Motor (Swift en Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pruebas del motor
+        working-directory: Packages/GameCore
+        run: |
+          swift --version
+          # Sin pipefail, el fallo de una prueba se perdería detrás de tail
+          set -o pipefail
+          swift test 2>&1 | tail -n 60
+      - name: Simulación de ritmos (30 días)
+        working-directory: Packages/GameCore
+        run: swift run -c release nido-sim --days 30
+      - name: Recursos 3D (lotes, triángulos y tiempos de carga)
+        working-directory: Packages/GameCore
+        run: swift run -c release nido-3d stats ../../ArtDirection
+      - name: Textos de interfaz
+        run: python3 scripts/textos.py comprobar

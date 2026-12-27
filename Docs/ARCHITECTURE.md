@@ -24,6 +24,3 @@
 
 ## Cambios en DialogueSystem
 Para que compile en WebAssembly: `Package.swift`, `DialogueEngine.swift`, `WorldNarrative.swift` y el nuevo `WebCompat.swift`. No se ha tocado ninguna frase.
-
-## Código congelado
-`App/`, `Nido.xcodeproj`, `project.yml` y el trabajo `app` de `.github/workflows/ios.yml` son la app nativa anterior al cambio a web. No se mantienen.

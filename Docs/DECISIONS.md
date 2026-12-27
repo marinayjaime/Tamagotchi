@@ -19,7 +19,6 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 
 ## Pendientes de Jaime
 - Activar GitHub Pages.
-- Borrar o conservar la app nativa congelada. Sus pruebas en macOS pasan, pero ya no se desarrolla y cada subida las repite.
 - Nombre definitivo.
 
 ## Clínica (27-12-2026)
@@ -62,3 +61,7 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - En 30 días simulados la mejor habilidad llega al nivel 8, 13 o 15 según se juegue poco, medio o mucho.
 - Las partidas anteriores empiezan con la mitad de lo que ya habían practicado, hasta el nivel 5.
 - **Rama de arte**: desde hoy el usuario vigila la rama de Codex. No se comprueba de forma periódica; se integra cuando él avise y `READY.json` lo confirme.
+
+## App nativa borrada (27-12-2026)
+- Autorizado por Jaime. Fuera `App/`, `Nido.xcodeproj`, `project.yml`, `scripts/generar-proyecto.sh` y las pruebas en macOS. Sigue en el historial de git: el último commit que la contiene es `1abda92`.
+- GitHub prueba el motor, la simulación, los recursos 3D y los textos. Las pruebas de navegador se ejecutan a mano (`scripts/navegador/`).

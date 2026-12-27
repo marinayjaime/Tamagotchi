@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genera y comprueba los textos de interfaz (es / en).
 
-  python3 scripts/textos.py generar     escribe los Localizable.strings a partir de la tabla
+  python3 scripts/textos.py generar     escribe Web/i18n/*.json a partir de la tabla
   python3 scripts/textos.py comprobar   falla si el código usa una clave que no existe
 
 Solo hay etiquetas funcionales de interfaz. Los diálogos y textos narrativos no se escriben aquí.
@@ -318,13 +318,6 @@ T = {
 
 def write():
     for index, code in enumerate(("es", "en")):
-        lines = ["/* Generado por scripts/textos.py. No editar a mano. */"]
-        for key in sorted(T):
-            value = T[key][index].replace("\\", "\\\\").replace('"', '\\"')
-            lines.append(f'"{key}" = "{value}";')
-        path = ROOT / "App/Nido/Resources" / f"{code}.lproj" / "Localizable.strings"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("\n".join(lines) + "\n", encoding="utf-8")
         (ROOT / "Web/i18n").mkdir(parents=True, exist_ok=True)
         (ROOT / "Web/i18n" / f"{code}.json").write_text(web_json(index), encoding="utf-8")
 
@@ -343,25 +336,6 @@ def web_json(index):
 
 def check():
     problems = []
-    used = set()
-    families = set()
-    for path in (ROOT / "App/Nido").rglob("*.swift"):
-        text = path.read_text(encoding="utf-8")
-        for key in re.findall(r'"([a-z][A-Za-z0-9]*(?:\.[A-Za-z0-9_]+)+)"', text):
-            if key.split(".")[0] in {k.split(".")[0] for k in T}: used.add(key)
-        families.update(re.findall(r'L\("([a-zA-Z.]+\.)\\\(', text))
-    ignore_prefixes = ("nido.", "onboarding.name", "hud.", "action.", "food.", "egg.", "moment.", "away.", "sheet.", "game.",
-                       "gallery.", "debug.", "scene.")
-    for key in sorted(used):
-        if key not in T and not (key.startswith(ignore_prefixes) and not re.search(rf'L\("{re.escape(key)}"', "".join(
-                p.read_text(encoding="utf-8") for p in (ROOT / "App/Nido").rglob("*.swift")))):
-            problems.append(f"clave sin texto: {key}")
-    for family in sorted(families):
-        if not any(k.startswith(family) for k in T): problems.append(f"familia sin textos: {family}")
-    for code in ("es", "en"):
-        path = ROOT / "App/Nido/Resources" / f"{code}.lproj" / "Localizable.strings"
-        found = set(re.findall(r'^"([^"]+)" = ', path.read_text(encoding="utf-8"), re.M)) if path.exists() else set()
-        if found != set(T): problems.append(f"{code}.lproj no coincide con la tabla: ejecuta 'generar'")
     for index, code in enumerate(("es", "en")):
         path = ROOT / "Web/i18n" / f"{code}.json"
         if not path.exists() or path.read_text(encoding="utf-8") != web_json(index): problems.append(f"Web/i18n/{code}.json desactualizado")
