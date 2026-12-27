@@ -29,3 +29,10 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - El nombre del malestar no llega a la interfaz hasta terminar la revisión.
 - `DialogueSystem` no tiene frases propias para la clínica. Se usan `need_health` y `need_recovered`, que encajan. **Pendiente de Codex**, si se quieren: malestar, revisión, cuidado equivocado, cuidado acertado y cepillado.
 - Los dibujos de los instrumentos son iconos de interfaz; Cozy V2 puede sustituirlos.
+
+## Costumbres y escenas (27-12-2026)
+- Una práctica cuenta como mucho una vez cada 3 o 6 horas: repetir seguido no enseña más.
+- Una costumbre recupera menos que el cuidado y tiene pausa, para que siga haciendo falta el cuidador. No da experiencia.
+- Las escenas solo ocurren con el cuidador presente. Si tocaba una durante la ausencia, espera a la vuelta.
+- La hora y la elección salen del azar guardado en la partida: recargar no las cambia. El regalo de semillas es como mucho uno al día.
+- Lo que se lee en esas escenas es un aviso de interfaz, no la voz de la criatura. **Pendiente de Codex**, si se quieren frases: costumbre aprendida, actuar por su cuenta y cada escena.

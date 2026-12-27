@@ -164,6 +164,8 @@ public struct Pet: Codable, Equatable, Sendable, Identifiable {
     public var lastSelfPlayAt: Date?
     /// Opcional: las partidas anteriores a la clínica no lo traen.
     public var clinic: ClinicState?
+    /// Opcional por el mismo motivo.
+    public var routine: RoutineState?
 
     public var hasHatched: Bool { stage != .egg }
 

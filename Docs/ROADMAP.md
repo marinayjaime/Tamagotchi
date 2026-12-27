@@ -30,7 +30,8 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Diálogos ligados a sucesos, recuerdos y personalidad | hecho |
 | Clínica ficticia: 6 malestares con causa, revisión, cuidados, prevención e historial | hecho (Swift y navegador) |
 | Baño y cepillado arrastrando, orden de juguetes y cama | pendiente |
-| Hábitos y escenas emergentes | pendiente (solo juego en solitario) |
+| Costumbres (beber, comer, ordenar, cepillarse, aseo) y 5 escenas espontáneas según la personalidad | hecho (Swift y navegador) |
+| Leer, regar y guardar juguetes por su cuenta | pendiente: dependen de muebles y huerto |
 | Notificaciones con la app cerrada | fuera sin servidor |
 
 ## Fase 3: juegos y progresión — parcial
@@ -54,5 +55,5 @@ Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vec
 | Entornos propios de los 8 hogares | pendiente de arte; la app ya los carga si aparecen |
 
 ## Siguiente tarea
-**F2-02, hábitos y escenas emergentes**: rutinas que aprende y pequeñas situaciones que surgen de sus necesidades, rasgos y entorno.
+**F3-01, segundo minijuego**, y después misiones y logros.
 Antes, si es posible: probar en un iPhone la fluidez, el sonido y el teclado.

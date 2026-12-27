@@ -344,5 +344,136 @@
         "drainMultiplier": 1.5
       }
     ]
+  },
+  "routine": {
+    "habits": [
+      {
+        "id": "drink",
+        "minStage": "child",
+        "minBond": "firstTrust",
+        "steps": 6,
+        "spacingHours": 3,
+        "trigger": 35,
+        "amount": 30,
+        "digestion": 5,
+        "cooldownHours": 4
+      },
+      {
+        "id": "brush",
+        "minStage": "child",
+        "minBond": "firstTrust",
+        "steps": 5,
+        "spacingHours": 6,
+        "trigger": 5,
+        "amount": 0,
+        "digestion": 0,
+        "cooldownHours": 12
+      },
+      {
+        "id": "eat",
+        "minStage": "juvenile",
+        "minBond": "companions",
+        "steps": 10,
+        "spacingHours": 3,
+        "trigger": 30,
+        "amount": 25,
+        "digestion": 12,
+        "cooldownHours": 5
+      },
+      {
+        "id": "tidy",
+        "minStage": "juvenile",
+        "minBond": "companions",
+        "steps": 5,
+        "spacingHours": 6,
+        "trigger": 30,
+        "amount": 0,
+        "digestion": 0,
+        "cooldownHours": 12
+      }
+    ],
+    "sceneMinStage": "baby",
+    "firstSceneMinutes": 15,
+    "minMinutes": 25,
+    "maxMinutes": 70,
+    "presenceMinutes": 10,
+    "scenes": [
+      {
+        "id": "greet",
+        "minStage": "baby",
+        "minBond": "strangers",
+        "traits": [
+          "sociability",
+          "empathy"
+        ],
+        "needs": {
+          "social": 4
+        },
+        "seedsMin": 0,
+        "seedsMax": 0,
+        "oncePerDay": false
+      },
+      {
+        "id": "explore",
+        "minStage": "baby",
+        "minBond": "strangers",
+        "traits": [
+          "curiosity",
+          "exploration"
+        ],
+        "needs": {
+          "stimulation": 5
+        },
+        "seedsMin": 0,
+        "seedsMax": 0,
+        "oncePerDay": false
+      },
+      {
+        "id": "dance",
+        "minStage": "baby",
+        "minBond": "firstTrust",
+        "traits": [
+          "vigor",
+          "humor"
+        ],
+        "needs": {
+          "happiness": 4
+        },
+        "seedsMin": 0,
+        "seedsMax": 0,
+        "oncePerDay": false
+      },
+      {
+        "id": "practice",
+        "minStage": "child",
+        "minBond": "firstTrust",
+        "traits": [
+          "perseverance",
+          "courage"
+        ],
+        "needs": {
+          "stimulation": 4
+        },
+        "seedsMin": 0,
+        "seedsMax": 0,
+        "oncePerDay": false
+      },
+      {
+        "id": "gift",
+        "minStage": "child",
+        "minBond": "companions",
+        "traits": [
+          "empathy",
+          "exploration",
+          "nature"
+        ],
+        "needs": {
+          "happiness": 3
+        },
+        "seedsMin": 1,
+        "seedsMax": 3,
+        "oncePerDay": true
+      }
+    ]
   }
 }

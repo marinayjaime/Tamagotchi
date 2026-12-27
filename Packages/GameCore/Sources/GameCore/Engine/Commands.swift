@@ -128,6 +128,9 @@ public enum GameEvent: Equatable, Sendable {
     case recovered(ailment: String)
     case brushed
     case caredAtClinic
+    case habitLearned(HabitID)
+    case didHabit(HabitID)
+    case scene(id: String, seeds: Int)
     case sheltered
     case leftShelter
     case pauseStarted

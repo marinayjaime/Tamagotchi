@@ -189,6 +189,7 @@ extension GameEngine {
             let discovered = pet.foodPreferences[foodID] == nil
             pet.foodPreferences[foodID] = level
             noteSweet(&pet, category: food.category, at: now)
+            practice(isDrink ? .drink : .eat, &pet, at: now)
             if discovered { pet.traits.nudge(.curiosity, by: 0.3) }
             var rng = pet.rng
             let delay = rng.nextDouble(in: balance.feeding.digestionMinMinutes...balance.feeding.digestionMaxMinutes) * 60
@@ -217,6 +218,7 @@ extension GameEngine {
             let before = pet.needs.hydration
             pet.needs.hydration += balance.feeding.waterAmount
             pet.careProfile.bump("water")
+            practice(.drink, &pet, at: now)
             var rng = pet.rng
             let delay = rng.nextDouble(in: balance.feeding.digestionMinMinutes...balance.feeding.digestionMaxMinutes) * 60
             pet.digestion.append(DigestionEvent(id: rng.nextUUID(), dueAt: now.addingTimeInterval(delay), amount: 5))
@@ -323,6 +325,7 @@ extension GameEngine {
             pet = save.pet ?? pet
             save.home.roomDirt[room.rawValue] = 0
             pet.careProfile.bump("tidy")
+            practice(.tidy, &pet, at: now)
             save.pet = pet
             events.append(.roomCleaned(room))
             careXP(&save, category: "clean", meaningful: dirt >= 20, now: now, tz: tz, events: &events)

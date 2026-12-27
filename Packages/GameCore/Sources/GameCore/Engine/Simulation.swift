@@ -64,7 +64,7 @@ extension GameEngine {
     /// Reduce la lista de sucesos de una ausencia a un máximo de cinco, por relevancia y sin repetir tipo.
     static func summarize(_ items: [AwayItem]) -> [AwayItem] {
         let priority = ["hatched", "evolved", "sheltered", "caretaker", "stage", "accident", "critical", "unwell", "recovered",
-                        "toiletAuto", "sleptNight", "selfPlay", "napped", "woke"]
+                        "habit.tidy", "habit.eat", "habit.drink", "habit.brush", "toiletAuto", "sleptNight", "selfPlay", "napped", "woke"]
         var byKind: [String: (item: AwayItem, count: Int)] = [:]
         for item in items {
             if let existing = byKind[item.kind] {
@@ -201,6 +201,7 @@ extension GameEngine {
         }
         for event in pet.digestion { consider(event.dueAt) }
         for date in clinicBoundaries(pet) { consider(date) }
+        for date in routineBoundaries(pet) { consider(date) }
         if mode != .serene {
             consider(save.lastInteractionAt.addingTimeInterval(balance.absence.shelterMinAbsenceHours * 3600))
         }
@@ -227,6 +228,7 @@ extension GameEngine {
             var thresholds: [Double] = [0, 100, balance.needs.criticalThreshold, balance.needs.attentionThreshold,
                                         balance.needs.criticalThreshold + 5]
             thresholds.append(contentsOf: clinicThresholds(kind))
+            thresholds.append(contentsOf: routineThresholds(kind))
             if mode == .serene {
                 thresholds.append(kind == .health ? balance.needs.sereneHealthFloor : balance.needs.sereneFloor)
             }
@@ -444,6 +446,9 @@ extension GameEngine {
             return true
         }
 
+        // Costumbres aprendidas: van antes que los malestares, porque los previenen.
+        if settleHabits(&save, at: t, &ctx) { return true }
+
         // Malestares ficticios: aparecen y se pasan por causas visibles.
         if settleClinic(&save, at: t, &ctx) { return true }
 
@@ -479,7 +484,8 @@ extension GameEngine {
                 return true
             }
         }
-        return false
+        // Lo último: una escena espontánea, cuando no hay nada más importante.
+        return settleScene(&save, at: t, &ctx)
     }
 
     func refreshAutoCare(_ save: inout GameSave) {

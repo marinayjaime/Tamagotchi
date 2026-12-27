@@ -300,6 +300,7 @@ extension GameEngine {
             clinic.brushedAt = now
             pet.clinic = clinic
             pet.needs.hygiene += rules.brushHygiene
+            practice(.brush, &pet, at: now)
             pet.careProfile.bump("tidy")
             save.pet = pet
             events.append(.brushed)

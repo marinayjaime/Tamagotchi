@@ -41,11 +41,17 @@ const EVENT_SOUNDS = {
   fellAsleep: 'sleep', wokeUp: 'chirp', lampChanged: 'tap', bought: 'coin', miniGameRewarded: 'coin', leveledUp: 'levelUp', bondTierReached: 'sparkle',
   evolved: 'levelUp', hatched: 'hatch', eggWarmed: 'soft', eggCreated: 'sparkle', refusedFood: 'sad', refusedWater: 'sad', needBecameCritical: 'sad',
   fellIll: 'sad', examined: 'tap', treated: 'soft', recovered: 'sparkle', brushed: 'splash', caredAtClinic: 'sparkle',
+  habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp',
 };
 
 function send(op, args = {}, { silent = false } = {}) {
   const reply = engine.call(op, args);
   accept(reply);
+  // Lo que hace por su cuenta se cuenta en una línea. Lo ocurrido durante una ausencia ya sale en su resumen.
+  for (const event of reply.events || []) {
+    if (event.t === 'scene') toast(t('scene.did.' + event.id, event.seeds));
+    else if (event.t === 'didHabit' && op !== 'resume') toast(t('habit.did.' + event.v0));
+  }
   if (!reply.ok && !silent) toast(errorText(reply.error));
   return reply;
 }
@@ -340,7 +346,7 @@ function closeSheet() { sheetName = null; stage.hidePreview(); $('sheet').hidden
 
 const row = (label, value, hint) => h('div', { class: 'row' }, h('span', {}, label, hint && h('small', {}, hint)), h('span', { class: 'value' }, value));
 const FOOD_ART = { basic: 'food', soup: 'meal', cooked: 'meal', vegetable: 'garden', snack: 'snack', dessert: 'sweet', drink: 'drink', fruit: 'fruit' };
-const JOURNAL_ART = { born: 'home', evolved: 'garden', stage: 'garden', level: 'wake', bondTier: 'care', favoriteFood: 'fruit', recovered: 'clinic', renamed: 'book' };
+const JOURNAL_ART = { born: 'home', evolved: 'garden', stage: 'garden', level: 'wake', bondTier: 'care', favoriteFood: 'fruit', recovered: 'clinic', habit: 'wake', gift: 'garden', renamed: 'book' };
 const date = ms => new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
 const biomeName = id => worlds.biomes.find(item => item.id === id)?.name || '';
 
@@ -354,13 +360,15 @@ function journalText(entry) {
     case 'bondTier': return t('journal.bondTier', t('bond.' + p.tier));
     case 'favoriteFood': return t('journal.favoriteFood', t('food.' + p.food));
     case 'recovered': return t('journal.recovered', t('ailment.' + p.ailment));
+    case 'habit': return t('journal.habit', t('habit.' + p.habit));
+    case 'gift': return t('journal.gift', p.seeds);
     case 'renamed': return t('journal.renamed', p.from, p.to);
     default: return t('journal.' + entry.kind);
   }
 }
 
 const SHEETS = {
-  needs: () => ({ title: pet().name, key: JSON.stringify([state.snapshot.suggestion === 'clinic', state.snapshot.bands, Object.values(pet().needs).map(Math.round), pet().stage, state.snapshot.level, state.snapshot.xpIntoLevel, state.snapshot.bondTier, duration(state.snapshot.secondsToNextStage ?? 0), state.save.settings.careMode]), body: () => {
+  needs: () => ({ title: pet().name, key: JSON.stringify([state.habits, state.snapshot.suggestion === 'clinic', state.snapshot.bands, Object.values(pet().needs).map(Math.round), pet().stage, state.snapshot.level, state.snapshot.xpIntoLevel, state.snapshot.bondTier, duration(state.snapshot.secondsToNextStage ?? 0), state.save.settings.careMode]), body: () => {
     const s = state.snapshot;
     return [
       s.suggestion === 'clinic' && h('button', { class: 'row', id: 'needs-clinic', onclick: () => openSheet('clinic') }, drawing('clinic', 38), h('span', { class: 'grow' }, t('clinic.unwell'), h('small', {}, t('clinic.title')))),
@@ -371,6 +379,10 @@ const SHEETS = {
       row(t('stage.' + pet().stage), s.nextStage ? t('stage.' + s.nextStage) + ' · ' + duration(s.secondsToNextStage) : ''),
       row(t('hud.level', s.level), `${s.xpIntoLevel}/${s.xpNeeded} XP`), row(t('needs.bond'), t('bond.' + s.bondTier)),
       biome && row(t('needs.biome'), biomeName(biome)), row(t('needs.mode'), t('mode.' + state.save.settings.careMode)),
+      h('h3', {}, t('habit.title')), h('p', { class: 'note' }, t('habit.detail')),
+      ...state.habits.map(item => h('div', { class: 'row', id: 'habit-' + item.id }, drawing(HABIT_ART[item.id], 34), h('span', { class: 'grow' }, t('habit.' + item.id),
+        h('small', {}, item.learned ? t('habit.learned') : item.needsStage ? t('habit.needsStage', t('stage.' + item.needsStage)) : item.needsBond ? t('habit.needsBond', t('bond.' + item.needsBond)) : t('habit.steps', item.practice, item.steps)),
+        !item.learned && h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(item.practice / item.steps * 100)}%` }))))),
     ];
   } }),
   food: () => ({ title: t('food.title'), key: JSON.stringify([state.foods, state.market, state.save.wallet.seeds]), body: () => [
@@ -532,6 +544,7 @@ function createEgg() {
 }
 let creation = [];
 
+const HABIT_ART = { drink: 'water', eat: 'food', tidy: 'clean', brush: 'brush', toilet: 'toilet' };
 function momentText(moment) {
   const p = moment.params;
   switch (moment.kind) {
@@ -540,6 +553,7 @@ function momentText(moment) {
     case 'stage': case 'stageGrew': return t('moment.stageGrew', t('stage.' + p.stage));
     case 'level': case 'levelUp': return t('moment.levelUp', p.level);
     case 'bondTier': return t('moment.bondTier', t('bond.' + p.tier));
+    case 'habit': return t('moment.habit', t('habit.' + p.habit));
     default: return '';
   }
 }
@@ -569,7 +583,7 @@ function renderOverlay() {
   else if (report?.items.length) {
     overlayName = 'away';
     card('away' + report.to, t('away.title', duration((report.to - report.from) / 1000)), report.items.slice(-12).map(awayText), () => command('dismissAwayReport', {}, { silent: true }), t('common.ok'), 'book');
-  } else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), { hatched: 'home', evolved: 'garden', stageGrew: 'garden', levelUp: 'wake', bondTier: 'care' }[moment.kind]); }
+  } else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), { hatched: 'home', evolved: 'garden', stageGrew: 'garden', levelUp: 'wake', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
   else { if (moment) queueMicrotask(() => command('acknowledgeMoment', { id: moment.id }, { silent: true })); overlayName = null; }
   $('overlay').hidden = overlayName === null;
   if (overlayName !== null) $('hud').hidden = $('hud').hidden || ['prologue', 'creation', 'game', 'recovery'].includes(overlayName);

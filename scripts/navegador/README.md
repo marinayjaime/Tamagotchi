@@ -6,6 +6,7 @@ Necesitan Node y Playwright con Chromium. Simulan un iPhone por tamaño y tacto,
     node scripts/navegador/recorrido.js           # juego completo de principio a fin
     node scripts/navegador/condiciones.js [caso]  # corrupta, pestanas, sinconexion, caida, quieto, sinalmacen, hogares
     node scripts/navegador/clinica.js [parte]     # prevencion, malestar o todo
+    node scripts/navegador/costumbres.js          # aprender, actuar sola y escenas
     node scripts/navegador/regresiones.js         # fallos ya corregidos
     node scripts/navegador/disposicion.js 390x844 # solapes, textos cortados y zonas táctiles
     node scripts/navegador/caminos.js             # 33 criaturas sin atravesar muebles

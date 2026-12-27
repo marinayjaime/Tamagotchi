@@ -118,6 +118,7 @@ T = {
     # Momentos
     "moment.hatched": ("Ha nacido %@", "%@ has hatched"), "moment.evolved": ("Nueva forma: %@", "New form: %@"),
     "moment.stageGrew": ("Nueva etapa: %@", "New stage: %@"), "moment.levelUp": ("Nivel %@", "Level %@"),
+    "moment.habit": ("Costumbre aprendida: %@", "Habit learned: %@"),
     "moment.bondTier": ("Vínculo: %@", "Bond: %@"),
     # Ausencia
     "away.title": ("Mientras no estabas (%@)", "While you were away (%@)"), "away.toiletAuto": ("Usó el aseo", "Used the toilet"),
@@ -127,6 +128,17 @@ T = {
     "away.critical": ("Necesidad crítica: %2$@", "Critical need: %2$@"), "away.hatched": ("Nacimiento", "Hatched"),
     "away.evolved": ("Nueva forma: %2$@", "New form: %2$@"), "away.stage": ("Nueva etapa: %2$@", "New stage: %2$@"),
     "away.unwell": ("No se encuentra bien", "Feeling unwell"), "away.recovered": ("Se ha recuperado", "Has recovered"),
+    "away.habit.drink": ("Bebió por su cuenta", "Drank on its own"), "away.habit.eat": ("Comió por su cuenta", "Ate on its own"),
+    "away.habit.tidy": ("Ordenó la casa", "Tidied the home"), "away.habit.brush": ("Se cepilló los dientes", "Brushed its teeth"),
+    # Costumbres y escenas espontáneas
+    "habit.title": ("Costumbres", "Habits"), "habit.detail": ("Las aprende repitiéndolas contigo en momentos distintos.", "Learned by doing them with you at different times."),
+    "habit.drink": ("Beber", "Drinking"), "habit.eat": ("Comer", "Eating"), "habit.tidy": ("Ordenar", "Tidying"), "habit.brush": ("Cepillarse los dientes", "Brushing teeth"),
+    "habit.toilet": ("Ir al aseo", "Using the toilet"), "habit.learned": ("Ya lo hace por su cuenta", "Now does it on its own"),
+    "habit.steps": ("%1$@ de %2$@", "%1$@ of %2$@"), "habit.needsStage": ("Le falta crecer: %@", "Needs to grow: %@"), "habit.needsBond": ("Necesita más vínculo: %@", "Needs a closer bond: %@"),
+    "habit.did.drink": ("Bebe por su cuenta", "Drinks on its own"), "habit.did.eat": ("Come por su cuenta", "Eats on its own"),
+    "habit.did.tidy": ("Ordena la casa", "Tidies the home"), "habit.did.brush": ("Se cepilla los dientes", "Brushes its teeth"),
+    "scene.did.gift": ("Te trae %@ semillas", "Brings you %@ seeds"), "scene.did.dance": ("Se pone a bailar", "Starts dancing"), "scene.did.explore": ("Sale a curiosear", "Goes exploring"),
+    "scene.did.greet": ("Viene a saludarte", "Comes to say hello"), "scene.did.practice": ("Practica saltos", "Practises jumping"),
     # Clínica ficticia: malestares inventados, sin relación con diagnósticos ni medicinas reales
     "clinic.title": ("Clínica", "Clinic"),
     "clinic.tooYoung": ("Las revisiones empiezan en la etapa: %@", "Checkups start at stage: %@"),
@@ -159,6 +171,7 @@ T = {
     "journal.born": ("Nacimiento: %1$@ (%2$@)", "Hatched: %1$@ (%2$@)"), "journal.evolved": ("Nueva forma: %@", "New form: %@"),
     "journal.stage": ("Nueva etapa: %@", "New stage: %@"), "journal.level": ("Nivel %@", "Level %@"),
     "journal.bondTier": ("Vínculo: %@", "Bond: %@"), "journal.favoriteFood": ("Comida favorita: %@", "Favorite food: %@"),
+    "journal.habit": ("Costumbre aprendida: %@", "Habit learned: %@"), "journal.gift": ("Regalo: %@ semillas", "Gift: %@ seeds"),
     "journal.recovered": ("Se ha recuperado: %@", "Recovered: %@"),
     "journal.renamed": ("Cambio de nombre: %1$@ → %2$@", "Renamed: %1$@ → %2$@"),
     "journal.firstBath": ("Primer baño", "First bath"), "journal.firstCaress": ("Primera caricia", "First caress"),
@@ -285,6 +298,9 @@ def check():
     wanted = ["tool." + x for x in clinic["tools"]] + ["remedy." + x for x in clinic["remedies"]]
     for item in clinic["ailments"]:
         wanted += [f"ailment.{item['id']}", f"ailment.{item['id']}.cause"] + ["clue." + x for x in item["clues"].values()]
+    routine = json.loads((core / "Resources/balance.json").read_text(encoding="utf-8"))["routine"]
+    for item in routine["habits"]: wanted += [f"habit.{item['id']}", f"habit.did.{item['id']}", f"away.habit.{item['id']}"]
+    wanted += [f"scene.did.{item['id']}" for item in routine["scenes"]]
     problems += [f"falta {key}" for key in sorted(set(wanted)) if key not in T]
     for problem in problems: print("ERROR:", problem)
     print(f"{len(T)} claves, {len(problems)} problemas")

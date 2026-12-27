@@ -146,6 +146,43 @@ public struct Balance: Codable, Sendable {
         public var sellRatio: Double
     }
 
+    public struct HabitRules: Codable, Sendable {
+        public var id: HabitID
+        public var minStage: LifeStage
+        public var minBond: BondTier
+        /// Prácticas necesarias, y horas que deben separarlas.
+        public var steps: Int
+        public var spacingHours: Double
+        /// Nivel que la mueve a actuar (necesidad, desorden o dulces), y cuánto recupera.
+        public var trigger: Double
+        public var amount: Double
+        public var digestion: Double
+        public var cooldownHours: Double
+    }
+
+    public struct SceneRules: Codable, Sendable {
+        public var id: String
+        public var minStage: LifeStage
+        public var minBond: BondTier
+        public var traits: [TraitKind]
+        public var needs: [String: Double]
+        public var seedsMin: Int
+        public var seedsMax: Int
+        public var oncePerDay: Bool
+    }
+
+    /// Costumbres y escenas espontáneas.
+    public struct RoutineRules: Codable, Sendable {
+        public var habits: [HabitRules]
+        public var sceneMinStage: LifeStage
+        public var firstSceneMinutes: Double
+        public var minMinutes: Double
+        public var maxMinutes: Double
+        /// Minutos desde la última acción durante los que se considera presente al cuidador.
+        public var presenceMinutes: Double
+        public var scenes: [SceneRules]
+    }
+
     /// Un malestar ficticio: qué lo causa, qué se nota, cuánto dura y cómo se cuida.
     public struct AilmentRules: Codable, Sendable {
         public struct Cause: Codable, Sendable {
@@ -204,6 +241,7 @@ public struct Balance: Codable, Sendable {
     public var health: HealthRules
     public var absence: AbsenceRules
     public var clinic: ClinicRules
+    public var routine: RoutineRules
     public var stages: StageRules
     public var incubation: IncubationRules
     public var feeding: FeedingRules
@@ -305,6 +343,17 @@ public struct Balance: Codable, Sendable {
         for mode in CareMode.allCases where health.riskGraceHours[mode.rawValue] == nil {
             problems.append("health.riskGraceHours sin \(mode.rawValue)")
         }
+        if Set(routine.habits.map(\.id)).count != HabitID.allCases.count || routine.habits.count != HabitID.allCases.count {
+            problems.append("routine: cada costumbre debe aparecer una vez")
+        }
+        for item in routine.habits where item.steps < 1 || item.cooldownHours <= 0 || item.amount < 0 || item.trigger <= 0 {
+            problems.append("routine: \(item.id) con números inválidos")
+        }
+        for item in routine.scenes where item.traits.isEmpty || item.seedsMin > item.seedsMax || item.seedsMin < 0
+            || (item.seedsMax > 0 && !item.oncePerDay) || item.needs.keys.contains(where: { NeedKind(rawValue: $0) == nil }) {
+            problems.append("routine: escena \(item.id) inválida")
+        }
+        if !(routine.minMinutes > 0 && routine.minMinutes < routine.maxMinutes) { problems.append("routine: intervalo inválido") }
         for item in clinic.ailments {
             if !clinic.remedies.contains(item.remedy) { problems.append("clinic: \(item.id) sin cuidado válido") }
             if Set(item.clues.keys).subtracting(clinic.tools).isEmpty == false || item.clues.isEmpty { problems.append("clinic: \(item.id) con pistas inválidas") }

@@ -167,7 +167,10 @@ final class ActorTests: XCTestCase {
             .bought(itemID: "x", quantity: 1, cost: 1), .xpGained(1), .leveledUp(level: 2), .stageChanged(.baby),
             .evolved(from: nil, to: "hojuelo"), .needBecameCritical(.satiety), .needRecovered(.satiety), .caretakerHelped,
             .sheltered, .leftShelter, .pauseStarted, .pauseEnded, .settingsChanged, .clockAnomaly, .duplicateIgnored,
-        ]
+            .fellIll, .examined(tool: "x", clue: "y"), .checkupDone, .treated(remedy: "x", effective: true),
+            .treated(remedy: "x", effective: false), .recovered(ailment: "x"), .brushed, .caredAtClinic, .habitLearned(.drink),
+        ] + HabitID.allCases.map { .didHabit($0) }
+            + ["gift", "dance", "explore", "greet", "practice"].map { .scene(id: $0, seeds: 0) }
         for event in events {
             for step in PetChoreography.steps(for: event, layout: layout, rest: layout.spawn) {
                 if case let .play(clip, _) = step { XCTAssertNotNil(actorModel.clips[clip.rawValue], "\(event)") }

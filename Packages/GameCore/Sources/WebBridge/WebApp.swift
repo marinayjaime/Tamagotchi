@@ -128,6 +128,7 @@ public final class WebApp {
         var save: GameSave
         var snapshot: SnapshotDTO?
         var clinic: ClinicReport?
+        var habits: [HabitReport]
         var phase: String
         var eggProgress: Double?
         var eggRemaining: Double?
@@ -200,7 +201,7 @@ public final class WebApp {
                             secondsToNextStage: $0.secondsToNextStage, affectionCharge: $0.affectionCharge,
                             playCharge: $0.playCharge, roomDirt: $0.roomDirt)
             },
-            clinic: session.engine.clinicReport(of: save, at: now, timeZone: timeZone),
+            clinic: session.engine.clinicReport(of: save, at: now, timeZone: timeZone), habits: session.engine.habitReports(of: save),
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
             eggRemaining: save.pet?.egg.map { max(0, $0.hatchDueAt.timeIntervalSince(now)) },
@@ -341,8 +342,11 @@ public final class WebApp {
         case "resume":
             // Al abrir o volver: se concilia el tiempo, se registra la presencia y, como mucho, un saludo.
             let previous = session.save.lastInteractionAt
-            let events = session.refresh()
-            _ = session.perform(.checkIn)
+            var events = session.refresh()
+            // Lo primero que se ve al volver es la escena que esperaba, si había una.
+            if case let .success(arrival) = session.perform(.checkIn) {
+                events = arrival.filter { if case .scene = $0 { return true }; return false } + events
+            }
             reconcileNarrative()
             var say: DialogueUtterance?
             if let context = dialogueContext() {

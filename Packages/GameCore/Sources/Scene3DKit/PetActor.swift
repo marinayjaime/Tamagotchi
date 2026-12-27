@@ -336,6 +336,26 @@ public enum PetChoreography {
             if preference == .favorite || preference == .liked { steps.append(.play(.happy, seconds: nil)) }
             steps.append(.move(to: rest, run: false))
             return steps
+        case .didHabit(.drink):
+            return steps(for: .drank, layout: layout, rest: rest)
+        case .didHabit(.eat):
+            return [.move(to: layout.food, run: false), .turn(toward: layout.foodLook), .play(.eat, seconds: 2.4), .move(to: rest, run: false)]
+        case .didHabit(.tidy):
+            return [.move(to: layout.kitchen, run: false), .play(.curious, seconds: nil), .move(to: layout.play, run: false),
+                    .play(.happy, seconds: nil), .move(to: rest, run: false)]
+        case .didHabit(.brush):
+            return [.move(to: layout.care, run: false), .play(.curious, seconds: nil), .play(.happy, seconds: nil), .move(to: rest, run: false)]
+        case .habitLearned:
+            return [.play(.jump, seconds: nil), .play(.happy, seconds: nil)]
+        case let .scene(id, _):
+            switch id {
+            case "gift": return [.move(to: layout.play, run: true), .play(.curious, seconds: nil), .move(to: rest, run: true), .play(.happy, seconds: nil)]
+            case "dance": return [.play(.dance, seconds: 4), .play(.happy, seconds: nil)]
+            case "explore":
+                return layout.wander.suffix(2).flatMap { [.move(to: $0, run: false), .play(.curious, seconds: nil)] } + [.move(to: rest, run: false)]
+            case "practice": return [.play(.jump, seconds: nil), .play(.jump, seconds: nil), .play(.happy, seconds: nil)]
+            default: return [.move(to: rest, run: true), .play(.wave, seconds: nil)]
+            }
         case .refusedFood, .refusedWater:
             return [.play(.reject, seconds: nil)]
         case .drank:
