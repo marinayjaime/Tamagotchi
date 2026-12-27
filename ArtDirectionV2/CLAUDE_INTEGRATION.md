@@ -31,6 +31,9 @@
 
 - `python3 ArtDirectionV2/src/validate.py`: 33 formas × 23 clips, 24 escenarios reales, huevo con 4 clips, UV y mapas embebidos, hashes, anclas y curvas.
 - `node ArtDirectionV2/src/test-web-contract.mjs`: ejecuta WASM real del checkout de Claude (commit bf40bee) y GLTFLoader de Three.js. 49 casos aceptados por WASM (33 criaturas + 16 home/garden) y 58 lecturas de GLTFLoader. Node usa comprobación de cabeceras PNG en vez de decodificador GPU. No certifica rendimiento Safari.
+- `node ArtDirectionV2/src/test-web-contract.mjs` repetido también con WASM y balance de la rama Claude en `f59e1230435bd5f3feb28aca051abb79a91a9f63`: los 49 casos de motor y 58 lecturas Three.js pasan igualmente.
+- `node ArtDirectionV2/src/test-art-loading.mjs`: el catálogo real selecciona Cozy V2 para las 33 formas, los 24 escenarios, los 2 alias y el huevo; coinciden los bytes y los SHA-256. Los 85 archivos originales recuperados coinciden por SHA Git y tamaño con el checkpoint remoto `56025fd2ed3af275697b2fce1647f0652b86b140`.
+- Sintaxis de los módulos del visor y UI e importaciones del visor comprobadas. La prueba visual de navegador no pudo ejecutarse por falta de un binario Chromium funcional en el entorno.
 - Blender: renders reales del pack, no conceptos.
 - Pendiente en tu rama: Playwright/Safari/iPhone, probar todos los biomas, paso de prologue → huevo → nacimiento → alimentación, descanso, jardín, evolución y cambio de escena. Verificar raycast, colisiones y cámara, 320/390 px, Reduce Motion, modo noche, memoria offline y FPS (no declararlos sin medir).
 

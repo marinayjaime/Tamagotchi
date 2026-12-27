@@ -1,11 +1,13 @@
 {
-  "status": "in_progress",
-  "phase": "remote_verification",
+  "status": "ready",
+  "phase": "integration_handoff",
   "creatureModelsPublished": 33,
   "worldsPublished": 24,
   "previewsPublished": 8,
   "eggPublished": true,
   "manifestPublished": true,
   "localValidation": "passed",
-  "ready": false
+  "remoteVerification": "passed",
+  "ready": true,
+  "meaning": "Art assets ready for integration; browser/device acceptance pending. See READY.json."
 }
