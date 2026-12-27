@@ -1,0 +1,24 @@
+{
+  "status": "high_detail_art_studies_created_not_runtime",
+  "catalogRevision": "three-lineages-v3",
+  "starters": {
+    "brumin": {"biome": "mistwood", "room": "home", "source": "build_pilot_v3b.py", "model": "Brumin_Mistwood_V3B.blend", "preview": "Brumin_Mistwood_V3B_3D.png"},
+    "nacarin": {"biome": "pearlcove", "room": "home", "source": "build_lineage_pilot.py -- water", "model": "Nacarin_Pearlcove_V3.blend", "preview": "Nacarin_Pearlcove_V3_3D.png"},
+    "lucin": {"biome": "starlitgrove", "room": "home", "source": "build_lineage_pilot.py -- star", "model": "Lucin_Starlitgrove_V3.blend", "preview": "Lucin_Starlitgrove_V3_3D.png"}
+  },
+  "evolutions": {
+    "brumal": {"forms": ["hojuelo", "helechin", "brumel"], "source": "build_evolution_studies.py -- brumal", "model": "Evoluciones_brumal_V3.blend", "preview": "Evoluciones_brumal_V3.png"},
+    "nacar": {"forms": ["burbujel", "espumela", "nacaro"], "source": "build_evolution_studies.py -- nacar", "model": "Evoluciones_nacar_V3.blend", "preview": "Evoluciones_nacar_V3.png"},
+    "lucero": {"forms": ["chispin", "cometin", "luminza"], "source": "build_evolution_studies.py -- lucero", "model": "Evoluciones_lucero_V3.blend", "preview": "Evoluciones_lucero_V3.png"}
+  },
+  "modelCount": 12,
+  "roomCount": 3,
+  "generatedFilesPolicy": "BLEND and PNG are generated locally from checked-in scripts; not runtime files",
+  "pending": [
+    "visual acceptance of Nacarin, Lucin and all evolution studies",
+    "mobile topology, baked game materials and animation",
+    "GLB exports with sockets and interaction points",
+    "additional rooms, gardens, care spaces and day/night variants",
+    "Safari mobile rendering and runtime validation"
+  ]
+}

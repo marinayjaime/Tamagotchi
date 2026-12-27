@@ -13,10 +13,16 @@
   "legacySaveMigration": "pending_implementation_and_test",
   "integrationInClaudeBranch": "pending",
   "art": {
-    "status": "pending_visual_approval",
-    "pilot": "brumin/mistwood/home",
-    "otherFormsAndRooms": "blocked_until_pilot_approved",
+    "status": "high_detail_studies_created",
+    "starterRooms": [
+      "brumin/mistwood/home",
+      "nacarin/pearlcove/home",
+      "lucin/starlitgrove/home"
+    ],
+    "formStudyCount": 12,
+    "otherFormsAndRooms": "9 evolution sculpts created; other rooms/gardens/care not created for V3",
     "runtimeAssets": "not_ready",
-    "mobileSafari": "not_tested"
+    "mobileSafari": "not_tested",
+    "visualAcceptance": "the user authorized continuing from Brumin; new designs are not yet visually approved"
   }
 }
