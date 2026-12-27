@@ -24,7 +24,11 @@ const EFFECTS = {
   dig: [[0, .24, 0, 0, .06, { noise: 1, tone: 360, attack: .07 }], [.05, .22, 300, 620, .06, { grains: 12 }]],
   sow: [[0, .42, 620, 1250, .05, { grains: 9 }], [0, .6, 659, 659, .05, { wave: 'bell' }], [.13, .6, 784, 784, .05, { wave: 'bell' }], [.26, .9, 988, 988, .055, { wave: 'bell' }], [.34, .24, 0, 0, .035, { noise: 1, tone: 320, attack: .08 }]],
   seeds: [[0, .36, 560, 1150, .035, { grains: 6 }], [.2, .16, 0, 0, .02, { noise: 1, tone: 320, attack: .06 }]],
-  rustle: [[0, .2, 0, 0, .026, { noise: 1, tone: 2100, attack: .07 }], [.1, .22, 0, 0, .02, { noise: 1, tone: 1600, attack: .08 }]], brush: [[0, .36, 0, 0, .03, { noise: 1, tone: 1000, attack: .14 }]],
+  rustle: [[0, .2, 0, 0, .026, { noise: 1, tone: 2100, attack: .07 }], [.1, .22, 0, 0, .02, { noise: 1, tone: 1600, attack: .08 }]], brush: [[0, .36, 0, 0, .05, { noise: 1, tone: 1000, attack: .14 }]],
+  // Faenas con el dedo: cada hueco terminado sube un escalón de la pentatónica, con un toque de madera debajo.
+  rise0: [[0, .5, 523, 523, 0.12, { wave: 'bell' }], [0, .07, 130, 104, .1, { wave: 'soft' }]], rise1: [[0, .5, 587, 587, 0.115, { wave: 'bell' }], [0, .07, 146, 117, .1, { wave: 'soft' }]], rise2: [[0, .5, 659, 659, 0.11, { wave: 'bell' }], [0, .07, 164, 131, .1, { wave: 'soft' }]], rise3: [[0, .5, 784, 784, 0.105, { wave: 'bell' }], [0, .07, 196, 156, .1, { wave: 'soft' }]], rise4: [[0, .5, 880, 880, 0.1, { wave: 'bell' }], [0, .07, 220, 176, .1, { wave: 'soft' }]], rise5: [[0, .5, 1047, 1047, 0.095, { wave: 'bell' }], [0, .07, 261, 209, .1, { wave: 'soft' }]], rise6: [[0, .5, 1175, 1175, 0.09, { wave: 'bell' }], [0, .07, 293, 235, .1, { wave: 'soft' }]], rise7: [[0, .5, 1319, 1319, 0.085, { wave: 'bell' }], [0, .07, 329, 263, .1, { wave: 'soft' }]], rise8: [[0, .5, 1568, 1568, 0.08, { wave: 'bell' }], [0, .07, 392, 313, .1, { wave: 'soft' }]], rise9: [[0, .5, 1760, 1760, 0.075, { wave: 'bell' }], [0, .07, 440, 352, .1, { wave: 'soft' }]], rise10: [[0, .5, 2093, 2093, 0.07, { wave: 'bell' }], [0, .07, 523, 418, .1, { wave: 'soft' }]], rise11: [[0, .5, 2349, 2349, 0.065, { wave: 'bell' }], [0, .07, 587, 469, .1, { wave: 'soft' }]],
+  pull: [[0, .16, 170, 290, .05, { wave: 'soft' }]], pluckout: [[0, .08, 260, 740, .17], [.03, .2, 380, 900, .05, { grains: 7 }]], basket: [[0, .09, 200, 140, .12], [.01, .12, 420, 700, .04, { grains: 4 }]], trickle: [[0, .45, 620, 1500, .05, { drops: 4 }]],
+  finish: [[0, .7, 784, 784, .1, { wave: 'bell' }], [.08, .7, 988, 988, .1, { wave: 'bell' }], [.16, .8, 1175, 1175, .1, { wave: 'bell' }], [.24, 1.3, 1568, 1568, .11, { wave: 'bell' }], [.24, 1.3, 784, 784, .06, { wave: 'bell' }]],
   swish: [[0, .24, 0, 0, .045, { noise: 1, tone: 900, attack: .1 }]], simmer: [[0, .7, 260, 520, .06, { drops: 5 }]], page: [[0, .22, 0, 0, .03, { noise: 1, tone: 1400, attack: .08 }]],
   pluck0: [[0, .8, 392, 392, .12, { wave: 'bell' }]], pluck1: [[0, .8, 440, 440, .12, { wave: 'bell' }]], pluck2: [[0, .8, 523, 523, .12, { wave: 'bell' }]], pluck3: [[0, .8, 587, 587, .12, { wave: 'bell' }]], pluck4: [[0, .8, 659, 659, .12, { wave: 'bell' }]],
   coin: [[0, .5, 988, 988, .13, { wave: 'bell' }], [.08, .8, 1319, 1319, .13, { wave: 'bell' }]],
@@ -35,7 +39,7 @@ const EFFECTS = {
   beat: [[0, .07, 200, 130, .16]], note0: [[0, .9, 523, 523, .22, { wave: 'bell' }]], note1: [[0, .9, 659, 659, .22, { wave: 'bell' }]], note2: [[0, .9, 784, 784, .22, { wave: 'bell' }]],
 };
 const VOICE = new Set(['chirp', 'sad', 'purr', 'thanks']);
-const VARIED = new Set(['step', 'grass', 'dig', 'seeds', 'rustle', 'brush', 'swish', 'page', 'munch', 'gulp', 'rub', 'pat', 'plop', 'boing', 'splash', 'drip', 'pop']);   // se repiten mucho: nunca dos veces igual
+const VARIED = new Set(['step', 'grass', 'dig', 'seeds', 'rustle', 'brush', 'swish', 'page', 'munch', 'gulp', 'rub', 'pat', 'plop', 'boing', 'splash', 'drip', 'pop', 'pull', 'pluckout', 'basket', 'trickle']);   // se repiten mucho: nunca dos veces igual
 /** Una gota al caer en agua: una burbuja que suena un instante y sube de tono. Las graves duran más. `out` es circular. */
 function drop(out, at, frequency, gain, rate) {
   const tau = .007 + .011 * (1000 / frequency) ** .7, count = Math.floor(tau * 6 * rate), start = Math.floor(at * rate); let phase = 0;

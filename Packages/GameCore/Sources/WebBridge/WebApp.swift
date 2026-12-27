@@ -161,6 +161,7 @@ public final class WebApp {
         var gamePrize: Double
         var skills: SkillsReport?
         var life: LifeReport?
+        var profile: ProfileReport?
         var phase: String
         var eggProgress: Double?
         var eggRemaining: Double?
@@ -241,6 +242,7 @@ public final class WebApp {
             gamePrize: session.engine.gamePrizeFactor(save, at: now),
             skills: session.engine.skillsReport(of: save, at: now, timeZone: timeZone),
             life: session.engine.lifeReport(of: save, at: now),
+            profile: session.engine.profileReport(of: save, at: now, timeZone: timeZone),
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
             eggRemaining: save.pet?.egg.map { max(0, $0.hatchDueAt.timeIntervalSince(now)) },
@@ -903,6 +905,7 @@ public final class WebApp {
             return .sowPlot(plot, crop: crop)
         case "buySeeds": return s("crop").map { .buySeeds(crop: $0, quantity: i("quantity") ?? 1) }
         case "wantProject": return s("id").map { .wantProject($0) }
+        case "askFor": return .askFor(s("what"))
         case "chooseTalent": return s("id").map { .chooseTalent($0) }
         case "checkIn": return .checkIn
         case "debugSetNeed":

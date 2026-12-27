@@ -88,7 +88,17 @@ extension Balance {
         public var compostYield: Int
         /// Lo maduro espera este rato por si quiere cogerlo quien juega.
         public var ripeWaitHours: Double
-        public var seedsBack: Int
+        /// Lo que cuesta preparar un bancal.
+        public var tillCost: [String: Int]
+        /// Parte del tiempo de cultivo mal atendida que admite cada estrella, de tres a una.
+        public var starShares: [Double]
+        /// De que la cosecha deje un sobre con el mejor cuidado.
+        public var seedBackChance: Double
+        /// De volver con un sobre en vez de material, y lo mismo si se le ha pedido.
+        public var gatherSeedChance: Double
+        public var askedSeedChance: Double
+        public var askedFactor: Double
+        public var starterMaterials: [String: Int]
         public var starterSeeds: [String: Int]
         public var wildCrops: [String]
         public var materials: [String]
@@ -117,6 +127,8 @@ extension Balance {
             }
             for job in LifeJob.allCases where job != .none && activities.filter({ $0.job == job }).count != 1 { out.append("life: \(job.rawValue) debe tener una actividad") }
             let known = Set(crops.map(\.id))
+            for (id, cost) in tillCost where !materials.contains(id) || cost > materialMax { out.append("life: cavar cuesta un \(id) imposible") }
+            if starShares.count != 3 || starShares != starShares.sorted() { out.append("life: estrellas imposibles") }
             for id in Array(starterSeeds.keys) + wildCrops where !known.contains(id) { out.append("life: cultivo desconocido \(id)") }
             for item in crops where item.hours <= 0 || item.yieldMin < 1 || item.yieldMax < item.yieldMin { out.append("life: cultivo \(item.id) imposible") }
             for item in projects where item.sessions < 1 || item.materials.keys.contains(where: { !materials.contains($0) }) || item.materials.values.contains(where: { $0 > materialMax }) { out.append("life: obra \(item.id) imposible") }

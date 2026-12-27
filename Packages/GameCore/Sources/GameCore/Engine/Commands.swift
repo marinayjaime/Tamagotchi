@@ -56,6 +56,8 @@ public enum GameCommand: Equatable, Sendable {
     case sowPlot(Int, crop: String)
     case buySeeds(crop: String, quantity: Int)
     case wantProject(String)
+    /// Qué debe buscar cuando salga; nada para que decida.
+    case askFor(String?)
     /// El cuidador ha abierto la app: cuenta como presencia.
     case checkIn
     case debugSetNeed(NeedKind, Double)
@@ -162,6 +164,8 @@ public enum GameEvent: Equatable, Sendable {
     case activityDone(id: String, what: String, amount: Int)
     case harvested(crop: String, amount: Int, alone: Bool)
     case tended(action: TendAction, crop: String)
+    case seedsFound(crop: String, quantity: Int)
+    case askedFor(what: String)
     case sown(crop: String)
     case cooked(food: String)
     case painted(subject: String, number: Int)

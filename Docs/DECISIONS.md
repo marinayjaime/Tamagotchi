@@ -120,3 +120,11 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Tocar un bancal abre solo ese bancal.
 - **Sonidos que se repiten**: suenan enteros al empezar la faena, se apagan y luego asoman de vez en cuando. Las pisadas son casi inaudibles y la cámara ya no suena.
 - Un recién nacido puede jugar: era una de sus tareas para crecer y el juego no se lo permitía.
+
+## El huerto cuesta y se trabaja con el dedo
+- Jaime: «Los iconos de sembrar y de huerto son pésimos. Tiene que ser súper gustoso hacer todo. No puede ser que sin conseguir recursos pueda sembrar».
+- **Nada sale gratis**: cavar un bancal gasta fibra y arcilla, y sembrar gasta un sobre de esa planta. Los sobres se compran con semillas doradas, los trae la criatura de sus paseos o salen de guardar simiente al cosechar (a cambio de parte de la cosecha). Los precios y costes están en `balance.json` y `catalog.json`.
+- **Dos nombres para dos cosas**: «semillas doradas» es la moneda y «sobres» lo que se siembra. Antes las dos eran «semillas».
+- **Con el dedo**: la cámara baja al bancal y se rasca la costra, se siembra hoyo a hoyo, se pasea la regadera y se tira de cada planta (`Web/js/chores.js`). Solo al terminar se manda una orden al motor: dejarlo a medias no gasta nada. Con teclado, el botón hace la faena entera.
+- La calidad depende de cómo se ha cuidado la planta: estrellas y cosecha las calcula `Life.swift`.
+- La tierra sin cavar es una costra seca en 3D; se nota a simple vista cuál está lista.

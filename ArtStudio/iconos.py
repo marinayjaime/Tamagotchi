@@ -16,7 +16,7 @@ def main(only):
     from multiprocessing import Pool
     from PIL import Image
     from things import THING, FOOD
-    os.makedirs(BOX, exist_ok=True); names = ['food_'+k for k in FOOD]+list(THING); todo = [n for n in names if not only or any(k in n for k in only)]
+    os.makedirs(BOX, exist_ok=True); names = ['food_'+k for k in FOOD]+[k for k in THING if not k.startswith('kit_')]; todo = [n for n in names if not only or any(k in n for k in only)]
     with Pool(4) as p: [print('.', end='', flush=True) for _ in p.imap_unordered(one, todo)]
     works = HERE+'/build/obras'; pics = [(n, f'{BOX}/{n}.png') for n in names]+[(f[:-4], f'{works}/{f}') for f in sorted(os.listdir(works))]
     cols = 11; rows = -(-len(pics)//cols); a = Image.new('RGBA', (cols*SIZE, rows*SIZE))

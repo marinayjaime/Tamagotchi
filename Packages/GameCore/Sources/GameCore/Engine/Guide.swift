@@ -76,7 +76,7 @@ extension GameEngine {
     /// Lo que pide un bancal, por orden de prisa.
     func chore(_ plot: Plot, _ save: GameSave, _ pet: Pet, at now: Date) -> String? {
         if plot.crop == nil {
-            guard plot.tilled else { return "till" }
+            guard plot.tilled else { return save.yard.map { canTill($0) } ?? false ? "till" : nil }
             return balance.life.crops.contains { $0.level <= craftLevel(.garden, pet) && (save.yard?.stock[$0.id] ?? 0) > 0 } ? "sow" : nil
         }
         return ripe(plot, at: now) ? "harvest" : weedy(plot, at: now) ? "weed" : moisture(plot, at: now) <= 0 ? "water" : nil

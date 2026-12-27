@@ -10,7 +10,8 @@ import { GardenBoard } from './garden.js';
 import { PulseBoard } from './pulse.js';
 import { fillScreen, tall } from './screen.js';
 import { t, h, icon, drawing, pic, usePictures, setTexts, duration, clock, minutesOf, formName } from './ui.js';
-import { LifeSheet, lifeToast, lifeLines, foodPic, chore, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART } from './life.js';
+import { Chores } from './chores.js';
+import { LifeSheet, lifeToast, lifeLines, foodPic, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART } from './life.js';
 import { Menus } from './menus.js';
 
 fillScreen();
@@ -41,6 +42,7 @@ function errorText(error) {
   const [a, b] = error.args || [];
   if (error.code === 'stageTooYoung') return t('error.stageTooYoung', t('stage.' + a));
   const key = 'error.' + error.code;
+  if (texts[language][key + '.' + a]) return t(key + '.' + a);
   return texts[language][key] ? t(key, a, b) : t('error.generic');
 }
 
@@ -82,6 +84,7 @@ function send(op, args = {}, { silent = false } = {}) {
     else if (event.t === 'questCompleted' && !sheetName) { const quest = quests().find(item => item.id === event.id); if (quest) toast(t('goals.done', goalText(quest.metric, quest.target))); }
     else if (event.t === 'skillLevel') toast(t('skills.up', t('skill.' + event.skill), event.level));
     else if (event.t === 'growthTask') { if (!sheetName) toast(t('growth.task', goalText(event.metric, state.goals?.growth?.tasks.find(item => item.metric === event.metric)?.target ?? 1), event.done, event.need)); }
+    else if (chores?.on && ['tended', 'sown', 'harvested', 'seedsFound'].includes(event.t)) continue;
     else if (op !== 'resume' && lifeToast(event, op !== 'cmd')) toast(lifeToast(event, op !== 'cmd'));
     else if (event.t === 'medalEarned') toast(t('medal.earned', t('medal.' + event.id)));
   }
@@ -115,7 +118,7 @@ function accept(reply) {
     if (name && !voiced) { sound.play(name); voiced = true; }
     if (event.t === 'eggWarmed') stage.playEgg('Warm');
     if (event.t === 'ate') stage.fx.serve(event.foodID);
-    if (event.t === 'tended') sound.play({ till: 'dig', water: 'splash', weed: 'rustle', compost: 'dig', harvest: 'pop' }[event.action]);
+    if (event.t === 'tended' && !chores?.on) sound.play({ till: 'dig', water: 'splash', weed: 'rustle', compost: 'dig', harvest: 'pop' }[event.action]);
   }
   if (engine.saveError && !accept.warned) { accept.warned = true; toast(t('app.saveFailed')); }
   if (!engine.saveError) accept.warned = false;
@@ -304,7 +307,7 @@ function shield() {
 
 function render() {
   if (!state) return;
-  stage.yard.sync(state.life);
+  stage.yard.sync(state.life); chores?.sync();
   if (document.body.classList.contains('still') !== state.save.settings.reduceMotion) { document.body.classList.toggle('still', state.save.settings.reduceMotion); stage.applyMotes(); }
   sound.apply(state.save.settings);
   atmosphere();
@@ -419,16 +422,16 @@ function placeWish() {
 
 /** Sobre cada bancal que pide algo, el dibujo de lo que pide: tocarlo es hacerlo. */
 function placeMarks() {
-  const free = state?.life && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !dead() && !sheltered() && ($('bubble').hidden || !$('bubble').querySelector('button')), node = $('marks');
+  const free = state?.life && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !dead() && !sheltered() && ($('bubble').hidden || !$('bubble').querySelector('button')), node = $('marks');
   node.hidden = !free;
   if (!free) return;
   state.life.plots.forEach((plot, i) => {
-    const mark = node.children[i] ?? node.appendChild(h('button', { class: 'mark', onclick: () => tapPlot(i) })), busy = state.life.doing?.plot === i;
-    const need = busy ? null : chore(plot) ?? (plot.stage === 'tilled' ? 'sow' : null), at = need && stage.overBed(i);
-    mark.hidden = !at || at.x < 20 || at.x > innerWidth - 20 || at.y < 170 || at.y > innerHeight - 130;
+    const mark = node.children[i] ?? node.appendChild(h('button', { class: 'mark', onclick: event => tapPlot(i, event) })), busy = state.life.doing?.plot === i;
+    const need = busy ? null : plot.chore, at = need && stage.overBed(i);
+    mark.hidden = !at || at.x < 20 || at.x > innerWidth - 20 || at.y < Math.min(170, innerHeight * .3) || at.y > innerHeight - Math.min(130, innerHeight * .24);
     if (mark.hidden) return;
-    if (mark.dataset.need !== need + language) { mark.dataset.need = need + language; mark.className = 'mark ' + need; mark.setAttribute('aria-label', t('tend.' + need) + ': ' + t('plot.title', i + 1)); mark.replaceChildren(pic(NEED_ART[need], 30)); }
-    mark.style.transform = `translate(${Math.round(at.x - 22)}px, ${Math.round(at.y - 44)}px)`;
+    if (mark.dataset.need !== need + language) { mark.dataset.need = need + language; mark.className = 'mark ' + need; mark.setAttribute('aria-label', t('tend.' + need) + ': ' + t('plot.title', i + 1)); mark.replaceChildren(pic(NEED_ART[need], 42)); }
+    mark.style.transform = `translate(${Math.round(at.x - 27)}px, ${Math.round(at.y - 54)}px)`;
   });
 }
 
@@ -488,12 +491,12 @@ const menus = new Menus({
 });
 
 /** Huerto, obras, cocina, cuadros y oficios. */
-const lifeSheet = new LifeSheet({ state: () => state, command: (...args) => command(...args), tabs: (...args) => tabs(...args), refresh: () => renderSheet(), date: at => date(at), skin: () => stage.yard.skin, back: name => { sound.play('tap'); openSheet(name); } });
+const lifeSheet = new LifeSheet({ state: () => state, command: (...args) => command(...args), tend, photo: (i, canvas) => shoot(i, canvas), tabs: (...args) => tabs(...args), refresh: () => renderSheet(), date: at => date(at), skin: () => stage.yard.skin, back: name => { sound.play('tap'); openSheet(name); } });
 function openLife(tab = lifeSheet.tab, plot = null) { lifeSheet.open(tab, plot); sound.play('tap'); openSheet('life'); }
 
 const row = (label, value, hint) => h('div', { class: 'row' }, h('span', {}, label, hint && h('small', {}, hint)), h('span', { class: 'value' }, value));
 const FOOD_ART = { basic: 'food', soup: 'meal', cooked: 'meal', vegetable: 'garden', snack: 'snack', dessert: 'sweet', drink: 'drink', fruit: 'fruit' };
-const JOURNAL_ART = { born: 'home', evolved: 'garden', stage: 'garden', level: 'wake', bondTier: 'care', favoriteFood: 'fruit', recovered: 'clinic', habit: 'wake', skill: 'magnifier', gift: 'garden', renamed: 'book' };
+const JOURNAL_ART = { born: 'home', evolved: 'sow', stage: 'sow', level: 'wake', bondTier: 'care', favoriteFood: 'fruit', recovered: 'clinic', habit: 'wake', skill: 'magnifier', gift: 'goldSeed', renamed: 'book' };
 const date = ms => new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
 const biomeName = id => worlds.biomes.find(item => item.id === id)?.name || '';
 
@@ -585,7 +588,7 @@ const tabs = (items, current, choose) => h('div', { class: 'tabs', role: 'tablis
 
 const quests = () => state.goals ? [...state.goals.starter, ...state.goals.daily, ...state.goals.weekly] : [];
 const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower',
-  evolutions: 'garden', quests: 'book', foods: 'meal', habits: 'toilet', skill: 'magnifier', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed', pulseRecord: 'lamp',
+  evolutions: 'sow', quests: 'book', foods: 'meal', habits: 'toilet', skill: 'magnifier', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed', pulseRecord: 'lamp',
   tending: '*tool_can', harvests: '*tool_basket', crops: '*food_huerto_zanahoria', dishes: '*food_casero_crema_zanahoria', recipes: '*tool_book', artworks: '*set_easel', projects: '*tool_hammer', craft: '*tool_brush', mastery: '*project_statue' };
 const goalArt = (metric, size) => GOAL_ART[metric]?.[0] === '*' ? pic(GOAL_ART[metric].slice(1), size, 'leaf') : drawing(GOAL_ART[metric], size);
 const goalText = (metric, target) => metric === 'bond' ? t('goal.bond', t('bond.' + BONDS[target])) : metric === 'stage' ? t('goal.stage', t('stage.' + STAGES[target])) : texts[language][`goal.${metric}.one`] && target === 1 ? t(`goal.${metric}.one`) : t('goal.' + metric, target);
@@ -854,8 +857,8 @@ function renderOverlay() {
   } else if (dead()) { overlayName = 'farewell'; farewell(); }
   else if (!pet() && onboarding) { overlayName = 'prologue'; prologue.render(onboarding, language); }
   else if (creation.length) { overlayName = 'creation'; prologue.tale(creation[0], creation.length, biome, () => { creation.shift(); render(); }); }
-  else if (report && (report.items.length || report.before)) { overlayName = 'away'; homecoming(report); } else if (moment && acting) overlayName = null;
-  else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), { hatched: 'home', evolved: 'garden', stageGrew: 'garden', levelUp: 'wake', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
+  else if (report && (report.items.length || report.before)) { overlayName = 'away'; homecoming(report); } else if (moment && (acting || chores?.on)) overlayName = null;
+  else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), { hatched: 'home', evolved: 'sow', stageGrew: 'sow', levelUp: 'wake', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
   else { if (moment) queueMicrotask(() => command('acknowledgeMoment', { id: moment.id }, { silent: true })); overlayName = null; }
   $('overlay').hidden = overlayName === null;
   if (overlayName !== null) $('hud').hidden = $('hud').hidden || ['prologue', 'creation', 'game', 'recovery'].includes(overlayName);
@@ -1051,15 +1054,26 @@ function bindGestures() {
   addEventListener('pointerdown', event => { pressed = event.target; sound.unlock(); }, { capture: true });
   addEventListener('pointerup', () => { sound.unlock(); released(); }, { capture: true });
   addEventListener('pointercancel', released, { capture: true });
-  addEventListener('keydown', event => { if (event.key === 'Escape') { if (!$('ask').hidden) $('ask-no').click(); else if (game) endGame(); else if (sheetName) closeSheet(); else if (trayName) closeTray(); } });
+  addEventListener('keydown', event => { if (event.key === 'Escape') { if (chores?.on) chores.stop(); else if (!$('ask').hidden) $('ask-no').click(); else if (game) endGame(); else if (sheetName) closeSheet(); else if (trayName) closeTray(); } });
 }
 
 /** Tocar un bancal hace lo que le toca; si no le hace falta nada, abre el huerto. */
-function tapPlot(index) {
+function tapPlot(index, event) {
   const plot = state.life?.plots[index]; if (!plot) return;
-  const action = asleep() ? null : chore(plot);
-  if (action) command('tend', { plot: index, action }); else openLife('garden', index);
+  const action = asleep() ? null : plot.chore;
+  if (action && action !== 'sow') tend(event, index, action); else openLife('garden', index);
 }
+
+/** Con el dedo se trabaja de verdad (`chores.js`). Con teclado, con lector de pantalla o con la escena en calma, la orden va directa. */
+let chores = null;
+function tend(event, plot, action, extra = {}) {
+  const byHand = !event || event.detail > 0;
+  if (byHand && !asleep()) { if (sheetName) closeSheet(); hideBubble(); if (chores.start(plot, action, extra)) return render(); }
+  return action === 'sow' ? command('sowPlot', { plot, crop: extra.crop }) : command('tend', { plot, action });
+}
+/** Fotos de los bancales para el menú: se hacen juntas y una sola vez por cambio. */
+const album = [];
+function shoot(i, canvas) { album.push([i, canvas]); if (album.length === 1) queueMicrotask(() => stage.photograph(album.splice(0))); }
 
 // ---------- Arranque ----------
 
@@ -1129,6 +1143,8 @@ async function main() {
   stage.onMissing = needModel;
   stage.onSignals = thank;
   stage.onCue = cue;
+  chores = new Chores({ stage, sound, root: $('chore'), haptic: () => haptic(state.save.settings.hapticsEnabled), command: (...args) => command(...args), closed: () => render() });
+  stage.onWork = dt => chores.update(dt);
   await dress();
   prologue = new Prologue($('overlay'), { worlds, ambience, art, draft, step, createEgg, importBackup, earlier, toast, neonatal: Object.fromEntries(JSON.parse(forms).forms.filter(form => form.tier === 'neonatal').map(form => [form.lineage, form.id])),
     preview: id => sound.setBiome(ambience.biomes[id], id === 'starlitgrove', id) });
@@ -1229,7 +1245,7 @@ async function saveEverything() {
   renderSheet();
 }
 
-if (DEBUG) window.nido = { get state() { return state; }, get waiting() { return acting > 0; }, get stage() { return stage; }, send: (...args) => send(...args), command: (...args) => command(...args), travel, speak, rehearse: scene => send('rehearse', scene) };
+if (DEBUG) window.nido = { get state() { return state; }, get waiting() { return acting > 0; }, get stage() { return stage; }, get chores() { return chores; }, send: (...args) => send(...args), command: (...args) => command(...args), travel, speak, rehearse: scene => send('rehearse', scene) };
 
 main().catch(error => {
   console.error(error);

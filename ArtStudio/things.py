@@ -140,8 +140,6 @@ def _():
     return [pole((-.2, 0, .08), (-.03, .78, -.02), .022), pole((.2, 0, .08), (.03, .78, -.02), .022), pole((0, 0, -.22), (0, .74, -.03), .022), box(.46, .035, .08, .012, wood(DARKW)).at(0, .25, .08), box(.44, .36, .03, .01, pic, gloss=.1).turn(x=-.12).at(0, .45, .075), box(.1, .03, .05, .01, wood(DARKW)).at(0, .65, .06), Many([egg(.12, .016, .09, wood('#e8b678')), *[ball(.022, c, gloss=.9).at(cos(a)*.07, .016, sin(a)*.05) for a, c in ((0, REDC), (1.1, '#ffd24a'), (2.2, '#5fc3e8'), (3.4, '#7cc653'))]]).turn(x=.25).at(.27, .03, .16)]
 @thing('bit_ball')
 def _(): return [ball(.2, lambda p: (lambda k: mix(np.array([C('#ff6f5e'), C('#fff6e6'), C('#ffc93c'), C('#fff6e6'), C('#4fb8e8'), C('#fff6e6')], F)[k], '#ffffff', ss(.03, .025, np.hypot(p[:, 0], p[:, 2]))))((np.floor((np.arctan2(p[:, 2], p[:, 0])/(2*pi)) % 1*6)).astype(int) % 6), gloss=1, soft=.4).bump(lambda p: .003*ss(.06, .0, np.abs(((np.arctan2(p[:, 2], p[:, 0])/(2*pi)*6) % 1)-.5)*-1+.5)).turn(z=-.5, x=.35).at(0, .2, 0)]
-@thing('bit_weed')
-def _(): return [leaf(.3, .055, LEAFS[i % 3], up=.3, cup=.2).turn(x=-.75+.25*(i % 2)).turn(y=i*2*pi/9) for i in range(9)]+[curve([(0, 0, 0), (.02, .2, .02), (.05, .32, .03)], .01, '#7cc653'), flower('#ffd84a', '#f2a52c', .08, 9).turn(x=.7).at(.05, .33, .04), egg(.12, .05, .1, '#6b4326').bump(lambda p: .02*fbm(p, 14, 3), .03).at(0, -.02, 0)]
 
 # ---------- Interfaz ----------
 def T_(name, f, **v): thing('ui_'+name, **v)(f)
@@ -223,3 +221,158 @@ def _(): return [flower('#ff8fb0', r=.26).turn(x=1.45)]+[leaf(.2, .1, LEAFS[1], 
 @thing('ui_shell', pitch=.12)
 def _():
     fan = [curve([(0, -.2, 0), (sin(a)*.13, -.2+cos(a)*.16, .05), (sin(a)*.27, -.2+cos(a)*.38, 0)], [.02, .045, .062], lambda p: mix('#ff9f8a', '#ffe0cf', ss(-.05, .16, p[:, 1])), gloss=.8, soft=.8, n=10) for a in np.linspace(-1.0, 1.0, 8)]; return [Many(fan+[egg(.11, .045, .05, '#ff8a78', gloss=.8).at(0, -.21, 0)], .02), ball(.05, '#fff6ee', gloss=1.3, soft=1).at(.17, -.2, .1)]
+
+# ---------- Faenas del huerto ----------
+# Se ven a 30 px sobre la tierra: pocas formas, gordas y con cara.
+EARTH = lambda p: mix(mix('#8a5631', '#5b3319', ss(-.3, .6, fbm(p, 9, 3))), '#c08a52', ss(.42, .7, fbm(p, 23, 2))*.6)
+def mound(a=.3, b=.12, d=.22): return egg(a, b, d, EARTH, gloss=.06, soft=.5).bump(lambda p: .02*fbm(p, 13, 3), .03)
+def clod(r, *at): return egg(r, r*.8, r, EARTH, gloss=.06).bump(lambda p: r*.2*fbm(p, 20, 2), r*.2).at(*at)
+def pebble_seed(r, c='#ffcf4a'): return egg(r*.72, r, r*.6, lambda p: mix(c, '#fff3b4', ss(-r*.4, r*.8, p[:, 1]-p[:, 0]*.6)), gloss=1.1, soft=.8)
+def pip(r, a='#fff0cf', b='#6b4430'): return S(lambda p: (np.hypot(np.hypot(p[:, 0], p[:, 2]*1.5), 0)-r*.62*np.sqrt(np.clip(1-(p[:, 1]/r)**2, 0, 1))*np.clip(.42+.58*ss(1., -.35, p[:, 1]/r), 0, 1))*.55, r*1.05, lambda p: mix(a, b, ss(-.1, .25, sin(p[:, 0]/r*13+pi/2))), gloss=.8, soft=.5)
+@thing('ui_till', pitch=.16)
+def _():
+    blade = slab(smooth([(0, -.36), (.12, -.24), (.17, -.08), (.165, .06), (.09, .13), (0, .14)], 16)+[(-x, y) for x, y in smooth([(0, -.36), (.12, -.24), (.17, -.08), (.165, .06), (.09, .13), (0, .14)], 16)[::-1]], .05, .024, lambda p: mix('#9fb4ca', '#f4fbff', ss(.0, .012, p[:, 0]+.02*sin(p[:, 1]*9))), gloss=1.1)
+    tool = [blade, lathe([(0, .1), (.045, .1), (.04, .2), (0, .2)], metal('#8ea2b8'), e=.01, gloss=.9), lathe(smooth([(0, .18), (.062, .19), (.052, .28), (.066, .38), (.056, .47), (0, .5)], 24), lambda p: mix('#e8483f', '#ff9a83', ss(-.05, .05, -p[:, 0]+.2*p[:, 1])), e=.012, gloss=1), ring(.058, .015, '#ffd24a', gloss=.8).at(0, .2, 0)]
+    return [q.turn(z=-.5).at(.02, .24, .0) for q in tool]+[mound(.33, .13, .23).at(-.08, .0, .06), clod(.075, -.3, .19, .08), clod(.05, .2, .17, .14), clod(.04, -.37, .33, .02), curve([(-.19, .1, .2), (-.12, .16, .24), (-.06, .1, .27), (.0, .14, .26)], [.018, .024, .024, .018], '#ff9db0', gloss=.7, soft=.8)]
+def sprout_seed(k=1.):
+    b = pebble_seed(.21); return [b]+face(b, .0, .085, 1.6, blush='#ff9f6a')+[curve([(0, .19, 0), (.012, .27, 0), (0, .33, 0)], [.03, .024, .02], '#8fd05a', gloss=.6, soft=.8), leaf(.36, .24, '#7fd052', up=.05, cup=.12, thick=.03, vein='#e6ffb8', gloss=.8, soft=.8).turn(x=-1.25).turn(z=-.95).at(.0, .3, .0), leaf(.32, .21, '#5fb643', up=.05, cup=.12, thick=.03, vein='#d4f79a', gloss=.8, soft=.8).turn(x=-1.25).turn(z=1.0).at(-.0, .3, .0)]
+@thing('ui_sow', pitch=.1)
+def _(): return [q.at(0, .2, 0) for q in sprout_seed()]+[mound(.34, .12, .24).at(0, -.0, .0), clod(.06, -.27, .08, .16), clod(.05, .25, .07, .18)]
+@thing('ui_pour', pitch=.12)
+def _():
+    sk = lambda p: mix('#2f9fdc', '#9be6ff', ss(-.16, .2, p[:, 1]-p[:, 0]*.4)); b = lathe(smooth([(0, 0), (.19, .0), (.235, .08), (.215, .24), (.13, .33), (0, .335)], 30), sk, e=.014, gloss=1.1, soft=.6)
+    can = [Many([b, curve([(-.18, .1, 0), (-.29, .16, 0), (-.36, .3, 0)], [.062, .046, .038], sk, gloss=1.1)], .03)]+face(b, .17, .085, 1.6, blush='#ff9fb8')+[lathe([(0, 0), (.04, 0), (.1, .06), (.092, .08), (0, .09)], '#ffd24a', gloss=.9).turn(z=.7).at(-.35, .29, 0), curve([(.1, .3, 0), (.3, .36, 0), (.36, .2, 0), (.2, .08, 0)], .032, '#ff7a6b', gloss=.9, n=18)]
+    return [q.turn(z=.36).at(.1, .2, 0) for q in can]+[lathe(dropform(.27*k), lambda p: mix('#38aef0', '#c9f3ff', ss(-.03, .05, -p[:, 0])), e=.002, gloss=1.2, soft=.9).at(x, y, .05) for x, y, k in ((-.42, .12, 1.), (-.3, -.02, 1.15), (-.47, -.08, .85))]
+@thing('ui_weed', pitch=.1)
+def _():
+    c = lambda p: mix('#7a5aa8', '#b58ee0', ss(-.1, .2, p[:, 1])); b = egg(.19, .2, .17, c, gloss=.5, soft=.7)
+    return [b.at(0, .23, 0)]+[q.at(0, .23, 0) for q in face(b, -.01, .075, 1.5, 'grumpy', blush='#ff8fc0')]+[curve([(cos(a)*.15, .23+sin(a)*.17, 0), (cos(a)*.25, .23+sin(a)*.27, .0), (cos(a+.25)*.34, .23+sin(a+.25)*.36, .0)], [.05, .034, .008], lambda p: mix('#5f9a3c', '#a6dd62', ss(-.06, .08, p[:, 1])), n=10, gloss=.45) for a in np.linspace(.12, pi-.12, 6)]+[mound(.29, .1, .2), clod(.05, -.27, .07, .14)]
+@thing('ui_harvest', pitch=.34)
+def _():
+    wv = lambda p: sin(np.arctan2(p[:, 2], p[:, 0])*9)*sin(p[:, 1]*62); b = lathe([(0, 0), (.23, 0), (.33, .22), (.3, .22), (.2, .04), (0, .04)], lambda p: mix('#f0bd78', '#a9672f', ss(-.3, .8, -wv(p))*.8), e=.014, gloss=.25).bump(lambda p: .014*wv(p), .02)
+    return [b, ring(.32, .034, '#e0a05c', gloss=.3).at(0, .23, 0), strawberry(.17).turn(z=.35, x=.25).at(-.15, .33, .13), carrot(.42, .1).turn(z=-.3).at(.0, .1, -.06), tomato(.16).at(.14, .31, .13), Many([egg(.13, .13, .13, '#ee4a80', gloss=.8, soft=.8)]).at(-.05, .36, -.1)]
+@thing('ui_garden', pitch=.42)
+def _():
+    pl = wood('#c98a4e', '#8f5a34', ax=(1.2, 9, 9)); bx = [box(.84, .17, .06, .022, pl, gloss=.2).at(0, .085, .25), box(.84, .17, .06, .022, pl, gloss=.2).at(0, .085, -.25), box(.06, .17, .5, .022, pl, gloss=.2).at(-.4, .085, 0), box(.06, .17, .5, .022, pl, gloss=.2).at(.4, .085, 0)]+[box(.09, .23, .09, .03, wood('#a86c3c'), gloss=.2).at(x, .115, z) for x in (-.4, .4) for z in (-.25, .25)]
+    ld = egg(.37, .07, .22, EARTH, gloss=.05).bump(lambda p: .015*fbm(p, 14, 3)+.012*sin(p[:, 0]*30)).at(0, .15, 0)
+    top = lambda x, z, k: [leaf(.2*k, .07*k, LEAFS[i % 3], up=.35, cup=.2, thick=.012).turn(x=-1.05+.1*(i % 2)).turn(y=i*2*pi/6).at(x, .22, z) for i in range(6)]
+    return bx+[ld]+[carrot(.3, .075).at(-.25, .05, .06)]+top(-.25, .06, 1.05)+[tomato(.115).at(.03, .3, .1), tomato(.095).at(.13, .42, -.04), curve([(.06, .18, -.04), (.05, .38, -.06), (.1, .55, -.06)], [.022, .018, .012], '#6fae45')]+[leaf(.2, .12, LEAFS[1], up=.2, cup=.2, thick=.012).turn(y=a).at(.06, y, -.06) for a, y in ((1.2, .5), (-1.4, .42), (2.6, .36))]+[strawberry(.09).turn(z=.3).at(.27, .29, .1)]+[leaf(.17, .12, LEAFS[0], up=.2, cup=.2, thick=.012).turn(y=a).at(.28, .24, .0) for a in (.6, -1., 2.4)]
+@thing('ui_seeds', pitch=.14)
+def _(): return [pip(.23).turn(z=.45).at(-.17, .2, .05), pip(.2, '#ffcf6a', '#b5652c').turn(z=-.6).at(.17, .16, .0), pip(.18, '#d8f0a4', '#5f8f3a').turn(z=-.05).at(.04, .46, -.03)]
+PACKET = {'radish': ('#ff8fa9', 'huerto_rabano'), 'lettuce': ('#a7d861', 'huerto_lechuga'), 'carrot': ('#ffb159', 'huerto_zanahoria'), 'strawberry': ('#ff7d78', 'huerto_fresa'), 'pea': ('#86cf6b', 'huerto_guisante'), 'tomato': ('#ff9076', 'huerto_tomate'),
+          'sunflower': ('#ffd257', 'huerto_girasol'), 'corn': ('#f7d765', 'huerto_maiz'), 'blueberry': ('#8fa6ec', 'huerto_arandano'), 'pumpkin': ('#f7a24a', 'huerto_calabaza'), 'melon': ('#8fdcae', 'huerto_melon'), 'starfruit': ('#ffe06a', 'huerto_estrella')}
+def packet(c, food):
+    """Sobre de papel, gordo y con dientes arriba; en la etiqueta, lo que sale."""
+    w, h = .25, .33; f = lambda p: np.maximum(np.maximum(np.abs(p[:, 0])-w, np.abs(p[:, 1])-h-.014*np.abs(sin(p[:, 0]*38))), np.abs(p[:, 2])-.018-.075*np.maximum(0, 1-(p[:, 0]/w)**2)*np.maximum(0, 1-(p[:, 1]/h)**2)**.6)*.7
+    def col(p): e = ((p[:, 0]/.185)**2+((p[:, 1]+.045)/.195)**2); o = mix(c, mix(c, '#ffffff', .5), ss(-.25, .3, p[:, 1]-p[:, 0]*.5)); o = mix(o, mix(c, '#5a2c1c', .35), ss(.25, .262, p[:, 1])*.5); o = mix(o, '#ffffff', ss(1.22, 1.17, e)*(p[:, 2] > 0)); return mix(o, '#fffbee', ss(1.03, .99, e)*(p[:, 2] > 0))
+    body = S(f, .45, col, gloss=.35, soft=.45); P = Many(food); big = .4/max(.2, P.r)
+    return [q.turn(z=-.1) for q in [body, P.big(big).turn(x=.12).at(0, -.19, .15)]]
+for k_, (c_, f_) in PACKET.items(): thing('packet_'+k_, pitch=.08)(lambda c=c_, f=f_: packet(c, FOOD[f]()))
+
+# ---------- Piezas sueltas del huerto para la escena (no salen en la lámina) ----------
+@thing('bit_weed')
+def _(): w = list(THING['ui_weed']()); return [q.turn(x=-.6).at(0, -.02, .1) for q in w[:-2]]
+@thing('kit_trowel')
+def _(): return [q.turn(z=.5).at(0, .36, 0) for q in [p.at(-.02, -.24, 0).turn(z=.5) for p in THING['ui_till']()[:4]]]
+@thing('kit_can')
+def _(): return [q.at(.42, -.42, 0) for q in THING['ui_pour']()[:-3]]
+@thing('kit_basket')
+def _(): return THING['ui_harvest']()[:2]
+@thing('kit_mound')
+def _(): return [egg(.15, .085, .115, lambda p: mix('#7a4a2b', '#b37a49', ss(-.01, .075, p[:, 1]+.012*fbm(p, 14, 2))), gloss=.05, soft=.5).bump(lambda p: .008*fbm(p, 16, 2), .012)]
+@thing('kit_crust')
+def _():
+    dry = lambda p: mix(mix('#d9b98a', '#b98f60', ss(-.3, .5, fbm(p, 11, 3))), '#8f6844', ss(.035, .008, np.abs(sin(p[:, 0]*15+3*fbm(p, 5, 2))+.7*sin(p[:, 2]*17+2.5*fbm(p, 6, 2)))*.1))
+    return [box(.265, .075, .3, .034, dry, gloss=.03).bump(lambda p: .009*fbm(p, 13, 2), .014), egg(.035, .025, .03, dry).at(.07, .04, .08)]
+@thing('kit_chunk')
+def _(): return [egg(.07, .05, .06, lambda p: mix('#d9b98a', '#9c7349', ss(.02, -.03, p[:, 1]))).bump(lambda p: .014*fbm(p, 20, 2), .014)]
+@thing('kit_clod')
+def _(): return [clod(.07)]
+@thing('kit_seed')
+def _(): return [pip(.09)]
+@thing('kit_sack')
+def _():
+    b = lathe(smooth([(0, 0), (.15, .0), (.185, .09), (.165, .22), (.13, .27), (.16, .33), (0, .31)], 28), lambda p: mix('#e9c58c', '#b98548', ss(-.1, .14, -p[:, 1]+.05*fbm(p, 9, 2))), e=.012, gloss=.1, wave=.05, n=9)
+    return [b, ring(.14, .02, '#ef7f6b', gloss=.5).at(0, .27, 0), egg(.125, .03, .125, EARTH).at(0, .325, 0)]
+
+# ---------- La ficha: cómo está, qué sabe y cómo es ----------
+def cloud_(c, k=1.): return lambda p: mix(c, '#ffffff', ss(-.05*k, .2*k, p[:, 1]))
+def blob(c, belly, r=.16):
+    """Criaturita redonda con orejas."""
+    b = Many([egg(r, r*1.05, r*.9, cloud_(c)), *[egg(r*.2, r*.36, r*.16, cloud_(c)).turn(z=-.35*s).at(s*r*.5, r*.95, 0) for s in (-1, 1)]], .03); return b
+@thing('ui_comfort', pitch=.12)
+def _():
+    q = lambda p: mix(mix('#b79cf0', '#dccbff', ss(-.2, .22, p[:, 1])), '#8f74d0', ss(.05, .012, np.minimum(np.abs(((p[:, 0]+p[:, 1])*6) % 1-.5), np.abs(((p[:, 0]-p[:, 1])*6) % 1-.5)))*.0)
+    b = Many([egg(.36, .24, .16, q, gloss=.15, soft=.8)]+[egg(.09, .07, .06, q, gloss=.15, soft=.8).turn(z=s*t*.7).at(s*.29, t*.18, 0) for s in (-1, 1) for t in (-1, 1)], .09)
+    return [z.turn(z=.1) for z in [b, *[Many([star_(.045, .02, '#ffe58a'), ball(.018, '#fff6c8')]).at(s*.36, t*.225, .02) for s in (-1, 1) for t in (-1, 1)]]+face(b, .02, .085, 1.6, 'sleep')]
+@thing('ui_social', pitch=.1)
+def _():
+    a, b = blob('#ffa3ba', '#fff', .19).turn(z=-.14).at(-.16, 0, 0), blob('#7fd3b4', '#fff', .17).turn(z=.16).at(.17, -.02, .03)
+    return [a, b, slab(heart(.1), .06, .025, '#f0445c', gloss=.9, soft=.8).turn(z=.12).at(.0, .3, .04)]+face(a, .02, .055, 1.25, 'happy', x=-.15)+face(b, .0, .05, 1.2, 'happy', x=.17)
+@thing('ui_health', pitch=.08)
+def _():
+    h = slab(heart(.3), .2, .085, lambda p: mix('#e8384f', '#ff8a8f', ss(-.2, .3, p[:, 1])), gloss=.7, soft=.7)
+    pl = lambda a: box(.3, .1, .03, .014, lambda p: mix(mix('#ffe2b8', '#fff3dc', ss(.03, .05, np.abs(p[:, 0]))), '#e0a56c', ss(.009, .006, np.hypot((np.abs(p[:, 0])*28 % 1-.5)/28, (np.abs(p[:, 1])*28 % 1-.5)/28))*(np.abs(p[:, 0]) > .06)), gloss=.2).turn(z=a)
+    return [h, Many([pl(.75), pl(-.75)], .004).at(.13, .1, .1)]+face(h, -.02, .075, 1.4, x=-.05)
+@thing('ui_lock', pitch=.1)
+def _():
+    b = box(.4, .32, .2, .08, lambda p: mix('#e9a63c', '#ffe07f', ss(-.16, .16, p[:, 1])), gloss=.9, soft=.7); return [curve([(-.12, .1, 0), (-.125, .27, 0), (0, .37, 0), (.125, .27, 0), (.12, .1, 0)], .036, metal('#aebccb'), n=26, gloss=1), b]+face(b, .0, .08, 1.5, 'sleep')
+@thing('skill_athletics', pitch=.14)
+def _():
+    k = lambda p: mix('#e9483f', '#ff8d70', ss(-.05, .2, p[:, 1])); up = Cut(Many([egg(.21, .11, .12, k).at(.14, .06, 0), egg(.17, .15, .12, k).at(-.12, .1, 0), egg(.115, .16, .1, k).at(-.16, .21, 0)], .1), egg(.09, .1, .075, '#fff1d8').at(-.15, .37, 0), .02)
+    return [z.turn(z=.2) for z in [up, Many([egg(.24, .05, .135, '#fffaf0', gloss=.4).at(.12, -.035, 0), egg(.19, .055, .13, '#fffaf0', gloss=.4).at(-.13, -.035, 0)], .05), box(.56, .024, .2, .011, '#4fb0dd').at(-.0, -.07, 0), egg(.085, .06, .09, '#fffaf0', gloss=.5).at(.3, .03, .0),
+        *[tube([(x, y, .05), (x+.055, y+.02, .11)], .015, '#ffffff', gloss=.3) for x, y in ((-.02, .19), (.035, .155), (.09, .13))], Many([egg(l, .05, .035, '#ffffff', gloss=.3, soft=.8).at(-l, 0, 0).turn(z=-a).at(-.1, .1, .13) for l, a in ((.18, .8), (.16, .42), (.12, .05))], .012)]]
+@thing('skill_logic', pitch=.1)
+def _():
+    c = lambda p: mix('#3f9fe0', '#9fdcff', ss(-.24, .26, p[:, 1]-.4*p[:, 0])); d = lambda x, y, r=.085: disk(r, .15, .04, c, gloss=.9, soft=.7).turn(x=pi/2).at(x, y, -.075)
+    b = Many([box(.42, .42, .15, .045, c, gloss=.9, soft=.7), d(.0, .255), d(.255, .0)], .02)
+    for x, y in ((-.2, 0), (0, -.2)): b = Cut(b, disk(.08, .4, .03, '#2f7fc4', gloss=.6).turn(x=pi/2).at(x, y, -.2), .02)
+    return [z.turn(z=.18) for z in [b]+face(b, .06, .07, 1.35, x=.03)]+[star_(.06, .03, '#ffd84a', gloss=.7).turn(z=.2).at(-.27, .27, .03)]
+@thing('skill_selfCare', pitch=.16)
+def _():
+    y = lambda p: mix('#ffc22e', '#fff08f', ss(-.12, .2, p[:, 1])); hd = ball(.145, y, gloss=.9, soft=.8).at(.1, .24, 0); b = Many([egg(.27, .17, .2, y, gloss=.9, soft=.8), hd, egg(.1, .08, .09, y, gloss=.9, soft=.8).turn(z=.8).at(-.25, .1, 0)], .07)
+    q = [b, Many([egg(.075, .028, .06, '#ff8a34', gloss=.8).at(0, .018, 0), egg(.06, .02, .05, '#f0702a', gloss=.8).at(0, -.014, 0)]).at(.235, .215, .03), egg(.12, .075, .04, y, gloss=.8, soft=.8).turn(z=-.25).at(-.05, .02, .185)]+face(hd, .27, .05, 1.2, x=.12)
+    bb = lambda r: S(lambda p: length(p)-r, r, lambda p: mix('#bdeeff', '#ffffff', ss(-r, r, p[:, 1])), glass=True); return [z.turn(y=-.35) for z in q]+[egg(.36, .055, .24, lambda p: mix('#7fd3f0', '#e6faff', ss(.0, .8, fbm(p, 7))), gloss=1.).at(0, -.13, 0), *[ball(r, '#ffffff', gloss=.6).at(x, -.08, z) for x, z, r in ((-.28, .1, .05), (-.2, .17, .06), (-.09, .2, .05), (.25, .13, .055), (.17, .18, .04))], bb(.05).at(-.2, .4, .05), bb(.034).at(-.09, .47, .05)]
+@thing('skill_order', pitch=.32)
+def _():
+    w = wood('#d99a5a'); b = box(.5, .26, .32, .03, w, gloss=.3).at(0, .13, 0); m = '#ffcf4a'
+    return [b, *[box(.055, .28, .335, .014, m, gloss=.9).at(x, .13, 0) for x in (-.2, .2)], box(.52, .28, .05, .024, w, gloss=.3).turn(x=-.3).at(0, .38, -.2), *[box(.055, .29, .056, .014, m, gloss=.9).turn(x=-.3).at(x, .38, -.198) for x in (-.2, .2)], ball(.085, lambda p: mix('#4fb0e0', '#ffffff', ss(.0, .008, np.abs(p[:, 0]+.02)-.02)*.0+.15), gloss=.9).at(-.13, .3, .02), star_(.095, .05, '#ffd84a', gloss=.8).turn(x=-.2, z=.2).at(.03, .33, .06), box(.12, .12, .12, .02, '#ef6a5c', gloss=.5).turn(y=.4, z=.15).at(.16, .3, .0), slab(heart(.052), .04, .015, '#fff3dc', gloss=.6).at(0, .15, .17)]
+@thing('trait_sociability', pitch=.08)
+def _():
+    d = lambda c, s: Many([egg(.22, .16, .06, c, gloss=.8, soft=.7), slab([(-.07, 0), (.05, 0), (-.08*s-.02, -.2)], .06, .02, c, gloss=.8).at(-.02, -.06, 0)], .03); a = d(cloud_('#ff8f7a'), 1); b = d(cloud_('#5fc6a8'), -1).at(.13, -.12, .1)
+    return [a.at(-.1, .13, 0), b, slab(heart(.075), .03, .012, '#ffffff', gloss=.5).at(-.13, .15, .065)]+face(b, -.1, .06, 1.2, 'happy', x=.13)
+@thing('trait_vigor', pitch=.08)
+def _():
+    b = slab([(.06, .38), (-.2, -.03), (-.03, -.03), (-.11, -.38), (.21, .08), (.04, .08), (.18, .38)], .16, .055, lambda p: mix('#ffb21e', '#fff07a', ss(-.3, .3, p[:, 1])), gloss=1., soft=.8); return [b]+face(b, .02, .055, 1.15, x=.01)
+@thing('trait_creativity', pitch=.5)
+def _():
+    pal = Cut(egg(.34, .05, .26, wood('#e2ab6c'), gloss=.35), egg(.07, .3, .055, '#a5683a').at(.17, 0, .1), .015); return [pal, *[egg(.062, .035, .052, c, gloss=1.1, soft=.8).bump(lambda p: .005*fbm(p, 16, 2), .01).at(x, .055, z) for c, x, z in (('#f0504a', -.22, .03), ('#ffc93c', -.15, -.11), ('#6cc24a', .0, -.16), ('#4aa8e8', .16, -.11), ('#a878e0', -.12, .13))], *[z.turn(z=-.95, y=.5).at(-.02, .13, .06) for z in (pole((0, 0, 0), (0, .4, 0), .02, wood('#c8553f')), tube([(0, .4, 0), (0, .46, 0)], .026, metal(), gloss=1), lathe([(0, .45), (.03, .46), (.034, .5), (0, .59)], lambda p: mix('#5a3a28', '#f0504a', ss(-.01, .03, p[:, 1])), e=.004))]]
+@thing('trait_patience', pitch=.14)
+def _():
+    body = Many([egg(.3, .06, .1, cloud_('#ffcf8a')).at(.02, -.13, 0), egg(.09, .15, .085, cloud_('#ffcf8a')).turn(z=-.3).at(.23, .0, 0), ball(.095, cloud_('#ffcf8a')).at(.27, .11, 0)], .07)
+    sp = lambda p: mix(mix('#e8705a', '#ffb08a', ss(-.2, .2, p[:, 1])), '#a8402f', ss(.3, .46, np.abs(((np.hypot(p[:, 0], p[:, 1])*11-np.arctan2(p[:, 1], p[:, 0])/2/pi) % 1)-.5))*.8)
+    return [z.turn(y=-.3) for z in [body, egg(.21, .2, .12, sp, gloss=.8, soft=.6).at(-.07, .05, 0), *[Many([tube([(0, 0, 0), (.02, .1, 0)], .012, '#ffcf8a'), ball(.024, '#ff9f8a')]).at(x, .19, z) for x, z in ((.25, .03), (.31, -.03))], *[ball(.026, '#ff9f8a').at(x+.02, .3, z) for x, z in ((.25, .03), (.31, -.03))]]+face(body, .11, .045, 1.05, 'sleep', x=.28)]
+@thing('trait_courage', pitch=.08)
+def _():
+    P = [(-.27, .27), (0, .33), (.27, .27), (.27, 0), (.17, -.2), (0, -.34), (-.17, -.2), (-.27, 0)]; k = lambda s: [(x*s, y*s) for x, y in P]
+    f = slab(k(.8), .16, .05, lambda p: np.where((p[:, 0]*p[:, 1] > 0)[:, None], mix('#3f8fe0', '#7fc4ff', ss(-.2, .25, p[:, 1])), mix('#ef5a4e', '#ff9a86', ss(-.2, .25, p[:, 1]))), gloss=.8, soft=.6); return [slab(k(1), .12, .05, metal('#f2c04a'), gloss=1), f, star_(.12, .06, '#fff3c0', gloss=.8, soft=.7).at(0, .03, .09)]
+@thing('trait_independence', pitch=.16)
+def _():
+    h = Cut(egg(.33, .2, .17, wood('#c9803f'), gloss=.4), box(.9, .3, .6, .01, '#e9b77c').at(0, .17, 0), .02); sail = lambda P, c: slab(P, .03, .012, c, gloss=.2, soft=.6)
+    st = lambda p: mix('#fffaf0', '#ff8f7a', ss(-.25, .25, sin(p[:, 1]*48))); return [z.turn(y=-.3, z=.07) for z in [h, pole((0, -.05, 0), (0, .46, 0), .018), sail([(.03, .05), (.27, .07), (.03, .42)], st), sail([(-.03, .08), (-.2, .09), (-.03, .35)], '#fff3dc'), slab([(0, 0), (.12, .035), (0, .07)], .02, .008, '#ffc93c').at(0, .42, 0)] if z is not None]+[egg(.4, .05, .26, lambda p: mix('#4fb0e0', '#d6f4ff', ss(.1, .8, fbm(p, 7))), gloss=1.).at(0, -.15, 0)]
+@thing('trait_sensitivity', pitch=.08)
+def _(): return [z.turn(z=-.5) for z in [leaf(.66, .26, '#ffb3d0', up=.0, cup=.12, thick=.016, vein='#ffffff', soft=.8).turn(x=-pi/2).at(0, -.24, 0), curve([(0, -.42, .02), (0, -.2, .02), (0, .34, .02)], [.016, .014, .006], '#fff6ea', gloss=.4)]]+[egg(.05, .066, .045, '#bfeaff', gloss=1.4, soft=1).at(-.17, .17, .05), star_(.04, .02, '#ffe58a', soft=.8).at(.24, -.15, .05)]
+@thing('trait_perseverance', pitch=.14)
+def _():
+    mt = lambda r, h, s: lathe([(0, 0), (r, 0), (r*.62, h*.4), (r*.3, h*.78), (.02, h), (0, h)], lambda p: mix(mix('#7f8fc0', '#a9b8e4', ss(-.2, .3, -p[:, 0]+.2*fbm(p, 6))), '#ffffff', ss(.0, .012, p[:, 1]-h*.12-.03*sin(np.arctan2(p[:, 2], p[:, 0])*7+s))), e=.012, gloss=.2).bump(lambda p: .014*fbm(p, 9, 2, s), .02)
+    return [mt(.29, .5, 0).at(.04, -.2, 0), mt(.19, .3, 2).at(-.24, -.2, .06), pole((.04, .28, 0), (.04, .5, 0), .012, '#8f5a34'), slab([(0, 0), (.17, .055), (0, .11)], .025, .01, REDC, gloss=.5).at(.05, .39, 0), egg(.4, .05, .26, lambda p: mix('#6fb944', '#b2e07a', ss(-.2, .7, fbm(p, 9))), gloss=.1).at(-.03, -.2, .03)]
+@thing('trait_empathy', pitch=.08)
+def _():
+    a = slab(heart(.25), .16, .07, lambda p: mix('#e8405a', '#ff8f9c', ss(-.2, .24, p[:, 1])), gloss=.7, soft=.7).turn(z=.16).at(-.1, .05, 0); b = slab(heart(.17), .14, .06, lambda p: mix('#ff9a3c', '#ffd48a', ss(-.14, .17, p[:, 1])), gloss=.7, soft=.7).turn(z=-.2).at(.18, -.1, .1); return [a, b]+face(a, .08, .06, 1.25, 'happy', x=-.12)+face(b, -.08, .045, 1.05, 'happy', x=.18)
+@thing('trait_humor', pitch=.1)
+def _():
+    b = ball(.2, lambda p: mix('#ffc62e', '#fff08f', ss(-.15, .2, p[:, 1])), gloss=.7, soft=.7).at(0, -.05, 0); hat = [curve([(0, .08, 0), (s*.13, .28, 0), (s*.29, .22, .02)], [.09, .06, .02], c, gloss=.4, n=16) for s, c in ((-1, '#e8504a'), (1, '#4aa8e0'))]
+    return [b, Many(hat+[curve([(0, .08, -.02), (0, .3, -.02), (.02, .4, .0)], [.09, .06, .02], '#7cc653', n=12)], .02), *[ball(.034, '#ffd24a', gloss=1.1).at(x, y, .02) for x, y in ((-.3, .2), (.3, .2), (.02, .42))], ring(.165, .03, '#fff3dc', gloss=.3).at(0, .08, 0)]+face(b, -.02, .07, 1.5, 'open')
+@thing('trait_exploration', pitch=.42)
+def _():
+    g_ = metal('#f2c04a'); return [z.turn(x=.5) for z in [disk(.29, .1, .035, g_, gloss=1), disk(.24, .11, .01, lambda p: mix('#fffaf0', '#e8cfa0', ss(.19, .23, np.hypot(p[:, 0], p[:, 2]))), gloss=.3), *[box(.02, .012, .05, .004, '#8f5a34').at(sin(a)*.19, .115, cos(a)*.19) for a in np.arange(4)*pi/2], *[slab([(-.045, 0), (.045, 0), (0, .16*s)], .03, .012, c, gloss=.7).turn(x=-pi/2).turn(y=-.6).at(0, .135, 0) for s, c in ((1, '#ef4a45'), (-1, '#4a86c8'))], ball(.026, '#ffd24a', gloss=1).at(0, .15, 0), ring(.05, .015, g_, gloss=1).at(0, .05, -.34)]]

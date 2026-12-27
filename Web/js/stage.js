@@ -11,7 +11,7 @@ import { paint } from './paint.js';
 import { edgeTone, tall } from './screen.js';
 
 const YAW = 0, PITCH = .76, FOV = 40, HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-const NEAR = 2.8, FAR = 9.4, HOME_SPAN = 5.8, CLOSE = 4.2, WIDE = .8;
+const NEAR = 2.8, FAR = 9.4, HOME_SPAN = 5.8, CLOSE = 4.2, WIDE = .8, CHORE = 2.02;
 // La criatura es la protagonista: se dibuja algo más grande que los muebles, y más aún de pequeña.
 // Tamaño en el mundo: lo manda lo que ocupa a lo ancho, que crece con la edad y siempre cabe por los pasos de la casa.
 const PRESENCE = (height, girth) => Math.min(1.45, (.4 + .08 * Math.max(0, Math.min(1, (height - .7) / .65))) / girth);
@@ -83,7 +83,7 @@ export class Stage {
     this.loading = new Map();
     Object.assign(this, { shown: null, world: null, worldKey: null, looking: null, preview: null, egg: null, mood: null, moteKinds: null, tint: [1, 1, 1], accent: '#ffcf6b' });
     // Encuadre: a qué distancia se mira, desde dónde y cuánto lo ha movido el dedo.
-    Object.assign(this, { span: FAR, zoom: HOME_SPAN, orbit: 0, turn: 0, pan: new THREE.Vector3(), focus: new THREE.Vector3(-1.5, .35, -1), near: 0, sink: 0, sinkGoal: 0, touched: -1e9 });
+    Object.assign(this, { span: FAR, zoom: HOME_SPAN, orbit: 0, turn: 0, tilt: PITCH, close: null, pan: new THREE.Vector3(), focus: new THREE.Vector3(-1.5, .35, -1), near: 0, sink: 0, sinkGoal: 0, touched: -1e9 });
     // Hacia dónde mira la cabeza y qué inercia llevan orejas y cola.
     Object.assign(this, { gaze: { yaw: 0, pitch: 0, at: null, until: 0 }, spring: { x: 0, vx: 0, z: 0, vz: 0, lastY: 0, lastYaw: 0, lastV: 0 } });
     Object.assign(this, { paused: false, covered: false, away: false, onSignals: null, onMissing: null, onCue: null, signalCount: 0, revision: -1, last: null, clock: 0, careUntil: 0 });
@@ -287,7 +287,8 @@ export class Stage {
     if (this.covered) return;
     const pet = this.shown, clip = this.clipNames[f[7]], visible = f[1] > 0 && !!pet && !this.preview && !this.away && !(this.egg?.opening > 0);
     if (this.egg) this.tickEgg(dt, time);
-    this.petHolder.visible = visible;
+    // Trabajando un bancal, si la criatura queda entre la cámara y la tierra se aparta de la vista.
+    this.petHolder.visible = visible && !(this.close && Math.abs(f[2] - this.close.x) < 1.25 && f[4] > this.close.z - .55 && f[4] < this.close.z + 2.6);
     if (pet && f[1] > 0) {
       this.petHolder.position.set(f[2], f[3], f[4]);
       this.petHolder.rotation.order = 'XYZ'; this.petHolder.rotation.y = f[5];
@@ -308,6 +309,7 @@ export class Stage {
       if (visible && CARING.has(clip)) this.careUntil = Math.max(this.careUntil, this.clock + .8);
     }
     this.yard.update(dt, { clip: visible ? clip : null, time: f[8], length: pet?.actions.get(clip)?.getClip().duration, working: f[19] > 0 && visible, hand: pet?.hand, pet: this.fx.pet, night: this.lighting.phase === 'night' || this.lighting.phase === 'dusk', still: this.fx.still });
+    this.onWork?.(dt);
     this.fx.update(dt, visible ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
     if (pet) { const s = pet.dress.shared; s.uWet.value = this.fx.level.wet; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2); }
     this.uniforms.uTime.value = this.clock;
@@ -337,7 +339,9 @@ export class Stage {
     const caring = this.clock < this.careUntil && !this.preview;
     this.near += ((caring ? 1 : 0) - this.near) * k(1.6);
     const wanted = this.preview ? 2.3 : this.zoom + (Math.min(this.zoom, egg || big ? 3.1 : CLOSE) - this.zoom) * this.near;
-    this.span += (wanted - this.span) * k(this.span > wanted + 4 ? 1.5 : 3.2);
+    const work = this.close && !this.preview, narrow = Math.min(1, this.size.width / this.size.height / WIDE);
+    this.span += ((work ? CHORE * (narrow < 1 ? 1 : .86) : wanted) - this.span) * k(work || this.tilt > PITCH + .02 ? 4.5 : this.span > wanted + 4 ? 1.5 : 3.2);
+    this.tilt += ((work ? 1.02 : PITCH) - this.tilt) * k(4.5); if (work) this.orbit *= 1 - k(5);
     if (performance.now() - this.touched > 9000 || caring) { this.pan.multiplyScalar(1 - k(1.4)); this.orbit *= 1 - k(1.4); }
     if (this.looking && (caring || performance.now() > this.looking.until)) this.looking = null;
     // Lejos se encuadra la parcela entera; cerca manda la criatura.
@@ -345,10 +349,11 @@ export class Stage {
     if (this.preview) goal.copy(this.preview.target); else if (this.looking) goal.set(...(this.looking.at || VIEWS[this.looking.zone])); else (egg ? goal.copy(egg.root.position) : goal.set(f[16], f[17], f[18])).lerp(CENTER, 1 - pull * .9);
     goal.y = Math.max(.3, goal.y); goal.add(this.pan);
     const side = Math.max(0, 5.2 - this.span / 2); goal.x = Math.max(-side, Math.min(side, goal.x)); goal.z = Math.max(-4, Math.min(6.8, goal.z));
-    this.focus.lerp(goal, k(2.6));
+    if (work) goal.copy(this.close);
+    this.focus.lerp(goal, k(work || this.tilt > PITCH + .02 ? 4.5 : 2.6));
     this.turn += (this.orbit - this.turn) * k(7);
-    const { width, height } = this.size, yaw = YAW + this.turn, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(PITCH) * distance;
-    this.camera.position.set(this.focus.x + Math.sin(yaw) * flat, this.focus.y + Math.sin(PITCH) * distance, this.focus.z + Math.cos(yaw) * flat);
+    const { width, height } = this.size, yaw = YAW + this.turn, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(this.tilt) * distance;
+    this.camera.position.set(this.focus.x + Math.sin(yaw) * flat, this.focus.y + Math.sin(this.tilt) * distance, this.focus.z + Math.cos(yaw) * flat);
     this.camera.lookAt(this.focus);
     this.sink += (this.sinkGoal - this.sink) * k(5);
     this.camera.setViewOffset(width, height, 0, height * .03 - this.sink, width, height);
@@ -418,6 +423,8 @@ export class Stage {
   lookAt(x, z, seconds = 3) { this.pan.set(0, 0, 0); this.looking = { at: [x, .3, z], until: performance.now() + seconds * 1000 }; }
   /** La criatura sigue con los ojos algo que se mueve. */
   watch(point) { (this.gaze.at ??= new THREE.Vector3()).copy(point); this.gaze.until = this.clock + .7; }
+  /** La cámara baja a un bancal para trabajarlo con el dedo; sin punto, vuelve. */
+  focusBed(at) { this.close = at ? new THREE.Vector3(at.x, .3, at.z + .2) : null; this.pan.set(0, 0, 0); this.looking = null; }
   /** Mirar un rato una zona de la casa. */
   look(zone) { this.pan.set(0, 0, 0); this.looking = { zone, until: performance.now() + 14000 }; }
   /** Sigue el dedo con la mirada; al acariciarla, entorna los ojos y salen corazones. */
@@ -439,6 +446,19 @@ export class Stage {
     const bed = this.yard.beds[i]; if (!bed || !this.shown) return null;
     const top = new THREE.Vector3(bed.at.x, bed.at.y + (this.yard.life?.plots[i]?.crop ? .72 : .3), bed.at.z).project(this.camera);
     return { x: (top.x * .5 + .5) * this.size.width, y: (-top.y * .5 + .5) * this.size.height };
+  }
+  /** Retrata bancales tal como están y deja la pantalla como estaba. */
+  photograph(list) {
+    if (!this.yard.beds.length || !this.world) return;
+    const eye = this.portrait ??= new THREE.PerspectiveCamera(25, 1.2, .5, 60), { width, height } = this.size, was = this.petHolder.visible, ratio = this.renderer.getPixelRatio(), wide = Math.min(width, 300), tall_ = wide / 1.2; this.petHolder.visible = false;
+    this.renderer.setScissorTest(true);
+    for (const [i, canvas] of list) {
+      const bed = this.yard.beds[i]; if (!bed || !canvas) continue;
+      eye.position.set(bed.at.x + .5, 2.75, bed.at.z + 2.75); eye.lookAt(bed.at.x, .24, bed.at.z); eye.updateMatrixWorld();
+      this.renderer.setViewport(0, 0, wide, tall_); this.renderer.setScissor(0, 0, wide, tall_); this.renderer.render(this.scene, eye);
+      canvas.getContext('2d').drawImage(this.canvas, 0, this.canvas.height - tall_ * ratio, wide * ratio, tall_ * ratio, 0, 0, canvas.width, canvas.height);
+    }
+    this.renderer.setScissorTest(false); this.renderer.setViewport(0, 0, width, height); this.petHolder.visible = was; this.renderer.render(this.scene, this.camera);
   }
   /** Un dedo arrastra la vista por la parcela. */
   drag(dx, dy) {

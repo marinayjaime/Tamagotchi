@@ -91,18 +91,29 @@ export class Yard {
     const step = plot.stage === 'ripe' ? 9 : Math.floor((plot.progress || 0) * 24) / 24, key = [plot.crop, plot.stage, step, plot.weeds, !!this.kit, plot.fed].join();
     if (bed.key === key || !this.kit) return;
     const grew = bed.stage && bed.stage !== plot.stage && plot.crop, had = !!bed.plants; bed.key = key; bed.stage = plot.stage; this.uproot(bed);
-    const parts = [], shape = name => this.kit[name];
-    if (plot.crop) {
-      const [cols, rows] = shape(`crop_${plot.crop}_ripe`).grid, name = plot.stage === 'sprout' ? 'bit_sprout' : `crop_${plot.crop}_${plot.stage}`;
-      const span = { sprout: [0, .12], young: [.12, .5], grown: [.5, 1] }[plot.stage], k = span ? Math.min(1, Math.max(0, (plot.progress - span[0]) / (span[1] - span[0]))) : 1, size = plot.stage === 'ripe' ? 1 : .66 + .34 * k;
-      for (let a = 0; a < cols; a++) for (let b = 0; b < rows; b++) { const n = plot.index * 40 + a * 7 + b * 3; parts.push([name, -.56 + 1.12 * (a + .5) / cols + (seeded(n) - .5) * .03, .245, ROWS[rows][b] + (seeded(n + 1) - .5) * .02, seeded(n + 2) * 6.28, size * (.9 + .2 * seeded(n + 3))]); }
-    }
-    if (plot.weeds || plot.stage === 'bare') for (let i = 0; i < (plot.weeds ? 9 : 5); i++) { const n = plot.index * 50 + i * 11; parts.push(['bit_weed', -.55 + 1.1 * seeded(n), .19, (plot.weeds ? [-.14, .18, .4][i % 3] : -.36 + .74 * seeded(n + 4)), seeded(n + 1) * 6, .75 + .5 * seeded(n + 2)]); }
+    const parts = this.parts(plot);
     if (!parts.length) { this.changed = true; return; }
-    bed.plants = this.merge(parts, bed.at); this.group.add(bed.plants);
+    bed.plants = this.merge(parts, bed.at); bed.plants.visible = this.working !== plot.index; this.group.add(bed.plants);
     if (grew || had !== !!plot.crop) { bed.pop = 1; if (grew) this.fx.sparkles(bed.at.x, .55, bed.at.z, 8, .45, ['#d6f29a', '#fff6c2']); }
     this.changed = true;
   }
+  /** Dónde va cada mata de un cultivo, en medidas del bancal. */
+  spots(crop) { const [cols, rows] = this.kit[`crop_${crop}_ripe`].grid, out = []; for (let b = 0; b < rows; b++) for (let a = 0; a < cols; a++) out.push([-.56 + 1.12 * (a + .5) / cols, ROWS[rows][b]]); return out; }
+  /** Matas y malas hierbas de un bancal: [pieza, x, y, z, giro, tamaño]. */
+  parts(plot) {
+    const parts = [];
+    if (plot.crop) {
+      const name = plot.stage === 'sprout' ? 'bit_sprout' : `crop_${plot.crop}_${plot.stage}`, span = { sprout: [0, .12], young: [.12, .5], grown: [.5, 1] }[plot.stage], k = span ? Math.min(1, Math.max(0, (plot.progress - span[0]) / (span[1] - span[0]))) : 1, size = plot.stage === 'ripe' ? 1 : .66 + .34 * k;
+      this.spots(plot.crop).forEach(([x, z], i) => { const n = plot.index * 40 + i * 7; parts.push([name, x + (seeded(n) - .5) * .03, .245, z + (seeded(n + 1) - .5) * .02, seeded(n + 2) * 6.28, size * (.9 + .2 * seeded(n + 3))]); });
+    }
+    // Sin cavar, la tierra es una costra seca que hay que romper.
+    if (plot.stage === 'bare') for (let i = 0; i < 12; i++) { const n = plot.index * 60 + i * 13; parts.push(['kit_crust', -.56 + 1.12 * (i % 4 + .5) / 4, .235, ROWS[3][Math.floor(i / 4)] + (seeded(n) - .5) * .015, (seeded(n + 1) - .5) * .12, .97 + .07 * seeded(n + 2)]); }
+    const weeds = plot.weeds ? 6 : plot.stage === 'bare' ? 3 : 0;
+    for (let i = 0; i < weeds; i++) { const n = plot.index * 50 + i * 11; parts.push(['bit_weed', -.5 + 1. * ((i % 3) + .5 + (seeded(n) - .5) * .5) / 3 + (i > 2 ? .1 : -.05), plot.weeds ? .2 : .25, plot.weeds ? [-.14, .42][i > 2 ? 1 : 0] + (seeded(n + 4) - .5) * .06 : -.3 + .66 * seeded(n + 4), (seeded(n + 1) - .5) * .8, .8 + .35 * seeded(n + 2)]); }
+    return parts;
+  }
+  /** Vuelve a poner el bancal como lo tiene el motor, tras trabajarlo con el dedo. */
+  replant(i) { const bed = this.beds[i], plot = this.life?.plots[i]; if (!bed || !plot) return; bed.key = null; this.plant(bed, plot); }
   /** Une las matas de un bancal en una sola malla, en coordenadas de la parcela, para que se aparten al pasar. */
   merge(parts, at) {
     let count = 0, tris = 0; for (const [name] of parts) { const g = this.kit[name].geometry; count += g.attributes.position.count; tris += g.index.count; }

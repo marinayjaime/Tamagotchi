@@ -1,7 +1,7 @@
 // Los tres menús de la casa: Camino (cómo crece y qué hacer hoy), Casa (qué hay en marcha) y Álbum (lo que queda guardado).
 // Qué conviene hacer y qué puede hacerse ya lo decide el motor (`state.guide`); aquí se dibuja y se abre la pantalla que toca.
 import { t, h, has, drawing, duration, pic, icon } from './ui.js';
-import { chore, doingText, NEED_ART } from './life.js';
+import { doingText, NEED_ART } from './life.js';
 
 const CARE = { feed: 'food', water: 'water', caress: 'hand', play: 'yarn', bath: 'bath', toilet: 'toilet', sleep: 'sleep', rest: 'sleep', clean: 'clean', clinic: 'clinic' };
 const ZONES = [['home', 'sleep'], ['kitchen', 'meal'], ['care', 'bath'], ['garden', 'garden']];
@@ -25,7 +25,7 @@ export class Menus {
       case 'plot': return { tone: 'garden', label: t('life.tab.garden'), text: t('guide.plot.' + s.chore, crop), art: pic(NEED_ART[s.chore], 42), go: () => this.app.plot(s.plot) };
       case 'task': return { tone: 'grow', label: t('guide.grow'), text: this.app.goalText(s.metric, s.target), count, art: this.app.goalArt(s.metric, 42), go: () => this.app.act(s.metric) };
       case 'quest': return { tone: 'today', label: t('guide.today'), text: this.app.goalText(s.metric, s.target), count, art: this.app.goalArt(s.metric, 42), go: () => this.app.act(s.metric) };
-      case 'waitCrop': return { calm: true, label: t('guide.calm'), text: t('guide.crop', crop, left), art: pic('seed_bag', 42) };
+      case 'waitCrop': return { calm: true, label: t('guide.calm'), text: t('guide.crop', crop, left), art: pic('ui_garden', 42) };
       case 'waitGrow': return { calm: true, label: t('guide.calm'), text: t('guide.grows', left), art: drawing('leaf', 42) };
       case 'asleep': return { calm: true, label: t('guide.calm'), text: t('guide.asleep'), art: drawing('sleep', 42) };
       default: return { calm: true, label: t('guide.calm'), text: t('guide.free'), art: drawing('care', 42) };
@@ -95,13 +95,13 @@ export class Menus {
   // ---------- Casa ----------
 
   home() {
-    const { life } = this.state, doing = life?.doing, ripe = life?.plots.filter(plot => plot.stage === 'ripe').length ?? 0, waiting = life?.plots.filter(plot => plot.stage !== 'ripe' && chore(plot)).length ?? 0;
+    const { life } = this.state, doing = life?.doing, ripe = life?.plots.filter(plot => plot.stage === 'ripe').length ?? 0, waiting = life?.plots.filter(plot => plot.stage !== 'ripe' && plot.chore).length ?? 0;
     const first = life?.plots.filter(plot => plot.crop && plot.secondsLeft != null && plot.stage !== 'ripe').sort((a, b) => a.secondsLeft - b.secondsLeft)[0], work = life?.projects.find(item => item.current), cooked = life?.recipes.filter(item => item.times).length ?? 0;
     const garden = ripe ? t('home.ripe', ripe) : waiting ? t('home.waiting', waiting) : first ? t('home.next', t('crop.' + first.crop), duration(first.secondsLeft)) : t('home.empty');
     const site = !work ? t('home.works.all') : work.phase ? t('home.works.now', t('project.' + work.id), work.done, work.sessions) : t('home.works.want', t('project.' + work.id));
     return { title: t('home.title'), key: JSON.stringify([garden, site, cooked, doing?.id, doing?.what]), body: () => [
       doing && h('div', { class: 'now' }, h('span', {}, pic(this.app.doingArt(doing.id), 52, 'leaf')), h('div', {}, h('small', {}, t('life.now')), h('b', {}, doingText(doing)))),
-      life && h('div', { class: 'hub' }, this.tile('garden', pic(ripe ? 'tool_basket' : 'tool_can', 74), t('life.tab.garden'), garden, () => this.app.life('garden'), ripe || waiting),
+      life && h('div', { class: 'hub' }, this.tile('garden', pic(ripe ? 'ui_harvest' : 'ui_garden', 80), t('life.tab.garden'), garden, () => this.app.life('garden'), ripe || waiting),
         this.tile('works', pic('tool_hammer', 74), t('life.tab.works'), site, () => this.app.life('works')),
         this.tile('kitchen', pic('tool_spoon', 74), t('life.tab.kitchen'), t('home.dishes', cooked, life.recipes.length), () => this.app.life('kitchen')),
         this.tile('pantry', drawing('meal', 74), t('home.pantry'), t('home.pantry.detail', this.state.foods.length), () => this.app.open('food'))),

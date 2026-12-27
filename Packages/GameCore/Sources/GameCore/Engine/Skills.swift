@@ -48,6 +48,12 @@ public struct TalentReport: Codable, Equatable, Sendable {
     public var secondsLeft: Double
 }
 
+/// Lo que ejercita una habilidad y cuántos puntos da con ganas.
+public struct PracticeReport: Codable, Equatable, Sendable {
+    public var kind: String
+    public var points: Int
+}
+
 public struct SkillReport: Codable, Equatable, Sendable {
     public var id: String
     public var level: Int
@@ -57,6 +63,9 @@ public struct SkillReport: Codable, Equatable, Sendable {
     public var favorite: Bool
     /// Hoy ya ha practicado mucho: rinde menos.
     public var tired: Bool
+    /// Parte de la práctica de hoy que rinde del todo, ya gastada.
+    public var today: Double
+    public var practice: [PracticeReport]
     public var talents: [TalentReport]
 }
 
@@ -173,7 +182,9 @@ extension GameEngine {
             let favorite = !favoriteFound && best > 0 && state.points == best
             if favorite { favoriteFound = true }
             return SkillReport(id: skill.rawValue, level: info.level, maxLevel: rules.maxLevel, points: Int(info.into), needed: Int(info.needed),
-                               favorite: favorite, tired: state.day == day && state.today >= rules.dailyFull, talents: talents)
+                               favorite: favorite, tired: state.day == day && state.today >= rules.dailyFull,
+                               today: state.day == day ? (state.today / rules.dailyFull).clamped(0, 1) : 0,
+                               practice: rules.practice.filter { $0.skill == skill }.map { PracticeReport(kind: $0.kind.rawValue, points: Int($0.points)) }, talents: talents)
         }
         return SkillsReport(skills: reports, openSlots: open)
     }

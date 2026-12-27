@@ -17,6 +17,8 @@ public struct Plot: Codable, Equatable, Sendable {
     /// Cuándo salen (o salieron) malas hierbas.
     public var weedsAt: Date?
     public var fed = false
+    /// Segundos que ha pasado seca o con malas hierbas: de eso depende la cosecha.
+    public var strain: Double?
 }
 
 public struct Artwork: Codable, Equatable, Sendable {
@@ -37,6 +39,8 @@ public struct YardState: Codable, Equatable, Sendable {
     public var works: [String: Int] = [:]
     /// Obra elegida por quien juega.
     public var wanted: String?
+    /// Lo que se le ha pedido que busque: un material o «seed».
+    public var asked: String?
     public var harvested: [String: Int] = [:]
     public var cooked: [String: Int] = [:]
     public var artworks: [Artwork] = []
@@ -78,6 +82,12 @@ public struct PlotReport: Codable, Equatable, Sendable {
     public var moisture: Double
     public var weeds: Bool
     public var fed: Bool
+    /// De 0 a 3: cómo se ha cuidado. Decide cuánto da.
+    public var stars: Int
+    public var yieldMin: Int
+    public var yieldMax: Int
+    /// Lo que pide y se puede hacer ya.
+    public var chore: String?
 }
 
 public struct CraftReport: Codable, Equatable, Sendable {
@@ -127,13 +137,15 @@ public struct LifeReport: Codable, Equatable, Sendable {
     public var recipes: [RecipeReport]
     public var materials: [String: Int]
     public var materialMax: Int
+    public var tillCost: [String: Int]
+    public var asked: String?
     public var compost: Int
     public var artworks: [Artwork]
     /// Lo que más le gusta, por carácter.
     public var likes: [String]
 }
 
-public enum TendAction: String, Codable, CaseIterable, Sendable { case till, water, weed, harvest, compost }
+public enum TendAction: String, Codable, CaseIterable, Sendable { case till, water, weed, harvest, seed, compost }
 
 /// Escena de prueba: solo la acepta un motor en modo depuración.
 public struct Rehearsal: Sendable {
@@ -192,8 +204,34 @@ extension GameEngine {
         return total
     }
 
+    /// Lo que ha pasado seca o entre hierbas mientras crecía. Las dos cosas a la vez cuentan una.
+    func strain(_ plot: Plot, at t: Date) -> Double {
+        let before = plot.strain ?? 0
+        guard plot.crop != nil, t > plot.since else { return before }
+        let dry = plot.wateredAt?.addingTimeInterval(life.dryHours * 3600) ?? plot.since, end = min(t, plot.since.addingTimeInterval(secondsLeft(plot, at: plot.since) ?? 0))
+        return before + max(0, end.timeIntervalSince(max(plot.since, min(dry, plot.weedsAt ?? .distantFuture))))
+    }
+    /// Tres estrellas con mimo; ninguna si se ha dejado casi siempre.
+    func stars(_ plot: Plot, at t: Date) -> Int {
+        guard let crop = crop(plot.crop) else { return 0 }
+        let share = strain(plot, at: t) / (crop.hours * 3600)
+        return life.starShares.filter { share <= $0 }.count
+    }
+    private func yields(_ plot: Plot, _ crop: Balance.LifeRules.Crop, _ pet: Pet?, at t: Date) -> ClosedRange<Int> {
+        let extra = (plot.fed ? life.compostYield : 0) + (pet.map { craftLevel(.garden, $0) } ?? 0) / 4, span = crop.yieldMax - crop.yieldMin
+        switch stars(plot, at: t) {
+        case 3: return crop.yieldMax - span / 3 + extra...crop.yieldMax + extra
+        case 2: return crop.yieldMin + extra...crop.yieldMin + span * 2 / 3 + extra
+        case 1: return max(1, crop.yieldMin / 2)...max(1, crop.yieldMin)
+        default: return 1...1
+        }
+    }
+    func canTill(_ yard: YardState, times: Int = 1) -> Bool { life.tillCost.allSatisfy { (yard.materials[$0.key] ?? 0) >= $0.value * times } }
+    private func payTill(_ yard: inout YardState) { for (key, cost) in life.tillCost { yard.materials[key, default: 0] -= cost } }
+
     /// Fija lo crecido antes de cambiar algo que altera el ritmo.
     private func advance(_ plot: inout Plot, to t: Date) {
+        plot.strain = strain(plot, at: t)
         plot.grown = growth(plot, at: t)
         plot.since = max(plot.since, t)
     }
@@ -216,23 +254,26 @@ extension GameEngine {
         plot = Plot(tilled: true, crop: id, grown: 0, since: t, wateredAt: plot.wateredAt, weedsAt: t.addingTimeInterval(rng.nextDouble(in: life.weedMinHours...life.weedMaxHours) * 3600), fed: plot.fed)
     }
 
-    private func harvest(_ index: Int, _ save: inout GameSave, at t: Date, _ rng: inout SeededRNG) -> (crop: String, amount: Int)? {
+    private func harvest(_ index: Int, keepSeed: Bool = false, _ save: inout GameSave, at t: Date, _ rng: inout SeededRNG) -> (crop: String, amount: Int, seeds: Int)? {
         guard var yard = save.yard, yard.plots.indices.contains(index), ripe(yard.plots[index], at: t), let crop = crop(yard.plots[index].crop) else { return nil }
-        let level = save.pet.map { craftLevel(.garden, $0) } ?? 0
-        let amount = rng.nextInt(in: crop.yieldMin...crop.yieldMax) + (yard.plots[index].fed ? life.compostYield : 0) + level / 4
+        let care = stars(yard.plots[index], at: t)
+        var amount = rng.nextInt(in: yields(yard.plots[index], crop, save.pet, at: t)), seeds = 0
+        // Guardar simiente cuesta la mitad de la cosecha. Si no, un sobre sale solo de vez en cuando y con buen cuidado.
+        if keepSeed { amount = max(1, amount / 2); seeds = care >= 3 ? 2 : 1 } else if rng.chance(life.seedBackChance * Double(care) / 3) { seeds = 1 }
         save.inventory[crop.food] = min(life.foodMax, (save.inventory[crop.food] ?? 0) + amount)
         yard.harvested[crop.id, default: 0] += amount
-        yard.stock[crop.id, default: 0] += life.seedsBack
+        yard.stock[crop.id, default: 0] += seeds
         yard.plots[index] = Plot(since: t)
         save.yard = yard
         if yard.harvested[crop.id] == amount { journal(&save, at: t, "firstHarvest", ["crop": crop.id]) }
-        return (crop.id, amount)
+        return (crop.id, amount, seeds)
     }
 
     /// Un huerto con algo ya creciendo: nadie empieza mirando tierra vacía.
     private func freshYard(at t: Date, _ rng: inout SeededRNG) -> YardState {
         var yard = YardState()
         yard.stock = life.starterSeeds
+        yard.materials = life.starterMaterials
         for index in 0..<life.plots {
             var plot = Plot(since: t)
             if index < 2, life.wildCrops.count > index {
@@ -305,14 +346,16 @@ extension GameEngine {
             switch item.job {
             case .none, .paint: break
             case .sweep: guard save.home.roomDirt.values.contains(where: { $0 > 8 }) else { continue }
-            case .till: guard plot({ $0.crop == nil && !$0.tilled }) else { continue }; urgent = true
+            // Lo que cuesta conseguir no lo gasta sin más: cava si sobra material y hay algo que plantar, y siempre deja un sobre de cada.
+            case .till: guard canTill(yard, times: 2), yard.stock.values.contains(where: { $0 > 1 }), plot({ $0.crop == nil && !$0.tilled }) else { continue }; urgent = true
             case .sow:
                 guard plot({ $0.crop == nil && $0.tilled }) else { continue }
                 urgent = true
                 let level = craftLevel(.garden, pet), growing = Set(yard.plots.compactMap(\.crop))
-                let kept = life.crops.filter { $0.level <= level && (yard.stock[$0.id] ?? 0) > 0 }.map(\.id)
-                let pool = kept.isEmpty ? life.wildCrops : kept, varied = pool.filter { !growing.contains($0) }
-                idea.what = rng.pick(varied.isEmpty ? pool : varied)
+                let kept = life.crops.filter { $0.level <= level && (yard.stock[$0.id] ?? 0) > 1 }.map(\.id)
+                guard !kept.isEmpty else { continue }
+                let varied = kept.filter { !growing.contains($0) }
+                idea.what = rng.pick(varied.isEmpty ? kept : varied)
             case .water: guard plot({ $0.crop != nil && moisture($0, at: t) < 0.3 && !ripe($0, at: t) }) else { continue }; urgent = true
             case .weed: guard plot({ weedy($0, at: t) && !ripe($0, at: t) }) else { continue }; urgent = true
             case .harvest:
@@ -323,6 +366,7 @@ extension GameEngine {
             case .gather:
                 let short = life.materials.filter { (yard.materials[$0] ?? 0) < life.materialMax }
                 guard !short.isEmpty else { continue }
+                if let asked = yard.asked, asked == "seed" || short.contains(asked) { idea.what = asked; idea.weight *= life.askedFactor; break }
                 // Primero, lo que pide la próxima obra.
                 let wants = currentProject(yard, pet).map { p in (yard.works[p.id] ?? 0) > 0 ? [] : p.materials.filter { (yard.materials[$0.key] ?? 0) < $0.value }.map(\.key).sorted() } ?? []
                 idea.what = rng.chance(0.75) ? rng.pick(wants) ?? rng.pick(short) : rng.pick(short)
@@ -424,7 +468,8 @@ extension GameEngine {
         switch item.job {
         case .none: break
         case .sweep: for key in save.home.roomDirt.keys { save.home.roomDirt[key] = max(0, (save.home.roomDirt[key] ?? 0) - 14) }
-        case .till: plot { if $0.crop == nil { $0.tilled = true } }
+        case .till:
+            if canTill(yard), let i = doing.plot, yard.plots.indices.contains(i), yard.plots[i].crop == nil, !yard.plots[i].tilled { payTill(&yard); yard.plots[i].tilled = true }
         case .water: plot { $0.wateredAt = t }
         case .weed:
             let next = t.addingTimeInterval(state.rng.nextDouble(in: life.weedMinHours...life.weedMaxHours) * 3600)
@@ -433,16 +478,28 @@ extension GameEngine {
             if (save.home.compost ?? 0) > 0 { save.home.compost! -= 1; plot { $0.fed = true } }
         case .sow:
             if let i = doing.plot, yard.plots.indices.contains(i), yard.plots[i].crop == nil, yard.plots[i].tilled, crop(what) != nil {
-                if let left = yard.stock[what], left > 0 { yard.stock[what] = left - 1 }
-                sow(what, &yard.plots[i], at: t, &state.rng)
+                if let left = yard.stock[what], left > 0 { yard.stock[what] = left - 1; sow(what, &yard.plots[i], at: t, &state.rng) }
             }
         case .harvest:
             save.pet = pet
-            if let i = doing.plot, let got = harvest(i, &save, at: t, &state.rng) { what = got.crop; amount = got.amount; ctx.events.append(.harvested(crop: got.crop, amount: got.amount, alone: true)) }
+            // Sin un solo sobre en casa, guarda simiente para poder seguir.
+            let bare = !yard.stock.values.contains { $0 > 0 }
+            if let i = doing.plot, let got = harvest(i, keepSeed: bare, &save, at: t, &state.rng) { what = got.crop; amount = got.amount; ctx.events.append(.harvested(crop: got.crop, amount: got.amount, alone: true)); if got.seeds > 0 { ctx.events.append(.seedsFound(crop: got.crop, quantity: got.seeds)) } }
             pet = save.pet ?? pet
             yard = save.yard ?? yard
         case .gather:
-            amount = min(life.materialMax - (yard.materials[what] ?? 0), state.rng.nextInt(in: life.gatherMin...life.gatherMax) + craftLevel(.nature, pet) / 3)
+            let seeking = what == "seed"
+            if state.rng.chance(seeking ? life.askedSeedChance : life.gatherSeedChance) {
+                let level = craftLevel(.nature, pet), pool = life.crops.filter { life.wildCrops.contains($0.id) || ($0.level > 0 && $0.level <= level / 2) }.map(\.id)
+                what = "seed." + (state.rng.pick(pool) ?? life.wildCrops[0])
+                yard.stock[String(what.dropFirst(5)), default: 0] += 1
+                amount = 1
+                ctx.events.append(.seedsFound(crop: String(what.dropFirst(5)), quantity: 1))
+                break
+            }
+            // Buscaba semillas y no las encontró: vuelve con algo del camino.
+            if seeking { what = state.rng.pick(life.materials) ?? life.materials[0] }
+            amount = min(life.materialMax - (yard.materials[what] ?? 0), state.rng.nextInt(in: life.gatherMin...life.gatherMax) + craftLevel(.nature, pet) / 4)
             yard.materials[what, default: 0] += max(0, amount)
         case .build:
             if let project = life.projects.first(where: { $0.id == what }), affordable(project, yard) {
@@ -528,7 +585,11 @@ extension GameEngine {
             advance(&plot, to: now)
             let crop = plot.crop ?? ""
             switch action {
-            case .till: guard plot.crop == nil, !plot.tilled else { throw GameError.notNeeded }; plot.tilled = true
+            case .till:
+                guard plot.crop == nil, !plot.tilled else { throw GameError.notNeeded }
+                if let missing = life.tillCost.keys.sorted().first(where: { (yard.materials[$0] ?? 0) < life.tillCost[$0]! }) { throw GameError.notInInventory(missing) }
+                payTill(&yard)
+                plot.tilled = true
             case .water: guard plot.crop != nil, moisture(plot, at: now) < 0.9, !ripe(plot, at: now) else { throw GameError.notNeeded }; plot.wateredAt = now
             case .weed:
                 guard weedy(plot, at: now) else { throw GameError.notNeeded }
@@ -538,15 +599,16 @@ extension GameEngine {
                 guard (save.home.compost ?? 0) > 0 else { throw GameError.notInInventory("compost") }
                 save.home.compost! -= 1
                 plot.fed = true
-            case .harvest:
+            case .harvest, .seed:
                 guard ripe(plot, at: now) else { throw GameError.notNeeded }
                 free(index)
-                let got = harvest(index, &save, at: now, &state.rng)
+                let got = harvest(index, keepSeed: action == .seed, &save, at: now, &state.rng)
                 save.pet?.life = state
                 touch(&save, now: now, tz: tz)
                 if let got {
                     events.append(.harvested(crop: got.crop, amount: got.amount, alone: false))
                     events.append(.tended(action: action, crop: got.crop))
+                    if got.seeds > 0 { events.append(.seedsFound(crop: got.crop, quantity: got.seeds)) }
                     careXP(&save, category: "harvest", meaningful: true, now: now, tz: tz, events: &events)
                 }
                 return
@@ -555,7 +617,7 @@ extension GameEngine {
             free(index)
             events.append(.tended(action: action, crop: crop))
         case let .sowPlot(index, id):
-            guard yard.plots.indices.contains(index), yard.plots[index].crop == nil else { throw GameError.invalidValue }
+            guard yard.plots.indices.contains(index), yard.plots[index].crop == nil, yard.plots[index].tilled else { throw GameError.invalidValue }
             guard let crop = crop(id), crop.level <= craftLevel(.garden, pet) else { throw GameError.unknownItem(id) }
             guard let left = yard.stock[id], left > 0 else { throw GameError.notInInventory(id) }
             yard.stock[id] = left - 1
@@ -575,6 +637,10 @@ extension GameEngine {
             guard let project = life.projects.first(where: { $0.id == id }), project.level <= craftLevel(.build, pet), (yard.works[id] ?? 0) < project.sessions else { throw GameError.unknownItem(id) }
             yard.wanted = id
             events.append(.projectWanted(id: id))
+        case let .askFor(what):
+            guard what.map({ $0 == "seed" || life.materials.contains($0) }) ?? true else { throw GameError.unknownItem(what ?? "") }
+            yard.asked = what
+            events.append(.askedFor(what: what ?? ""))
         default: throw GameError.invalidValue
         }
         pet.life = state
@@ -594,7 +660,8 @@ extension GameEngine {
                 let crop = crop(plot.crop), k = crop.map { growth(plot, at: now) / ($0.hours * 3600) } ?? 0
                 return PlotReport(index: index, crop: plot.crop, food: crop?.food,
                                   stage: crop == nil ? (plot.tilled ? "tilled" : "bare") : ripe(plot, at: now) ? "ripe" : k < 0.18 ? "sprout" : k < 0.55 ? "young" : "grown",
-                                  progress: k.clamped(0, 1), secondsLeft: secondsLeft(plot, at: now), moisture: moisture(plot, at: now), weeds: weedy(plot, at: now), fed: plot.fed)
+                                  progress: k.clamped(0, 1), secondsLeft: secondsLeft(plot, at: now), moisture: moisture(plot, at: now), weeds: weedy(plot, at: now), fed: plot.fed,
+                                  stars: stars(plot, at: now), yieldMin: crop.map { yields(plot, $0, pet, at: now).lowerBound } ?? 0, yieldMax: crop.map { yields(plot, $0, pet, at: now).upperBound } ?? 0, chore: chore(plot, save, pet, at: now))
             },
             crafts: Craft.allCases.map { craft in
                 let level = craftLevel(craft, pet), minutes = state.minutes[craft.rawValue] ?? 0, from = life.craftMinutes * Double(level * level), to = life.craftMinutes * Double((level + 1) * (level + 1))
@@ -603,7 +670,7 @@ extension GameEngine {
             crops: life.crops.map { CropReport(id: $0.id, food: $0.food, level: $0.level, price: $0.price, hours: $0.hours, stock: yard.stock[$0.id] ?? 0, known: $0.level <= garden) },
             projects: life.projects.map { ProjectReport(id: $0.id, level: $0.level, done: yard.works[$0.id] ?? 0, sessions: $0.sessions, phase: phaseDone($0, yard), materials: $0.materials, known: $0.level <= building, current: $0.id == current) },
             recipes: life.recipes.map { RecipeReport(food: $0.food, uses: $0.uses, level: $0.level, times: yard.cooked[$0.food] ?? 0, known: $0.level <= kitchen) },
-            materials: yard.materials, materialMax: life.materialMax, compost: save.home.compost ?? 0, artworks: yard.artworks,
+            materials: yard.materials, materialMax: life.materialMax, tillCost: life.tillCost, asked: yard.asked, compost: save.home.compost ?? 0, artworks: yard.artworks,
             likes: life.activities.filter { $0.job == .none || $0.job == .paint }.sorted { fondness($0.id, pet) > fondness($1.id, pet) }.prefix(3).map(\.id)
         )
     }

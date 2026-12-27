@@ -9,6 +9,8 @@ const lived=()=>st(()=>nido.state.guide.lived),start=await lived(),seen=[];await
 for(let i=0;i<14;i++){const step=await st(()=>nido.state.guide.step),text=(await p.textContent('#guide b')).trim();seen.push(step.kind+':'+(step.care??step.chore??step.metric??''));
  const before=await st(()=>JSON.stringify([nido.state.save.goals,nido.state.save.pet.needs,nido.state.save.yard.plots,nido.state.save.home]));
  if(await p.isVisible('#bubble button'))await p.click('#bubble',{position:{x:12,y:10}});await p.click('#guide-go');await p.waitForTimeout(350);
+ // En el huerto se baja al bancal: el trabajo con el dedo se comprueba en `faenas.js`; aquí se da por hecho.
+ if(await st(()=>!!nido.chores.on)){ok(await p.isVisible('#chore .how'),'baja al bancal: '+text);await st(s=>{nido.chores.stop();nido.command('tend',{plot:s.plot,action:s.chore})},step)}
  if(await p.isVisible('#sheet .panel')){if(step.metric==='meals'||step.metric==='foods'||step.care==='feed')await p.click('#sheet .row[id^=food-]');else await p.click('#sheet-close');}
  else if(!['asleep','waitCrop','waitGrow','free'].includes(step.kind)){for(let k=0;k<20&&await st(b=>JSON.stringify([nido.state.save.goals,nido.state.save.pet.needs,nido.state.save.yard.plots,nido.state.save.home])===b,before);k++)await p.waitForTimeout(200);
   ok(await st(b=>JSON.stringify([nido.state.save.goals,nido.state.save.pet.needs,nido.state.save.yard.plots,nido.state.save.home])!==b,before),`«${text}» hace algo`)}

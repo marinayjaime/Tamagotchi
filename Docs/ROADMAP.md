@@ -37,6 +37,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Física de juguetes, columpio y telas; auditoría de solapes; sombras y faroles coherentes | hecho (navegador, `cacas.js`, `caminos.js`, `solapes.py`). **Sin probar en un iPhone real** |
 | Costumbres (beber, comer, ordenar, cepillarse, aseo) y 5 escenas espontáneas según la personalidad | hecho (Swift y navegador) |
 | Vida propia: 26 actividades, huerto, obras, cocina, cuadros y 8 oficios, también con la app cerrada | hecho (Swift y navegador). **Sin probar en un iPhone real** |
+| Huerto con el dedo (cavar, sembrar, regar, quitar hierbas, cosechar) y materiales, sobres y simiente que cuestan | hecho (Swift y navegador, `faenas.js`). **Sin probar en un iPhone real** |
 | Etapas con lista de tareas y medallas largas | hecho (Swift y simulación) |
 | Notificaciones con la app cerrada | fuera sin servidor |
 

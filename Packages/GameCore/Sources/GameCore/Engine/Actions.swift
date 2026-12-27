@@ -432,7 +432,7 @@ extension GameEngine {
             let prize = gamePrizeFactor(save, at: now)
             save.gamePrizeCharge = max(0, gamePrizeCharge(save, at: now) - balance.gamePrizes.costPerSession)
             save.gamePrizeChargeAt = now
-            let seeds = Int((min(Double(game.seedsMax), game.seedsBase + game.seedsPerPoint * Double(score)) * prize).rounded())
+            let seeds = max(1, Int((min(Double(game.seedsMax), game.seedsBase + game.seedsPerPoint * Double(score)) * prize).rounded()))
             let xp = Int((min(Double(game.xpMax), game.xpBase + game.xpPerPoint * Double(score)) * prize).rounded())
             let newRecord = score > record.bestScore
             if newRecord { record.bestScore = score }
@@ -552,7 +552,7 @@ extension GameEngine {
         case .intensiveCare: try intensiveCare(&save, now: now, tz: tz, events: &events)
         case .sayGoodbye: try sayGoodbye(&save, events: &events)
 
-        case .tend, .sowPlot, .buySeeds, .wantProject:
+        case .tend, .sowPlot, .buySeeds, .wantProject, .askFor:
             _ = try carePet(save)
             try applyLife(command, now: now, tz: tz, &save, &events)
 

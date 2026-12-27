@@ -87,6 +87,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
         }
     }
 
+    var spent = 0, sown = 0
     var visit = 0.0, grew: [String] = [], stage = save.pet?.stage
     func attend() {
         guard let pet = save.pet, pet.hasHatched else { return }
@@ -139,6 +140,15 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
             }
             for (index, plot) in (engine.lifeReport(of: save, at: now)?.plots ?? []).enumerated() {
                 if plot.stage == "ripe" { _ = run(.tend(plot: index, .harvest)) } else if plot.weeds { _ = run(.tend(plot: index, .weed)) } else if plot.crop != nil, plot.moisture < 0.4 { _ = run(.tend(plot: index, .water)) }
+                else if plot.chore == "till" { _ = run(.tend(plot: index, .till)) }
+                guard let life = engine.lifeReport(of: save, at: now), life.plots[index].stage == "tilled" else { continue }
+                let known = life.crops.filter(\.known)
+                if known.allSatisfy({ $0.stock == 0 }), let dear = known.last(where: { $0.price <= save.wallet.seeds }) { _ = run(.buySeeds(crop: dear.id, quantity: 1)); spent += dear.price }
+                if let crop = engine.lifeReport(of: save, at: now)?.crops.last(where: { $0.known && $0.stock > 0 }) { _ = run(.sowPlot(index, crop: crop.id)); sown += 1 }
+            }
+            if let life = engine.lifeReport(of: save, at: now) {
+                let short = life.tillCost.filter { (life.materials[$0.key] ?? 0) < $0.value * 2 }.keys.sorted().first
+                if life.asked != short { _ = run(.askFor(short)) }
             }
         }
         for skill in engine.skillsReport(of: save, at: now, timeZone: tz)?.skills ?? [] {
@@ -191,6 +201,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
     print(line)
     if !grew.isEmpty { print("          crece: " + grew.joined(separator: " · ")) }
     if let growth = engine.goalsReport(of: save, at: now, timeZone: tz)?.growth { print("          le falta: \(growth.done)/\(growth.need) · " + growth.tasks.filter { !$0.done }.map { "\($0.metric) \($0.progress)/\($0.target)" }.joined(separator: ", ")) }
+    print("          huerto: \(sown) siembras a mano, \(spent) semillas en sobres, cosechado \(save.yard?.harvested.values.reduce(0, +) ?? 0), material \(save.yard?.materials.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: " ") ?? ""), sobres \(save.yard?.stock.values.reduce(0, +) ?? 0), obras \(save.yard?.works.values.reduce(0, +) ?? 0) ratos")
     let medals = engine.goalsReport(of: save, at: now, timeZone: tz)?.medals ?? []
     print("          medallas: \(medals.reduce(0) { $0 + $1.tier }) de \(medals.reduce(0) { $0 + $1.tiers }) peldaños")
 }

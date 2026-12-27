@@ -40,7 +40,7 @@ def held():
 def jobs():
     from things import THING, FOOD
     out = [('food_'+k, None, 3600) for k in FOOD]+[('tool_'+k, None, 1500) for k in ('can', 'shovel', 'hoe', 'hammer', 'spoon', 'broom', 'duster', 'brush', 'basket', 'pouch', 'book', 'lute', 'rod', 'needles', 'quill', 'wand', 'net', 'cup', 'spyglass', 'flowers')]
-    return out+[('set_blocks', .85, 2400), ('set_easel', 1.18, 2400), ('bit_ball', .25, 500), ('bit_weed', .5, 600)]
+    return out+[('set_blocks', .85, 2400), ('set_easel', 1.18, 2400), ('bit_ball', .25, 500), ('bit_weed', .5, 900), ('kit_trowel', .62, 1100), ('kit_can', .62, 1800), ('kit_basket', .9, 1500), ('kit_mound', 1, 260), ('kit_crust', 1, 320), ('kit_chunk', .9, 90), ('kit_clod', .8, 90), ('kit_seed', .8, 220), ('kit_sack', .8, 700)]
 def one(job):
     from things import THING, FOOD
     from sculpt import mesh, Many, flat

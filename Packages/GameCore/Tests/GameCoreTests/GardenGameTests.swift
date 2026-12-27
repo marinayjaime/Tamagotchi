@@ -130,7 +130,7 @@ final class GardenGameTests: XCTestCase {
             }
         }
         let one = try earned([RainGame.gameID]), three = try earned([RainGame.gameID, MemoryGame.gameID, GardenGame.gameID])
-        XCTAssertEqual(one, [5, 5, 5, 5, 1, 1])
+        XCTAssertEqual(one, [3, 3, 3, 1, 1, 1])
         XCTAssertEqual(three, one)
         var h = try Harness()
         h.hatch()

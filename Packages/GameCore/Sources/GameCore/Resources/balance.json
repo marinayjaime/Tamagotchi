@@ -261,7 +261,7 @@
     }
   },
   "economy": {
-    "startingSeeds": 120,
+    "startingSeeds": 30,
     "sellRatio": 0.4
   },
   "evolution": {
@@ -561,9 +561,9 @@
     ]
   },
   "gamePrizes": {
-    "rechargeMinutes": 480,
-    "costPerSession": 0.25,
-    "minFactor": 0.25
+    "rechargeMinutes": 1440,
+    "costPerSession": 0.34,
+    "minFactor": 0.1
   },
   "skills": {
     "maxLevel": 20,
@@ -1802,11 +1802,26 @@
     "compostGrowth": 1.3,
     "compostYield": 2,
     "ripeWaitHours": 2.5,
-    "seedsBack": 1,
+    "tillCost": {
+      "fibre": 2,
+      "clay": 1
+    },
+    "starShares": [
+      0.1,
+      0.35,
+      0.75
+    ],
+    "seedBackChance": 0.3,
+    "gatherSeedChance": 0.09,
+    "askedSeedChance": 0.35,
+    "askedFactor": 1.6,
+    "starterMaterials": {
+      "fibre": 2,
+      "clay": 1
+    },
     "starterSeeds": {
-      "radish": 3,
-      "lettuce": 3,
-      "carrot": 3
+      "radish": 1,
+      "lettuce": 1
     },
     "wildCrops": [
       "radish",
@@ -1820,7 +1835,7 @@
       "clay"
     ],
     "gatherMin": 1,
-    "gatherMax": 3,
+    "gatherMax": 2,
     "materialMax": 40,
     "foodMax": 30,
     "projectXP": 80,
@@ -2036,7 +2051,7 @@
           "exploration",
           "curiosity"
         ],
-        "cooldownHours": 0.7,
+        "cooldownHours": 1.3,
         "needs": {
           "stimulation": 6,
           "happiness": 3,
@@ -2632,7 +2647,7 @@
         "yieldMin": 3,
         "yieldMax": 5,
         "level": 0,
-        "price": 2
+        "price": 9
       },
       {
         "id": "lettuce",
@@ -2641,7 +2656,7 @@
         "yieldMin": 2,
         "yieldMax": 4,
         "level": 0,
-        "price": 2
+        "price": 11
       },
       {
         "id": "carrot",
@@ -2650,7 +2665,7 @@
         "yieldMin": 3,
         "yieldMax": 5,
         "level": 0,
-        "price": 3
+        "price": 14
       },
       {
         "id": "strawberry",
@@ -2659,7 +2674,7 @@
         "yieldMin": 3,
         "yieldMax": 6,
         "level": 1,
-        "price": 5
+        "price": 24
       },
       {
         "id": "pea",
@@ -2668,7 +2683,7 @@
         "yieldMin": 4,
         "yieldMax": 7,
         "level": 2,
-        "price": 5
+        "price": 26
       },
       {
         "id": "tomato",
@@ -2677,7 +2692,7 @@
         "yieldMin": 3,
         "yieldMax": 6,
         "level": 3,
-        "price": 7
+        "price": 34
       },
       {
         "id": "sunflower",
@@ -2686,7 +2701,7 @@
         "yieldMin": 2,
         "yieldMax": 4,
         "level": 4,
-        "price": 8
+        "price": 40
       },
       {
         "id": "corn",
@@ -2695,7 +2710,7 @@
         "yieldMin": 2,
         "yieldMax": 4,
         "level": 5,
-        "price": 9
+        "price": 48
       },
       {
         "id": "blueberry",
@@ -2704,7 +2719,7 @@
         "yieldMin": 4,
         "yieldMax": 8,
         "level": 6,
-        "price": 10
+        "price": 56
       },
       {
         "id": "pumpkin",
@@ -2713,7 +2728,7 @@
         "yieldMin": 1,
         "yieldMax": 2,
         "level": 7,
-        "price": 14
+        "price": 78
       },
       {
         "id": "melon",
@@ -2722,7 +2737,7 @@
         "yieldMin": 1,
         "yieldMax": 2,
         "level": 8,
-        "price": 16
+        "price": 90
       },
       {
         "id": "starfruit",
@@ -2731,7 +2746,7 @@
         "yieldMin": 2,
         "yieldMax": 3,
         "level": 9,
-        "price": 22
+        "price": 140
       }
     ],
     "recipes": [

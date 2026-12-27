@@ -35,7 +35,7 @@ final class LifeTests: XCTestCase {
         var h = try home()
         spend(&h, days: 12)
         let yard = h.save.yard!, life = h.pet.life!
-        XCTAssertGreaterThan(yard.harvested.values.reduce(0, +), 20)
+        XCTAssertGreaterThan(yard.harvested.values.reduce(0, +), 5, "sola mantiene el huerto a medias, no lo llena")
         XCTAssertGreaterThan(yard.painted, 3)
         XCTAssertGreaterThan(yard.cooked.values.reduce(0, +), 0)
         XCTAssertGreaterThan(yard.works.values.reduce(0, +), 0)
@@ -88,6 +88,7 @@ final class LifeTests: XCTestCase {
         XCTAssertTrue(try h.run(.tend(plot: 2, .till)).contains(.tended(action: .till, crop: "")))
         XCTAssertEqual(h.attempt(.tend(plot: 2, .till)), .failure(.notNeeded))
         XCTAssertEqual(h.attempt(.sowPlot(2, crop: "starfruit")), .failure(.unknownItem("starfruit")), "aún no sabe")
+        XCTAssertEqual(h.attempt(.sowPlot(1, crop: "radish")), .failure(.invalidValue))
         let seeds = report(h).crops.first { $0.id == "radish" }!.stock
         try h.run(.sowPlot(2, crop: "radish"))
         XCTAssertEqual(report(h).crops.first { $0.id == "radish" }!.stock, seeds - 1)
@@ -102,7 +103,7 @@ final class LifeTests: XCTestCase {
         let events = try h.run(.tend(plot: 2, .harvest)), food = "huerto_rabano"
         guard case let .harvested(_, amount, alone)? = events.first(where: { if case .harvested = $0 { return true }; return false }) else { return XCTFail("sin cosecha") }
         XCTAssertFalse(alone)
-        XCTAssertGreaterThanOrEqual(amount, 3 + h.engine.balance.life.compostYield)
+        XCTAssertGreaterThanOrEqual(amount, 5, "bien cuidado y con abono da lo máximo")
         XCTAssertEqual(h.save.inventory[food], amount)
         XCTAssertEqual(plot(2).stage, "bare")
         // Lo cosechado se come y no se vende.
@@ -115,11 +116,52 @@ final class LifeTests: XCTestCase {
         // Sobres de semillas.
         let money = h.save.wallet.seeds
         try h.run(.buySeeds(crop: "radish", quantity: 2))
-        XCTAssertEqual(h.save.wallet.seeds, money - 4)
+        XCTAssertEqual(h.save.wallet.seeds, money - 2 * h.engine.balance.life.crops[0].price)
         XCTAssertEqual(h.attempt(.buySeeds(crop: "melon", quantity: 1)), .failure(.unknownItem("melon")))
         XCTAssertEqual(h.attempt(.wantProject("greenhouse")), .failure(.unknownItem("greenhouse")))
         XCTAssertTrue(try h.run(.wantProject("birdhouse")).contains(.projectWanted(id: "birdhouse")))
         XCTAssertEqual(report(h).projects.first { $0.current }?.id, "birdhouse")
+    }
+
+    /// Nada sale gratis: sin material no se cava, sin sobre no se siembra y cuidar mal se paga en la cosecha.
+    func testTheGardenCostsResources() throws {
+        var h = try home()
+        let rules = h.engine.balance.life
+        h.save.yard!.materials = [:]
+        h.save.yard!.stock = [:]
+        XCTAssertNil(report(h).plots[2].chore, "no propone lo que no se puede pagar")
+        XCTAssertEqual(h.attempt(.tend(plot: 2, .till)), .failure(.notInInventory("clay")))
+        h.save.yard!.materials = rules.tillCost
+        XCTAssertEqual(report(h).plots[2].chore, "till")
+        try h.run(.tend(plot: 2, .till))
+        XCTAssertTrue(h.save.yard!.materials.values.allSatisfy { $0 == 0 })
+        XCTAssertEqual(h.attempt(.sowPlot(2, crop: "radish")), .failure(.notInInventory("radish")))
+        XCTAssertNil(report(h).plots[2].chore)
+        // Sin sobres no planta nadie, tampoco por su cuenta.
+        h.save.yard!.plots = (0..<3).map { _ in Plot(tilled: true, since: h.now) }
+        for _ in 0..<40 { h.advance(30 * 60); h.fillNeeds(); if h.save.yard!.stock.values.contains(where: { $0 > 0 }) { break }; XCTAssertTrue(h.save.yard!.plots.allSatisfy { $0.crop == nil }) }
+        // Estrellas: el descuido se paga.
+        let t = h.now, crop = rules.crops[2], full = crop.hours * hour
+        func plot(_ strain: Double) -> Plot { Plot(tilled: true, crop: crop.id, grown: full, since: t, strain: strain * full) }
+        XCTAssertEqual([0, 0.2, 0.6, 0.9].map { h.engine.stars(plot($0), at: t) }, [3, 2, 1, 0])
+        var got: [Int] = []
+        for strain in [0, 0.9] {
+            h.save.yard!.plots[0] = plot(strain)
+            for case let .harvested(_, amount, _) in try h.run(.tend(plot: 0, .harvest)) { got.append(amount) }
+        }
+        XCTAssertGreaterThanOrEqual(got[0], crop.yieldMin + 1)
+        XCTAssertEqual(got[1], 1)
+        // Guardar simiente: menos comida y sobres seguros.
+        h.save.yard!.stock = [:]
+        h.save.yard!.plots[0] = plot(0)
+        XCTAssertTrue(try h.run(.tend(plot: 0, .seed)).contains(.seedsFound(crop: crop.id, quantity: 2)))
+        XCTAssertEqual(h.save.yard!.stock[crop.id], 2)
+        // Se le puede pedir qué buscar.
+        try h.run(.askFor("clay"))
+        XCTAssertEqual(report(h).asked, "clay")
+        XCTAssertEqual(h.attempt(.askFor("oro")), .failure(.unknownItem("oro")))
+        try h.run(.askFor(nil))
+        XCTAssertNil(report(h).asked)
     }
 
     /// Las necesidades mandan: con hambre crítica, dormido o enfermo no se pone a hacer nada.
