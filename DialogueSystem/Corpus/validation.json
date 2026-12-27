@@ -1,0 +1,27 @@
+{
+  "status": "PASS",
+  "uniqueConcreteLines": 360000,
+  "authoredCoreLines": 1626,
+  "topics": 133,
+  "lifeStages": 9,
+  "archetypes": 14,
+  "stories": 12,
+  "rareDiscoveries": 11,
+  "onceOnlyEasterEggs": 10,
+  "biomes": 8,
+  "biomeDialogueLines": 160,
+  "prologuePages": 3,
+  "checks": [
+    "gzip integrity",
+    "sha256 and byte count",
+    "global NFC/casefold uniqueness",
+    "no unresolved placeholders",
+    "manifest totals",
+    "topic references and age gates",
+    "memory/rare/action requirements",
+    "story branch structure",
+    "biome and chapter coverage"
+  ],
+  "swiftTestsExecuted": false,
+  "swiftTestsReason": "Swift/Xcode not available in this execution environment; run swift test and Xcode before integration."
+}
