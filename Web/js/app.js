@@ -61,6 +61,8 @@ function accept(reply) {
   const previousBiome = biome;
   biome = reply.biome ?? null;
   if (reply.stage) stage.applyStage(reply.stage);
+  stage.away = sheltered();
+  if (sheltered()) hideBubble();
   let voiced = false;
   for (const event of reply.events || []) {
     const name = EVENT_SOUNDS[event.t];
@@ -77,6 +79,7 @@ function accept(reply) {
 
 const pet = () => state?.save.pet;
 const hatched = () => !!pet() && pet().stage !== 'egg';
+const sheltered = () => pet()?.status === 'sheltered';
 const asleep = () => !!pet()?.sleep.isAsleep;
 
 // ---------- Escena ----------
@@ -153,16 +156,20 @@ function scheduleTalk() { nextSpontaneous = performance.now() + 30000 + Math.ran
 
 function placeBubble() {
   const node = $('bubble');
-  if (!bubble || node.hidden) return;
+  if (!bubble || node.hidden) { stage.sinkGoal = 0; return; }
   const anchor = stage.bubbleAnchor() || { x: innerWidth / 2, y: innerHeight * .45 };
   const width = node.offsetWidth, height = node.offsetHeight;
-  const x = Math.max(16, Math.min(innerWidth - width - 16, anchor.x - width / 2));
+  // En pantallas bajas no cabe encima de la criatura: va a su lado.
+  const beside = innerWidth > innerHeight && innerHeight < 560;
+  const x = Math.max(16, Math.min(innerWidth - width - 16, beside ? anchor.x + 62 : anchor.x - width / 2));
   // Entre la cabecera y las acciones, nunca encima de ellas.
   const top = $('hud').getBoundingClientRect().bottom + 8, floor = $('dock').hidden ? innerHeight - 16 : $('dock').getBoundingClientRect().top - 14;
   const y = Math.max(top, Math.min(floor - height, anchor.y - height - 14));
+  // Si el bocadillo es alto, la escena baja un poco para que se siga viendo a quien habla.
+  stage.sinkGoal = beside ? 0 : Math.max(0, Math.min(innerHeight * .2, stage.sink + top + height + 14 - anchor.y));
   node.style.transform = `translate(${x}px, ${y}px)`;
   node.style.setProperty('--tail', Math.max(26, Math.min(width - 26, anchor.x - x)) + 'px');
-  node.classList.toggle('below', y > anchor.y - height - 8);
+  node.classList.toggle('below', beside || y > anchor.y - height - 8);
 }
 
 // ---------- Pantalla principal ----------
@@ -193,7 +200,7 @@ function ask(title, detail, label, action) {
   const node = $('ask'), before = document.activeElement;
   const close = () => { node.hidden = true; node.replaceChildren(); shield(); before?.focus?.({ preventScroll: true }); };
   node.replaceChildren(h('div', { class: 'moment center' }, h('div', { role: 'alertdialog', 'aria-modal': 'true', 'aria-label': title }, h('h2', {}, title), h('p', {}, detail),
-    h('div', { class: 'pair' }, h('button', { class: 'quiet', id: 'ask-no', onclick: close }, t('common.cancel')), h('button', { class: 'primary danger', id: 'ask-yes', onclick: () => { close(); action(); } }, label)))));
+    h('div', { class: 'answers' }, h('button', { class: 'quiet', id: 'ask-no', onclick: close }, t('common.cancel')), h('button', { class: 'primary danger', id: 'ask-yes', onclick: () => { close(); action(); } }, label)))));
   node.hidden = false;
   shield();
   $('ask-no').focus({ preventScroll: true });
@@ -220,9 +227,8 @@ function render() {
   }
   const inGame = !!pet() && state.session !== 'corrupted';
   $('hud').hidden = !inGame;
-  $('dock').hidden = !inGame || !hatched() || overlayName !== null;
-  $('egg').hidden = !inGame || hatched() || overlayName !== null;
-  if (inGame) { renderHud(); if (hatched()) renderDock(); else renderEgg(); }
+  layers();
+  if (inGame) { renderHud(); renderBottom(); }
   $('scene').setAttribute('aria-label', !inGame ? 'NIDO' : hatched() ? t('scene.pet', pet().name, moodText(), t('place.' + place)) : t('scene.egg'));
   if (sheetName) renderSheet();
   renderOverlay();
@@ -230,15 +236,31 @@ function render() {
   shield();
 }
 
-const moodText = () => state.save.pause ? t('settings.pause') : pet().status === 'sheltered' ? t('away.sheltered') : state.snapshot ? t('mood.' + state.snapshot.mood) : t('egg.title');
+/** Abajo hay una sola cosa a la vez: las acciones, el huevo o el aviso del refugio. */
+function layers() {
+  const free = !!pet() && state.session !== 'corrupted' && overlayName === null, acting = hatched() && !sheltered();
+  $('dock').hidden = !free || !acting;
+  $('egg').hidden = !free || acting;
+}
+function renderBottom() {
+  if (sheltered()) renderShelter(); else if (hatched()) renderDock(); else renderEgg();
+}
+function renderShelter() {
+  setChildren($('egg'), 'shelter' + language, () => [
+    h('h2', {}, t('shelter.title')), h('p', {}, t('shelter.body')),
+    h('button', { class: 'primary', id: 'leave-shelter', onclick: () => { sound.play('soft'); command('leaveShelter'); } }, t('settings.leaveShelter')),
+  ]);
+}
+
+const moodText = () => state.save.pause ? t('settings.pause') : sheltered() ? t('shelter.title') : state.snapshot ? t('mood.' + state.snapshot.mood) : t('egg.title');
 
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '';
-  setChildren($('hud'), [language, pet().name, moodText(), worst, place, hatched(), asleep()].join('|'), () => [
+  setChildren($('hud'), [language, pet().name, moodText(), worst, place, hatched(), asleep(), sheltered()].join('|'), () => [
     h('button', { class: 'tag', id: 'open-needs', onclick: () => hatched() && openSheet('needs') },
       h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
     h('div', { class: 'group' },
-      hatched() && !asleep() && h('button', { class: 'round', id: 'go-place', 'aria-label': t(place === 'home' ? 'dock.goGarden' : 'dock.goHome'),
+      hatched() && !asleep() && !sheltered() && h('button', { class: 'round', id: 'go-place', 'aria-label': t(place === 'home' ? 'dock.goGarden' : 'dock.goHome'),
         onclick: () => { sound.play('soft'); enterPlace(place === 'home' ? 'garden' : 'home').then(render); render(); } }, drawing(place === 'home' ? 'garden' : 'home', 27)),
       h('button', { class: 'round', id: 'open-journal', 'aria-label': t('journal.title'), onclick: () => openSheet('journal') }, drawing('book', 27)),
       h('button', { class: 'round', id: 'open-settings', 'aria-label': t('settings.title'), onclick: () => openSheet('settings') }, drawing('gear', 27))),
@@ -248,7 +270,7 @@ function renderHud() {
 function eggSeconds() { return Math.max(0, (state.eggRemaining ?? 0) - (performance.now() - received) / 1000); }
 
 function renderEgg() {
-  setChildren($('egg'), language, () => [
+  setChildren($('egg'), 'egg' + language, () => [
     h('h2', {}, t('egg.title')), h('p', { id: 'egg-left' }), h('div', { class: 'meter' }, h('i', { id: 'egg-bar' })),
     h('button', { class: 'primary', id: 'warm', onclick: () => command('warmEgg') }, t('egg.warm')),
   ]);
@@ -363,7 +385,6 @@ function settingsBody() {
     h('p', { class: 'note' }, t('mode.' + s.careMode + '.detail')),
     time(t('intro.bedtime'), 'bedtimeMinutes', 'wakeMinutes'), time(t('intro.wake'), 'wakeMinutes', 'bedtimeMinutes'),
     toggle(t('settings.pause'), !!state.save.pause, on => command(on ? 'startPause' : 'endPause')),
-    pet().status === 'sheltered' && h('button', { class: 'row', onclick: () => command('leaveShelter') }, t('settings.leaveShelter')),
     h('div', { class: 'row' }, rename, h('button', { class: 'price', onclick: () => command('renamePet', { petName: rename.value.normalize('NFC') }) }, t('settings.rename'))),
     h('h3', {}, t('settings.sound')),
     toggle(t('settings.soundEnabled'), s.soundEnabled, on => updateSettings({ soundEnabled: on })),
@@ -468,7 +489,7 @@ function awayText(item) {
 }
 
 function card(key, title, lines, action, label = t('common.ok'), art = null) {
-  setChildren($('overlay'), key, () => [h('div', { class: 'moment' }, h('div', { role: 'dialog', 'aria-label': title }, art && drawing(art, 64), h('h2', {}, title),
+  setChildren($('overlay'), key, () => [h('div', { class: lines ? 'moment center scrim' : 'moment' }, h('div', { role: 'dialog', 'aria-label': title }, art && drawing(art, 64), h('h2', {}, title),
     lines?.length ? h('ul', {}, lines.map(line => h('li', {}, line))) : null, h('button', { class: 'primary', id: 'moment-ok', onclick: action }, label)))]);
 }
 
@@ -496,10 +517,8 @@ function renderOverlay() {
     $('bubble').hidden = overlayName !== null || !bubble || sheetName !== null;
     const inGame = !!pet() && state.session !== 'corrupted';
     $('hud').hidden = !inGame || ['prologue', 'creation', 'game'].includes(overlayName);
-    $('dock').hidden = !inGame || !hatched() || overlayName !== null;
-    $('egg').hidden = !inGame || hatched() || overlayName !== null;
-    if (!$('dock').hidden) renderDock();
-    if (!$('egg').hidden) renderEgg();
+    layers();
+    if (inGame) renderBottom();
   }
 }
 
@@ -598,7 +617,7 @@ function bindGestures() {
   let drag = null, pinch = 0;
   const tap = target => {
     if (trayName) return closeTray();
-    if (!pet() || overlayName) return;
+    if (!pet() || overlayName || sheltered()) return;
     if (!hatched()) { if (target === 'bed') command('warmEgg'); return; }
     switch (target) {
       // Tocar es llamar su atención; acariciar es pasar el dedo.
@@ -727,7 +746,7 @@ async function main() {
       send('tick', {}, { silent: true });
       if (!$('stats').hidden) $('stats').textContent = `${stage.stats.fps} FPS\n${stage.stats.calls} llamadas\n${stage.stats.triangles} triángulos\nescenario ${Math.round(stage.stats.loadMs)} ms`;
     }
-    if (now > nextSpontaneous) { scheduleTalk(); if (hatched() && !overlayName && !sheetName && !trayName && !bubble) talk('spontaneous'); }
+    if (now > nextSpontaneous) { scheduleTalk(); if (hatched() && !sheltered() && !overlayName && !sheetName && !trayName && !bubble) talk('spontaneous'); }
   };
   requestAnimationFrame(loop);
 
@@ -751,7 +770,7 @@ async function warmCache() {
   if (navigator.connection?.saveData) return;
   // La primera visita carga antes de que el modo sin conexión esté activo: se repasa todo lo ya usado.
   const seen = performance.getEntriesByType('resource').map(item => item.name).filter(url => url.startsWith(location.origin));
-  for (const url of new Set([location.href.split('?')[0], ...seen, ...art.urls().map(item => new URL(item, location.href).href)])) {
+  for (const url of new Set([location.href.split('?')[0], ...seen, ...['cover', 'prologue1', 'prologue2', 'prologue3', ...worlds.biomes.map(item => item.id)].map(name => new URL(`illustrations/${name}.webp`, location.href).href), ...art.urls().map(item => new URL(item, location.href).href)])) {
     try { if (!await caches.match(url)) await (await fetch(url)).arrayBuffer(); } catch { return; }
   }
   document.body.dataset.offline = '1';

@@ -110,6 +110,18 @@ final class WebAppTests: XCTestCase {
         XCTAssertEqual(call(app, "import", ["text": .str(backup)])["state"]["save"]["pet"]["name"], .str("Miga"))
     }
 
+    func testRepliesAreStableWhenNothingChanges() throws {
+        let (app, _) = try boot()
+        hatch(app)
+        // Todo menos la hora actual y lo que se deriva de ella.
+        func reply() -> [String] {
+            String(decoding: app.call(request("state")).json, as: UTF8.self).components(separatedBy: ",")
+                .filter { !$0.hasPrefix("\"now\"") && !$0.hasPrefix("\"secondsTo") && !$0.hasPrefix("\"clockOffset") }
+        }
+        let first = reply()
+        for _ in 0..<8 { XCTAssertEqual(reply(), first, "las claves deben salir siempre en el mismo orden") }
+    }
+
     func testDebugOpsAreRefusedOutsideDebug() throws {
         let (app, _) = try boot(debug: false)
         XCTAssertEqual(call(app, "timeTravel", ["seconds": .num(400)])["error"]["code"], .str("debugOnly"))

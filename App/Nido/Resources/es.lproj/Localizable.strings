@@ -229,7 +229,7 @@
 "settings.import.done" = "Copia importada";
 "settings.import.failed" = "No se pudo importar la copia";
 "settings.language" = "Idioma";
-"settings.leaveShelter" = "Salir del refugio";
+"settings.leaveShelter" = "Volver a casa";
 "settings.pause" = "Pausa";
 "settings.reduceMotion" = "Reducir movimiento";
 "settings.rename" = "Cambiar nombre";
@@ -244,6 +244,8 @@
 "settings.volume.effects" = "Efectos";
 "settings.volume.voice" = "Voz";
 "settings.wake" = "Hora de despertar: %@";
+"shelter.body" = "Allí tiene comida, agua y cama. No se ha perdido nada.";
+"shelter.title" = "En el refugio";
 "stage.adult" = "Adulto";
 "stage.baby" = "Bebé";
 "stage.child" = "Infancia";

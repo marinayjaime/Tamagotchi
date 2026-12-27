@@ -62,10 +62,12 @@ function wasiImports(module, memory) {
 
 export function readSlots() {
   const slots = {};
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key.startsWith(SLOT_PREFIX)) slots[key.slice(SLOT_PREFIX.length)] = localStorage.getItem(key);
-  }
+  try {
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i);
+      if (key.startsWith(SLOT_PREFIX)) slots[key.slice(SLOT_PREFIX.length)] = localStorage.getItem(key);
+    }
+  } catch (error) { console.info('Sin almacenamiento: la partida no se conservará.', error.name); }
   return slots;
 }
 

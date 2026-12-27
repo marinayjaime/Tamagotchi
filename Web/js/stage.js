@@ -87,6 +87,8 @@ export class Stage {
     this.offset = CAMERA_OFFSET;
     this.tint = [1, 1, 1];
     this.orbit = 0;
+    // Píxeles que baja la escena para dejar sitio al bocadillo.
+    this.sink = 0; this.sinkGoal = 0;
     // Giro propio de la cámara para que ningún mueble tape a la criatura.
     this.swing = 0; this.swingGoal = 0; this.swingCheck = 0;
     this.zoom = .86;
@@ -394,7 +396,8 @@ export class Stage {
     const f = this.engine.frame(dt);
     if (!f) return;
     const visible = f[1] > 0 && !!this.shown && !this.preview;
-    this.petHolder.visible = visible;
+    // Mientras está en el refugio no se la ve en casa.
+    this.petHolder.visible = visible && !this.away;
     if (this.shown && f[1] > 0) {
       this.petHolder.position.set(f[2], f[3], f[4]);
       this.petHolder.rotation.y = f[5];
@@ -434,6 +437,9 @@ export class Stage {
     const turn = this.orbit + this.swing, c = Math.cos(turn), s = Math.sin(turn), o = this.offset.clone().multiplyScalar(this.zoom);
     this.camera.position.set(this.focus.x + o.x * c + o.z * s, this.focus.y + o.y, this.focus.z - o.x * s + o.z * c);
     this.camera.lookAt(this.focus);
+    this.sink += (this.sinkGoal - this.sink) * Math.min(1, dt * 5);
+    if (this.sink > .5) this.camera.setViewOffset(innerWidth, innerHeight, 0, -this.sink, innerWidth, innerHeight);
+    else if (this.camera.view?.enabled) this.camera.clearViewOffset();
     this.key.target.position.copy(this.focus);
     this.key.position.set(this.focus.x - 4.5, this.focus.y + 8, this.focus.z + 5.5);
     if (!this.covered) this.renderer.render(this.scene, this.camera);

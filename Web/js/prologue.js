@@ -78,7 +78,7 @@ export class Prologue {
     this.view = key;
     this.painted = null;
     this.air = AIR.tale;
-    this.scene.replaceChildren(h('img', { src: picture('cover'), alt: '', style: 'object-position:50% 38%' }), this.canvas, h('div', { class: 'cover' }, h('h1', {}, 'NIDO'),
+    this.scene.replaceChildren(h('img', { src: picture('cover'), alt: '', class: 'front' }), this.canvas, h('div', { class: 'cover' }, h('h1', {}, 'NIDO'),
       h('button', { class: 'primary', id: 'cover-start', onclick: () => { this.opened = true; this.render(this.state, this.language); } }, t('intro.start')),
       h('button', { class: 'quiet', id: 'cover-import', onclick: this.context.importBackup }, t('intro.import'))));
     this.scene.style.marginBottom = '0';

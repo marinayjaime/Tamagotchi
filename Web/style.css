@@ -104,6 +104,7 @@ input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--moss); fle
 .scene { position: relative; flex: 1 1 0; min-height: 34%; margin-bottom: -30px; overflow: hidden; }
 .scene > img, .slides img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 60%; }
 .scene > img { transition: opacity .9s; animation: drift 26s ease-in-out infinite alternate; }
+.scene > img.front { object-position: 50% 38%; }
 .scene > img.gone { opacity: 0; }
 .scene canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .slides { position: absolute; inset: 0; display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; overscroll-behavior-x: contain; }
@@ -142,6 +143,9 @@ input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--moss); fle
 .choice b { font: 600 19px/1.2 var(--story); display: block; }
 .choice span { color: var(--bark); font-size: 15.5px; }
 .choice[aria-pressed=true] { border-color: var(--button); background: #fffdf7; box-shadow: inset 0 0 0 1px var(--button); }
+@media (orientation: portrait) and (max-height: 700px) {
+  .cover { background: linear-gradient(rgb(43 24 11 / .62), transparent 30%, transparent 66%, rgb(43 24 11 / .82) 90%); } .cover h1 { position: absolute; top: calc(var(--top) + 30px); font-size: 58px; }
+}
 @keyframes drift { from { transform: scale(1.02); } to { transform: scale(1.09) translateY(-1%); } }
 @keyframes turn { from { opacity: 0; transform: translateY(12px); } }
 @media (orientation: landscape) and (max-height: 560px) {
@@ -156,7 +160,7 @@ input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--moss); fle
 .moment { position: absolute; inset: 0; display: grid; place-items: end center; padding: 0 20px calc(var(--bottom) + 104px); animation: fade .3s; }
 .moment > div { width: min(340px, 100%); padding: 22px; text-align: center; background: var(--weave), var(--linen); outline: 1.5px dashed #d8bd90; outline-offset: -9px; border-radius: 30px; box-shadow: 0 10px 40px rgb(74 52 38 / .3); }
 .moment svg.d { margin: 0 auto 8px; }
-.moment h2 { margin: 0 0 15px; font: 600 23px/1.25 var(--story); }
+.moment h2 { text-wrap: balance; margin: 0 0 15px; font: 600 23px/1.25 var(--story); }
 .moment ul { list-style: none; margin: 0 0 16px; padding: 0; text-align: left; max-height: 32vh; overflow-y: auto; }
 .moment li { padding: 6px 0; border-bottom: 1px solid #ead9bd; }
 
@@ -166,17 +170,22 @@ input[type=checkbox] { width: 26px; height: 26px; accent-color: var(--moss); fle
 
 #ask { position: fixed; inset: 0; z-index: 40; background: rgb(60 42 30 / .45); }
 .moment.center { place-items: center; padding-bottom: 20px; }
+.moment.scrim { background: rgb(60 42 30 / .35); }
 .moment p { margin: 0 0 16px; color: var(--bark); }
+.answers { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
 .primary.danger { background: #a94f33; }
 .game header { z-index: 2; }
 @media (max-height: 560px) {
   .moment { padding-bottom: calc(var(--bottom) + 14px); padding-top: calc(var(--top) + 66px); place-items: center; }
   .moment > div { width: min(420px, 100%); padding: 16px 20px; max-height: 100%; overflow-y: auto; }
+  .moment.scrim { padding-top: 14px; } .moment svg.d { display: none; } .moment h2 { margin-bottom: 9px; } .moment ul { max-height: none; margin-bottom: 10px; } .moment li { padding: 4px 0; }
   .panel { max-height: 92%; }
   #dock { bottom: calc(var(--bottom) + 12px); padding: 5px 9px; } #dock > button { min-height: 52px; }
 }
 @media (orientation: landscape) and (max-height: 560px) {
-  #bubble { max-width: min(520px, calc(100vw - 32px)); padding: 9px 15px; font-size: 17px; } .replies { margin-top: 7px; }
+  #bubble { max-width: 330px; padding: 9px 14px; font-size: 16px; } .replies { margin-top: 7px; gap: 5px; } .replies button { padding: 6px 11px; font-size: 14px; }
+  .cover { align-items: flex-end; justify-content: center; padding-right: calc(env(safe-area-inset-right, 0px) + 40px); background: linear-gradient(90deg, transparent 48%, rgb(43 24 11 / .8) 84%); }
+  .scene > img.front { object-position: 50% 62%; }
   #egg { left: auto; right: calc(env(safe-area-inset-right, 0px) + 16px); transform: none; }
   #hud, .game header { left: calc(env(safe-area-inset-left, 0px) + 12px); right: calc(env(safe-area-inset-right, 0px) + 12px); }
 }

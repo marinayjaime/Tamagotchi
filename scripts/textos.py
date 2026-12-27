@@ -140,7 +140,9 @@ T = {
     # Ajustes
     "settings.title": ("Ajustes", "Settings"), "settings.game": ("Partida", "Game"), "settings.language": ("Idioma", "Language"),
     "settings.bedtime": ("Hora de dormir: %@", "Bedtime: %@"), "settings.wake": ("Hora de despertar: %@", "Wake time: %@"),
-    "settings.pause": ("Pausa", "Pause"), "settings.leaveShelter": ("Salir del refugio", "Leave the shelter"),
+    "settings.pause": ("Pausa", "Pause"), "settings.leaveShelter": ("Volver a casa", "Back home"),
+    "shelter.title": ("En el refugio", "In the shelter"),
+    "shelter.body": ("Allí tiene comida, agua y cama. No se ha perdido nada.", "Food, water and a bed are taken care of there. Nothing has been lost."),
     "settings.rename": ("Cambiar nombre", "Rename"), "settings.sound": ("Sonido y movimiento", "Sound and motion"),
     "settings.soundEnabled": ("Sonido", "Sound"), "settings.haptics": ("Vibración", "Haptics"),
     "settings.reduceMotion": ("Reducir movimiento", "Reduce motion"), "settings.data": ("Datos", "Data"),

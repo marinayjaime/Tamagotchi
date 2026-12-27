@@ -162,6 +162,7 @@ public final class WebApp {
         if session?.save.pet == nil { reply.onboarding = onboarding }
         reply.biome = profile?.biomeID
         let encoder = JSONEncoder()
+        encoder.outputFormatting = [.sortedKeys]   // respuesta estable: la interfaz compara textos para no repintar sin motivo
         encoder.dateEncodingStrategy = .millisecondsSince1970
         let data = (try? encoder.encode(reply)) ?? Data(#"{"ok":false,"error":{"code":"encoding","args":[]}}"#.utf8)
         return WebReply(json: data, binary: binary)

@@ -94,10 +94,11 @@ export function icon(name) {
 
 export function duration(seconds) {
   const s = Math.max(0, Math.floor(seconds));
-  if (s >= 86400) return t('duration.days', Math.floor(s / 86400), Math.floor(s % 86400 / 3600));
-  if (s >= 3600) return t('duration.hours', Math.floor(s / 3600), Math.floor(s % 3600 / 60));
-  if (s >= 60) return t('duration.minutes', Math.floor(s / 60));
-  return t('duration.seconds', s);
+  const text = s >= 86400 ? t('duration.days', Math.floor(s / 86400), Math.floor(s % 86400 / 3600))
+    : s >= 3600 ? t('duration.hours', Math.floor(s / 3600), Math.floor(s % 3600 / 60))
+    : s >= 60 ? t('duration.minutes', Math.floor(s / 60)) : t('duration.seconds', s);
+  // «6 d 0 h» es «6 d», y la cifra no se separa de su unidad al partir la línea.
+  return text.replace(/ 0 \S+$/, '').replaceAll(' ', '\u00a0');
 }
 export const clock = minutes => String(Math.floor(minutes / 60)).padStart(2, '0') + ':' + String(minutes % 60).padStart(2, '0');
 export const minutesOf = value => { const [a, b] = value.split(':').map(Number); return a * 60 + b; };
