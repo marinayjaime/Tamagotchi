@@ -54,3 +54,11 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Tablero de 6 × 7, 18 movimientos y tres encargos de 13. Va por movimientos, sin reloj. En partidas simuladas se gana el 5 % con cadenas de 3, el 46 % con cadenas de 4, el 61 % con 5 y casi siempre con cadenas largas. Perder también da premio.
 - Todos los minijuegos comparten una recarga de semillas y XP: cuatro partidas con premio completo, que se recuperan en 8 horas; después, el 25 %. La diversión y la energía siguen contando por juego.
 - Con tres juegos la simulación de 30 días da 2014, 4584 y 5739 semillas (poco, medio, mucho). Sin recarga común, jugar mucho daba 7249.
+
+## Habilidades y talentos (27-12-2026)
+- Solo existen las cinco que ya tienen actividad: agilidad, lógica, compañía, cuidado propio y orden. Las otras once del documento llegarán con sus sistemas; no se enseñan vacías.
+- Cuenta el cuidado que hacía falta: bañar a quien está limpio o acariciar sin pausa no enseña. Pasada la práctica normal del día rinde cada vez menos, hasta cero. El nivel nunca baja.
+- En los niveles 4 y 10 se elige uno de dos talentos. Se puede cambiar cada 20 horas sin perder práctica. Son mejoras del 10 al 50 %, en cosas distintas, para que ninguna sea obligatoria.
+- En 30 días simulados la mejor habilidad llega al nivel 8, 13 o 15 según se juegue poco, medio o mucho.
+- Las partidas anteriores empiezan con la mitad de lo que ya habían practicado, hasta el nivel 5.
+- **Rama de arte**: desde hoy el usuario vigila la rama de Codex. No se comprueba de forma periódica; se integra cuando él avise y `READY.json` lo confirme.

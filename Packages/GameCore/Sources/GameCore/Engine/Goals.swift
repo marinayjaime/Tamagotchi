@@ -11,7 +11,7 @@ public enum QuestKind: String, Codable, CaseIterable, Sendable { case starter, d
 /// Lo que se puede contar. Los de la segunda línea se leen del estado; el resto son acciones acumuladas.
 public enum GoalMetric: String, Codable, CaseIterable, Sendable {
     case meals, drinks, caresses, plays, baths, tidies, sleeps, games, checkups, brushings, purchases, gifts, evolutions, quests
-    case foods, habits, level, bond, stage, days, rainRecord, memoryRecord, gardenRecord
+    case foods, habits, skill, level, bond, stage, days, rainRecord, memoryRecord, gardenRecord
 }
 
 public struct QuestState: Codable, Equatable, Sendable {
@@ -79,6 +79,7 @@ extension GameEngine {
         switch metric {
         case .foods: return pet.careProfile.foodsTried.count
         case .habits: return habitReports(of: save).filter(\.learned).count
+        case .skill: return SkillID.allCases.map { skillLevel($0, of: pet) }.max() ?? 0
         case .level: return balance.levelInfo(totalXP: pet.totalXP).level
         case .bond: return BondTier.allCases.firstIndex(of: balance.bondTier(for: pet.bondXP)) ?? 0
         case .stage: return LifeStage.allCases.firstIndex(of: pet.stage) ?? 0
@@ -128,6 +129,7 @@ extension GameEngine {
         save.goals = goals
         renewQuests(&save, at: now, tz: tz, events: &events)
         completeQuests(&save, at: now, events: &events)
+        startSkills(&save)
         awardMedals(&save, at: now, silent: isNew, events: &events)
     }
 

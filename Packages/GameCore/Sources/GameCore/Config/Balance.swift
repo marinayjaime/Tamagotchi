@@ -210,6 +210,35 @@ public struct Balance: Codable, Sendable {
         }
     }
 
+    public struct PracticeRules: Codable, Sendable {
+        public var kind: PracticeKind
+        public var skill: SkillID
+        public var points: Double
+    }
+
+    public struct TalentRules: Codable, Sendable {
+        public var id: String
+        public var skill: SkillID
+        public var level: Int
+        public var effect: TalentEffect
+        public var value: Double
+    }
+
+    /// Habilidades: práctica por actividad, curva de niveles y talentos (uno por escalón).
+    public struct SkillRules: Codable, Sendable {
+        public var maxLevel: Int
+        public var basePoints: Double
+        public var pointsPerLevel: Double
+        /// Práctica diaria a pleno rendimiento; a partir de ahí baja hasta cero al doblarla.
+        public var dailyFull: Double
+        public var levelXP: Int
+        public var changeHours: Double
+        public var pastFactor: Double
+        public var pastMax: Double
+        public var practice: [PracticeRules]
+        public var talents: [TalentRules]
+    }
+
     /// Costumbres y escenas espontáneas.
     public struct RoutineRules: Codable, Sendable {
         public var habits: [HabitRules]
@@ -290,6 +319,7 @@ public struct Balance: Codable, Sendable {
 
     public var gamePrizes: GamePrizes
     public var goals: GoalRules
+    public var skills: SkillRules
     public var stages: StageRules
     public var incubation: IncubationRules
     public var feeding: FeedingRules
@@ -393,6 +423,23 @@ public struct Balance: Codable, Sendable {
         }
         if gamePrizes.rechargeMinutes <= 0 || !(0.01...1).contains(gamePrizes.costPerSession) || !(0...1).contains(gamePrizes.minFactor) {
             problems.append("gamePrizes: valores imposibles")
+        }
+        if skills.maxLevel < 1 || skills.basePoints <= 0 || skills.pointsPerLevel < 0 || skills.dailyFull <= 0 {
+            problems.append("skills: curva imposible")
+        }
+        for kind in PracticeKind.allCases where skills.practice.filter({ $0.kind == kind && $0.points > 0 }).count != 1 {
+            problems.append("skills: \(kind.rawValue) debe ejercitar una habilidad")
+        }
+        for effect in TalentEffect.allCases where skills.talents.filter({ $0.effect == effect }).count != 1 {
+            problems.append("skills: el efecto \(effect.rawValue) debe tener un talento")
+        }
+        for skill in SkillID.allCases {
+            for (_, group) in Dictionary(grouping: skills.talents.filter { $0.skill == skill }, by: \.level) where group.count != 2 {
+                problems.append("skills: \(skill.rawValue) necesita dos talentos por escalón")
+            }
+        }
+        for item in skills.talents where item.level < 1 || item.level > skills.maxLevel || item.value <= 0 {
+            problems.append("skills: talento \(item.id) con valores imposibles")
         }
         if Set(goals.quests.map(\.id)).count != goals.quests.count || Set(goals.medals.map(\.id)).count != goals.medals.count {
             problems.append("goals: identificadores repetidos")

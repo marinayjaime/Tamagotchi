@@ -131,6 +131,7 @@ public final class WebApp {
         var habits: [HabitReport]
         var goals: GoalsReport?
         var gamePrize: Double
+        var skills: SkillsReport?
         var phase: String
         var eggProgress: Double?
         var eggRemaining: Double?
@@ -206,6 +207,7 @@ public final class WebApp {
             clinic: session.engine.clinicReport(of: save, at: now, timeZone: timeZone), habits: session.engine.habitReports(of: save),
             goals: session.engine.goalsReport(of: save, at: now, timeZone: timeZone),
             gamePrize: session.engine.gamePrizeFactor(save, at: now),
+            skills: session.engine.skillsReport(of: save, at: now, timeZone: timeZone),
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
             eggRemaining: save.pet?.egg.map { max(0, $0.hatchDueAt.timeIntervalSince(now)) },
@@ -486,12 +488,8 @@ public final class WebApp {
         case "gameStart":
             var generator = SystemRandomNumberGenerator()
             let seed = args["seed"].double.map { UInt64(max(1, $0)) } ?? generator.next()
-            switch args["id"].string ?? RainGame.gameID {
-            case RainGame.gameID: game = RainGame(seed: seed)
-            case MemoryGame.gameID: game = MemoryGame(seed: seed)
-            case GardenGame.gameID: game = GardenGame(seed: seed)
-            default: return failure("badRequest")
-            }
+            guard let started = session.engine.startMiniGame(args["id"].string ?? RainGame.gameID, seed: seed, for: session.save.pet) else { return failure("badRequest") }
+            game = started
             return encode(Reply(extra: gameState()))
         case "gameStep":
             let dt = min(0.1, max(0, args["dt"].double ?? 0))
@@ -697,7 +695,7 @@ public final class WebApp {
         return .obj([
             "drops": .arr(game.drops.map { .arr([.num($0.x), .num($0.y), .num(kinds[$0.kind] ?? 0)]) }),
             "score": .num(Double(game.score)), "combo": .num(Double(game.combo)), "remaining": .num(game.remaining),
-            "bowl": .num(game.bowlX), "bowlY": .num(RainGame.bowlY), "bowlHalf": .num(RainGame.bowlHalfWidth),
+            "bowl": .num(game.bowlX), "bowlY": .num(RainGame.bowlY), "bowlHalf": .num(game.bowlHalf),
             "finished": .bool(game.isFinished), "events": .arr(out),
         ])
     }
@@ -790,6 +788,7 @@ public final class WebApp {
         case "brushTeeth": return .brushTeeth
         case "clinicCare": return .clinicCare
         case "claimQuest": return s("id").map { .claimQuest($0) }
+        case "chooseTalent": return s("id").map { .chooseTalent($0) }
         case "checkIn": return .checkIn
         case "debugSetNeed":
             guard let need = s("need").flatMap(NeedKind.init(rawValue:)), let value = d("value") else { return nil }

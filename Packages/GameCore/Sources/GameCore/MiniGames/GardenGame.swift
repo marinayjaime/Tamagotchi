@@ -49,7 +49,10 @@ public struct GardenGame: MiniGameSession, Equatable {
 
     public var won: Bool { orders.allSatisfy { $0.left == 0 } }
 
-    public init(seed: UInt64) { self.init(seed: seed, target: GardenGame.orderTarget) }
+    public init(seed: UInt64, extraMoves: Int = 0) {
+        self.init(seed: seed, target: GardenGame.orderTarget)
+        moves += max(0, extraMoves)
+    }
 
     init(seed: UInt64, target: Int) {
         rng = SeededRNG(seed: seed)

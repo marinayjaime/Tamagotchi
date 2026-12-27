@@ -85,7 +85,7 @@ extension GameEngine {
         var dates = routine.nextSceneAt.map { [$0] } ?? []
         for (id, state) in routine.habits {
             guard state.learnedAt != nil, let last = state.lastAt, let rules = HabitID(rawValue: id).flatMap({ rules($0) }) else { continue }
-            dates.append(last.addingTimeInterval(rules.cooldownHours * 3600))
+            dates.append(last.addingTimeInterval(rules.cooldownHours * talent(.habitRest, pet) * 3600))
         }
         return dates
     }
@@ -107,7 +107,7 @@ extension GameEngine {
                 ctx.events.append(.habitLearned(rules.id))
                 return true
             }
-            if let last = state.lastAt, t < last.addingTimeInterval(rules.cooldownHours * 3600) { continue }
+            if let last = state.lastAt, t < last.addingTimeInterval(rules.cooldownHours * talent(.habitRest, pet) * 3600) { continue }
             guard wantsToAct(rules.id, rules, save, pet) else { continue }
             state.lastAt = t
             routine.habits[rules.id.rawValue] = state

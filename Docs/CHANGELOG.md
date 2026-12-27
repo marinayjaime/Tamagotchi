@@ -6,6 +6,7 @@
 - Prólogo ilustrado, elección de hogar y linaje, nombres, huevo, nacimiento y primeros cuidados.
 - 10 necesidades, 33 formas con evolución ramificada, rasgos, vínculo, XP, diario, tienda de comida y un minijuego.
 - Clínica ficticia: seis malestares con causa visible, revisión con tres instrumentos, cuidados sin penalización por equivocarse, cepillado, cuidado gratuito e historial.
+- Cinco habilidades que mejoran con cuidados reales y veinte talentos que cambian el juego, en la ficha de la criatura.
 - Tercer minijuego, «Jardín de colores», desde la infancia: cadenas de plantas iguales, tres encargos y semillas comodín.
 - Las semillas y la XP de los minijuegos salen de una recarga común; la lista avisa cuando el premio está reducido.
 - Misiones de primeros pasos, diarias y semanales, y 22 medallas con 61 peldaños, en el nuevo «Cuaderno».

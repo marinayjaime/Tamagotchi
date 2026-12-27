@@ -127,13 +127,20 @@ extension GameEngine {
             var decay = (balance.needs.decayPerHour[kind.rawValue] ?? 0) * stageMult * modeMult * absenceMult
             if let perk, perk.need == kind { decay *= perk.decayMultiplier }
             decay *= ailmentDrain(pet, kind)
+            switch kind {
+            case .social: decay *= talent(.socialDecay, pet)
+            case .hygiene: decay *= talent(.hygieneDecay, pet)
+            case .comfort: decay *= talent(.comfortDecay, pet)
+            case .bathroom: decay *= talent(.bathroomDecay, pet)
+            default: break
+            }
             var rate = -decay
             if pet.sleep.isAsleep {
                 rate = -decay * (balance.needs.sleepDecayMultiplier[kind.rawValue] ?? 0.3)
                 if kind == .energy {
-                    rate = pet.sleep.kind == .night ? balance.sleep.nightEnergyPerHour : balance.sleep.napEnergyPerHour
+                    rate = (pet.sleep.kind == .night ? balance.sleep.nightEnergyPerHour : balance.sleep.napEnergyPerHour) * talent(.sleepEnergy, pet)
                 } else if kind == .comfort {
-                    rate = balance.sleep.comfortPerHour
+                    rate = balance.sleep.comfortPerHour * talent(.sleepComfort, pet)
                 }
             }
             let value = pet.needs[kind]

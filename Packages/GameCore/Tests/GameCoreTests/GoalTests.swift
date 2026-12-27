@@ -144,7 +144,7 @@ final class GoalTests: XCTestCase {
         let counts = h.save.goals!.counts
         for metric in GoalMetric.allCases {
             switch metric {
-            case .foods, .habits, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord: break
+            case .foods, .habits, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .skill: break
             case .evolutions: XCTAssertGreaterThan(counts["evolutions"] ?? 0, 0)
             default: XCTAssertGreaterThan(counts[metric.rawValue] ?? 0, start[metric.rawValue] ?? 0, metric.rawValue)
             }

@@ -85,7 +85,7 @@ T = {
     "game.rain.title": ("Rocío veloz", "Quick dew"),
     "game.rain.how": ("Arrastra para mover el cuenco. Azul +1, dorada +5, barro −2.",
                       "Drag to move the bowl. Blue +1, golden +5, mud −2."),
-    "game.prize": ("Ahora los premios están al %@ por ciento. Se recuperan solos en unas horas.", "Prizes are at %@ percent now. They recover on their own in a few hours."),
+    "game.prize": ("Ahora los premios están al %@ %%. Se recuperan solos en unas horas.", "Prizes are at %@%% now. They recover on their own in a few hours."),
     "game.list": ("Minijuegos", "Minigames"), "game.best": ("Récord: %@", "Best: %@"), "game.level": ("Nivel %1$@ de %2$@", "Level %1$@ of %2$@"),
     "game.memory.title": ("Bosque de memoria", "Memory woods"),
     "game.memory.how": ("Mira las cartas y encuentra las parejas. Si las encadenas, suman más.", "Look at the cards and find the pairs. Chaining them scores more."),
@@ -142,6 +142,40 @@ T = {
     "away.habit.drink": ("Bebió por su cuenta", "Drank on its own"), "away.habit.eat": ("Comió por su cuenta", "Ate on its own"),
     "away.habit.tidy": ("Ordenó la casa", "Tidied the home"), "away.habit.brush": ("Se cepilló los dientes", "Brushed its teeth"),
     # Costumbres y escenas espontáneas
+    # Habilidades y talentos. {0} es el valor que calcula el motor.
+    "skills.tab.state": ("Estado", "Status"), "skills.tab": ("Habilidades", "Skills"), "skills.pending": ("Hay un talento por elegir", "There is a talent to choose"),
+    "skills.detail": ("Mejoran con lo que hacéis cada día. En los niveles %1$@ y %2$@ se elige un talento.", "They grow with what you do each day. Levels %1$@ and %2$@ let you choose a talent."),
+    "skills.level": ("Nivel %1$@ de %2$@", "Level %1$@ of %2$@"), "skills.favorite": ("La que más le gusta", "Its favorite"),
+    "skills.tired": ("Hoy ya ha practicado mucho. Mañana rinde más.", "Enough practice for today. Tomorrow counts for more."),
+    "skills.up": ("%1$@: nivel %2$@", "%1$@: level %2$@"),
+    "talent.pick": ("Elige un talento", "Choose a talent"), 
+    "talent.wait": ("Se puede cambiar en %@", "Can be changed in %@"),
+    "skill.athletics": ("Agilidad", "Agility"), "skill.athletics.how": ("Juguetes y Rocío veloz", "Toys and Quick dew"),
+    "skill.logic": ("Lógica", "Logic"), "skill.logic.how": ("Bosque de memoria y Jardín de colores", "Memory woods and Colour garden"),
+    "skill.sociability": ("Compañía", "Company"), "skill.sociability.how": ("Caricias", "Petting"),
+    "skill.selfCare": ("Cuidado propio", "Self-care"), "skill.selfCare.how": ("Baño, dientes y clínica", "Baths, teeth and clinic"),
+    "skill.order": ("Orden", "Order"), "skill.order.how": ("Limpieza, aseo y acostarse a su hora", "Cleaning, toilet and bedtime"),
+    "talent.runner": ("Buen fondo", "Stamina"), "effect.playEnergy": ("Jugar cansa un %@ %% menos", "Playing tires %@%% less"),
+    "talent.joker": ("Juego alegre", "Merry play"), "effect.playHappiness": ("Los juguetes alegran un %@ %% más", "Toys cheer %@%% more"),
+    "talent.deepSleeper": ("Sueño profundo", "Deep sleep"), "effect.sleepEnergy": ("Dormir da un %@ %% más de energía", "Sleep gives %@%% more energy"),
+    "talent.bigBowl": ("Cuenco ancho", "Wide bowl"), "effect.rainBowl": ("Cuenco un %@ %% más ancho en Rocío veloz", "Bowl %@%% wider in Quick dew"),
+    "talent.goodEye": ("Buen ojo", "Keen eye"), "effect.memoryPreview": ("Las cartas se ven un %@ %% más de tiempo", "Cards stay visible %@%% longer"),
+    "talent.planner": ("Paso a paso", "Step by step"), "effect.gardenMoves": ("%@ movimientos más en Jardín de colores", "%@ more moves in Colour garden"),
+    "talent.calmMind": ("Mente serena", "Calm mind"), "effect.gameEnergy": ("Los minijuegos cansan un %@ %% menos", "Minigames tire %@%% less"),
+    "talent.playfulMind": ("Mente juguetona", "Playful mind"), "effect.gameHappiness": ("Los minijuegos alegran un %@ %% más", "Minigames cheer %@%% more"),
+    "talent.cuddler": ("Mimos", "Cuddles"), "effect.caressSocial": ("Las caricias acompañan un %@ %% más", "Petting gives %@%% more company"),
+    "talent.openHeart": ("Corazón abierto", "Open heart"), "effect.caressRest": ("Tarda un %@ %% más en cansarse de las caricias", "Takes %@%% longer to have enough petting"),
+    "talent.innerPeace": ("A gusto a solas", "Fine alone"), "effect.socialDecay": ("Echa en falta compañía un %@ %% más despacio", "Misses company %@%% more slowly"),
+    "talent.goodCompany": ("Buena compañía", "Good company"), "effect.playSocial": ("Jugar acompaña un %@ %% más", "Playing gives %@%% more company"),
+    "talent.freshFur": ("Siempre fresco", "Always fresh"), "effect.hygieneDecay": ("Se ensucia un %@ %% más despacio", "Gets dirty %@%% more slowly"),
+    "talent.bubbleFan": ("Baño de burbujas", "Bubble bath"), "effect.bathComfort": ("El baño relaja un %@ %% más", "Baths relax %@%% more"),
+    "talent.quickHealer": ("Pronta mejoría", "Quick recovery"), "effect.recoveryTime": ("Se recupera un %@ %% antes", "Recovers %@%% sooner"),
+    "talent.brightSmile": ("Sonrisa brillante", "Bright smile"), "effect.brushHygiene": ("El cepillado limpia un %@ %% más", "Brushing cleans %@%% more"),
+    "talent.cozyCorner": ("Rincón propio", "Cozy corner"), "effect.comfortDecay": ("El confort baja un %@ %% más despacio", "Comfort drops %@%% more slowly"),
+    "talent.ownRhythm": ("Buen ritmo", "Steady rhythm"), "effect.bathroomDecay": ("Necesita el aseo un %@ %% más tarde", "Needs the toilet %@%% later"),
+    "talent.helper": ("Iniciativa", "Initiative"), "effect.habitRest": ("Repite sus costumbres un %@ %% antes", "Repeats its habits %@%% sooner"),
+    "talent.softBed": ("Cama mullida", "Soft bed"), "effect.sleepComfort": ("Dormir da un %@ %% más de confort", "Sleep gives %@%% more comfort"),
+    "journal.skill": ("%1$@: nivel %2$@", "%1$@: level %2$@"),
     "habit.title": ("Costumbres", "Habits"), "habit.detail": ("Las aprende repitiéndolas contigo en momentos distintos.", "Learned by doing them with you at different times."),
     "habit.drink": ("Beber", "Drinking"), "habit.eat": ("Comer", "Eating"), "habit.tidy": ("Ordenar", "Tidying"), "habit.brush": ("Cepillarse los dientes", "Brushing teeth"),
     "habit.toilet": ("Ir al aseo", "Using the toilet"), "habit.learned": ("Ya lo hace por su cuenta", "Now does it on its own"),
@@ -176,6 +210,7 @@ T = {
     "goal.stage": ("Etapa: %@", "Stage: %@"),
     "goal.days": ("Cumple %@ días de vida", "Reach %@ days of age"),
     "goal.rainRecord": ("Consigue %@ puntos en Rocío veloz", "Score %@ in Quick dew"),
+    "goal.skill": ("Lleva una habilidad al nivel %@", "Take a skill to level %@"),
     "goal.gardenRecord": ("Consigue %@ puntos en Jardín de colores", "Score %@ in Colour garden"),
     "goal.memoryRecord": ("Consigue %@ puntos en Bosque de memoria", "Score %@ in Memory woods"),
     "medal.meals": ("Buena mesa", "Good table"),
@@ -194,6 +229,7 @@ T = {
     "medal.bond": ("Siempre cerca", "Always close"),
     "medal.stage": ("Cómo has crecido", "How you have grown"),
     "medal.evolutions": ("Nueva forma", "New form"),
+    "medal.skill": ("Pura práctica", "Pure practice"),
     "medal.habits": ("Buenas costumbres", "Good habits"),
     "medal.checkups": ("Salud al día", "Health in check"),
     "medal.brushings": ("Sonrisa limpia", "Clean smile"),
@@ -299,7 +335,7 @@ def web_text(value):
     def positional(_):
         count[0] += 1
         return "{%d}" % (count[0] - 1)
-    return re.sub(r"%@", positional, value)
+    return re.sub(r"%@", positional, value).replace(" %%", "\u00a0%").replace("%%", "%")
 
 def web_json(index):
     import json
@@ -371,6 +407,8 @@ def check():
         wanted += [f"medal.{item['id']}"] + [f"goal.{item['metric']}" + (".one" if tier == 1 and item["metric"] not in ("bond", "stage", "level", "days") else "") for tier in item["tiers"]]
     garden = (core / "MiniGames/GardenGame.swift").read_text(encoding="utf-8")
     wanted += ["symbol." + name.strip() for name in re.search(r"enum Plant[^{]*\{ case ([^}]*)\}", garden).group(1).split(",")]
+    skills = json.loads((core / "Resources/balance.json").read_text(encoding="utf-8"))["skills"]
+    for item in skills["talents"]: wanted += [f"talent.{item['id']}", f"effect.{item['effect']}", f"skill.{item['skill']}", f"skill.{item['skill']}.how"]
     problems += [f"falta {key}" for key in sorted(set(wanted)) if key not in T]
     for problem in problems: print("ERROR:", problem)
     print(f"{len(T)} claves, {len(problems)} problemas")

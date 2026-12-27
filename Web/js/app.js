@@ -43,7 +43,7 @@ const EVENT_SOUNDS = {
   fellAsleep: 'sleep', wokeUp: 'chirp', lampChanged: 'tap', bought: 'coin', miniGameRewarded: 'coin', leveledUp: 'levelUp', bondTierReached: 'sparkle',
   evolved: 'levelUp', hatched: 'hatch', eggWarmed: 'soft', eggCreated: 'sparkle', refusedFood: 'sad', refusedWater: 'sad', needBecameCritical: 'sad',
   fellIll: 'sad', examined: 'tap', treated: 'soft', recovered: 'sparkle', brushed: 'splash', caredAtClinic: 'sparkle',
-  habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp', questCompleted: 'sparkle', questClaimed: 'coin', medalEarned: 'levelUp',
+  habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp', questCompleted: 'sparkle', questClaimed: 'coin', medalEarned: 'levelUp', skillLevel: 'sparkle', talentChosen: 'sparkle',
 };
 
 function send(op, args = {}, { silent = false } = {}) {
@@ -54,6 +54,7 @@ function send(op, args = {}, { silent = false } = {}) {
     if (event.t === 'scene') toast(t('scene.did.' + event.id, event.seeds));
     else if (event.t === 'didHabit' && op !== 'resume') toast(t('habit.did.' + event.v0));
     else if (event.t === 'questCompleted' && !sheetName) { const quest = quests().find(item => item.id === event.id); if (quest) toast(t('goals.done', goalText(quest.metric, quest.target))); }
+    else if (event.t === 'skillLevel') toast(t('skills.up', t('skill.' + event.skill), event.level));
     else if (event.t === 'medalEarned') toast(t('medal.earned', t('medal.' + event.id)));
   }
   if (!reply.ok && !silent) toast(errorText(reply.error));
@@ -283,10 +284,12 @@ function renderShelter() {
 
 const moodText = () => state.save.pause ? t('settings.pause') : sheltered() ? t('shelter.title') : state.snapshot ? t('mood.' + state.snapshot.mood) : t('egg.title');
 
+const skillNews = () => state.skills?.openSlots > 0;
+
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '';
-  setChildren($('hud'), [language, pet().name, moodText(), worst, place, hatched(), asleep(), sheltered(), !!state.goals, !!state.goals?.claimable].join('|'), () => [
-    h('button', { class: 'tag', id: 'open-needs', onclick: () => hatched() && openSheet('needs') },
+  setChildren($('hud'), [language, pet().name, moodText(), worst, place, hatched(), asleep(), sheltered(), !!state.goals, !!state.goals?.claimable, skillNews()].join('|'), () => [
+    h('button', { class: 'tag' + (skillNews() ? ' news' : ''), id: 'open-needs', 'aria-label': skillNews() ? `${pet().name}, ${moodText()}. ${t('skills.pending')}` : null, onclick: () => { if (hatched()) { profileTab = 'state'; openSheet('needs'); } } },
       h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
     h('div', { class: 'group' },
       hatched() && !asleep() && !sheltered() && h('button', { class: 'round', id: 'go-place', 'aria-label': t(place === 'home' ? 'dock.goGarden' : 'dock.goHome'),
@@ -350,7 +353,7 @@ function closeSheet() { sheetName = null; stage.hidePreview(); $('sheet').hidden
 
 const row = (label, value, hint) => h('div', { class: 'row' }, h('span', {}, label, hint && h('small', {}, hint)), h('span', { class: 'value' }, value));
 const FOOD_ART = { basic: 'food', soup: 'meal', cooked: 'meal', vegetable: 'garden', snack: 'snack', dessert: 'sweet', drink: 'drink', fruit: 'fruit' };
-const JOURNAL_ART = { born: 'home', evolved: 'garden', stage: 'garden', level: 'wake', bondTier: 'care', favoriteFood: 'fruit', recovered: 'clinic', habit: 'wake', gift: 'garden', renamed: 'book' };
+const JOURNAL_ART = { born: 'home', evolved: 'garden', stage: 'garden', level: 'wake', bondTier: 'care', favoriteFood: 'fruit', recovered: 'clinic', habit: 'wake', skill: 'magnifier', gift: 'garden', renamed: 'book' };
 const date = ms => new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
 const biomeName = id => worlds.biomes.find(item => item.id === id)?.name || '';
 
@@ -366,29 +369,17 @@ function journalText(entry) {
     case 'recovered': return t('journal.recovered', t('ailment.' + p.ailment));
     case 'habit': return t('journal.habit', t('habit.' + p.habit));
     case 'gift': return t('journal.gift', p.seeds);
+    case 'skill': return t('journal.skill', t('skill.' + p.skill), p.level);
     case 'renamed': return t('journal.renamed', p.from, p.to);
     default: return t('journal.' + entry.kind);
   }
 }
 
 const SHEETS = {
-  needs: () => ({ title: pet().name, key: JSON.stringify([state.habits, state.snapshot.suggestion === 'clinic', state.snapshot.bands, Object.values(pet().needs).map(Math.round), pet().stage, state.snapshot.level, state.snapshot.xpIntoLevel, state.snapshot.bondTier, duration(state.snapshot.secondsToNextStage ?? 0), state.save.settings.careMode]), body: () => {
-    const s = state.snapshot;
-    return [
-      s.suggestion === 'clinic' && h('button', { class: 'row', id: 'needs-clinic', onclick: () => openSheet('clinic') }, drawing('clinic', 38), h('span', { class: 'grow' }, t('clinic.unwell'), h('small', {}, t('clinic.title')))),
-      ...Object.keys(s.bands).sort((a, b) => pet().needs[a] - pet().needs[b]).map(kind => h('div', { class: 'need' },
-        h('div', {}, h('span', {}, t('need.' + kind)), h('small', {}, t('band.' + s.bands[kind]))),
-        h('div', { class: 'meter ' + s.bands[kind] }, h('i', { style: `width:${Math.round(pet().needs[kind])}%` })))),
-      h('h3', {}, t('needs.stage')),
-      row(t('stage.' + pet().stage), s.nextStage ? t('stage.' + s.nextStage) + ' · ' + duration(s.secondsToNextStage) : ''),
-      row(t('hud.level', s.level), `${s.xpIntoLevel}/${s.xpNeeded} XP`), row(t('needs.bond'), t('bond.' + s.bondTier)),
-      biome && row(t('needs.biome'), biomeName(biome)), row(t('needs.mode'), t('mode.' + state.save.settings.careMode)),
-      h('h3', {}, t('habit.title')), h('p', { class: 'note' }, t('habit.detail')),
-      ...state.habits.map(item => h('div', { class: 'row', id: 'habit-' + item.id }, drawing(HABIT_ART[item.id], 34), h('span', { class: 'grow' }, t('habit.' + item.id),
-        h('small', {}, item.learned ? t('habit.learned') : item.needsStage ? t('habit.needsStage', t('stage.' + item.needsStage)) : item.needsBond ? t('habit.needsBond', t('bond.' + item.needsBond)) : t('habit.steps', item.practice, item.steps)),
-        !item.learned && h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(item.practice / item.steps * 100)}%` }))))),
-    ];
-  } }),
+  needs: () => {
+    const page = { state: statePage, skills: skillsPage }[profileTab]();
+    return { title: pet().name, key: profileTab + state.skills.openSlots + page.key, body: () => [tabs([['state', 'skills.tab.state'], ['skills', 'skills.tab', state.skills.openSlots > 0]], profileTab, id => { profileTab = id; }), ...page.body()] };
+  },
   food: () => ({ title: t('food.title'), key: JSON.stringify([state.foods, state.market, state.save.wallet.seeds]), body: () => [
     ...state.foods.map(food => h('button', { class: 'row', id: 'food-' + food.id, onclick: () => { closeSheet(); command('feed', { foodID: food.id }); } }, drawing(FOOD_ART[food.category], 38),
       h('span', { class: 'grow' }, t('food.' + food.id), h('small', {}, t('food.category.' + food.category))), h('span', { class: 'value' }, food.owned == null ? t('food.free') : '×' + food.owned))),
@@ -405,17 +396,54 @@ const SHEETS = {
   journal: () => {
     // Un huevo aún no tiene misiones: solo diario.
     const tab = state.goals ? bookTab : 'diary', page = { goals: goalsPage, medals: medalsPage, diary: diaryPage }[tab]();
-    return { title: t(state.goals ? 'goals.book' : 'journal.title'), key: tab + page.key, body: () => [state.goals && h('div', { class: 'tabs', role: 'tablist' }, [['goals', 'goals.tab'], ['medals', 'goals.medals'], ['diary', 'journal.title']].map(([id, label]) =>
-      h('button', { role: 'tab', id: 'tab-' + id, 'aria-selected': String(tab === id), onclick: () => { bookTab = id; sound.play('tap'); renderSheet(); $('sheet').querySelector('.body').scrollTop = 0; } }, t(label)))), ...page.body()] };
+    return { title: t(state.goals ? 'goals.book' : 'journal.title'), key: tab + page.key, body: () => [state.goals && tabs([['goals', 'goals.tab'], ['medals', 'goals.medals'], ['diary', 'journal.title']], tab, id => { bookTab = id; }), ...page.body()] };
   },
   settings: () => ({ title: t('settings.title'), key: JSON.stringify([state.save.settings, !!state.save.pause, pet().status, pet().name]), body: settingsBody }),
   gallery: () => ({ title: 'Galería 3D', key: 'gallery' + gallery.form + gallery.clip + gallery.info, body: galleryBody }),
 };
 
+let profileTab = 'state';
+const statePage = () => ({ key: JSON.stringify([state.habits, state.snapshot.suggestion === 'clinic', state.snapshot.bands, Object.values(pet().needs).map(Math.round), pet().stage, state.snapshot.level, state.snapshot.xpIntoLevel, state.snapshot.bondTier, duration(state.snapshot.secondsToNextStage ?? 0), state.save.settings.careMode]), body: () => {
+    const s = state.snapshot;
+    return [
+      s.suggestion === 'clinic' && h('button', { class: 'row', id: 'needs-clinic', onclick: () => openSheet('clinic') }, drawing('clinic', 38), h('span', { class: 'grow' }, t('clinic.unwell'), h('small', {}, t('clinic.title')))),
+      ...Object.keys(s.bands).sort((a, b) => pet().needs[a] - pet().needs[b]).map(kind => h('div', { class: 'need' },
+        h('div', {}, h('span', {}, t('need.' + kind)), h('small', {}, t('band.' + s.bands[kind]))),
+        h('div', { class: 'meter ' + s.bands[kind] }, h('i', { style: `width:${Math.round(pet().needs[kind])}%` })))),
+      h('h3', {}, t('needs.stage')),
+      row(t('stage.' + pet().stage), s.nextStage ? t('stage.' + s.nextStage) + ' · ' + duration(s.secondsToNextStage) : ''),
+      row(t('hud.level', s.level), `${s.xpIntoLevel}/${s.xpNeeded} XP`), row(t('needs.bond'), t('bond.' + s.bondTier)),
+      biome && row(t('needs.biome'), biomeName(biome)), row(t('needs.mode'), t('mode.' + state.save.settings.careMode)),
+      h('h3', {}, t('habit.title')), h('p', { class: 'note' }, t('habit.detail')),
+      ...state.habits.map(item => h('div', { class: 'row', id: 'habit-' + item.id }, drawing(HABIT_ART[item.id], 34), h('span', { class: 'grow' }, t('habit.' + item.id),
+        h('small', {}, item.learned ? t('habit.learned') : item.needsStage ? t('habit.needsStage', t('stage.' + item.needsStage)) : item.needsBond ? t('habit.needsBond', t('bond.' + item.needsBond)) : t('habit.steps', item.practice, item.steps)),
+        !item.learned && h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(item.practice / item.steps * 100)}%` }))))),
+    ];
+  } });
+
+const SKILL_ART = { athletics: 'play', logic: 'cards', sociability: 'hand', selfCare: 'bath', order: 'clean' };
+const skillsPage = () => ({ key: JSON.stringify(state.skills.skills.map(item => ({ ...item, talents: item.talents.map(talent => ({ ...talent, secondsLeft: talent.secondsLeft && duration(talent.secondsLeft) })) }))), body: () => [
+  h('p', { class: 'note' }, t('skills.detail', ...new Set(state.skills.skills[0].talents.map(talent => talent.level)))),
+  ...state.skills.skills.flatMap(item => {
+    const steps = [...new Set(item.talents.map(talent => talent.level))];
+    return [h('div', { class: 'row skill', id: 'skill-' + item.id }, drawing(SKILL_ART[item.id], 38), h('span', { class: 'grow' }, t('skill.' + item.id), h('small', {}, t(`skill.${item.id}.how`)),
+      item.favorite && h('small', { class: 'fav' }, t('skills.favorite')), item.tired && h('small', {}, t('skills.tired')),
+      item.level < item.maxLevel && h('div', { class: 'meter', role: 'img', 'aria-label': `${item.points}/${item.needed}` }, h('i', { style: `width:${Math.round(item.points / item.needed * 100)}%` }))), h('span', { class: 'value', 'aria-label': t('skills.level', item.level, item.maxLevel) }, `${item.level}/${item.maxLevel}`)),
+    ...steps.filter(level => level <= item.level).map(level => {
+      const pair = item.talents.filter(talent => talent.level === level), wait = Math.max(...pair.map(talent => talent.secondsLeft)), chosen = pair.some(talent => talent.chosen);
+      return h('div', { class: 'talents' + (chosen ? '' : ' open') }, !chosen && h('small', {}, t('talent.pick')), ...pair.map(talent => h('button', { class: 'talent', id: 'talent-' + talent.id, 'aria-pressed': String(talent.chosen), disabled: talent.chosen || talent.secondsLeft > 0,
+        onclick: () => command('chooseTalent', { id: talent.id }) }, h('b', {}, t('talent.' + talent.id)), h('span', {}, t('effect.' + talent.effect, talent.amount)))), wait > 0 && h('small', {}, t('talent.wait', duration(wait))));
+    })];
+  }),
+] });
+
+const tabs = (items, current, choose) => h('div', { class: 'tabs', role: 'tablist' }, items.map(([id, label, news]) =>
+  h('button', { role: 'tab', id: 'tab-' + id, class: news ? 'news' : '', 'aria-selected': String(current === id), onclick: () => { choose(id); sound.play('tap'); renderSheet(); $('sheet').querySelector('.body').scrollTop = 0; } }, t(label))));
+
 let bookTab = 'goals';
 const quests = () => state.goals ? [...state.goals.starter, ...state.goals.daily, ...state.goals.weekly] : [];
 const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower',
-  evolutions: 'garden', quests: 'book', foods: 'meal', habits: 'toilet', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed' };
+  evolutions: 'garden', quests: 'book', foods: 'meal', habits: 'toilet', skill: 'magnifier', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed' };
 const goalText = (metric, target) => metric === 'bond' ? t('goal.bond', t('bond.' + BONDS[target])) : metric === 'stage' ? t('goal.stage', t('stage.' + STAGES[target])) : texts[language][`goal.${metric}.one`] && target === 1 ? t(`goal.${metric}.one`) : t('goal.' + metric, target);
 const BONDS = ['strangers', 'firstTrust', 'companions', 'greatFriends', 'deepBond'];
 

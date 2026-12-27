@@ -29,6 +29,8 @@ public struct RainGame: Equatable, Sendable {
     public static let duration: Double = 45
     public static let bowlY: Double = 0.84
     public static let bowlHalfWidth: Double = 0.115
+    /// Medio ancho del cuenco de esta partida.
+    public let bowlHalf: Double
     public static let gameID = "rocio_veloz"
 
     public private(set) var drops: [Drop] = []
@@ -43,7 +45,8 @@ public struct RainGame: Equatable, Sendable {
     var nextID = 0
     var spawnIn: Double = 0.6
 
-    public init(seed: UInt64) {
+    public init(seed: UInt64, bowlScale: Double = 1) {
+        bowlHalf = RainGame.bowlHalfWidth * bowlScale
         rng = SeededRNG(seed: seed)
     }
 
@@ -53,7 +56,7 @@ public struct RainGame: Equatable, Sendable {
 
     public mutating func moveBowl(to x: Double) {
         guard x.isFinite else { return }
-        bowlX = x.clamped(RainGame.bowlHalfWidth * 0.6, 1 - RainGame.bowlHalfWidth * 0.6)
+        bowlX = x.clamped(bowlHalf * 0.6, 1 - bowlHalf * 0.6)
     }
 
     /// Avanza la partida. Pasos largos se subdividen para no atravesar el cuenco.
@@ -84,7 +87,7 @@ public struct RainGame: Equatable, Sendable {
         for var drop in drops {
             let previous = drop.y
             drop.y += drop.speed * h
-            if previous < RainGame.bowlY, drop.y >= RainGame.bowlY, abs(drop.x - bowlX) <= RainGame.bowlHalfWidth {
+            if previous < RainGame.bowlY, drop.y >= RainGame.bowlY, abs(drop.x - bowlX) <= bowlHalf {
                 switch drop.kind {
                 case .clean, .golden:
                     let points = drop.kind == .golden ? 5 : 1

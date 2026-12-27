@@ -45,11 +45,13 @@ public struct MemoryGame: MiniGameSession, Equatable {
     private var phaseLeft: Double = 0
     private var missLeft: Double = 0
     private var sinceTap: Double = 1
+    private let previewScale: Double
     private var rng: SeededRNG
 
     public var isFinished: Bool { phase == .finished }
 
-    public init(seed: UInt64) {
+    public init(seed: UInt64, previewScale: Double = 1) {
+        self.previewScale = previewScale
         rng = SeededRNG(seed: seed)
         deal()
     }
@@ -65,7 +67,7 @@ public struct MemoryGame: MiniGameSession, Equatable {
         let symbols = shuffled(Symbol.allCases, &rng).prefix(MemoryGame.pairsPerLevel[level])
         cards = shuffled(Array(symbols) + Array(symbols), &rng).map { Card(symbol: $0) }
         phase = .preview
-        phaseLeft = 1.6 + 0.2 * Double(symbols.count)
+        phaseLeft = (1.6 + 0.2 * Double(symbols.count)) * previewScale
         missLeft = 0
     }
 

@@ -105,6 +105,11 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
                 count(run(.completeMiniGame(gameID: "jardin_colores", score: 150, durationSeconds: 120)))
             }
         }
+        for skill in engine.skillsReport(of: save, at: now, timeZone: tz)?.skills ?? [] {
+            for level in Set(skill.talents.map(\.level)) where !skill.talents.contains(where: { $0.level == level && $0.chosen }) {
+                if let talent = skill.talents.first(where: { $0.level == level && $0.unlocked }) { _ = run(.chooseTalent(talent.id)) }
+            }
+        }
         if let goals = engine.goalsReport(of: save, at: now, timeZone: tz) {
             for quest in goals.starter + goals.daily + goals.weekly where quest.completed && !quest.claimed { count(run(.claimQuest(quest.id))) }
         }
@@ -137,6 +142,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
         profile.padding(toLength: 9, withPad: " ", startingAt: 0),
         "nivel \(String(level).padding(toLength: 3, withPad: " ", startingAt: 0))",
         "semillas \(String(save.wallet.seeds).padding(toLength: 5, withPad: " ", startingAt: 0))",
+        "habilidades \(SkillID.allCases.map { String(engine.skillLevel($0, of: pet)) }.joined(separator: "/"))",
         "de misiones \(String(report.goalSeeds).padding(toLength: 4, withPad: " ", startingAt: 0))",
         "etapa \(pet.stage.rawValue.padding(toLength: 10, withPad: " ", startingAt: 0))",
         "forma \((pet.formID ?? "-").padding(toLength: 9, withPad: " ", startingAt: 0))",

@@ -481,6 +481,215 @@
     "costPerSession": 0.25,
     "minFactor": 0.25
   },
+  "skills": {
+    "maxLevel": 20,
+    "basePoints": 12,
+    "pointsPerLevel": 14,
+    "dailyFull": 30,
+    "levelXP": 10,
+    "changeHours": 20,
+    "pastFactor": 0.5,
+    "pastMax": 240,
+    "practice": [
+      {
+        "kind": "play",
+        "skill": "athletics",
+        "points": 4
+      },
+      {
+        "kind": "rainGame",
+        "skill": "athletics",
+        "points": 8
+      },
+      {
+        "kind": "puzzle",
+        "skill": "logic",
+        "points": 9
+      },
+      {
+        "kind": "caress",
+        "skill": "sociability",
+        "points": 2
+      },
+      {
+        "kind": "bath",
+        "skill": "selfCare",
+        "points": 6
+      },
+      {
+        "kind": "brush",
+        "skill": "selfCare",
+        "points": 4
+      },
+      {
+        "kind": "checkup",
+        "skill": "selfCare",
+        "points": 4
+      },
+      {
+        "kind": "treatment",
+        "skill": "selfCare",
+        "points": 6
+      },
+      {
+        "kind": "clean",
+        "skill": "order",
+        "points": 6
+      },
+      {
+        "kind": "toilet",
+        "skill": "order",
+        "points": 4
+      },
+      {
+        "kind": "bedtime",
+        "skill": "order",
+        "points": 5
+      }
+    ],
+    "talents": [
+      {
+        "id": "runner",
+        "skill": "athletics",
+        "level": 4,
+        "effect": "playEnergy",
+        "value": 0.8
+      },
+      {
+        "id": "joker",
+        "skill": "athletics",
+        "level": 4,
+        "effect": "playHappiness",
+        "value": 1.2
+      },
+      {
+        "id": "deepSleeper",
+        "skill": "athletics",
+        "level": 10,
+        "effect": "sleepEnergy",
+        "value": 1.15
+      },
+      {
+        "id": "bigBowl",
+        "skill": "athletics",
+        "level": 10,
+        "effect": "rainBowl",
+        "value": 1.15
+      },
+      {
+        "id": "goodEye",
+        "skill": "logic",
+        "level": 4,
+        "effect": "memoryPreview",
+        "value": 1.4
+      },
+      {
+        "id": "planner",
+        "skill": "logic",
+        "level": 4,
+        "effect": "gardenMoves",
+        "value": 2
+      },
+      {
+        "id": "calmMind",
+        "skill": "logic",
+        "level": 10,
+        "effect": "gameEnergy",
+        "value": 0.7
+      },
+      {
+        "id": "playfulMind",
+        "skill": "logic",
+        "level": 10,
+        "effect": "gameHappiness",
+        "value": 1.2
+      },
+      {
+        "id": "cuddler",
+        "skill": "sociability",
+        "level": 4,
+        "effect": "caressSocial",
+        "value": 1.3
+      },
+      {
+        "id": "openHeart",
+        "skill": "sociability",
+        "level": 4,
+        "effect": "caressRest",
+        "value": 0.8
+      },
+      {
+        "id": "innerPeace",
+        "skill": "sociability",
+        "level": 10,
+        "effect": "socialDecay",
+        "value": 0.9
+      },
+      {
+        "id": "goodCompany",
+        "skill": "sociability",
+        "level": 10,
+        "effect": "playSocial",
+        "value": 1.4
+      },
+      {
+        "id": "freshFur",
+        "skill": "selfCare",
+        "level": 4,
+        "effect": "hygieneDecay",
+        "value": 0.9
+      },
+      {
+        "id": "bubbleFan",
+        "skill": "selfCare",
+        "level": 4,
+        "effect": "bathComfort",
+        "value": 1.4
+      },
+      {
+        "id": "quickHealer",
+        "skill": "selfCare",
+        "level": 10,
+        "effect": "recoveryTime",
+        "value": 0.75
+      },
+      {
+        "id": "brightSmile",
+        "skill": "selfCare",
+        "level": 10,
+        "effect": "brushHygiene",
+        "value": 1.5
+      },
+      {
+        "id": "cozyCorner",
+        "skill": "order",
+        "level": 4,
+        "effect": "comfortDecay",
+        "value": 0.9
+      },
+      {
+        "id": "ownRhythm",
+        "skill": "order",
+        "level": 4,
+        "effect": "bathroomDecay",
+        "value": 0.9
+      },
+      {
+        "id": "helper",
+        "skill": "order",
+        "level": 10,
+        "effect": "habitRest",
+        "value": 0.75
+      },
+      {
+        "id": "softBed",
+        "skill": "order",
+        "level": 10,
+        "effect": "sleepComfort",
+        "value": 1.3
+      }
+    ]
+  },
   "goals": {
     "starter": {
       "count": 8,
@@ -819,6 +1028,16 @@
           1,
           3,
           5
+        ],
+        "secret": false
+      },
+      {
+        "id": "skill",
+        "metric": "skill",
+        "tiers": [
+          4,
+          10,
+          20
         ],
         "secret": false
       },

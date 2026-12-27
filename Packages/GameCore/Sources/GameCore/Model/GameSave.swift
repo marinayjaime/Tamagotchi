@@ -166,6 +166,8 @@ public struct Pet: Codable, Equatable, Sendable, Identifiable {
     public var clinic: ClinicState?
     /// Opcional por el mismo motivo.
     public var routine: RoutineState?
+    /// Práctica y talentos por habilidad. Opcional por el mismo motivo.
+    public var skills: [String: SkillState]?
 
     public var hasHatched: Bool { stage != .egg }
 

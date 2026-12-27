@@ -237,7 +237,7 @@ extension GameEngine {
             let available = affectionCharge(pet, at: now)
             let cost = balance.affection.costPerStroke
             var strength = (min(available, cost) / cost).clamped(0, 1)
-            pet.affectionCharge = max(0, available - cost)
+            pet.affectionCharge = max(0, available - cost * talent(.caressRest, pet))
             pet.affectionChargeAt = now
             if pet.sleep.isAsleep {
                 // Dormido: una caricia suave reconforta sin despertarlo.
@@ -245,7 +245,7 @@ extension GameEngine {
                 pet.needs.comfort += balance.affection.comfort * strength
             } else {
                 pet.needs.happiness += balance.affection.happiness * strength
-                pet.needs.social += balance.affection.social * strength
+                pet.needs.social += balance.affection.social * strength * talent(.caressSocial, pet)
                 pet.needs.comfort += balance.affection.comfort * strength
                 pet.traits.nudge(.sociability, by: 0.05 * strength)
                 pet.traits.nudge(.empathy, by: 0.04 * strength)
@@ -256,6 +256,7 @@ extension GameEngine {
             grantBond(balance.affection.bondXP * strength, &save, at: now, events: &events)
             careXP(&save, category: "affection", meaningful: strength > 0.5 && !pet.sleep.isAsleep
                    && claimPeek(save, "day:\(GameEngine.dayIndex(now, tz)):affection"), now: now, tz: tz, events: &events)
+            if strength > 0.2, !pet.sleep.isAsleep { train(.caress, by: strength, &save, at: now, tz: tz, events: &events) }
             if strength > 0.5 { firstTime(&save, "caresses", journalKind: "firstCaress", now: now) }
 
         case let .playWithToy(toyID):
@@ -272,10 +273,10 @@ extension GameEngine {
             pet.playCharge = max(0, available - cost)
             pet.playChargeAt = now
             let before = min(pet.needs.happiness, pet.needs.stimulation)
-            pet.needs.happiness += balance.play.happiness * toy.happiness * strength
+            pet.needs.happiness += balance.play.happiness * toy.happiness * strength * talent(.playHappiness, pet)
             pet.needs.stimulation += balance.play.stimulation * toy.stimulation * strength
-            pet.needs.social += balance.play.social * strength
-            pet.needs.energy = spendEnergy(pet.needs.energy, balance.play.energyCost * max(0.3, strength))
+            pet.needs.social += balance.play.social * strength * talent(.playSocial, pet)
+            pet.needs.energy = spendEnergy(pet.needs.energy, balance.play.energyCost * max(0.3, strength) * talent(.playEnergy, pet))
             if strength > 0.2 { pet.careProfile.bump("play", by: strength) }
             notePlay(&pet, at: now)
             pet.traits.nudge(.vigor, by: 0.08 * strength)
@@ -284,6 +285,7 @@ extension GameEngine {
             events.append(.played(toyID: toyID, strength: strength))
             grantBond(balance.play.bondXP * strength, &save, at: now, events: &events)
             careXP(&save, category: "play", meaningful: strength > 0.5 && before < 80, now: now, tz: tz, events: &events)
+            if strength > 0.2 { train(.play, by: strength, &save, at: now, tz: tz, events: &events) }
             if strength > 0.5 { firstTime(&save, "plays", journalKind: "firstPlay", now: now) }
 
         case let .bath(quality):
@@ -294,13 +296,16 @@ extension GameEngine {
             pet = save.pet ?? pet
             let before = pet.needs.hygiene
             pet.needs.hygiene += balance.hygiene.bathRestore * (0.5 + 0.5 * q)
-            pet.needs.comfort += balance.hygiene.bathComfort * q
+            pet.needs.comfort += balance.hygiene.bathComfort * q * talent(.bathComfort, pet)
             pet.careProfile.bump("bath")
             pet.traits.nudge(.order, by: 0.1)
             save.pet = pet
             events.append(.bathed)
             let meaningful = before < balance.hygiene.bathMeaningfulBelow
-            if meaningful { grantBond(1.5, &save, at: now, events: &events) }
+            if meaningful {
+                grantBond(1.5, &save, at: now, events: &events)
+                train(.bath, &save, at: now, tz: tz, events: &events)
+            }
             careXP(&save, category: "bath", meaningful: meaningful, now: now, tz: tz, events: &events)
             firstTime(&save, "baths", journalKind: "firstBath", now: now)
 
@@ -317,7 +322,9 @@ extension GameEngine {
             pet.traits.nudge(.order, by: 0.1)
             save.pet = pet
             events.append(.usedToilet)
-            careXP(&save, category: "toilet", meaningful: before < balance.toilet.signalThreshold + 15, now: now, tz: tz, events: &events)
+            let inTime = before < balance.toilet.signalThreshold + 15
+            careXP(&save, category: "toilet", meaningful: inTime, now: now, tz: tz, events: &events)
+            if inTime { train(.toilet, &save, at: now, tz: tz, events: &events) }
 
         case let .cleanRoom(room):
             var pet = try carePet(save)
@@ -331,6 +338,7 @@ extension GameEngine {
             save.pet = pet
             events.append(.roomCleaned(room))
             careXP(&save, category: "clean", meaningful: dirt >= 20, now: now, tz: tz, events: &events)
+            if dirt >= 20 { train(.clean, &save, at: now, tz: tz, events: &events) }
 
         case .startSleep:
             var pet = try awakePet(save)
@@ -348,6 +356,8 @@ extension GameEngine {
             pet.traits.nudge(.patience, by: 0.05)
             save.pet = pet
             events.append(.fellAsleep(kind: kind, automatic: false))
+            // Acostarse a su hora cuenta una vez al día.
+            if kind == .night, claim(&save, "day:\(GameEngine.dayIndex(now, tz)):bedtime") { train(.bedtime, &save, at: now, tz: tz, events: &events) }
             firstTime(&save, "sleeps", journalKind: "firstSleep", now: now)
 
         case .wake:
@@ -379,6 +389,10 @@ extension GameEngine {
             _ = try hatchedPet(save)
             try claimQuest(questID, transaction: id, &save, at: now, events: &events)
 
+        case let .chooseTalent(talentID):
+            _ = try hatchedPet(save)
+            try chooseTalent(talentID, &save, at: now, events: &events)
+
         case let .completeMiniGame(gameID, score, duration):
             var pet = try carePet(save)
             guard let game = catalog.miniGame(gameID) else { throw GameError.unknownItem(gameID) }
@@ -407,9 +421,9 @@ extension GameEngine {
             record.plays += 1
             record.lastPlayedAt = now
             save.miniGames[gameID] = record
-            pet.needs.happiness += game.happiness * factor
+            pet.needs.happiness += game.happiness * factor * talent(.gameHappiness, pet)
             pet.needs.stimulation += game.stimulation * factor
-            pet.needs.energy = spendEnergy(pet.needs.energy, game.energyCost)
+            pet.needs.energy = spendEnergy(pet.needs.energy, game.energyCost * talent(.gameEnergy, pet))
             pet.careProfile.bump("play", by: factor)
             notePlay(&pet, at: now)
             pet.traits.nudge(.perseverance, by: 0.12)
@@ -420,6 +434,8 @@ extension GameEngine {
             events.append(.miniGameRewarded(gameID: gameID, seeds: seeds, xp: xp, newRecord: newRecord))
             grantBond(game.bondXP * factor, &save, at: now, events: &events)
             grantXP(xp, &save, at: now, events: &events)
+            // Salir perdiendo también es practicar; dejar el juego quieto, no.
+            if score > 0 { train(gameID == RainGame.gameID ? .rainGame : .puzzle, by: factor, &save, at: now, tz: tz, events: &events) }
             firstTime(&save, "games", journalKind: "firstGame", now: now)
 
         case let .buy(itemID, quantity):

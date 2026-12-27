@@ -115,7 +115,7 @@ extension GameEngine {
         guard let clinic = pet.clinic else { return [] }
         if let episode = clinic.current {
             guard let rules = ailment(episode.ailment) else { return [] }
-            if let treated = episode.treatedAt { return [treated.addingTimeInterval(rules.recoveryHours * 3600)] }
+            if let treated = episode.treatedAt { return [treated.addingTimeInterval(rules.recoveryHours * talent(.recoveryTime, pet) * 3600)] }
             return [episode.startedAt.addingTimeInterval(rules.lastsHours * 3600)]
         }
         return clinic.causeSince.compactMap { id, since in ailment(id).map { since.addingTimeInterval($0.cause.hours * 3600) } }
@@ -130,7 +130,7 @@ extension GameEngine {
             let rules = ailment(episode.ailment)
             let over: Bool
             if let treated = episode.treatedAt {
-                over = t >= treated.addingTimeInterval((rules?.recoveryHours ?? 0) * 3600)
+                over = t >= treated.addingTimeInterval((rules?.recoveryHours ?? 0) * talent(.recoveryTime, pet) * 3600)
             } else if let rules {
                 over = t >= episode.startedAt.addingTimeInterval(rules.lastsHours * 3600) && causeEnded(rules, save, pet)
             } else {
@@ -299,7 +299,7 @@ extension GameEngine {
             clinic.sweetsSinceBrushing = 0
             clinic.brushedAt = now
             pet.clinic = clinic
-            pet.needs.hygiene += rules.brushHygiene
+            pet.needs.hygiene += rules.brushHygiene * talent(.brushHygiene, pet)
             practice(.brush, &pet, at: now)
             pet.careProfile.bump("tidy")
             save.pet = pet
@@ -359,7 +359,7 @@ extension GameEngine {
                 return ClinicReport.Tool(id: tool, clue: seen ? clue : nil)
             },
             remedies: rules.remedies.map { .init(id: $0, tried: episode?.tried.contains($0) ?? false) },
-            secondsLeft: episode?.treatedAt.map { max(0, $0.addingTimeInterval((known?.recoveryHours ?? 0) * 3600).timeIntervalSince(now)) },
+            secondsLeft: episode?.treatedAt.map { max(0, $0.addingTimeInterval((known?.recoveryHours ?? 0) * talent(.recoveryTime, pet) * 3600).timeIntervalSince(now)) },
             watch: watch, canBrush: canBrush(clinic, at: now), canCare: canCare(pet, clinic, at: now),
             checkedToday: clinic.checkupAt.map { GameEngine.dayIndex($0, timeZone) == GameEngine.dayIndex(now, timeZone) } ?? false,
             history: clinic.history.reversed().map { .init(ailment: $0.ailment, endedAt: $0.endedAt ?? $0.startedAt, treated: $0.treatedAt != nil) }
