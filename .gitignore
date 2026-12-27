@@ -6,3 +6,7 @@ DerivedData/
 *.xcworkspace/xcuserdata/
 .swiftpm/
 build/
+
+# Compilación web
+.build-web/
+node_modules/

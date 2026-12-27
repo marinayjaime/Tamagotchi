@@ -36,7 +36,7 @@ let package = Package(
         .target(name: "WebBridge", dependencies: ["GameCore", "Scene3DKit", .product(name: "NidoDialogue", package: "DialogueSystem")]),
         .executableTarget(
             name: "nido-web", dependencies: ["WebBridge"],
-            linkerSettings: [.unsafeFlags(["-Xclang-linker", "-mexec-model=reactor", "-Xlinker", "--strip-all"]
+            linkerSettings: [.unsafeFlags(["-Xclang-linker", "-mexec-model=reactor", "-Xlinker", "--strip-all", "-Xlinker", "--stack-first", "-Xlinker", "-z", "-Xlinker", "stack-size=4194304", "-Xlinker", "--global-base=4194304"]
                                           + webExports.flatMap { ["-Xlinker", "--export=\($0)"] }, .when(platforms: [.wasi]))]
         ),
         .testTarget(name: "WebBridgeTests", dependencies: ["WebBridge"]),

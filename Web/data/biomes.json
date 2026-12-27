@@ -1,0 +1,13 @@
+{
+  "nota": "Ambiente por bioma: tinte de luz (multiplica la iluminación), color de interfaz y sonido sintetizado. Los escenarios 3D propios llegan como mundos home_<bioma> y garden_<bioma> en el paquete de arte.",
+  "biomes": {
+    "mistwood":     { "tint": [0.98, 1.0, 0.93], "accent": "#7d9159", "sky": "#dfe6cf", "wind": 0.25, "windTone": 420, "water": 0.12, "birds": 0.5, "crickets": 0.3, "chimes": 0 },
+    "dewmeadow":    { "tint": [1.0, 1.0, 0.94], "accent": "#9aa83f", "sky": "#f3efc6", "wind": 0.18, "windTone": 620, "water": 0.1, "birds": 0.8, "crickets": 0.5, "chimes": 0 },
+    "pearlcove":    { "tint": [0.95, 1.0, 1.04], "accent": "#5e9fa3", "sky": "#d8ebe8", "wind": 0.2, "windTone": 520, "water": 0.6, "birds": 0.25, "crickets": 0, "chimes": 0 },
+    "starlitgrove": { "tint": [0.96, 0.94, 1.06], "accent": "#7c79b0", "sky": "#ddd8ec", "wind": 0.15, "windTone": 380, "water": 0.12, "birds": 0, "crickets": 0.9, "chimes": 0.4 },
+    "cloudisles":   { "tint": [1.03, 0.98, 1.02], "accent": "#c98ba0", "sky": "#f6dfe2", "wind": 0.45, "windTone": 700, "water": 0, "birds": 0.2, "crickets": 0, "chimes": 0.5 },
+    "amberwood":    { "tint": [1.06, 0.97, 0.86], "accent": "#c17a3f", "sky": "#f3d9b4", "wind": 0.35, "windTone": 460, "water": 0.1, "birds": 0.3, "crickets": 0.2, "chimes": 0 },
+    "snowlantern":  { "tint": [0.96, 0.99, 1.06], "accent": "#7f9bb5", "sky": "#e4ebf1", "wind": 0.5, "windTone": 340, "water": 0, "birds": 0, "crickets": 0, "chimes": 0.5 },
+    "crystaloasis": { "tint": [1.05, 0.98, 0.93], "accent": "#cf8a72", "sky": "#f7ddcb", "wind": 0.3, "windTone": 560, "water": 0.35, "birds": 0.25, "crickets": 0.15, "chimes": 0.1 }
+  }
+}

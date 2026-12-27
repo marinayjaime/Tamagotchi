@@ -1,0 +1,405 @@
+// Escena 3D. Dibuja los GLB de ArtDirection con el lector glTF estándar (texturas, pieles y morphs incluidos)
+// y sigue, fotograma a fotograma, lo que decide el director de escena en Swift: posición, giro, clip y tiempo.
+import * as THREE from '../vendor/three.module.min.js';
+import { GLTFLoader } from '../vendor/GLTFLoader.js';
+import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
+
+const CAMERA_OFFSET = new THREE.Vector3(2.6, 3.0, 5.6);
+const LIGHTS = {
+  dawn: { key: [1.0, 0.84, 0.7], keyPower: 2.1, sky: [0.98, 0.86, 0.8], ground: [0.6, 0.5, 0.45], fill: 0.75, env: 0.55, back: [0.96, 0.85, 0.78] },
+  day: { key: [1.0, 0.96, 0.9], keyPower: 2.7, sky: [0.92, 0.96, 1.0], ground: [0.7, 0.66, 0.58], fill: 0.9, env: 0.7, back: [0.86, 0.92, 0.9] },
+  dusk: { key: [1.0, 0.72, 0.52], keyPower: 1.9, sky: [0.86, 0.72, 0.86], ground: [0.5, 0.42, 0.44], fill: 0.65, env: 0.5, back: [0.93, 0.76, 0.7] },
+  night: { key: [0.62, 0.7, 1.0], keyPower: 0.55, sky: [0.4, 0.46, 0.8], ground: [0.16, 0.17, 0.26], fill: 0.4, env: 0.16, back: [0.16, 0.18, 0.3] },
+  nightLit: { key: [1.0, 0.84, 0.6], keyPower: 1.25, sky: [0.62, 0.56, 0.78], ground: [0.34, 0.28, 0.3], fill: 0.55, env: 0.34, back: [0.2, 0.2, 0.33] },
+};
+
+function roleOf(name) {
+  const cut = (name || '').indexOf('_');
+  return cut < 0 ? name : name.slice(cut + 1);
+}
+
+function dispose(root) {
+  root.traverse(node => {
+    if (!node.isMesh) return;
+    node.geometry.dispose();
+    for (const material of [].concat(node.material)) {
+      for (const value of Object.values(material)) if (value && value.isTexture) value.dispose();
+      material.dispose();
+    }
+  });
+}
+
+export class Stage {
+  constructor(canvas, engine, art, clipNames) {
+    this.engine = engine;
+    this.art = art;               // catálogo de art.js
+    this.clipNames = clipNames;
+    this.canvas = canvas;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+    this.renderer.outputColorSpace = THREE.SRGBColorSpace;
+    this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    this.renderer.toneMappingExposure = 1.0;
+    this.renderer.shadowMap.enabled = true;
+    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    this.scene = new THREE.Scene();
+    this.buildEnvironment();
+    // iOS puede retirar el contexto gráfico con la app en segundo plano: al volver se rehace el entorno de luz.
+    canvas.addEventListener('webglcontextrestored', () => this.buildEnvironment());
+    this.camera = new THREE.PerspectiveCamera(34, 1, 0.1, 80);
+    this.key = new THREE.DirectionalLight(0xffffff, 2.5);
+    this.key.position.set(-4.5, 8, 5.5);
+    this.key.castShadow = true;
+    this.key.shadow.mapSize.set(1024, 1024);
+    Object.assign(this.key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: 1, far: 26 });
+    this.key.shadow.bias = -0.0015;
+    this.key.shadow.normalBias = 0.03;
+    this.fill = new THREE.HemisphereLight(0xffffff, 0x888888, 0.8);
+    this.scene.add(this.key, this.key.target, this.fill);
+    this.worldHolder = new THREE.Group();
+    this.petHolder = new THREE.Group();
+    this.petHolder.visible = false;
+    this.scene.add(this.worldHolder, this.petHolder);
+    this.loader = new GLTFLoader();
+    this.creatures = new Map();    // forma → registro
+    this.loading = new Map();
+    this.shown = null;
+    this.world = null;
+    this.worldKey = null;
+    this.preview = null;
+    this.focus = new THREE.Vector3(0, 0.5, 0.6);
+    this.offset = CAMERA_OFFSET;
+    this.tint = [1, 1, 1];
+    this.orbit = 0;
+    this.zoom = 1;
+    this.paused = false;
+    this.lighting = { phase: 'day', lampOn: true };
+    this.stats = { fps: 0, calls: 0, triangles: 0, loadMs: 0 };
+    this.onSignals = null;
+    this.onMissing = null;
+    this.signalCount = 0;
+    this.revision = -1;
+    this.last = null;
+    this.frames = 0;
+    this.fpsFrom = performance.now();
+    this.raycaster = new THREE.Raycaster();
+    this.resize();
+    addEventListener('resize', () => this.resize());
+    this.renderer.setAnimationLoop(time => this.tick(time));
+  }
+
+  buildEnvironment() {
+    const pmrem = new THREE.PMREMGenerator(this.renderer), room = new RoomEnvironment();
+    this.scene.environment = pmrem.fromScene(room, 0.04).texture;
+    pmrem.dispose();
+  }
+
+  resize() {
+    const width = this.canvas.clientWidth || innerWidth, height = this.canvas.clientHeight || innerHeight;
+    this.renderer.setSize(width, height, false);
+    const aspect = width / Math.max(1, height);
+    this.camera.aspect = aspect;
+    // En vertical se abre el campo de visión para que la habitación siga cabiendo a lo ancho.
+    const horizontal = THREE.MathUtils.degToRad(30);
+    const vertical = 2 * Math.atan(Math.tan(horizontal / 2) / Math.min(aspect, 0.9));
+    this.camera.fov = aspect < 0.9 ? Math.min(60, THREE.MathUtils.radToDeg(vertical)) : 34;
+    this.camera.updateProjectionMatrix();
+  }
+
+  async fetchGLB(entry) {
+    const response = await fetch(entry.url);
+    if (!response.ok) throw new Error('falta ' + entry.file);
+    return response.arrayBuffer();
+  }
+
+  prepare(root, { shadows = true, receive = false } = {}) {
+    const materials = [];
+    root.traverse(node => {
+      if (!node.isMesh) return;
+      node.castShadow = shadows;
+      node.receiveShadow = receive;
+      node.frustumCulled = !node.isSkinnedMesh;
+      for (const material of [].concat(node.material)) if (!materials.includes(material)) materials.push(material);
+    });
+    return materials;
+  }
+
+  async setPlace(place, biome) {
+    const entry = this.art.world(place, biome);
+    if (!entry) throw new Error('no hay escenario para ' + place);
+    if (this.worldKey === entry.id && this.place === place) return this.engine.call('state');
+    const started = performance.now();
+    const buffer = await this.fetchGLB(entry);
+    const reply = this.engine.call('world', { place }, buffer);
+    if (!reply.ok) throw new Error('escenario no válido: ' + (reply.error?.args?.[0] || reply.error?.code));
+    const gltf = await this.loader.parseAsync(buffer, '');
+    if (this.world) { this.worldHolder.remove(this.world.root); dispose(this.world.root); }
+    const materials = this.prepare(gltf.scene, { shadows: true, receive: true });
+    const mixer = new THREE.AnimationMixer(gltf.scene);
+    const ambient = gltf.animations.find(clip => clip.name === 'AmbientLoop') || gltf.animations[0];
+    if (ambient) mixer.clipAction(ambient).play();
+    this.world = { root: gltf.scene, mixer, duration: ambient ? ambient.duration : 0,
+                   glow: materials.filter(m => m.emissive && (m.emissive.r + m.emissive.g + m.emissive.b) > 0)
+                     .map(m => ({ material: m, base: m.emissiveIntensity })) };
+    this.worldHolder.add(gltf.scene);
+    // Encuadre propio del escenario, si el arte lo trae: `anchor_camera` mirando a `anchor_spawn`.
+    gltf.scene.updateMatrixWorld(true);
+    const eye = gltf.scene.getObjectByName('anchor_camera'), spawn = gltf.scene.getObjectByName('anchor_spawn');
+    this.offset = eye && spawn
+      ? eye.getWorldPosition(new THREE.Vector3()).sub(spawn.getWorldPosition(new THREE.Vector3())).sub(new THREE.Vector3(0, 0.42, 0))
+      : CAMERA_OFFSET;
+    this.placeEgg();
+    this.worldKey = entry.id;
+    this.place = place;
+    this.stats.loadMs = performance.now() - started;
+    this.applyLighting();
+    return reply;
+  }
+
+  /** Descarga un modelo de criatura, se lo enseña al director y lo deja listo para dibujar. */
+  ensureCreature(form, immediate = false) {
+    if (this.creatures.has(form)) return Promise.resolve(null);
+    if (this.loading.has(form)) return this.loading.get(form);
+    const task = (async () => {
+      const entry = this.art.creature(form);
+      if (!entry) throw new Error('no hay modelo para ' + form);
+      const buffer = await this.fetchGLB(entry);
+      const record = await this.buildCreature(buffer, form);
+      this.creatures.set(form, record);
+      const reply = this.engine.call('creature', { form, immediate }, buffer);
+      if (!reply.ok) {
+        this.creatures.delete(form);
+        throw new Error('modelo no válido (' + form + '): ' + (reply.error?.args?.[0] || reply.error?.code));
+      }
+      return reply;
+    })().finally(() => this.loading.delete(form));
+    this.loading.set(form, task);
+    return task;
+  }
+
+  async buildCreature(buffer, form) {
+    const gltf = await this.loader.parseAsync(buffer, '');
+    const materials = this.prepare(gltf.scene, { shadows: true, receive: false });
+    const mixer = new THREE.AnimationMixer(gltf.scene);
+    const actions = new Map();
+    for (const clip of gltf.animations) {
+      const action = mixer.clipAction(clip);
+      action.timeScale = 0;          // el tiempo lo marca el director, no el reloj del navegador
+      actions.set(clip.name, action);
+    }
+    let blink = null;
+    const blinkClip = gltf.animations.find(clip => clip.name === 'Blink');
+    if (blinkClip) {
+      const tracks = blinkClip.tracks.filter(track => track.name.startsWith('eye_'));
+      if (tracks.length) {
+        blink = mixer.clipAction(new THREE.AnimationClip('BlinkEyes', blinkClip.duration, tracks));
+        blink.timeScale = 0;
+      }
+    }
+    const box = new THREE.Box3().setFromObject(gltf.scene);
+    return { form, root: gltf.scene, mixer, actions, blink, materials, height: Math.max(0.3, box.max.y),
+             clips: gltf.animations, current: null, tintRevision: -1 };
+  }
+
+  /** Ajusta lo que se ve al estado que publica el director (forma mostrada, tinte, tamaño). */
+  applyStage(stage) {
+    if (!stage) return;
+    this.stageInfo = stage;
+    if (stage.missing) this.onMissing?.(stage.missing);
+    const record = stage.form ? this.creatures.get(stage.form) : null;
+    this.showEgg(!!stage.egg);
+    if (this.shown !== record) {
+      if (this.shown) this.petHolder.remove(this.shown.root);
+      this.shown = record || null;
+      if (record) this.petHolder.add(record.root);
+      // Solo se conservan el modelo visible y el que está por llegar.
+      for (const [form, other] of this.creatures) {
+        if (other !== record && form !== stage.pending && form !== stage.missing) { dispose(other.root); this.creatures.delete(form); }
+      }
+    }
+    if (record && record.tintRevision !== stage.revision) {
+      record.tintRevision = stage.revision;
+      for (const material of record.materials) {
+        const color = stage.tint[roleOf(material.name)];
+        if (color && material.color) material.color.setRGB(color[0], color[1], color[2], THREE.SRGBColorSpace);
+      }
+    }
+  }
+
+  /** Huevo: se dibuja en la cama si el paquete de arte trae el objeto `egg`. */
+  async showEgg(on) {
+    if (this.eggOn === on) return;
+    this.eggOn = on;
+    const entry = on && this.art.prop('egg');
+    if (!entry) { if (this.egg) { this.scene.remove(this.egg); dispose(this.egg); this.egg = null; } return; }
+    try {
+      const gltf = await this.loader.parseAsync(await this.fetchGLB(entry), '');
+      if (!this.eggOn) return dispose(gltf.scene);
+      this.prepare(gltf.scene);
+      this.egg = gltf.scene;
+      this.scene.add(this.egg);
+      this.placeEgg();
+    } catch (error) { console.error(error); }
+  }
+
+  placeEgg() {
+    const bed = this.world?.root.getObjectByName('anchor_bed');
+    if (this.egg && bed) bed.getWorldPosition(this.egg.position);
+  }
+
+  setLighting(phase, lampOn) {
+    this.lighting = { phase, lampOn };
+    this.applyLighting();
+  }
+
+  /** Tinte de luz del bioma (data/biomes.json). */
+  setTint(tint) { this.tint = tint || [1, 1, 1]; this.applyLighting(); }
+
+  applyLighting() {
+    const [r, g, b] = this.tint;
+    const tinted = c => [c[0] * r, c[1] * g, c[2] * b];
+    const { phase, lampOn } = this.lighting;
+    const lit = lampOn || this.place === 'garden';
+    const look = LIGHTS[phase === 'night' && lit ? 'nightLit' : phase] || LIGHTS.day;
+    this.key.color.setRGB(...tinted(look.key));
+    this.key.intensity = look.keyPower;
+    this.fill.color.setRGB(...tinted(look.sky));
+    this.fill.groundColor.setRGB(...look.ground);
+    this.fill.intensity = look.fill;
+    this.scene.environmentIntensity = look.env;
+    this.scene.background = new THREE.Color().setRGB(...tinted(look.back));
+    const dark = phase === 'night' || phase === 'dusk';
+    const glow = dark ? (lit ? 1.6 : 0.05) : 0.5;
+    for (const item of this.world?.glow || []) item.material.emissiveIntensity = item.base * glow;
+  }
+
+  tick(time) {
+    const dt = this.paused ? 0 : Math.min(0.05, Math.max(0, (time - (this.last ?? time)) / 1000));
+    this.last = time;
+    const f = this.engine.frame(dt);
+    if (!f) return;
+    const visible = f[1] > 0 && !!this.shown && !this.preview;
+    this.petHolder.visible = visible;
+    if (this.shown && f[1] > 0) {
+      this.petHolder.position.set(f[2], f[3], f[4]);
+      this.petHolder.rotation.y = f[5];
+      this.petHolder.scale.setScalar(f[6]);
+      this.follow(this.shown, this.clipNames[f[7]], f[8], f[15] > 0, this.clipNames[f[10]], f[11], dt);
+    }
+    if (this.world && this.world.duration > 0) this.world.mixer.setTime(f[9] % this.world.duration);
+    if (f[0] !== this.revision || f[14] > 0 !== this.missingFlag) {
+      this.revision = f[0];
+      this.missingFlag = f[14] > 0;
+      this.applyStage(this.engine.call('poll').stage);
+    }
+    if (f[12] !== this.signalCount) {
+      this.signalCount = f[12];
+      const stage = this.engine.call('poll').stage;
+      if (stage.signals.length) this.onSignals?.(stage.signals);
+    }
+    if (this.preview) {
+      this.preview.mixer.update(dt);
+      this.focus.lerp(this.preview.target, Math.min(1, dt * 4));
+    } else {
+      this.focus.set(f[16], f[17], f[18]);
+    }
+    const c = Math.cos(this.orbit), s = Math.sin(this.orbit), o = this.offset.clone().multiplyScalar(this.zoom);
+    this.camera.position.set(this.focus.x + o.x * c + o.z * s, this.focus.y + o.y, this.focus.z - o.x * s + o.z * c);
+    this.camera.lookAt(this.focus);
+    this.key.target.position.copy(this.focus);
+    this.key.position.set(this.focus.x - 4.5, this.focus.y + 8, this.focus.z + 5.5);
+    this.renderer.render(this.scene, this.camera);
+    this.frames += 1;
+    if (time - this.fpsFrom >= 1000) {
+      this.stats.fps = Math.round(this.frames * 1000 / (time - this.fpsFrom));
+      this.stats.calls = this.renderer.info.render.calls;
+      this.stats.triangles = this.renderer.info.render.triangles;
+      this.frames = 0;
+      this.fpsFrom = time;
+    }
+  }
+
+  /** Reproduce exactamente el clip y el instante que marca el director, con una transición corta entre clips. */
+  follow(record, clip, time, loops, overlay, overlayTime, dt) {
+    const action = record.actions.get(clip);
+    if (action && record.current !== action) {
+      action.reset();
+      action.timeScale = 0;
+      action.setEffectiveWeight(1);
+      action.play();
+      if (record.current) { record.current.fadeOut(0.18); action.fadeIn(0.18); }
+      record.current = action;
+    }
+    if (record.current) {
+      const duration = record.current.getClip().duration;
+      record.current.time = loops ? time % Math.max(duration, 1e-3) : Math.min(time, Math.max(0, duration - 1e-3));
+    }
+    if (record.blink) {
+      if (overlay === 'Blink') {
+        if (!record.blink.isRunning()) record.blink.reset().play();
+        record.blink.timeScale = 0;
+        record.blink.setEffectiveWeight(40);   // manda sobre los ojos del clip de fondo
+        record.blink.time = overlayTime;
+      } else if (record.blink.isRunning()) {
+        record.blink.stop();
+      }
+    }
+    record.mixer.update(dt);
+  }
+
+  /** Qué hay bajo el dedo: la criatura o un punto del escenario (que el director traduce a cama, comida…). */
+  pick(clientX, clientY) {
+    const rect = this.canvas.getBoundingClientRect();
+    const point = new THREE.Vector2(((clientX - rect.left) / rect.width) * 2 - 1, -((clientY - rect.top) / rect.height) * 2 + 1);
+    this.raycaster.setFromCamera(point, this.camera);
+    if (this.petHolder.visible && this.raycaster.intersectObject(this.petHolder, true).length) return 'pet';
+    let hit = this.raycaster.intersectObject(this.worldHolder, true)[0]?.point;
+    if (!hit) {
+      hit = new THREE.Vector3();
+      if (!this.raycaster.ray.intersectPlane(new THREE.Plane(new THREE.Vector3(0, 1, 0), -0.12), hit)) return 'floor';
+    }
+    return this.engine.call('tap', { x: hit.x, z: hit.z }).extra.tap;
+  }
+
+  /** Punto de la pantalla sobre la cabeza de la criatura, para colocar el bocadillo. */
+  bubbleAnchor() {
+    if (!this.petHolder.visible || !this.shown) return null;
+    const top = this.petHolder.position.clone();
+    top.y += this.shown.height * this.petHolder.scale.y + 0.12;
+    top.project(this.camera);
+    const rect = this.canvas.getBoundingClientRect();
+    return { x: (top.x * 0.5 + 0.5) * rect.width, y: (-top.y * 0.5 + 0.5) * rect.height };
+  }
+
+  /** Galería de depuración: enseña un modelo cualquiera con el clip elegido, sin tocar la partida. */
+  async showPreview(form, clip) {
+    if (!this.preview || this.preview.form !== form) {
+      const entry = this.art.creature(form);
+      const started = performance.now();
+      const record = await this.buildCreature(await this.fetchGLB(entry), form);
+      this.hidePreview();
+      record.loadMs = performance.now() - started;
+      record.target = new THREE.Vector3(this.focus.x, this.focus.y, this.focus.z);
+      record.root.position.set(record.target.x, Math.max(0.12, record.target.y - 0.42), record.target.z);
+      record.root.rotation.y = 0.32;
+      this.scene.add(record.root);
+      this.preview = record;
+    }
+    for (const action of this.preview.actions.values()) action.stop();
+    const action = this.preview.actions.get(clip);
+    if (action) { action.reset(); action.timeScale = 1; action.setEffectiveWeight(1); action.play(); }
+    let triangles = 0;
+    this.preview.root.traverse(node => { if (node.isMesh) triangles += (node.geometry.index?.count ?? node.geometry.attributes.position.count) / 3; });
+    return { clips: this.preview.clips.map(item => item.name), triangles: Math.round(triangles), loadMs: this.preview.loadMs };
+  }
+
+  hidePreview() {
+    if (!this.preview) return;
+    this.scene.remove(this.preview.root);
+    dispose(this.preview.root);
+    this.preview = null;
+  }
+
+  setOrbit(delta) { this.orbit = Math.max(-0.7, Math.min(0.7, this.orbit + delta)); }
+  setZoom(factor) { this.zoom = Math.max(0.55, Math.min(3.2, this.zoom * factor)); }
+}

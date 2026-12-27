@@ -518,7 +518,9 @@ public final class WebApp {
             created.persist()
             loadNarrative()
             reconcileNarrative()
-            return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState()))
+            return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState(),
+                                extra: .obj(["clips": .arr(WebApp.clipNames.map { .str($0) }),
+                                             "narrative": .bool(dialogue != nil)])))
         } catch {
             return failure("badContent", ["\(error)"])
         }

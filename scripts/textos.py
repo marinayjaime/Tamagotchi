@@ -88,6 +88,31 @@ T = {
     "game.start": ("Jugar", "Play"), "game.score": ("%@ puntos", "%@ points"),
     "game.reward": ("+%1$@ semillas · +%2$@ XP", "+%1$@ seeds · +%2$@ XP"), "game.record": ("Nuevo récord", "New record"),
     "game.noReward": ("Sin recompensa esta vez.", "No reward this time."),
+    # Web
+    "app.loading": ("Cargando", "Loading"), "app.failed": ("No se pudo cargar NIDO", "NIDO could not load"),
+    "app.retry": ("Reintentar", "Retry"), "app.saveFailed": ("No se pudo guardar en este navegador", "Could not save in this browser"),
+    "app.modelFailed": ("No se pudo cargar un modelo 3D", "A 3D model could not be loaded"),
+    "app.crashed": ("NIDO se ha detenido", "NIDO stopped"), "app.crashed.detail": ("La partida está guardada hasta la última acción.", "The game is saved up to the last action."),
+    "app.elsewhere": ("NIDO está abierto en otra pestaña", "NIDO is open in another tab"), "app.useHere": ("Usar aquí", "Use here"),
+    "app.offline": ("Sin conexión", "Offline"),
+    "intro.next": ("Seguir", "Next"), "intro.back": ("Atrás", "Back"), "intro.biome": ("Elige su hogar", "Choose its home"),
+    "intro.biome.choose": ("Vivir aquí", "Live here"), "intro.climate": ("Clima", "Climate"), "intro.ambience": ("Sonidos", "Sounds"),
+    "intro.biome.pending": ("Escenario propio en preparación. Hasta entonces vive en la casa común, con la luz y el sonido de este lugar.",
+                            "Its own scenery is in the works. Until then it lives in the shared home, with this place's light and sound."),
+    "intro.lineage": ("Elige su linaje", "Choose its lineage"), "intro.names": ("Nombres", "Names"),
+    "intro.caretaker": ("Tu nombre (opcional)", "Your name (optional)"), "intro.pronouns": ("Pronombres", "Pronouns"),
+    "intro.pronouns.none": ("Sin especificar", "Not specified"), "intro.pronouns.she": ("Ella", "She"), "intro.pronouns.he": ("Él", "He"),
+    "intro.pronouns.they": ("Elle", "They"), "intro.review": ("Antes de empezar", "Before starting"), "intro.home": ("Hogar", "Home"),
+    "intro.bedtime": ("Hora de dormir", "Bedtime"), "intro.wake": ("Hora de despertar", "Wake time"), "intro.import": ("Ya tengo una copia", "I have a backup"),
+    "dock.food": ("Comer", "Eat"), "dock.water": ("Beber", "Drink"), "dock.play": ("Jugar", "Play"), "dock.care": ("Cuidar", "Care"),
+    "dock.toy": ("Ovillo de musgo", "Moss yarn"), "dock.goGarden": ("Ir al jardín", "Go to garden"), "dock.goHome": ("Volver a casa", "Go home"),
+    "dock.game.locked": ("Desde la etapa: %@", "From stage: %@"),
+    "say.do": ("Hacerlo", "Do it"), "say.close": ("Cerrar mensaje", "Dismiss message"),
+    "settings.volume.ambience": ("Ambiente", "Ambience"), "settings.volume.effects": ("Efectos", "Effects"), "settings.volume.voice": ("Voz", "Voice"),
+    "settings.stats": ("Mostrar rendimiento", "Show performance"), "settings.dialogue.es": ("Los diálogos solo están en español.", "Dialogue is only available in Spanish."),
+    "settings.storage": ("La partida se guarda en este navegador. La app de la pantalla de inicio y Safari guardan partidas distintas: usa «Exportar copia» para pasarla de una a otra.",
+                         "The game is saved in this browser. The Home Screen app and Safari keep separate saves: use “Export backup” to move it."),
+    "needs.biome": ("Hogar", "Home"),
     # Momentos
     "moment.hatched": ("Nacimiento: %@", "Hatched: %@"), "moment.evolved": ("Nueva forma: %@", "New form: %@"),
     "moment.stageGrew": ("Nueva etapa: %@", "New stage: %@"), "moment.levelUp": ("Nivel %@", "Level %@"),
@@ -154,6 +179,21 @@ def write():
         path = ROOT / "App/Nido/Resources" / f"{code}.lproj" / "Localizable.strings"
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+        (ROOT / "Web/i18n").mkdir(parents=True, exist_ok=True)
+        (ROOT / "Web/i18n" / f"{code}.json").write_text(web_json(index), encoding="utf-8")
+
+def web_text(value):
+    """De %@ y %1$@ a {0}, {1}…"""
+    value = re.sub(r"%(\d)\$@", lambda m: "{%d}" % (int(m.group(1)) - 1), value)
+    count = [0]
+    def positional(_):
+        count[0] += 1
+        return "{%d}" % (count[0] - 1)
+    return re.sub(r"%@", positional, value)
+
+def web_json(index):
+    import json
+    return json.dumps({k: web_text(T[k][index]) for k in sorted(T)}, ensure_ascii=False, indent=1) + "\n"
 
 def check():
     problems = []
@@ -176,6 +216,15 @@ def check():
         path = ROOT / "App/Nido/Resources" / f"{code}.lproj" / "Localizable.strings"
         found = set(re.findall(r'^"([^"]+)" = ', path.read_text(encoding="utf-8"), re.M)) if path.exists() else set()
         if found != set(T): problems.append(f"{code}.lproj no coincide con la tabla: ejecuta 'generar'")
+    for index, code in enumerate(("es", "en")):
+        path = ROOT / "Web/i18n" / f"{code}.json"
+        if not path.exists() or path.read_text(encoding="utf-8") != web_json(index): problems.append(f"Web/i18n/{code}.json desactualizado")
+    for path in (ROOT / "Web/js").glob("*.js"):
+        source = path.read_text(encoding="utf-8")
+        for key in re.findall(r"\bt\('([A-Za-z0-9_.]+)'", source):
+            if not key.endswith('.') and key not in T: problems.append(f"{path.name}: clave sin texto: {key}")
+        for family in re.findall(r"\bt\('([a-zA-Z.]+\.)' \+", source):
+            if not any(k.startswith(family) for k in T): problems.append(f"{path.name}: familia sin textos: {family}")
     for key, (es, en) in T.items():
         if sorted(re.findall(r"%(?:\d\$)?@", es)) != sorted(re.findall(r"%(?:\d\$)?@", en)):
             problems.append(f"parámetros distintos entre idiomas: {key}")

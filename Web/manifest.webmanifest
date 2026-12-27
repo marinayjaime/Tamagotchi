@@ -1,0 +1,12 @@
+{
+  "name": "NIDO",
+  "short_name": "NIDO",
+  "lang": "es",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f3e7d3",
+  "theme_color": "#f3e7d3",
+  "icons": []
+}
