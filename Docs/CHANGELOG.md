@@ -2,7 +2,17 @@
 
 ## 0.1.0 (sin publicar)
 
-### Cozy V2
+### Mundo nuevo (27-12-2026)
+- Un solo mundo por hogar, en corte, con dormitorio, cocina, baño y jardín a la vista. La criatura va andando de un sitio a otro; ya no hay cambios de pantalla.
+- Ocho parcelas y 33 criaturas nuevas, hechas en `ArtStudio/`: pelo de verdad, cabeza grande, ojos y boca que cambian de expresión, orejas y cola con inercia, y la mirada sigue al dedo.
+- La cámara enseña la casa entera al empezar, se acerca en los cuidados, el huevo y el nacimiento, y se puede arrastrar, girar y ampliar.
+- Ducha con chorros, espuma en la bañera y en la cabeza, vapor, burbujas y patito; al salir se sacude, gotea y da las gracias. Comer, beber, jugar y el aseo también terminan en agradecimiento.
+- Tocar el suelo, la cama, el puente, el banco o los bancales la lleva allí.
+- Sonido nuevo: una caja de música compone una melodía suave por bioma. Fuera el viento y el agua constantes. Voces, ronroneo, ducha y pasos.
+- Las tarjetas de nivel y nacimiento esperan a que acabe la animación.
+- En horizontal se ve la casa entera y el globo ya no tapa los botones.
+
+### Cozy V2 (sustituido)
 - Las 33 criaturas, los 8 hogares y sus jardines usan los modelos 3D de Codex; el arte anterior queda solo como reserva si el paquete nuevo no carga.
 - Lugar nuevo, «Cocina y baño»: al bañarla o llevarla al aseo va allí, y se baña dentro de la bañera.
 - El huevo se mueve al darle calor, tiembla cuando falta poco y se abre antes de que nazca la criatura.

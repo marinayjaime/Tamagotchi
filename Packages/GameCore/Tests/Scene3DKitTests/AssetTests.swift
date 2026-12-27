@@ -21,6 +21,43 @@ enum Assets {
     }
 }
 
+/// Paquete en uso (`Art`): los modelos van comprimidos, como los descarga la app.
+enum Pack {
+    static let root = Assets.root.deletingLastPathComponent().appendingPathComponent("Art")
+    static let biomes = ["mistwood", "dewmeadow", "pearlcove", "starlitgrove", "cloudisles", "amberwood", "snowlantern", "crystaloasis"]
+    private static var files: [String: Data] = [:], models: [String: Model3D] = [:]
+
+    static func data(_ path: String) throws -> Data {
+        if let hit = files[path] { return hit }
+        let process = Process(), pipe = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/bin/gzip")
+        process.arguments = ["-dc", root.appendingPathComponent(path).path]
+        process.standardOutput = pipe
+        try process.run()
+        let data = pipe.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        files[path] = data
+        return data
+    }
+    static func model(_ path: String) throws -> Model3D {
+        if let hit = models[path] { return hit }
+        let model = try Model3D.load(glb: try data(path), geometry: false)
+        models[path] = model
+        return model
+    }
+    static func lot(_ biome: String = "mistwood") throws -> Model3D { try model("worlds/lot_\(biome).glb.gz") }
+    static func creature(_ form: String) throws -> Model3D { try model("creatures/\(form).glb.gz") }
+
+    /// Suelo libre que trae el propio escenario en su nodo `world`.
+    static func ground(_ biome: String) throws -> NavGrid {
+        struct File: Decodable { struct Node: Decodable { struct Extras: Decodable { struct Ground: Decodable { var x0: Float, z0: Float, cell: Float, cols: Int, free: String }; var ground: Ground? }; var name: String?, extras: Extras? }; var nodes: [Node] }
+        let raw = [UInt8](try data("worlds/lot_\(biome).glb.gz")), length = (0..<4).reduce(0) { $0 | Int(raw[12 + $1]) << (8 * $1) }
+        let file = try JSONDecoder().decode(File.self, from: Data(raw[20..<(20 + length)]))
+        let ground = try XCTUnwrap(file.nodes.first { $0.name == "world" }?.extras?.ground), free = ground.free.utf8.map { $0 == 49 }
+        return try XCTUnwrap(NavGrid(x0: ground.x0, z0: ground.z0, cell: ground.cell, cols: ground.cols, rows: free.count / ground.cols, free: free))
+    }
+}
+
 final class ManifestTests: XCTestCase {
     func testEveryCatalogFormHasA3DModelAndViceVersa() throws {
         let catalog = try Catalog.load()
@@ -124,15 +161,9 @@ final class ModelLoadingTests: XCTestCase {
                                                          "anchor_photo", "anchor_play", "anchor_spawn", "anchor_water"])
         XCTAssertEqual(try XCTUnwrap(home.clips["AmbientLoop"]).duration, 12, accuracy: 0.01)
         XCTAssertLessThan(home.parts.count, 80, "la casa debe quedar en pocos lotes")
-        let layout = try XCTUnwrap(SceneLayout.home(home))
-        XCTAssertEqual(layout.spawn.x, 0, accuracy: 0.01)
-        XCTAssertEqual(layout.spawn.z, 0.57, accuracy: 0.01)
-        XCTAssertEqual(try XCTUnwrap(layout.bed).y, 0.96, accuracy: 0.01)
-
         let garden = try Assets.cached("world/garden_diorama.glb")
         XCTAssertEqual(garden.triangleCount, 107900)
         XCTAssertNotNil(garden.clips["AmbientLoop"])
-        XCTAssertNotNil(SceneLayout.garden(garden))
         XCTAssertTrue(garden.markers(prefix: "anchor_").contains("anchor_fountain"))
     }
 

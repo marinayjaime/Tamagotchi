@@ -69,3 +69,12 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 ## App nativa borrada (27-12-2026)
 - Autorizado por Jaime. Fuera `App/`, `Nido.xcodeproj`, `project.yml`, `scripts/generar-proyecto.sh` y las pruebas en macOS. Sigue en el historial de git: el último commit que la contiene es `1abda92`.
 - GitHub prueba el motor, la simulación, los recursos 3D y los textos. Las pruebas de navegador se ejecutan a mano (`scripts/navegador/`).
+
+## Arte y mundo propios (27-12-2026)
+- Jaime rechaza Cozy V2 («demasiado geométrico», «texturas de porcelana», «el jardín es patético») y decide: «Lo rehaces todo tú». El arte 3D pasa a hacerse aquí; los diálogos siguen siendo de Codex.
+- **Una parcela por hogar, no habitaciones sueltas.** Las zonas (`home`, `kitchen`, `care`, `garden`) son sitios del mismo modelo. El motor exige las anclas; sin ellas rechaza el modelo.
+- **Generado por código** (Python): 33 criaturas y 8 parcelas coherentes, retocables en bloque y sin licencias de terceros. A cambio, cada pieza se cambia en el código y no en un editor 3D.
+- El pelo son capas dibujadas por la GPU, menos cuanto más lejos. Hay tres niveles de calidad y la app baja sola si no llega a 40 imágenes por segundo.
+- La criatura se dibuja entre un 22 % y un 60 % más grande que su medida real: es la protagonista y de pequeña no se veía.
+- `ArtDirection` y `ArtDirectionV2` siguen en el repositorio pero la app no los carga, salvo la hoja de estilo de la interfaz y las ilustraciones ya preparadas del prólogo.
+- **Error de proceso que no se repite**: Cozy V2 se dio por bueno porque cargaba sin fallos. Ahora se ruedan escenas y se miran antes de publicar.

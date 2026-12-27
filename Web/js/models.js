@@ -23,5 +23,7 @@ async function packGLB(gltf) {
 export async function fetchModel(entry) {
   const response = await fetch(entry.url);
   if (!response.ok) throw new Error('falta ' + entry.file);
+  // Los modelos propios van comprimidos: el navegador los descomprime sin librerías (Safari 16.4 o posterior).
+  if (entry.file.endsWith('.gz')) return new Response(response.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
   return /\.(gltf|json)$/.test(entry.file) ? packGLB(await response.json()) : response.arrayBuffer();
 }

@@ -20,7 +20,8 @@ module.exports.onboard=async(p,{biome=0,lineage='brumal',name='Miga',shot=async(
  await p.fill('#pet-name',name);await p.waitForTimeout(500);await shot('names');await p.click('#intro-next');await p.waitForTimeout(500);await shot('review');await p.click('#intro-next');
  await p.waitForTimeout(900);await shot('creation');await p.click('#intro-next');await p.waitForTimeout(300);await p.click('#intro-next');await p.waitForSelector('#warm');
 };
-module.exports.clear=async p=>{for(let i=0;i<12;i++){await p.waitForTimeout(250);if(!await p.isVisible('#moment-ok'))break;await p.click('#moment-ok')}};
+// Las tarjetas esperan a que termine la animación: se espera también aquí.
+module.exports.clear=async p=>{await p.waitForFunction(()=>!window.nido?.waiting,null,{timeout:45000}).catch(()=>console.log('sigue esperando'));for(let i=0;i<12;i++){await p.waitForTimeout(250);if(!await p.isVisible('#moment-ok'))break;await p.click('#moment-ok')}};
 module.exports.noon=async(p,h=13)=>{await p.evaluate(h=>{const n=new Date(nido.state.now+3600e3);const m=n.getUTCHours()*60+n.getUTCMinutes();nido.travel(((h*60-m+1440)%1440)*60)},h);await p.waitForTimeout(1500);await module.exports.clear(p)};
 
 // Las pruebas no deben depender de la hora a la que se lancen: recién nacida no puede jugar.

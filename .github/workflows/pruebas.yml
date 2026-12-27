@@ -28,8 +28,7 @@ jobs:
       - name: Simulación de ritmos (30 días)
         working-directory: Packages/GameCore
         run: swift run -c release nido-sim --days 30
-      - name: Recursos 3D (lotes, triángulos y tiempos de carga)
-        working-directory: Packages/GameCore
-        run: swift run -c release nido-3d stats ../../ArtDirection
+      - name: Paquete de arte
+        run: python3 ArtStudio/comprobar.py
       - name: Textos de interfaz
         run: python3 scripts/textos.py comprobar

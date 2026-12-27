@@ -20,80 +20,78 @@ public enum PetStep: Equatable, Sendable {
     /// Reproduce un clip. Con `seconds` lo mantiene ese tiempo; sin él, una vez entero.
     case play(PetClip, seconds: Float?)
     case turn(toward: V3)
+    /// Se gira hacia la cámara: así da las gracias.
+    case faceCamera
     /// Aviso para la escena (cambiar de modelo, mostrar un efecto).
     case signal(String)
 }
 
-/// Puntos de interés de un escenario, tomados de sus anclas.
+/// Rincón al que puede ir por gusto: dónde se pone, a qué mira, si se sube y qué hace allí.
+public struct Spot: Equatable, Sendable {
+    public var stand: V3
+    public var look: V3?
+    public var seat: V3?
+    public var clip: PetClip?
+
+    public var steps: [PetStep] {
+        var out: [PetStep] = [.move(to: stand, run: false)]
+        if let seat { out.append(.hop(to: seat)) }
+        if let look { out.append(.turn(toward: look)) } else { out.append(.faceCamera) }
+        if let clip { out.append(.play(clip, seconds: nil)) }
+        if seat != nil { out.append(.hop(to: stand)) }
+        return out
+    }
+    /// Lo que se toca para ir a este rincón.
+    var target: V3 { seat ?? look ?? stand }
+}
+
+/// Puntos de interés de la parcela, tomados de sus anclas: dormitorio, cocina, baño y jardín comparten el mismo suelo.
 public struct SceneLayout: Equatable, Sendable {
     public var spawn: V3
-    public var bed: V3?
-    public var bedApproach: V3?
-    public var food: V3
-    public var foodLook: V3
-    public var water: V3
-    public var waterLook: V3
-    public var play: V3
+    public var bed: V3, bedApproach: V3
+    public var food: V3, foodLook: V3
+    public var water: V3, waterLook: V3
+    public var play: V3, playLook: V3
+    public var bath: V3, bathApproach: V3
+    public var toilet: V3, toiletApproach: V3
     public var care: V3
-    public var exit: V3
     public var kitchen: V3
-    public var wander: [V3]
-    /// Interior de la bañera y punto del suelo desde el que se sube. Sin bañera, el baño se representa de pie.
-    public var bath: V3?
-    public var bathApproach: V3?
-    public var toilet: V3?
+    /// Zona de la parcela donde vive ahora: decide dónde descansa y por dónde pasea.
+    public var place: StagePlace = .home
+    public var rests: [StagePlace: V3]
+    public var spots: [StagePlace: [Spot]]
 
-    /// Casa: `home_diorama.glb`.
-    public static func home(_ model: Model3D) -> SceneLayout? {
-        guard let spawn = model.restPosition(of: "anchor_spawn") else { return nil }
-        func anchor(_ name: String) -> V3 { model.restPosition(of: name) ?? spawn }
-        func toward(_ from: V3, _ to: V3, _ distance: Float) -> V3 {
-            let d = V3(to.x - from.x, 0, to.z - from.z)
-            let l = d.length
-            return l > 1e-4 ? V3(from.x + d.x / l * distance, from.y, from.z + d.z / l * distance) : from
+    /// `nil` si al modelo le falta alguna de las anclas del contrato (`Docs/CONTRATO_ARTE.md`).
+    public static func lot(_ model: Model3D, place: StagePlace = .home) -> SceneLayout? {
+        func at(_ name: String) -> V3? { model.restPosition(of: "anchor_" + name) }
+        func spot(_ name: String, _ clip: PetClip?) -> Spot? {
+            at(name).map { Spot(stand: $0, look: at(name + "_look"), seat: at(name + "_seat"), clip: clip) }
         }
-        let bed = model.restPosition(of: "anchor_bed")
-        let foodAnchor = anchor("anchor_food"), waterAnchor = anchor("anchor_water")
-        let food = toward(foodAnchor, spawn, 0.5), water = toward(waterAnchor, spawn, 0.2)
-        let play = anchor("anchor_play"), care = anchor("anchor_petting"), exit = anchor("anchor_exit")
-        let bath = model.restPosition(of: "anchor_bath")
+        guard let spawn = at("spawn"), let bed = at("bed"), let bedApproach = at("bed_approach"), let food = at("food"), let foodLook = at("food_look"),
+              let water = at("water"), let waterLook = at("water_look"), let play = at("play"), let playLook = at("play_look"),
+              let bath = at("bath"), let bathApproach = at("bath_approach"), let toilet = at("toilet"), let toiletApproach = at("toilet_approach"),
+              let care = at("petting"), let kitchen = at("kitchen"), let mat = at("mat"), let photo = at("photo") else { return nil }
         return SceneLayout(
-            spawn: spawn, bed: bed,
-            bedApproach: bed.map { V3($0.x, spawn.y, $0.z + 1.35) },
-            food: food, foodLook: V3(foodAnchor.x + 0.45, food.y, foodAnchor.z - 0.35),
-            water: water, waterLook: V3(waterAnchor.x + 0.45, water.y, waterAnchor.z - 0.65),
-            play: play, care: care, exit: toward(exit, spawn, 0.7),
-            kitchen: V3((food.x + water.x) / 2 - 0.5, spawn.y, max(food.z, water.z) + 0.45),
-            wander: [spawn, care, anchor("anchor_photo"), toward(play, spawn, 0.45), V3(spawn.x + 0.85, spawn.y, spawn.z + 0.5),
-                     V3(spawn.x - 0.8, spawn.y, spawn.z - 0.25)],
-            bath: bath, bathApproach: bath.map { toward(V3($0.x, spawn.y, $0.z), spawn, 1.15) },
-            toilet: model.restPosition(of: "anchor_toilet").map { toward($0, spawn, 0.3) }
+            spawn: spawn, bed: bed, bedApproach: bedApproach, food: food, foodLook: foodLook, water: water, waterLook: waterLook,
+            play: play, playLook: playLook, bath: bath, bathApproach: bathApproach, toilet: toilet, toiletApproach: toiletApproach,
+            care: care, kitchen: kitchen, place: place,
+            rests: [.home: spawn, .kitchen: kitchen, .care: mat, .garden: photo],
+            spots: [
+                .home: [spot("spawn", .sit), spot("petting", .lookAround), spot("play", .curious), spot("shelf", .curious)].compactMap { $0 },
+                .kitchen: [spot("kitchen", .sit), spot("food", .curious), spot("stove", .curious)].compactMap { $0 },
+                .care: [spot("mat", .lookAround), spot("mirror", .happy), spot("bath_approach", .curious)].compactMap { $0 },
+                .garden: [spot("photo", .sit), spot("fountain", .curious), spot("bridge", .lookAround), spot("bench", .sit), spot("garden_bed_1", .curious),
+                          spot("garden_bed_2", .curious), spot("garden_bed_3", .curious), spot("cottage", .curious), spot("chest", .happy)].compactMap { $0 },
+            ]
         )
     }
 
-    /// Cocina y baño. Es una habitación como la casa, pero sin cama: ahí no se duerme.
-    public static func care(_ model: Model3D) -> SceneLayout? {
-        guard var layout = home(model) else { return nil }
-        layout.bed = nil
-        layout.bedApproach = nil
-        return layout
-    }
+    public var rest: V3 { rests[place] ?? spawn }
+    public func rest(for room: RoomID) -> V3 { place == .home && room != .den ? kitchen : rest }
 
-    /// Jardín: `garden_diorama.glb`.
-    public static func garden(_ model: Model3D) -> SceneLayout? {
-        guard let spawn = model.restPosition(of: "anchor_spawn") else { return nil }
-        func anchor(_ name: String) -> V3 { model.restPosition(of: name) ?? spawn }
-        let fountain = anchor("anchor_fountain"), bench = anchor("anchor_bench"), photo = anchor("anchor_photo")
-        return SceneLayout(
-            spawn: photo, bed: nil, bedApproach: nil, food: bench, foodLook: bench, water: fountain,
-            waterLook: V3(fountain.x + 1, fountain.y, fountain.z - 0.5), play: photo, care: photo, exit: spawn, kitchen: photo,
-            wander: [photo, fountain, bench, anchor("anchor_garden_bed_1"), anchor("anchor_garden_bed_2"),
-                     anchor("anchor_garden_bed_3"), spawn]
-        )
-    }
-
-    public func rest(for room: RoomID) -> V3 {
-        room == .den ? spawn : kitchen
+    /// Sitios a los que se sube, con el punto del suelo por el que se baja de cada uno.
+    var perches: [(top: V3, ground: V3)] {
+        [(bed, bedApproach), (bath, bathApproach), (toilet, toiletApproach)] + spots.values.joined().compactMap { spot in spot.seat.map { ($0, spot.stand) } }
     }
 }
 
@@ -119,6 +117,9 @@ public struct PetActor: Sendable {
     /// Tramos que quedan del paso `move` en curso, y punto final ya ajustado del paso actual.
     private var route: [V3] = []
     private var goal: V3 = .zero
+    private var trots = false
+    /// Lo que hace ahora es por gusto (pasear, sentarse): cualquier cuidado lo interrumpe.
+    public private(set) var leisure = false
 
     private var rng: SeededRNG
     private var stepElapsed: Float = 0
@@ -129,13 +130,15 @@ public struct PetActor: Sendable {
 
     public static let walkSpeed: Float = 1.15
     public static let runSpeed: Float = 2.5
-    public static let maxQueue = 14
+    public static let maxQueue = 28
+    /// Los trayectos largos los hace trotando.
+    public static let trotDistance: Float = 3.4
 
     public init(model: Model3D, layout: SceneLayout, at point: V3? = nil, seed: UInt64 = 1) {
         player = ClipPlayer(model: model)
         self.layout = layout
-        position = point ?? layout.spawn
-        restPoint = layout.spawn
+        position = point ?? layout.rest
+        restPoint = layout.rest
         rng = SeededRNG(seed: seed)
         player.play(PetClip.idle.rawValue, loop: true, fade: 0)
         player.update(0)
@@ -159,28 +162,25 @@ public struct PetActor: Sendable {
         if immediate {
             steps.removeAll()
             stepStarted = false
-            if newBase == .sleeping, let bed = layout.bed {
-                position = bed
-            } else {
-                position = stand(restPoint)
-            }
-            yaw = newBase == .sleeping ? 0 : restYaw
+            position = newBase == .sleeping ? layout.bed : stand(restPoint)
+            yaw = restYaw
             apply(baseClip, loop: true, fade: 0)
             return
         }
-        if newBase == .sleeping, let bed = layout.bed, let approach = layout.bedApproach {
-            perform([.move(to: approach, run: false), .hop(to: bed), .turn(toward: V3(bed.x, bed.y, bed.z + 2))], replacing: true)
+        if newBase == .sleeping {
+            perform([.move(to: layout.bedApproach, run: false), .hop(to: layout.bed), .faceCamera], replacing: true)
         } else if old == .sleeping {
-            var wake: [PetStep] = [.play(.wake, seconds: nil)]
-            if let approach = layout.bedApproach, layout.bed != nil { wake.append(.hop(to: approach)) }
-            wake.append(.move(to: restPoint, run: false))
-            perform(wake, replacing: true)
+            perform([.play(.wake, seconds: nil), .hop(to: layout.bedApproach), .faceCamera, .signal("thanks:rest"), .play(.happy, seconds: nil),
+                     .move(to: restPoint, run: false)], replacing: true)
         }
     }
 
     /// Añade una coreografía a la cola. `replacing` descarta lo pendiente.
-    public mutating func perform(_ newSteps: [PetStep], replacing: Bool = false) {
-        if replacing {
+    public mutating func perform(_ newSteps: [PetStep], replacing: Bool = false, leisure byChoice: Bool = false) {
+        guard !newSteps.isEmpty || replacing else { return }
+        let interrupts = leisure
+        leisure = byChoice
+        if replacing || interrupts {
             steps = newSteps
             stepStarted = false
         } else if steps.count + newSteps.count <= PetActor.maxQueue {
@@ -230,15 +230,17 @@ public struct PetActor: Sendable {
                 stepOrigin = position
                 switch step {
                 case let .move(target, _):
-                    if position.y > target.y + 0.3 {
-                        // Está subida a algo (la cama): primero baja.
-                        steps.insert(.hop(to: V3(layout.bedApproach?.x ?? target.x, target.y, layout.bedApproach?.z ?? target.z)), at: 0)
+                    if position.y > target.y + 0.15 {
+                        // Está subida a algo (cama, bañera, banco): primero baja por su lado.
+                        let way = layout.perches.min { $0.top.groundDistance(to: position) < $1.top.groundDistance(to: position) }?.ground ?? target
+                        steps.insert(.hop(to: V3(way.x, target.y, way.z)), at: 0)
                         stepStarted = false
                         continue
                     }
                     route = nav?.path(from: position, to: target, radius: radius) ?? [target]
+                    trots = zip([position] + route, route).reduce(0) { $0 + $1.0.groundDistance(to: $1.1) } > PetActor.trotDistance
                 case let .hop(target):
-                    goal = target.y < position.y - 0.3 ? stand(target) : target
+                    goal = target.y < position.y - 0.15 ? stand(target) : target
                 default: break
                 }
             }
@@ -247,7 +249,8 @@ public struct PetActor: Sendable {
             case let .signal(name):
                 signals.append(name)
                 done = true
-            case let .move(_, run):
+            case let .move(_, wantsRun):
+                let run = wantsRun || trots
                 guard let target = route.first else { done = true; break }
                 let distance = position.groundDistance(to: target)
                 if distance < 0.03 {
@@ -284,6 +287,9 @@ public struct PetActor: Sendable {
             case let .turn(target):
                 stepElapsed += dt
                 if face(target, dt: dt) < 0.05 || stepElapsed > 0.8 { done = true }
+            case .faceCamera:
+                stepElapsed += dt
+                if turn(to: restYaw, dt: dt) < 0.05 || stepElapsed > 0.8 { done = true }
             }
             if done {
                 steps.removeFirst()
@@ -296,6 +302,7 @@ public struct PetActor: Sendable {
         }
 
         if steps.isEmpty {
+            leisure = false
             apply(baseClip, loop: true)
             if base != .sleeping { _ = turn(to: restYaw, dt: dt, rate: 4) }
             switch base {
@@ -304,15 +311,15 @@ public struct PetActor: Sendable {
                 if idleTimer <= 0 {
                     idleTimer = 5 + Float(rng.nextDouble()) * 6
                     let roll = rng.nextDouble()
-                    if wanders, roll < 0.45, !layout.wander.isEmpty {
-                        let target = layout.wander[rng.nextInt(in: 0...(layout.wander.count - 1))]
-                        if target.groundDistance(to: position) > 0.25 { perform([.move(to: target, run: false)]) }
-                    } else if roll < 0.7 {
-                        perform([.play(roll < 0.58 ? .curious : .lookAround, seconds: nil)])
-                    } else if roll < 0.8 {
-                        perform([.play(.wave, seconds: nil)])
-                    } else if roll < 0.92 {
-                        perform([.play(.sit, seconds: nil)])
+                    let spots = layout.spots[layout.place] ?? []
+                    if wanders, roll < 0.62, !spots.isEmpty {
+                        perform(spots[rng.nextInt(in: 0...(spots.count - 1))].steps, leisure: true)
+                    } else if roll < 0.78 {
+                        perform([.play(roll < 0.7 ? .curious : .lookAround, seconds: nil)], leisure: true)
+                    } else if roll < 0.86 {
+                        perform([.play(.wave, seconds: nil)], leisure: true)
+                    } else if roll < 0.96 {
+                        perform([.play(.sit, seconds: nil)], leisure: true)
                     }
                 }
                 blinkTimer -= dt
@@ -324,7 +331,7 @@ public struct PetActor: Sendable {
                 idleTimer -= dt
                 if idleTimer <= 0 {
                     idleTimer = 9 + Float(rng.nextDouble()) * 6
-                    perform([.play(.sad, seconds: nil)])
+                    perform([.play(.sad, seconds: nil)], leisure: true)
                 }
             case .sleeping, .sick:
                 break
@@ -346,17 +353,19 @@ public enum PetChoreography {
         }
     }
 
+    /// Mira a quien la cuida y se lo agradece.
+    static func thanks(_ what: String, _ clip: PetClip = .happy) -> [PetStep] { [.faceCamera, .signal("thanks:" + what), .play(clip, seconds: nil)] }
+
     public static func steps(for event: GameEvent, layout: SceneLayout, rest: V3) -> [PetStep] {
         switch event {
         case let .ate(_, preference, _):
-            var steps: [PetStep] = [.move(to: layout.food, run: false), .turn(toward: layout.foodLook), .play(.eat, seconds: 2.4)]
-            if preference == .favorite || preference == .liked { steps.append(.play(.happy, seconds: nil)) }
-            steps.append(.move(to: rest, run: false))
-            return steps
+            let loved = preference == .favorite || preference == .liked
+            return [.move(to: layout.food, run: false), .turn(toward: layout.foodLook), .play(.eat, seconds: 3.6)]
+                + thanks("food", loved ? .happy : .wave) + [.move(to: rest, run: false)]
         case .didHabit(.drink):
             return steps(for: .drank, layout: layout, rest: rest)
         case .didHabit(.eat):
-            return [.move(to: layout.food, run: false), .turn(toward: layout.foodLook), .play(.eat, seconds: 2.4), .move(to: rest, run: false)]
+            return [.move(to: layout.food, run: false), .turn(toward: layout.foodLook), .play(.eat, seconds: 3.6), .move(to: rest, run: false)]
         case .didHabit(.tidy):
             return [.move(to: layout.kitchen, run: false), .play(.curious, seconds: nil), .move(to: layout.play, run: false),
                     .play(.happy, seconds: nil), .move(to: rest, run: false)]
@@ -369,32 +378,31 @@ public enum PetChoreography {
             case "gift": return [.move(to: layout.play, run: true), .play(.curious, seconds: nil), .move(to: rest, run: true), .play(.happy, seconds: nil)]
             case "dance": return [.play(.dance, seconds: 4), .play(.happy, seconds: nil)]
             case "explore":
-                return layout.wander.suffix(2).flatMap { [.move(to: $0, run: false), .play(.curious, seconds: nil)] } + [.move(to: rest, run: false)]
+                return (layout.spots[layout.place] ?? []).suffix(2).flatMap { [.move(to: $0.stand, run: false), .play(.curious, seconds: nil)] } + [.move(to: rest, run: false)]
             case "practice": return [.play(.jump, seconds: nil), .play(.jump, seconds: nil), .play(.happy, seconds: nil)]
             default: return [.move(to: rest, run: true), .play(.wave, seconds: nil)]
             }
         case .refusedFood, .refusedWater:
             return [.play(.reject, seconds: nil)]
         case .drank:
-            return [.move(to: layout.water, run: false), .turn(toward: layout.waterLook), .play(.drink, seconds: 2.4),
-                    .move(to: rest, run: false)]
+            return [.move(to: layout.water, run: false), .turn(toward: layout.waterLook), .play(.drink, seconds: 3)]
+                + thanks("water") + [.move(to: rest, run: false)]
         case let .caressed(strength):
             return strength > 0.2 ? [.play(.pet, seconds: nil)] : []
         case .played, .playedAlone:
-            return [.move(to: layout.play, run: true), .play(.dance, seconds: 2.6), .play(.happy, seconds: nil),
-                    .move(to: rest, run: false)]
+            return [.move(to: layout.play, run: true), .turn(toward: layout.playLook), .signal("ball:on"), .faceCamera, .play(.dance, seconds: 3.8), .signal("ball:off")]
+                + thanks("play") + [.move(to: rest, run: false)]
         case .bathed:
-            if let bath = layout.bath, let approach = layout.bathApproach {
-                return [.move(to: approach, run: false), .hop(to: bath), .turn(toward: V3(bath.x + 0.6, bath.y, bath.z + 2)), .signal("bath:on"),
-                        .play(.bathe, seconds: 4.2), .signal("bath:off"), .hop(to: approach), .play(.happy, seconds: nil), .move(to: rest, run: false)]
-            }
-            return [.move(to: layout.care, run: false), .signal("bath:on"), .play(.bathe, seconds: 2.8), .signal("bath:off"),
-                    .play(.happy, seconds: nil), .move(to: rest, run: false)]
+            return [.move(to: layout.bathApproach, run: false), .hop(to: layout.bath), .faceCamera, .signal("bath:on"),
+                    .play(.bathe, seconds: 9.2), .signal("bath:off"), .hop(to: layout.bathApproach)] + thanks("bath") + [.move(to: rest, run: false)]
         case .usedToilet:
-            return [.move(to: layout.toilet ?? layout.exit, run: true), .play(.curious, seconds: nil), .move(to: rest, run: false)]
+            return [.move(to: layout.toiletApproach, run: true), .hop(to: layout.toilet), .faceCamera, .play(.sit, seconds: nil), .signal("flush"),
+                    .hop(to: layout.toiletApproach)] + thanks("toilet") + [.move(to: rest, run: false)]
+        case .brushed, .caredAtClinic, .treated(_, effective: true):
+            return thanks("clinic")
         case .accident, .needBecameCritical, .fellIll:
             return [.play(.sad, seconds: nil)]
-        case .roomCleaned, .needRecovered, .recovered, .brushed, .caredAtClinic, .checkupDone, .treated(_, effective: true):
+        case .roomCleaned, .needRecovered, .recovered, .checkupDone:
             return [.play(.happy, seconds: nil)]
         case let .miniGameRewarded(_, _, _, newRecord):
             return [.play(.dance, seconds: 2.6)] + (newRecord ? [.play(.jump, seconds: nil)] : [])

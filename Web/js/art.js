@@ -19,23 +19,22 @@ export async function loadArt(url) {
     }
     return null;
   };
-  /** Piezas de interfaz que trae el paquete principal: hoja de estilo, tinte de pelaje y partículas. */
-  const lead = packs[0], ui = Object.fromEntries(Object.entries(lead?.ui || {}).map(([name, file]) => [name, new URL(lead.base + file, document.baseURI).href]));
+  /** Piezas de interfaz: por ahora, la hoja de estilo. */
+  const lead = packs[0], ui = Object.fromEntries(Object.entries(config.ui || {}).map(([name, file]) => [name, new URL(file, document.baseURI).href]));
   return {
     lead: lead?.id, ui,
     packs: packs.map(pack => pack.id),
     forms: [...new Set(packs.flatMap(pack => (pack.data.creatures || []).map(item => item.formID)))],
     creature: id => find('creatures', 'formID', id),
-    /** Escenario del bioma si existe (`home_mistwood`); si no, el común (`home`). */
-    world: (place, biome) => (biome && find('worlds', 'id', place + '_' + biome)) || find('worlds', 'id', place),
+    /** Parcela del bioma (`lot_mistwood`). Antes de elegir hogar vale la primera. */
+    lot: biome => (biome && find('worlds', 'id', 'lot_' + biome)) || find('worlds', 'id', packs[0]?.data.worlds[0].id),
     /** Objeto suelto (por ahora, `egg`). */
     prop: id => find('props', 'id', id),
-    hasBiome: biome => !!find('worlds', 'id', 'home_' + biome),
-    hasCare: biome => !!find('worlds', 'id', 'care_' + biome),
+    hasBiome: biome => !!find('worlds', 'id', 'lot_' + biome),
     /** Lo que hace falta para seguir jugando sin conexión: su hogar, su forma, las siguientes y el huevo. */
     nearby(biome, form) {
       const next = packs.flatMap(pack => (pack.data.creatures || []).filter(item => (item.from || []).includes(form)).map(item => item.formID));
-      return [this.world('home', biome), this.world('garden', biome), this.hasCare(biome) && this.world('care', biome), ...[...new Set([form, ...next])].map(id => id && this.creature(id)), this.prop('egg')].filter(Boolean);
+      return [this.lot(biome), ...[...new Set([form, ...next])].map(id => id && this.creature(id)), this.prop('egg')].filter(Boolean);
     },
     /** Todos los modelos que puede llegar a usar la app, sin repetir archivos. */
     all() {

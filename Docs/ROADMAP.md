@@ -58,8 +58,9 @@ Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vec
 | Tarea | Estado |
 | --- | --- |
 | Kawaii 3D v1: 33 criaturas, casa y jardín | integrado y probado en navegador |
-| Cozy V2 (`ad270b6`): 33 criaturas, 8 hogares con casa, baño y jardín, huevo, hoja de estilo, tinte y partículas | integrado; probado en Chromium con tamaño de iPhone. **Sin probar en un iPhone real**: rendimiento, memoria y Safari |
+| Cozy V2, sustituido (`ad270b6`): 33 criaturas, 8 hogares con casa, baño y jardín, huevo, hoja de estilo, tinte y partículas | integrado; probado en Chromium con tamaño de iPhone. **Sin probar en un iPhone real**: rendimiento, memoria y Safari |
 | Entornos propios de los 8 hogares | hecho |
+| Mundo único por hogar, criaturas con pelo, efectos de agua, agradecimientos y sonido nuevos (`ArtStudio/`) | hecho; probado en Chromium con tamaño de iPhone, horizontal y ordenador. **Sin probar en un iPhone real**: fluidez, calor, memoria y altavoz |
 
 ## Siguiente tarea
 **F3-06, quinto minijuego**.

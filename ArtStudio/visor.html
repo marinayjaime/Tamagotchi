@@ -1,0 +1,14 @@
+<!doctype html><meta charset="utf-8"><style>body{margin:0;background:#e9e2d0}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"../Web/vendor/three.module.min.js"}}</script>
+<script type="module">
+import * as THREE from 'three'; import { fetchModel } from '../Web/js/models.js';
+const read = async u => new GLTFLoader().parseAsync(await fetchModel({ url: u, file: u }), ''); import { GLTFLoader } from '../Web/vendor/GLTFLoader.js'; import { dressCreature } from '../Web/js/creature.js';
+const q = new URLSearchParams(location.search), forms = (q.get('f')||'brumin').split(','), clip = q.get('clip')||'Idle', at = +(q.get('t')||.3), yaw=+(q.get('yaw')||.45), cols=+(q.get('cols')||forms.length);
+const r = new THREE.WebGLRenderer({antialias:true}); r.setSize(innerWidth, innerHeight); r.setPixelRatio(1); r.toneMapping = THREE.NeutralToneMapping; r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; document.body.append(r.domElement);
+const s = new THREE.Scene(); s.background = new THREE.Color('#e9e2d0'); const cam = new THREE.PerspectiveCamera(20, innerWidth/innerHeight, .1, 60);
+const k = new THREE.DirectionalLight(0xfff0d8, 2.6); k.position.set(-3, 6, 5); k.castShadow = true; Object.assign(k.shadow.camera,{left:-5,right:5,top:5,bottom:-5}); k.shadow.mapSize.set(2048,2048); k.shadow.normalBias=.04; k.shadow.radius=6; s.add(k, new THREE.HemisphereLight(0xf4f2ff, 0xd9b48f, 1.9));
+const fl = new THREE.Mesh(new THREE.PlaneGeometry(40,40), new THREE.MeshLambertMaterial({color:'#e6d9bd'})); fl.rotation.x=-Math.PI/2; fl.receiveShadow = true; s.add(fl);
+const rows = Math.ceil(forms.length/cols);
+await Promise.all(forms.map(async (f,i) => { const [name, c=clip, t=at] = f.split(':'); const g = await read('../Art/creatures/'+name+'.glb.gz'); const d = dressCreature(g); const m = new THREE.AnimationMixer(g.scene), a = g.animations.find(x=>x.name===c); m.clipAction(a).play(); m.setTime(a.duration*t); d.face(c, 0.01); const n = g.scene; n.rotation.y = yaw; n.position.set(((i%cols)-(cols-1)/2)*1.35, 0, (Math.floor(i/cols)-(rows-1)/2)*1.9); s.add(n); }));
+const w = cols*1.4, h = 1.7 + (rows-1)*.75, dist = Math.max(h/2/Math.tan(.1745), w/2/Math.tan(.1745)/cam.aspect)*1.02; cam.position.set(0, dist*.36+.5, dist*.93); cam.lookAt(0,.62,0); r.render(s, cam); r.render(s, cam); document.title = 'listo '+r.info.render.triangles;
+</script>

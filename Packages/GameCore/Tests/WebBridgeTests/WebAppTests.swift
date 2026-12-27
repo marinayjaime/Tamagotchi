@@ -7,7 +7,7 @@ final class WebAppTests: XCTestCase {
     static let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
         .deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
     static let resources = root.appendingPathComponent("Packages/GameCore/Sources/GameCore/Resources")
-    static let art = root.appendingPathComponent("ArtDirection")
+    static let art = root.appendingPathComponent("Art")
 
     private func text(_ name: String) throws -> String {
         try String(contentsOf: WebAppTests.resources.appendingPathComponent(name), encoding: .utf8)
@@ -39,8 +39,19 @@ final class WebAppTests: XCTestCase {
         return (app, reply)
     }
 
+    private static var unpacked: [String: [UInt8]] = [:]
+    /// Modelo del paquete en uso, descomprimido como lo hace el navegador.
     private func glb(_ path: String) throws -> [UInt8] {
-        Array(try Data(contentsOf: WebAppTests.art.appendingPathComponent(path)))
+        if let hit = WebAppTests.unpacked[path] { return hit }
+        let process = Process(), pipe = Pipe()
+        process.executableURL = URL(fileURLWithPath: "/bin/gzip")
+        process.arguments = ["-dc", WebAppTests.art.appendingPathComponent(path).path]
+        process.standardOutput = pipe
+        try process.run()
+        let bytes = [UInt8](pipe.fileHandleForReading.readDataToEndOfFile())
+        process.waitUntilExit()
+        WebAppTests.unpacked[path] = bytes
+        return bytes
     }
 
     private func hatch(_ app: WebApp) {
@@ -131,10 +142,10 @@ final class WebAppTests: XCTestCase {
 
     func testStageLoadsRealModelsAndFillsTheFrame() throws {
         let (app, _) = try boot()
-        let world = app.call(request("world", ["place": .str("home")]), binary: try glb("world/home_diorama.glb"))
+        let world = app.call(request("world", ["place": .str("home")]), binary: try glb("worlds/lot_mistwood.glb.gz"))
         XCTAssertEqual(try JSONDecoder().decode(J.self, from: world.json)["ok"], .bool(true))
         // Un GLB que no cumple el contrato se rechaza con el motivo, sin romper la escena.
-        let wrong = app.call(request("creature", ["form": .str("brumin")]), binary: try glb("world/home_diorama.glb"))
+        let wrong = app.call(request("creature", ["form": .str("brumin")]), binary: try glb("worlds/lot_mistwood.glb.gz"))
         XCTAssertEqual(try JSONDecoder().decode(J.self, from: wrong.json)["error"]["code"], .str("badModel"))
         XCTAssertEqual(call(app, "state")["stage"]["egg"], .bool(false))
 
@@ -142,7 +153,7 @@ final class WebAppTests: XCTestCase {
         let waiting = call(app, "state")["stage"]
         let form = try XCTUnwrap(waiting["missing"].string)
         XCTAssertEqual(waiting["form"], .null)
-        let loaded = app.call(request("creature", ["form": .str(form)]), binary: try glb("models/\(form).glb"))
+        let loaded = app.call(request("creature", ["form": .str(form)]), binary: try glb("creatures/\(form).glb.gz"))
         let stage = try JSONDecoder().decode(J.self, from: loaded.json)["stage"]
         XCTAssertEqual(stage["form"], .str(form))
         XCTAssertEqual(stage["missing"], .null)
@@ -150,7 +161,7 @@ final class WebAppTests: XCTestCase {
 
         app.advance(0.016)
         XCTAssertEqual(app.frame[1], 1)
-        XCTAssertEqual(WebApp.clipNames[Int(app.frame[7])], "Wake", "al nacer despierta en la cama")
+        XCTAssertEqual(WebApp.clipNames[Int(app.frame[7])], "Idle", "al nacer espera en la cama a que se abra el huevo")
         XCTAssertTrue((2...6).allSatisfy { app.frame[$0].isFinite })
 
         // Comer: el motor ya lo aplicó; la escena solo lo representa y termina en reposo.
@@ -166,15 +177,15 @@ final class WebAppTests: XCTestCase {
         XCTAssertTrue(sawEat)
         XCTAssertEqual(app.frame[13], 0)
         XCTAssertEqual(call(app, "state")["state"]["save"]["pet"]["needs"]["satiety"], satiety)
-        XCTAssertEqual(call(app, "tap", ["x": .num(-2.2), "z": .num(-1.45)])["extra"]["tap"], .str("bed"))
+        XCTAssertEqual(call(app, "tap", ["x": .num(-4.0), "z": .num(-4.2)])["extra"]["tap"], .str("bed"))
     }
 
     func testEvolutionWaitsForTheNewModel() throws {
         let (app, _) = try boot()
-        _ = app.call(request("world", ["place": .str("home")]), binary: try glb("world/home_diorama.glb"))
+        _ = app.call(request("world", ["place": .str("home")]), binary: try glb("worlds/lot_mistwood.glb.gz"))
         hatch(app)
         let first = try XCTUnwrap(call(app, "state")["stage"]["missing"].string)
-        _ = app.call(request("creature", ["form": .str(first)]), binary: try glb("models/\(first).glb"))
+        _ = app.call(request("creature", ["form": .str(first)]), binary: try glb("creatures/\(first).glb.gz"))
         var target: String?
         for _ in 0..<60 {
             call(app, "timeTravel", ["seconds": .num(43200)])
@@ -187,7 +198,7 @@ final class WebAppTests: XCTestCase {
         // El clip terminó pero el modelo nuevo no ha llegado: sigue el anterior, sin romperse.
         XCTAssertEqual(call(app, "poll")["stage"]["form"], .str(first))
         XCTAssertEqual(call(app, "poll")["stage"]["missing"], .str(next))
-        _ = app.call(request("creature", ["form": .str(next)]), binary: try glb("models/\(next).glb"))
+        _ = app.call(request("creature", ["form": .str(next)]), binary: try glb("creatures/\(next).glb.gz"))
         XCTAssertEqual(call(app, "poll")["stage"]["form"], .str(next))
         XCTAssertEqual(call(app, "poll")["stage"]["pending"], .null)
     }
@@ -391,11 +402,11 @@ final class WebAppTests: XCTestCase {
     // MARK: Cambios de escena en momentos incómodos
 
     private func load(_ app: WebApp, place: String) throws {
-        XCTAssertEqual(try JSONDecoder().decode(J.self, from: app.call(request("world", ["place": .str(place)]), binary: try glb("world/\(place)_diorama.glb")).json)["ok"], .bool(true))
+        XCTAssertEqual(try JSONDecoder().decode(J.self, from: app.call(request("world", ["place": .str(place)]), binary: try glb("worlds/lot_mistwood.glb.gz")).json)["ok"], .bool(true))
     }
 
     @discardableResult private func load(_ app: WebApp, form: String) throws -> J {
-        try JSONDecoder().decode(J.self, from: app.call(request("creature", ["form": .str(form)]), binary: try glb("models/\(form).glb")).json)
+        try JSONDecoder().decode(J.self, from: app.call(request("creature", ["form": .str(form)]), binary: try glb("creatures/\(form).glb.gz")).json)
     }
 
     /// Partida con la criatura en escena y la siguiente evolución ya concedida por el motor.
@@ -411,6 +422,19 @@ final class WebAppTests: XCTestCase {
             if let form = reply["state"]["save"]["pet"]["formID"].string, form != before { return (app, before, form, backup) }
         }
         throw XCTSkip("no ha evolucionado")
+    }
+
+    func testAreaAndGoMoveTheCreatureAcrossTheLot() throws {
+        let (app, _) = try boot()
+        try load(app, place: "home")
+        hatch(app)
+        try load(app, form: try XCTUnwrap(call(app, "state")["stage"]["missing"].string))
+        for _ in 0..<900 { app.advance(0.05) }
+        XCTAssertEqual(call(app, "area", ["place": .str("garden")])["stage"]["place"], .str("garden"))
+        for _ in 0..<600 where app.frame[4] < 1 { app.advance(0.05) }
+        XCTAssertGreaterThan(app.frame[4], 1, "ha salido al jardín")
+        XCTAssertEqual(call(app, "area", ["place": .str("luna")])["error"]["code"], .str("badRequest"))
+        XCTAssertNotNil(call(app, "go", ["x": .num(0), "z": .num(2.5)])["extra"]["going"])
     }
 
     func testChangingPlaceDuringEvolutionStillSwapsTheModel() throws {

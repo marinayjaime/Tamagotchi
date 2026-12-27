@@ -1,76 +1,94 @@
-// Sonido sintetizado en el dispositivo: no hay archivos de audio. Efectos cortos y un ambiente por bioma.
-const N = (start, duration, from, to, gain, noise = 0, vibrato = 0) => ({ start, duration, from, to, gain, noise, vibrato });
+// Sonido sintetizado en el dispositivo: no hay archivos de audio.
+// Una caja de música compone en directo una melodía tranquila para cada bioma; los efectos son cortos, redondos y con algo de sala.
+
+// Una nota: [inicio, duración, tono inicial, tono final, volumen, extras]. Extras: noise (0-1), tone (filtro del ruido, Hz), wave ('bell' | 'voice' | 'soft'), vib, trem.
 const EFFECTS = {
-  tap: [N(0, .06, 720, 540, .35)],
-  pop: [N(0, .09, 420, 900, .4)],
-  soft: [N(0, .16, 300, 240, .3)],
-  chirp: [N(0, .11, 880, 1320, .34, 0, 18), N(.12, .14, 1180, 1560, .3, 0, 22)],
-  sad: [N(0, .22, 620, 470, .3, 0, 10), N(.24, .3, 480, 360, .26, 0, 10)],
-  munch: [N(0, .07, 240, 170, .34, .5), N(.13, .07, 260, 180, .34, .5), N(.26, .08, 230, 160, .3, .5)],
-  gulp: [N(0, .1, 300, 520, .34), N(.15, .1, 320, 560, .3)],
-  splash: [N(0, .3, 900, 300, .2, .9), N(.05, .12, 700, 1100, .2)],
-  sparkle: [N(0, .14, 1568, 1568, .22), N(.08, .16, 2093, 2093, .2), N(.16, .24, 2637, 2637, .18)],
-  beat: [N(0, .05, 180, 120, .22)],
-  note0: [N(0, .32, 523, 523, .3)],
-  note1: [N(0, .32, 659, 659, .3)],
-  note2: [N(0, .32, 784, 784, .3)],
-  coin: [N(0, .08, 1319, 1319, .26), N(.07, .2, 1760, 1760, .24)],
-  levelUp: [N(0, .16, 523, 523, .28), N(.13, .16, 659, 659, .28), N(.26, .16, 784, 784, .28), N(.39, .5, 1047, 1047, .3, 0, 6)],
-  hatch: [N(0, .07, 300, 200, .4, .8), N(.16, .07, 340, 220, .4, .8), N(.42, .2, 660, 990, .3), N(.6, .2, 880, 1320, .3), N(.8, .6, 1320, 1320, .28, 0, 8)],
-  sleep: [N(0, .4, 523, 494, .2), N(.36, .6, 392, 370, .2)],
-  bird: [N(0, .07, 2400, 3000, .2), N(.1, .07, 2600, 3200, .2), N(.22, .12, 3000, 2500, .18)],
-  cricket: [0, 1, 2, 3, 4].map(i => N(i * .07, .04, 4200, 4200, .12)),
-  chime: [N(0, 1.2, 1568, 1568, .1), N(.18, 1.4, 2349, 2349, .08)],
+  tap: [[0, .09, 620, 520, .16]], soft: [[0, .2, 392, 392, .14], [.05, .22, 523, 523, .1]], pop: [[0, .07, 380, 820, .16]], step: [[0, .06, 130, 80, .05], [0, .05, 0, 0, .05, { noise: 1, tone: 700 }]],
+  chirp: [[0, .16, 620, 840, .2, { wave: 'voice', vib: 10 }], [.17, .22, 760, 990, .19, { wave: 'voice', vib: 12 }]],
+  thanks: [[0, .13, 620, 760, .2, { wave: 'voice', vib: 8 }], [.15, .13, 700, 860, .2, { wave: 'voice', vib: 8 }], [.31, .38, 820, 1130, .22, { wave: 'voice', vib: 16 }], [.1, .7, 1047, 1047, .07, { wave: 'bell' }], [.24, .7, 1319, 1319, .07, { wave: 'bell' }], [.38, 1, 1568, 1568, .07, { wave: 'bell' }]],
+  purr: [[0, .85, 165, 185, .3, { wave: 'soft', trem: 23 }], [.1, .3, 590, 720, .1, { wave: 'voice', vib: 9 }]],
+  sad: [[0, .3, 560, 450, .17, { wave: 'voice', vib: 7 }], [.32, .45, 470, 350, .16, { wave: 'voice', vib: 7 }]],
+  munch: [[0, .07, 0, 0, .3, { noise: 1, tone: 1500 }], [.02, .07, 210, 150, .12], [.12, .06, 0, 0, .22, { noise: 1, tone: 1100 }], [.13, .07, 190, 140, .1]],
+  gulp: [[0, .11, 250, 430, .2], [.2, .1, 270, 470, .16]],
+  splash: [[0, .35, 0, 0, .16, { noise: 1, tone: 1700 }], [.06, .14, 520, 860, .09], [.17, .12, 640, 990, .07]],
+  shake: [[0, .85, 0, 0, .2, { noise: 1, tone: 2200, trem: 15 }], [.3, .3, 640, 900, .12, { wave: 'voice', vib: 20 }]],
+  flush: [[0, 1.4, 0, 0, .15, { noise: 1, tone: 900, trem: 7 }], [.2, .9, 340, 150, .07], [1.15, .16, 260, 470, .1]],
+  boing: [[0, .2, 300, 520, .15], [.02, .22, 600, 1040, .04]], hop: [[0, .14, 330, 620, .09]],
+  sparkle: [[0, .7, 1047, 1047, .1, { wave: 'bell' }], [.09, .7, 1319, 1319, .1, { wave: 'bell' }], [.18, 1, 1568, 1568, .1, { wave: 'bell' }], [.27, 1.2, 2093, 2093, .07, { wave: 'bell' }]],
+  coin: [[0, .5, 988, 988, .13, { wave: 'bell' }], [.08, .8, 1319, 1319, .13, { wave: 'bell' }]],
+  levelUp: [[0, .7, 523, 523, .14, { wave: 'bell' }], [.13, .7, 659, 659, .14, { wave: 'bell' }], [.26, .7, 784, 784, .14, { wave: 'bell' }], [.39, 1.4, 1047, 1047, .15, { wave: 'bell' }], [.39, 1.4, 1319, 1319, .08, { wave: 'bell' }]],
+  knock: [[0, .06, 240, 170, .16], [.15, .06, 260, 180, .13]], crack: [[0, .05, 0, 0, .25, { noise: 1, tone: 2600 }], [.35, .05, 0, 0, .25, { noise: 1, tone: 2900 }], [.75, .06, 0, 0, .28, { noise: 1, tone: 2300 }], [1.35, .12, 0, 0, .3, { noise: 1, tone: 2000 }], [1.4, .2, 330, 660, .12]],
+  birth: [[0, .9, 659, 659, .13, { wave: 'bell' }], [.14, .9, 784, 784, .13, { wave: 'bell' }], [.28, .9, 988, 988, .13, { wave: 'bell' }], [.42, 1.8, 1319, 1319, .14, { wave: 'bell' }], [.9, .2, 640, 860, .2, { wave: 'voice', vib: 12 }], [1.15, .45, 760, 1080, .2, { wave: 'voice', vib: 18 }]],
+  hatch: [[0, .9, 784, 784, .1, { wave: 'bell' }]], sleep: [[0, 1.2, 523, 523, .1, { wave: 'bell' }], [.3, 1.2, 440, 440, .1, { wave: 'bell' }], [.6, 1.8, 349, 349, .11, { wave: 'bell' }]],
+  beat: [[0, .07, 200, 130, .16]], note0: [[0, .9, 523, 523, .22, { wave: 'bell' }]], note1: [[0, .9, 659, 659, .22, { wave: 'bell' }]], note2: [[0, .9, 784, 784, .22, { wave: 'bell' }]],
 };
-const VOICE = new Set(['chirp', 'sad']);
+const VOICE = new Set(['chirp', 'sad', 'purr', 'thanks']);
+const DRY = new Set(['tap', 'step', 'munch', 'gulp', 'beat']);
+// Carácter musical de cada bioma: tónica (nota MIDI), acordes en grados, pulso y brillo.
+const SONGS = {
+  mistwood: { root: 60, chords: [0, 5, 3, 4], bpm: 66, bright: .5 }, dewmeadow: { root: 62, chords: [0, 3, 4, 0], bpm: 76, bright: .7 }, pearlcove: { root: 65, chords: [0, 4, 5, 3], bpm: 68, bright: .75 }, starlitgrove: { root: 57, chords: [5, 3, 0, 4], bpm: 60, bright: .8 },
+  cloudisles: { root: 67, chords: [0, 2, 3, 4], bpm: 64, bright: .85 }, amberwood: { root: 58, chords: [0, 5, 1, 4], bpm: 70, bright: .4 }, snowlantern: { root: 64, chords: [0, 2, 5, 3], bpm: 62, bright: .9 }, crystaloasis: { root: 61, chords: [0, 3, 5, 4], bpm: 66, bright: .8 },
+};
+const MAJOR = [0, 2, 4, 5, 7, 9, 11], SAFE = [0, 1, 2, 4, 5];       // la melodía solo usa la pentatónica: nunca disuena
+const pitch = (root, degree) => 440 * 2 ** ((root - 69 + MAJOR[((degree % 7) + 7) % 7] + 12 * Math.floor(degree / 7)) / 12);
 
 export class Sound {
   constructor() {
-    this.context = null;
-    this.buffers = {};
+    this.context = null; this.buffers = {}; this.biome = null; this.song = null; this.night = false;
     this.settings = { soundEnabled: true, effectsVolume: .8, voiceVolume: .8, ambienceVolume: .6 };
-    this.biome = null;
-    this.night = false;
   }
 
   /** Los navegadores solo permiten audio tras un toque. */
   unlock() {
-    if (this.context) { if (this.context.state !== 'running') this.context.resume().catch(() => {}); return; }
+    if (this.context) { if (this.context.state !== 'running' && !document.hidden) this.context.resume().catch(() => {}); return; }
     const Context = window.AudioContext || window.webkitAudioContext;
     if (!Context) return;
-    this.context = new Context();
-    this.master = this.context.createGain();
-    this.master.connect(this.context.destination);
-    this.apply(this.settings);
-    this.startAmbience();
-    setInterval(() => this.wildlife(), 4000);
+    this.build(new Context());
+    setInterval(() => { if (this.context.state === 'running') this.compose(this.context.currentTime + 1.2); }, 350);
   }
 
-  pause(hidden) {
-    if (this.context) (hidden ? this.context.suspend() : this.context.resume()).catch(() => {});
+  build(context) {
+    this.context = context;
+    const gain = (value, to) => { const node = context.createGain(); node.gain.value = value; node.connect(to); return node; };
+    const limiter = context.createDynamicsCompressor(); limiter.threshold.value = -10; limiter.ratio.value = 6; limiter.connect(context.destination);
+    this.master = gain(1, limiter);
+    // Sala pequeña y cálida.
+    const rate = context.sampleRate, room = context.createBuffer(2, rate * 2.2, rate);
+    for (let c = 0; c < 2; c++) { const data = room.getChannelData(c); let low = 0; for (let i = 0; i < data.length; i++) { const t = i / data.length; low += (Math.random() * 2 - 1 - low) * (.5 - .4 * t); data[i] = low * (1 - t) ** 3.2; } }
+    this.hall = context.createConvolver(); this.hall.buffer = room; this.hall.connect(gain(.55, this.master));
+    this.music = gain(0, this.master); this.music.connect(this.hall);
+    this.effects = gain(1, this.master); this.send = gain(.22, this.hall);
+    const noise = this.noise = context.createBuffer(1, rate * 3, rate), data = noise.getChannelData(0); let b = 0; for (let i = 0; i < data.length; i++) { b = b * .86 + (Math.random() * 2 - 1) * .4; data[i] = b; }
+    // Agua de la ducha: ruido blando y filtrado que entra y sale con la escena.
+    const source = context.createBufferSource(), body = context.createBiquadFilter(); source.buffer = noise; source.loop = true; body.type = 'lowpass'; body.frequency.value = 2600; body.Q.value = .3;
+    this.tap = gain(0, this.master); source.connect(body).connect(this.tap); source.start();
+    this.next = context.currentTime + .6; this.bar = 0;
+    this.apply(this.settings);
   }
+
+  pause(hidden) { if (this.context) (hidden ? this.context.suspend() : this.context.resume()).catch(() => {}); }
 
   apply(settings) {
     this.settings = settings;
-    if (this.master) this.master.gain.value = settings.soundEnabled ? 1 : 0;
-    this.updateAmbience();
+    if (!this.master) return;
+    const now = this.context.currentTime;
+    this.master.gain.setTargetAtTime(settings.soundEnabled ? 1 : 0, now, .05);
+    this.music.gain.setTargetAtTime(settings.ambienceVolume * (this.night ? .5 : .62), now, .4);
   }
 
   render(name) {
-    const list = EFFECTS[name], rate = this.context.sampleRate;
-    const total = Math.max(...list.map(n => n.start + n.duration)) + .05;
-    const buffer = this.context.createBuffer(1, Math.ceil(total * rate), rate), out = buffer.getChannelData(0);
-    for (const note of list) {
-      const first = Math.floor(note.start * rate), count = Math.floor(note.duration * rate);
-      let phase = 0;
-      for (let n = 0; n < count && first + n < out.length; n++) {
-        const t = n / Math.max(1, count);
-        let f = note.from + (note.to - note.from) * t;
-        if (note.vibrato) f += Math.sin(n / rate * 2 * Math.PI * 9) * note.vibrato;
+    const list = EFFECTS[name], rate = this.context.sampleRate, buffer = this.context.createBuffer(1, Math.ceil((Math.max(...list.map(n => n[0] + n[1])) + .05) * rate), rate), out = buffer.getChannelData(0);
+    for (const [start, duration, from, to, gain, { noise = 0, tone = 1200, wave = 'round', vib = 0, trem = 0 } = {}] of list) {
+      const first = Math.floor(start * rate), count = Math.floor(duration * rate), cut = 1 - Math.exp(-2 * Math.PI * tone / rate);
+      let phase = 0, a = 0, b = 0;
+      for (let n = 0; n < count; n++) {
+        const t = n / count, s = n / rate, f = from + (to - from) * (t * t * (3 - 2 * t)) + Math.sin(s * 2 * Math.PI * 7) * vib;
         phase += 2 * Math.PI * f / rate;
-        const tone = Math.sin(phase) * .8 + Math.sin(phase * 2) * .15 + Math.sin(phase * 3) * .05;
-        const white = Math.random() * 2 - 1;
-        out[first + n] += (tone * (1 - note.noise) + white * note.noise) * note.gain * Math.min(1, t / .08) * Math.pow(1 - t, 1.6);
+        const body = wave === 'bell' ? Math.sin(phase) * Math.exp(-s * 3.2) + .28 * Math.sin(phase * 2) * Math.exp(-s * 6) + .12 * Math.sin(phase * 5.4) * Math.exp(-s * 24)
+          : wave === 'voice' ? Math.sin(phase + .35 * Math.sin(phase * 2)) * .8 + .16 * Math.sin(phase * 2) + .06 * Math.sin(phase * 3) : wave === 'soft' ? Math.sin(phase) * .8 + .3 * Math.sin(phase * 2) : Math.sin(phase);
+        a += (Math.random() * 2 - 1 - a) * cut; b += (a - b) * cut;
+        const attack = Math.min(1, s / (wave === 'voice' || wave === 'soft' ? .03 : .004)), release = wave === 'bell' ? Math.min(1, (1 - t) * 6) : wave === 'voice' ? Math.sin(Math.PI * Math.min(1, t * .9 + .1)) ** .6 : (1 - t) ** 1.7;
+        out[first + n] += (noise ? b * 2.4 : body) * gain * attack * release * (trem ? .55 + .45 * Math.sin(s * 2 * Math.PI * trem) : 1);
       }
     }
     return buffer;
@@ -78,57 +96,58 @@ export class Sound {
 
   play(name, volume = null) {
     if (!this.context || !this.settings.soundEnabled || !EFFECTS[name] || document.hidden) return;
-    const gain = this.context.createGain();
+    const gain = this.context.createGain(), source = this.context.createBufferSource();
     gain.gain.value = volume ?? (VOICE.has(name) ? this.settings.voiceVolume : this.settings.effectsVolume);
-    const source = this.context.createBufferSource();
     source.buffer = this.buffers[name] ??= this.render(name);
-    source.connect(gain).connect(this.master);
+    if (VOICE.has(name) || name === 'step' || name === 'munch') source.playbackRate.value = .95 + Math.random() * .1;
+    source.connect(gain).connect(this.effects);
+    if (!DRY.has(name)) gain.connect(this.send);
     source.start();
   }
 
-  // Ambiente: viento y agua son ruido filtrado; pájaros, grillos y campanillas suenan de vez en cuando.
-  startAmbience() {
-    const rate = this.context.sampleRate, buffer = this.context.createBuffer(1, rate * 4, rate), data = buffer.getChannelData(0);
-    for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1;
-    const layer = (type, frequency, q, lfoRate, depth) => {
-      const source = this.context.createBufferSource();
-      source.buffer = buffer; source.loop = true;
-      const filter = this.context.createBiquadFilter();
-      filter.type = type; filter.frequency.value = frequency; filter.Q.value = q;
-      const gain = this.context.createGain(); gain.gain.value = 0;
-      const swell = this.context.createGain(); swell.gain.value = 1 - depth;
-      const lfo = this.context.createOscillator(); lfo.frequency.value = lfoRate;
-      const amount = this.context.createGain(); amount.gain.value = depth;
-      lfo.connect(amount).connect(swell.gain); lfo.start();
-      source.connect(filter).connect(swell).connect(gain).connect(this.master);
-      source.start();
-      return { filter, gain };
-    };
-    this.wind = layer('lowpass', 420, .6, .07, .45);
-    this.water = layer('bandpass', 900, .7, .13, .5);
-    this.updateAmbience();
+  /** Ducha: 1 abre el grifo, 0 lo cierra. */
+  water(on) { if (this.tap) this.tap.gain.setTargetAtTime(on * this.settings.effectsVolume * .2, this.context.currentTime, on ? .35 : .18); }
+
+  setBiome(look, night, id) {
+    if (this.biome === look && this.night === night) return;
+    const moved = this.biome !== look;
+    this.biome = look; this.night = night; this.song = SONGS[id] || null;
+    if (moved && this.context) { this.bar = 0; this.next = Math.max(this.next, this.context.currentTime + .8); }
+    this.apply(this.settings);
   }
 
-  setBiome(biome, night) {
-    if (this.biome === biome && this.night === night) return;
-    this.biome = biome; this.night = night;
-    this.updateAmbience();
+  // ---------- Caja de música ----------
+  bell(at, frequency, volume, length, bright) {
+    const c = this.context, out = c.createGain(); out.connect(this.music);
+    out.gain.setValueAtTime(0, at); out.gain.linearRampToValueAtTime(volume, at + .006); out.gain.exponentialRampToValueAtTime(volume * .001, at + length);
+    for (const [ratio, level, decay] of [[1, 1, length], [2, .22 * bright, length * .5], [5.4, .05 * bright, .1]]) {
+      const o = c.createOscillator(), g = c.createGain(); o.frequency.value = frequency * ratio; g.gain.setValueAtTime(level, at); g.gain.exponentialRampToValueAtTime(level * .01, at + decay); o.connect(g).connect(out); o.start(at); o.stop(at + decay + .02);
+    }
   }
-
-  updateAmbience() {
-    if (!this.wind) return;
-    const volume = this.settings.ambienceVolume, now = this.context.currentTime;
-    this.wind.filter.frequency.value = this.biome?.windTone ?? 420;
-    this.wind.gain.gain.setTargetAtTime((this.biome?.wind ?? 0) * volume * .16, now, 1);
-    this.water.gain.gain.setTargetAtTime((this.biome?.water ?? 0) * volume * .13, now, 1);
+  pad(at, frequency, volume, length) {
+    const c = this.context, o = c.createOscillator(), o2 = c.createOscillator(), f = c.createBiquadFilter(), g = c.createGain();
+    o.type = o2.type = 'triangle'; o.frequency.value = frequency; o2.frequency.value = frequency * 1.004; f.type = 'lowpass'; f.frequency.value = 620;
+    g.gain.setValueAtTime(0, at); g.gain.linearRampToValueAtTime(volume, at + length * .35); g.gain.linearRampToValueAtTime(0, at + length);
+    o.connect(f); o2.connect(f); f.connect(g).connect(this.music); for (const x of [o, o2]) { x.start(at); x.stop(at + length + .05); }
   }
-
-  wildlife() {
-    if (!this.biome) return;
-    const volume = this.settings.ambienceVolume * .3;
-    if (!this.night && Math.random() < this.biome.birds * .6) this.play('bird', volume);
-    if (this.night && Math.random() < this.biome.crickets) this.play('cricket', volume);
-    if (Math.random() < this.biome.chimes * .3) this.play('chime', volume);
+  /** Escribe compases hasta `until`. Forma A A B A con un motivo que se repite: suena a canción, no a notas sueltas. */
+  compose(until) {
+    const song = this.song;
+    if (!song || this.settings.ambienceVolume <= 0) { this.next = Math.max(this.next, this.context.currentTime + .5); return; }
+    if (this.next < this.context.currentTime) this.next = this.context.currentTime + .1;
+    while (this.next < until) {
+      const beat = 60 / (song.bpm * (this.night ? .86 : 1)), bar = this.bar % 24, at = this.next, root = song.root - (this.night ? 5 : 0);
+      this.bar += 1; this.next += beat * 4;
+      if (bar === 0) this.motif = [0, 1].map(() => { let d = SAFE[Math.floor(Math.random() * 5)] + 7; return [0, 1, 1.5, 2, 3, 3.5].filter((_, i) => i === 0 || Math.random() < (this.night ? .38 : .58)).map(t => { d += [-2, -1, 1, 2][Math.floor(Math.random() * 4)]; d = Math.max(5, Math.min(13, d)); while (!SAFE.includes(((d % 7) + 7) % 7)) d -= 1; return [t, d]; }); });
+      // Tras dieciséis compases, ocho de descanso: solo un acorde de vez en cuando.
+      const rest = bar >= 16, chord = song.chords[bar % 4];
+      if (!rest || bar % 2 === 0) for (const [i, step] of [0, 2, 4].entries()) this.pad(at, pitch(root - 12, chord + step), rest ? .035 : .05, beat * (rest ? 8 : 4.4) + i * .1);
+      if (rest) { if (Math.random() < .5) this.bell(at + beat * 2, pitch(root + 12, SAFE[Math.floor(Math.random() * 5)]), .05, 2.6, song.bright); continue; }
+      for (const [t, step] of [[0, 0], [1, 2], [2, 4], [3, 2]]) if (t === 0 || !this.night) this.bell(at + t * beat + Math.random() * .012, pitch(root, chord + step), .075 - t * .008, 1.6, song.bright * .5);
+      const line = this.motif?.[Math.floor(bar / 4) === 2 ? 1 : 0] || [];
+      if (bar % 4 !== 3) for (const [t, degree] of line) this.bell(at + t * beat + Math.random() * .015, pitch(root, degree + (bar % 4 === 2 ? chord % 2 : 0)), .15, 2.2, song.bright);
+      else this.bell(at, pitch(root + 12, 0), .13, 3, song.bright);
+    }
   }
 }
 

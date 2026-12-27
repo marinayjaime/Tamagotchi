@@ -28,7 +28,7 @@ T = {
     "scene.egg": ("Casa. El huevo se incuba en la cama.", "Home. The egg is incubating in the bed."),
     "scene.pet": ("%1$@, %2$@. %3$@", "%1$@, %2$@. %3$@"),
     "scene.missing": ("Faltan los recursos 3D en la app.", "3D assets are missing from the app."),
-    "place.home": ("Casa", "Home"), "place.garden": ("Jardín", "Garden"), "place.care": ("Cocina y baño", "Kitchen and bath"),
+    "place.home": ("Dormitorio", "Bedroom"), "place.kitchen": ("Cocina", "Kitchen"), "place.garden": ("Jardín", "Garden"), "place.care": ("Baño", "Bathroom"),
     "room.den": ("Dormitorio", "Bedroom"), "room.washKitchen": ("Cocina y baño", "Kitchen and bath"),
     # Cabecera
     "hud.level": ("Nivel %@", "Level %@"), "hud.seeds": ("%@ semillas", "%@ seeds"),

@@ -15,4 +15,5 @@ Necesitan Node y Playwright con Chromium. Simulan un iPhone por tamaño y tacto,
     node scripts/navegador/regresiones.js         # fallos ya corregidos
     node scripts/navegador/disposicion.js 390x844 # solapes, textos cortados y zonas táctiles
     node scripts/navegador/caminos.js [hogares]   # todos los tamaños por casa, baño y jardín sin atravesar muebles
-    node scripts/navegador/escenas.js <carpeta>   # capturas de cada lugar de cada hogar
+    node scripts/navegador/pelicula.js <carpeta> pearlcove 390x844 '0.1;!bath;#Bathe;2;#Happy;.5'   # rueda una escena y saca fotogramas exactos
+    node scripts/navegador/sonido.js              # niveles de la música y los efectos

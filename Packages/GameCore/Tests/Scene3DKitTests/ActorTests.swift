@@ -20,9 +20,8 @@ private func drive(_ actor: inout PetActor, seconds: Float, untilIdle: Bool = tr
 }
 
 private func makeActor(seed: UInt64 = 7, form: String = "brumin") throws -> PetActor {
-    let home = try Assets.cached("world/home_diorama.glb")
-    let layout = try XCTUnwrap(SceneLayout.home(home))
-    var actor = PetActor(model: try Assets.cached("models/\(form).glb"), layout: layout, seed: seed)
+    let layout = try XCTUnwrap(SceneLayout.lot(try Pack.lot()))
+    var actor = PetActor(model: try Pack.creature(form), layout: layout, seed: seed)
     actor.wanders = false
     return actor
 }
@@ -101,14 +100,14 @@ final class ActorTests: XCTestCase {
             if !actor.isBusy { break }
         }
         XCTAssertTrue(reachedTable)
-        XCTAssertEqual(clips, [.walk, .eat, .happy, .walk, .idle])
+        XCTAssertEqual(clips, [.run, .eat, .happy, .run, .idle], "la cocina queda lejos: va trotando")
         XCTAssertLessThan(actor.position.groundDistance(to: layout.spawn), 0.05)
         XCTAssertEqual(actor.position.y, layout.spawn.y, accuracy: 0.001, "los pies siguen en el suelo")
     }
 
     func testSleepClimbsOnTheBedAndWakingComesDown() throws {
         var actor = try makeActor()
-        let bed = try XCTUnwrap(actor.layout.bed)
+        let bed = actor.layout.bed
         actor.setBase(.sleeping)
         let going = drive(&actor, seconds: 20)
         XCTAssertEqual(going.clips.first, .walk)
@@ -127,7 +126,7 @@ final class ActorTests: XCTestCase {
     func testImmediateBasePlacesWithoutTransition() throws {
         var actor = try makeActor()
         actor.setBase(.sleeping, immediate: true)
-        XCTAssertEqual(actor.position, try XCTUnwrap(actor.layout.bed))
+        XCTAssertEqual(actor.position, actor.layout.bed)
         XCTAssertFalse(actor.isBusy)
         drive(&actor, seconds: 0.2, untilIdle: false)
         XCTAssertEqual(actor.clip, .sleep)
@@ -146,17 +145,17 @@ final class ActorTests: XCTestCase {
             let fired = actor.update(frame)
             signals += fired
             if clips.last != actor.clip { clips.append(actor.clip) }
-            if fired.contains("swap:hojuelo") { actor.setModel(try Assets.cached("models/hojuelo.glb")) }
+            if fired.contains("swap:hojuelo") { actor.setModel(try Pack.creature("hojuelo")) }
             if !actor.isBusy { break }
         }
         XCTAssertEqual(signals, ["swap:hojuelo"])
         XCTAssertEqual(clips, [.evolve, .happy, .idle])
         XCTAssertEqual(actor.position, place)
-        XCTAssertEqual(actor.player.model.joints.first?.name, "hojuelo_ROOT")
+        XCTAssertEqual(actor.player.model.joints.first?.name, "hojuelo")
     }
 
     func testEveryEngineEventMapsToClipsThatExist() throws {
-        let actorModel = try Assets.cached("models/brumin.glb")
+        let actorModel = try Pack.creature("brumin")
         let layout = try makeActor().layout
         let events: [GameEvent] = [
             .eggCreated, .eggWarmed(remainingSeconds: 1), .hatched(formID: "brumin"),
@@ -187,13 +186,10 @@ final class ActorTests: XCTestCase {
         XCTAssertLessThanOrEqual(actor.steps.count, PetActor.maxQueue)
         actor.perform([], replacing: true)
         actor.wanders = true
-        let home = try Assets.cached("world/home_diorama.glb")
+        actor.nav = try Pack.ground("mistwood")
         for _ in 0..<(60 * 180) {
             _ = actor.update(frame)
-            XCTAssertGreaterThan(actor.position.x, home.boundsMin.x + 0.4)
-            XCTAssertLessThan(actor.position.x, home.boundsMax.x - 0.4)
-            XCTAssertGreaterThan(actor.position.z, home.boundsMin.z + 0.4)
-            XCTAssertLessThan(actor.position.z, home.boundsMax.z - 0.3)
+            XCTAssertTrue((-5.2...7).contains(actor.position.x) && (-5.2...7).contains(actor.position.z), "\(actor.position)")
             XCTAssertTrue(actor.pose.locals.allSatisfy { $0.t.x.isFinite && $0.r.w.isFinite && $0.s.x.isFinite })
         }
     }

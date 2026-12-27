@@ -11,10 +11,10 @@ const need=(n,v)=>p.evaluate(([need,value])=>nido.command('debugSetNeed',{need,v
 await need('hydration',30);await tap('#dock-water');ok(await val('hydration')>35,'beber sube la hidratación');await L.clear(p);
 await need('satiety',30);await tap('#dock-food');await tap('#sheet .body button.row');ok(await val('satiety')>35,'comer sube la saciedad');ok(!await p.isVisible('#sheet'),'la despensa se cierra al dar de comer');await L.clear(p);
 await st(()=>nido.command('debugGrantSeeds',{amount:100}));await tap('#dock-food');const s0=await st(()=>nido.state.save.wallet.seeds);await tap('[id^=buy-]');ok(await st(()=>nido.state.save.wallet.seeds)<s0,'comprar gasta semillas');ok(await p.isVisible('#sheet'),'la despensa sigue abierta tras comprar');await tap('#sheet-close');
-for(const [id,n] of [['bath','hygiene']]){await need(n,20);await tap('#dock-care');await tap('#do-'+id);await p.waitForTimeout(3000);ok(await val(n)>30,'baño');ok(await st(()=>nido.stage.place)==='care','se baña en su habitación');await L.clear(p)}
+for(const [id,n] of [['bath','hygiene']]){await need(n,20);await tap('#dock-care');await tap('#do-'+id);await p.waitForTimeout(3000);ok(await val(n)>30,'baño');ok(await st(()=>nido.stage.place)==='home','bañarse no cambia de pantalla');await L.clear(p)}
 await tap('#dock-care');await tap('#do-caress');await L.clear(p);await tap('#dock-care');const l0=await st(()=>nido.state.save.home.lampOn);await tap('#do-lamp');ok(await st(()=>nido.state.save.home.lampOn)!==l0,'lámpara');
 await tap('#dock-play');await tap('#do-toy');ok(true,'juguete');await L.clear(p);
-for(const x of ['garden','care','home']){await tap('#go-place');await tap('#go-'+x);await p.waitForTimeout(3000);ok(await st(()=>nido.stage.place)===x,'ir a '+x);await L.clear(p)}
+for(const x of ['garden','kitchen','care','home']){await tap('#go-place');await tap('#go-'+x);await p.waitForTimeout(3000);ok(await st(()=>nido.stage.place)===x,'ir a '+x);await L.clear(p)}
 for(const x of ['needs','journal','settings']){await tap('#open-'+x);ok(await p.isVisible('#sheet .panel'),'abre '+x);await p.waitForTimeout(4000);await tap('#sheet-close');ok(!await p.isVisible('#sheet'),'cierra '+x+' tras dos refrescos')}
 // Fondo inerte
 await tap('#open-settings');ok(await st(()=>document.getElementById('dock').inert),'el fondo queda inerte');
@@ -33,7 +33,7 @@ await L.noon(p);if(await st(()=>nido.state.save.pet.sleep.isAsleep))await tap('#
 await tap('#dock-play');if(await p.isEnabled('#do-game')){await tap('#do-game');await tap('#game-rocio_veloz');await tap('#game-main');for(let i=0;i<140;i++){await p.mouse.move(60+Math.random()*270,600);await p.waitForTimeout(350);if(await p.isVisible('#game-main'))break}ok(await p.isVisible('#game-main'),'el minijuego termina');console.log('   ',await p.textContent('.game .moment'));await p.screenshot({path:require('os').tmpdir()+'/nido-gameend.png'});await tap('#game-main');ok(!await p.isVisible('.game'),'sale del minijuego');await L.clear(p)}else ok(false,'minijuego bloqueado en '+await st(()=>nido.state.save.pet.stage));
 // Diálogo
 await p.waitForTimeout(500);await p.mouse.click(195,400);await p.waitForTimeout(900);console.log('    dice:',await p.isVisible('#bubble')&&await p.textContent('#bubble p'));
-// Gestos: dos dedos no aplicable; giro
+// Gestos: arrastrar mueve la vista y la rueda acerca
 // Tocarla puede subir de nivel: la tarjeta tapa la escena hasta cerrarla
-await L.clear(p);const o0=await st(()=>nido.stage.orbit);await p.mouse.move(60,650);await p.mouse.down();await p.mouse.move(220,650,{steps:6});await p.mouse.up();ok(await st(()=>nido.stage.orbit)!==o0,'arrastrar gira la cámara');
+await L.clear(p);await p.waitForTimeout(400);const v0=await st(()=>JSON.stringify(nido.stage.pan));await p.mouse.move(60,650);await p.mouse.down();await p.mouse.move(220,560,{steps:6});await p.mouse.up();ok(await st(()=>JSON.stringify(nido.stage.pan))!==v0,'arrastrar mueve la vista');const z0=await st(()=>nido.stage.zoom);await p.mouse.wheel(0,-300);await p.waitForTimeout(200);ok(await st(()=>nido.stage.zoom)<z0,'la rueda acerca');
 console.log('errores de consola:',errors);console.log('FALLOS',bad);await b.close()})().catch(e=>{console.log('ROTO',e.message.slice(0,500));process.exit(1)});
