@@ -1,0 +1,114 @@
+{
+  "status": "pass",
+  "forms": [
+    {
+      "id": "brumin",
+      "source": "Brumin_Mistwood_V3B.blend",
+      "meshObjects": 60,
+      "vertices": 1106964,
+      "polygons": 840862,
+      "materials": 17,
+      "root": "BRUMIN \u2014 visual-sculpt"
+    },
+    {
+      "id": "nacarin",
+      "source": "Nacarin_Pearlcove_V3.blend",
+      "meshObjects": 57,
+      "vertices": 871925,
+      "polygons": 664928,
+      "materials": 15,
+      "root": "Nacarin_Pearlcove living character"
+    },
+    {
+      "id": "lucin",
+      "source": "Lucin_Starlitgrove_V3.blend",
+      "meshObjects": 64,
+      "vertices": 908133,
+      "polygons": 692922,
+      "materials": 16,
+      "root": "Lucin_Starlitgrove living character"
+    },
+    {
+      "id": "hojuelo",
+      "source": "Evoluciones_brumal_V3.blend",
+      "meshObjects": 46,
+      "vertices": 761086,
+      "polygons": 578175,
+      "materials": 14,
+      "root": "hojuelo \u2014 editable evolution sculpt"
+    },
+    {
+      "id": "helechin",
+      "source": "Evoluciones_brumal_V3.blend",
+      "meshObjects": 147,
+      "vertices": 795326,
+      "polygons": 610278,
+      "materials": 14,
+      "root": "helechin \u2014 editable evolution sculpt"
+    },
+    {
+      "id": "brumel",
+      "source": "Evoluciones_brumal_V3.blend",
+      "meshObjects": 143,
+      "vertices": 1220049,
+      "polygons": 933012,
+      "materials": 12,
+      "root": "brumel \u2014 editable evolution sculpt"
+    },
+    {
+      "id": "burbujel",
+      "source": "Evoluciones_nacar_V3.blend",
+      "meshObjects": 45,
+      "vertices": 686180,
+      "polygons": 522074,
+      "materials": 14,
+      "root": "burbujel \u2014 editable evolution sculpt"
+    },
+    {
+      "id": "espumela",
+      "source": "Evoluciones_nacar_V3.blend",
+      "meshObjects": 63,
+      "vertices": 700872,
+      "polygons": 535213,
+      "materials": 15,
+      "root": "espumela \u2014 editable evolution sculpt"
+    },
+    {
+      "id": "nacaro",
+      "source": "Evoluciones_nacar_V3.blend",
+      "meshObjects": 71,
+      "vertices": 705972,
+      "polygons": 539786,
+      "materials": 15,
+      "root": "nacaro \u2014 editable evolution sculpt"
+    },
+    {
+      "id": "chispin",
+      "source": "Evoluciones_lucero_V3.blend",
+      "meshObjects": 59,
+      "vertices": 688464,
+      "polygons": 524635,
+      "materials": 17,
+      "root": "chispin \u2014 editable evolution sculpt"
+    },
+    {
+      "id": "cometin",
+      "source": "Evoluciones_lucero_V3.blend",
+      "meshObjects": 61,
+      "vertices": 692692,
+      "polygons": 528200,
+      "materials": 17,
+      "root": "cometin \u2014 editable evolution sculpt"
+    },
+    {
+      "id": "luminza",
+      "source": "Evoluciones_lucero_V3.blend",
+      "meshObjects": 74,
+      "vertices": 700786,
+      "polygons": 535756,
+      "materials": 17,
+      "root": "luminza \u2014 editable evolution sculpt"
+    }
+  ],
+  "limitations": "Native Blender source only; glTF runtime geometry, clips, interactions and Safari not tested."
+}

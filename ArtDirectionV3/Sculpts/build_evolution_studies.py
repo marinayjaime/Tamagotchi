@@ -41,14 +41,14 @@ def evolve(f,stage,x):
  l=f['look'];id=f['id'];R=random.Random(310+stage*19+len(id));forest=lineage=='brumal';water=lineage=='nacar';cel=lineage=='lucero'
  # Individual art direction per stage. Every stage changes head-to-body proportions and shoulder/limb silhouette.
  # Palette uses existing catalogue colors, with continuous warm pigment.
- base=srgb(l['base']);belly=srgb(l['belly']);accent=srgb(l['accent']);detail=srgb(l['detail']);cream=mix(belly,srgb('#e5cbaa'),.15);dark=mix(base,detail,.63)
+ base=srgb(l['base']);belly=srgb(l['belly']);accent=srgb(l['accent']);detail=srgb(l['detail']);base=mix(base,detail,.32 if forest else .21);cream=mix(belly,srgb('#e5cbaa'),.22);dark=mix(base,detail,.63)
  cols=[dark,mix(base,detail,.3),base,mix(base,belly,.34),belly,cream,mix(accent,belly,.4),accent,detail]
  mats=[]
  for i,c in enumerate(cols):
   m=mat(id+' plush pigment '+str(i),c,.87);p=m.node_tree.nodes.get('Principled BSDF');p.inputs['Sheen Weight'].default_value=.31;p.inputs['Sheen Roughness'].default_value=.62;mats.append(m)
  coat=mat(id+' continuous painted coat',base,.86);p=coat.node_tree.nodes.get('Principled BSDF');a=coat.node_tree.nodes.new('ShaderNodeVertexColor');a.layer_name='Pigment';coat.node_tree.links.new(a.outputs['Color'],p.inputs['Base Color']);p.inputs['Sheen Weight'].default_value=.30;p.inputs['Subsurface Weight'].default_value=.05
  root=empty(id+' — editable evolution sculpt',(x,0,.03));root['formID']=id;root['tier']=f['tier'];root['lineage']=lineage;root['sourceCatalogScale']=l['scale'];root['purpose']='High-detail art study, no runtime rig'
- root.rotation_euler.z=[-.08,.09,-.10][stage-1]
+ root.rotation_euler.z=[-.19,.18,-.25][stage-1]
  # ratios grow more upright and defined. Relative head dimensions deliberately decrease.
  bodyw=(.60,.67,.73)[stage-1]*(1.02 if forest else .96 if water else .95)
  bodyh=(.61,.71,.86)[stage-1]*(1.06 if water and stage==3 else 1)
@@ -230,15 +230,15 @@ def evolve(f,stage,x):
 for stage,f in enumerate(forms,1):evolve(f,stage,(-3.15,0,3.15)[stage-1])
 # portrait-quality studio sheets: real 3D high-poly sculpts only, no faux graphics.
 floor=noise_mat('soft studio linen background','#b9ac9c','#d9cdb9',5,(2,2,2),.96,.14,3,.016)
-block('seamless studio sweep',(0,0,-.12),(28,22,.24),floor,.09)
+block('seamless studio sweep',(0,0,-.12),(160,160,.24),floor,.09)
 def area(n,p,target,power,size,color):
  d=bpy.data.lights.new(n,'AREA');d.energy=power;d.shape='DISK';d.size=size;d.color=color
  o=bpy.data.objects.new(n,d);bpy.context.collection.objects.link(o);o.location=p;o.rotation_euler=(Vector(target)-o.location).to_track_quat('-Z','Y').to_euler()
-area('large photographic warm softbox',(-5,-6,6),(0,0,1),1250,6,(1,.89,.76))
-area('white fill',(5,-4,4),(0,0,1),650,5,(.77,.87,1))
-area('back rim',(0,4,6),(0,0,1),1700,6,(1,.91,.76))
+area('large photographic warm softbox',(-5,-6,6),(0,0,1),900,4.5,(1,.88,.72))
+area('white fill',(5,-4,4),(0,0,1),340,5,(.82,.88,1))
+area('back rim',(0,4,6),(0,0,1),1100,5,(1,.88,.70))
 bpy.ops.object.camera_add(location=(0,-12.4,4.0));cam=bpy.context.object;cam.rotation_euler=(Vector((0,0,1.40))-cam.location).to_track_quat('-Z','Y').to_euler();cam.data.type='ORTHO';cam.data.ortho_scale=10.4;bpy.context.scene.camera=cam
-scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=44;scene.cycles.use_adaptive_sampling=True;scene.cycles.adaptive_threshold=.035;scene.cycles.use_denoising=False;scene.cycles.max_bounces=5;scene.world.color=(.16,.16,.16);scene.view_settings.view_transform='AgX';scene.view_settings.look='AgX - Medium High Contrast';scene.view_settings.exposure=.35
+scene=bpy.context.scene;scene.render.engine='CYCLES';scene.cycles.samples=40;scene.cycles.use_adaptive_sampling=True;scene.cycles.adaptive_threshold=.035;scene.cycles.use_denoising=False;scene.cycles.max_bounces=5;scene.world.color=(.095,.095,.095);scene.view_settings.view_transform='AgX';scene.view_settings.look='AgX - Medium High Contrast';scene.view_settings.exposure=-.08
 scene.render.resolution_x=1440;scene.render.resolution_y=650;scene.render.resolution_percentage=100;scene.render.image_settings.file_format='PNG';scene.render.filepath=str(OUT/('Evoluciones_'+lineage+'_V3.png'));scene.render.threads_mode='FIXED';scene.render.threads=3
 bpy.ops.wm.save_as_mainfile(filepath=str(OUT/('Evoluciones_'+lineage+'_V3.blend')),compress=True)
 print('saved 3 evolution sculpts',lineage,flush=True)
