@@ -168,6 +168,19 @@ public struct StageDirector: Sendable {
         actor = current
     }
 
+    /// Gesto que acompaña a una frase: la criatura mira al frente y hace el clip pedido.
+    /// No interrumpe lo que esté haciendo ni el sueño; si el clip no vale como gesto, no pasa nada.
+    @discardableResult
+    public mutating func gesture(_ name: String) -> Bool {
+        guard var current = actor, pendingForm == nil, !current.isBusy, current.base != .sleeping,
+              let clip = PetClip(rawValue: name), ![.idle, .sleep, .wake, .evolve, .walk, .run, .blink].contains(clip) else { return false }
+        let p = current.position
+        current.perform([.turn(toward: V3(p.x + sin(restYaw) * 2, p.y, p.z + cos(restYaw) * 2)),
+                         .play(clip, seconds: clip.loops ? 2.4 : nil)])
+        actor = current
+        return true
+    }
+
     /// Avanza las animaciones. Devuelve los avisos de la coreografía (p. ej. `bath:on`).
     public mutating func update(_ dt: Float) -> [String] {
         worldPlayer?.update(dt)

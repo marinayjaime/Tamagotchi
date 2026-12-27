@@ -109,7 +109,10 @@ public struct Model3D: Sendable {
 
 public extension Model3D {
     /// Carga un GLB: lee geometría, materiales y animaciones y agrupa las mallas rígidas por nodo y material.
-    static func load(glb data: Data) throws -> Model3D {
+    /// Lee un GLB. Con `geometry: false` solo se leen los nodos, los anclajes y la duración de los clips:
+    /// basta para dirigir la escena y admite cualquier modelo glTF (mallas con texturas, pieles o morphs),
+    /// que dibuja el motor gráfico del navegador.
+    static func load(glb data: Data, geometry: Bool = true) throws -> Model3D {
         let file = try GLBFile(data: data)
         let gltf = file.gltf
         let nodes = gltf.nodes ?? []
@@ -255,7 +258,7 @@ public extension Model3D {
                 if let raw = node.matrix, raw.count == 16 { nodeMatrix = Mat4(raw) } else { nodeMatrix = try local(node).matrix }
                 currentMatrix = matrix * nodeMatrix
             }
-            if let mesh = node.mesh { try append(mesh: mesh, owner: currentOwner, matrix: currentMatrix) }
+            if geometry, let mesh = node.mesh { try append(mesh: mesh, owner: currentOwner, matrix: currentMatrix) }
             for child in node.children ?? [] { try walk(child, owner: currentOwner, matrix: currentMatrix) }
         }
         for root in roots { try walk(root, owner: nil, matrix: .identity) }
@@ -267,14 +270,17 @@ public extension Model3D {
             var tracks: [Track] = []
             var duration: Float = 0
             for channel in animation.channels {
+                guard let sampler = animation.samplers[safe: channel.sampler] else { continue }
+                let times = try file.floats(sampler.input)
+                // Sin geometría basta la duración: los canales que aquí no se evalúan (morphs, splines) también cuentan.
+                if !geometry { duration = max(duration, times.last ?? 0) }
                 guard let node = channel.target.node, let joint = jointOfNode[node],
-                      let path = TrackPath(rawValue: channel.target.path),
-                      let sampler = animation.samplers[safe: channel.sampler] else { continue }
+                      let path = TrackPath(rawValue: channel.target.path) else { continue }
                 let interpolation = sampler.interpolation ?? "LINEAR"
                 guard interpolation == "LINEAR" || interpolation == "STEP" else {
-                    throw GLBError.unsupported("interpolación \(interpolation)")
+                    if geometry { throw GLBError.unsupported("interpolación \(interpolation)") }
+                    continue
                 }
-                let times = try file.floats(sampler.input)
                 let values = try file.floats(sampler.output)
                 let width = path == .rotation ? 4 : 3
                 guard !times.isEmpty, values.count == times.count * width else {
@@ -357,8 +363,8 @@ public struct ClipPlayer: Sendable {
     private var fadeFrom: Pose?
     private var fadeElapsed: Float = 0
     private var fadeDuration: Float = 0
-    private var overlayName: String?
-    private var overlayTime: Float = 0
+    public private(set) var overlayName: String?
+    public private(set) var overlayTime: Float = 0
     private var overlayMask: Set<Int> = []
 
     public init(model: Model3D) {

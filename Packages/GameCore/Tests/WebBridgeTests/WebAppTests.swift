@@ -120,11 +120,10 @@ final class WebAppTests: XCTestCase {
     func testStageLoadsRealModelsAndFillsTheFrame() throws {
         let (app, _) = try boot()
         let world = app.call(request("world", ["place": .str("home")]), binary: try glb("world/home_diorama.glb"))
-        let info = try JSONDecoder().decode(J.self, from: world.json)["extra"]
-        XCTAssertGreaterThan(info["parts"].array?.count ?? 0, 10)
-        let lastPart = try XCTUnwrap(info["parts"].array?.last)
-        let end = (lastPart["i"].array?[0].double ?? 0) + (lastPart["i"].array?[1].double ?? 0) * 4
-        XCTAssertEqual(Int(end), world.binary.count)
+        XCTAssertEqual(try JSONDecoder().decode(J.self, from: world.json)["ok"], .bool(true))
+        // Un GLB que no cumple el contrato se rechaza con el motivo, sin romper la escena.
+        let wrong = app.call(request("creature", ["form": .str("brumin")]), binary: try glb("world/home_diorama.glb"))
+        XCTAssertEqual(try JSONDecoder().decode(J.self, from: wrong.json)["error"]["code"], .str("badModel"))
         XCTAssertEqual(call(app, "state")["stage"]["egg"], .bool(false))
 
         hatch(app)
@@ -139,10 +138,8 @@ final class WebAppTests: XCTestCase {
 
         app.advance(0.016)
         XCTAssertEqual(app.frame[1], 1)
-        XCTAssertGreaterThan(app.frame[7], 10)
-        XCTAssertGreaterThan(app.frame[8], 5)
-        let first = WebApp.frameHeader
-        XCTAssertTrue((0..<16).allSatisfy { app.frame[first + $0].isFinite })
+        XCTAssertEqual(WebApp.clipNames[Int(app.frame[7])], "Wake", "al nacer despierta en la cama")
+        XCTAssertTrue((2...6).allSatisfy { app.frame[$0].isFinite })
 
         // Comer: el motor ya lo aplicó; la escena solo lo representa y termina en reposo.
         call(app, "cmd", ["name": .str("debugSetNeed"), "need": .str("satiety"), "value": .num(30)])

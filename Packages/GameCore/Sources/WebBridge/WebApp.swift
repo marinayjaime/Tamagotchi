@@ -18,8 +18,7 @@ public struct WebReply {
 /// la partida, las reglas, el guardado, la lectura de los GLB y la animación viven aquí, en Swift.
 public final class WebApp {
     /// Cabecera del búfer de fotograma, en `Float`.
-    public static let frameHeader = 16
-    public static let frameCapacity = frameHeader + 16 * 1024
+    public static let frameCapacity = 32
 
     public private(set) var session: GameSession?
     public private(set) var director = StageDirector()
@@ -289,6 +288,7 @@ public final class WebApp {
               let proposal = dialogue.propose(request, context: context, state: state) else { return nil }
         dialogueState = proposal.nextState
         saveAux()
+        director.gesture(proposal.utterance.animation)
         return proposal.utterance
     }
 
@@ -435,21 +435,25 @@ public final class WebApp {
             syncStage(immediate: true)
             return done()
         case "world":
-            guard let place = args["place"].string.flatMap(StagePlace.init(rawValue:)),
-                  let model = try? Model3D.load(glb: Data(binary)) else { return failure("badModel") }
-            director.setWorld(model, place: place)
+            guard let place = args["place"].string.flatMap(StagePlace.init(rawValue:)) else { return failure("badRequest") }
+            do {
+                let model = try Model3D.load(glb: Data(binary), geometry: false)
+                guard SceneLayout.home(model) != nil else { return failure("badModel", ["falta anchor_spawn"]) }
+                director.setWorld(model, place: place)
+            } catch { return failure("badModel", ["\(error)"]) }
             syncStage(immediate: director.shownForm == nil)
-            let (info, blob) = WebApp.geometry(of: model)
-            return done(extra: info, binary: blob)
+            return done()
         case "creature":
-            guard let form = args["form"].string, let model = try? Model3D.load(glb: Data(binary)) else { return failure("badModel") }
-            // `preview` solo devuelve la geometría (galería); no cambia la escena.
-            if args["preview"].bool != true {
+            guard let form = args["form"].string else { return failure("badRequest") }
+            do {
+                let model = try Model3D.load(glb: Data(binary), geometry: false)
+                // Contrato mínimo de animación: sin estos clips la criatura no puede representarse.
+                let missing = PetClip.allCases.map(\.rawValue).filter { model.clips[$0] == nil }
+                guard missing.isEmpty else { return failure("badModel", ["faltan clips: " + missing.joined(separator: ", ")]) }
                 director.addCreature(model, formID: form)
-                syncStage(immediate: args["immediate"].bool ?? false)
-            }
-            let (info, blob) = WebApp.geometry(of: model)
-            return done(extra: info, binary: blob)
+            } catch { return failure("badModel", ["\(error)"]) }
+            syncStage(immediate: args["immediate"].bool ?? false)
+            return done()
         case "sync":
             syncStage(immediate: args["immediate"].bool ?? false)
             return done()
@@ -535,7 +539,11 @@ public final class WebApp {
 
     // MARK: Fotograma
 
-    /// Avanza la escena y deja en `frame` la colocación de la criatura y las matrices de cada articulación.
+    /// Clips que puede pedir la escena, en el orden de `PetClip.allCases`: el fotograma lleva su índice.
+    public static let clipNames = PetClip.allCases.map(\.rawValue)
+
+    /// Avanza la escena y deja en `frame` dónde está la criatura y qué clip suena, con su tiempo exacto.
+    /// El navegador dibuja el mismo GLB con su lector glTF y se limita a seguir estos valores.
     public func advance(_ dt: Float) {
         let step = dt.isFinite ? min(0.05, max(0, dt)) : 0
         let fired = director.update(step)
@@ -543,36 +551,28 @@ public final class WebApp {
             signals.append(contentsOf: fired)
             signalCount += fired.count
         }
-        var cursor = WebApp.frameHeader
-        func write(_ matrices: [Mat4]) -> Int {
-            let count = min(matrices.count, (WebApp.frameCapacity - cursor) / 16)
-            for index in 0..<count {
-                let m = matrices[index].m
-                for k in 0..<16 { frame[cursor + k] = m[k] }
-                cursor += 16
-            }
-            return count
-        }
         frame[0] = Float(director.appearanceRevision)
-        var creatureJoints = 0
         if let actor = director.actor {
             frame[1] = 1
             frame[2] = actor.position.x; frame[3] = actor.position.y; frame[4] = actor.position.z
             frame[5] = actor.yaw
             frame[6] = director.tint?.scale ?? 1
-            creatureJoints = write(actor.player.model.worldMatrices(for: actor.pose))
+            frame[7] = Float(actor.player.clipName.flatMap { WebApp.clipNames.firstIndex(of: $0) } ?? -1)
+            frame[8] = actor.player.time
+            frame[15] = actor.player.loops ? 1 : 0
+            frame[10] = Float(actor.player.overlayName.flatMap { WebApp.clipNames.firstIndex(of: $0) } ?? -1)
+            frame[11] = actor.player.overlayTime
         } else {
             frame[1] = 0
+            frame[7] = -1
+            frame[10] = -1
         }
-        frame[7] = Float(creatureJoints)
-        var worldJoints = 0
-        if let player = director.worldPlayer { worldJoints = write(player.model.worldMatrices(for: player.pose)) }
-        frame[8] = Float(worldJoints)
-        let focus = director.cameraFocus
-        frame[9] = focus.x; frame[10] = focus.y; frame[11] = focus.z
+        frame[9] = director.worldPlayer?.time ?? 0
         frame[12] = Float(signalCount)
         frame[13] = director.actor?.isBusy == true ? 1 : 0
         frame[14] = director.missingForm == nil ? 0 : 1
+        let focus = director.cameraFocus
+        frame[16] = focus.x; frame[17] = focus.y; frame[18] = focus.z
     }
 
     // MARK: Minijuego
@@ -688,38 +688,5 @@ public final class WebApp {
         case "debugGrantSeeds": return i("amount").map { .debugGrantSeeds($0) }
         default: return nil
         }
-    }
-
-    /// Geometría lista para dibujar: descripción en JSON y, aparte, los vértices, normales e índices.
-    static func geometry(of model: Model3D) -> (J, [UInt8]) {
-        var blob: [UInt8] = []
-        blob.reserveCapacity(model.vertexCount * 24 + model.triangleCount * 12)
-        func append<T>(_ values: [T]) -> J {
-            let offset = blob.count
-            values.withUnsafeBytes { blob.append(contentsOf: $0) }
-            return .arr([.num(Double(offset)), .num(Double(values.count))])
-        }
-        var parts: [J] = []
-        for part in model.parts {
-            parts.append(.obj(["joint": .num(Double(part.joint)), "material": .num(Double(part.material)),
-                               "v": append(part.positions), "n": append(part.normals), "i": append(part.indices)]))
-        }
-        let materials: [J] = model.materials.map { m in
-            .obj(["name": .str(m.name), "role": .str(m.role),
-                  "color": .arr(m.baseColor.prefix(3).map { .num(Double(GeneticTint.srgb($0))) }),
-                  "alpha": .num(Double(m.baseColor.count > 3 ? m.baseColor[3] : 1)),
-                  "roughness": .num(Double(m.roughness)), "metallic": .num(Double(m.metallic)),
-                  "emissive": .arr(m.emissive.prefix(3).map { .num(Double(GeneticTint.srgb($0))) }),
-                  "emissiveStrength": .num(Double(m.emissiveStrength)), "clearcoat": .num(Double(m.clearcoat)),
-                  "doubleSided": .bool(m.doubleSided)])
-        }
-        let rest = model.worldMatrices(for: model.restPose)
-        let info: J = .obj([
-            "joints": .num(Double(model.joints.count)), "parts": .arr(parts), "materials": .arr(materials),
-            "clips": .arr(model.clipNames.map { .str($0) }), "triangles": .num(Double(model.triangleCount)),
-            "sourceMeshes": .num(Double(model.sourceMeshCount)),
-            "rest": .arr(rest.flatMap { $0.m.map { .num(Double($0)) } }),
-        ])
-        return (info, blob)
     }
 }
