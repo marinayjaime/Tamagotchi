@@ -78,3 +78,10 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - La criatura se dibuja entre un 22 % y un 60 % más grande que su medida real: es la protagonista y de pequeña no se veía.
 - `ArtDirection` y `ArtDirectionV2` siguen en el repositorio pero la app no los carga, salvo la hoja de estilo de la interfaz y las ilustraciones ya preparadas del prólogo.
 - **Error de proceso que no se repite**: Cozy V2 se dio por bueno porque cargaba sin fallos. Ahora se ruedan escenas y se miran antes de publicar.
+
+## La criatura vive sola y el dibujo es plano (27-12-2026)
+- Jaime: «El personaje si yo clico en un sitio no tiene que ir. Tiene que vivir solo». Fuera las órdenes `area`, `go` y `tap` del motor. Los botones de lugares solo mueven la cámara, 14 segundos.
+- Jaime: «se sigue sintiendo muy volumétrico», «de porcelana». Se acaba el pelo por capas y la luz realista: luz mate de dos tonos, trazo de tinta y sin brillos. La cámara mira de frente a la casa, sin esquina.
+- Al empezar no se preguntan pronombres ni el nombre de quien cuida.
+- **Guardado**: tres copias independientes. `localStorage` sola no basta: se comprobó matando el navegador. La prueba `condiciones cierre` lo repite a 0,15, 1,5 y 9 segundos.
+- **Error de proceso que no se repite**: compilar el WebAssembly de forma incremental tras cambiar propiedades guardadas dio un motor que leía mal la memoria. Con esos cambios, siempre carpeta nueva en `NIDO_SCRATCH`.

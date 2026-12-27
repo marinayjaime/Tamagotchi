@@ -55,8 +55,8 @@ class Creature:
         P.append(('body', lambda p: ell(p, bc + V(0, -.05, .05), br * V(.96, .82, .98)), .08))    # barriguita
         P.append(('head', lambda p: ell(p, hc, hr), .1))
         for s in (-1, 1):   # mofletes, bajos y anchos
-            P.append(('head', lambda p, s=s: ell(p, hc + V(s*hr[0]*.52, -hr[1]*.36, hr[2]*.36), hr * V(.46, .42, .5)), .12))
-        P.append(('head', lambda p: ell(p, hc + V(0, -hr[1]*.3, hr[2]*.8), hr * V(.3, .2, .24)), .1))    # hociquito
+            P.append(('head', lambda p, s=s: ell(p, hc + V(s*hr[0]*.52, -hr[1]*.26, hr[2]*.40), hr * V(.46, .42, .5)), .12))
+        P.append(('head', lambda p: ell(p, hc + V(0, -hr[1]*.08, hr[2]*.84), hr * V(.3, .2, .22)), .1))    # hociquito
         if self.kind == 'drop': P.append(('head', lambda p: cap(p, hc + V(0, hr[1]*.7, -.03), hc + V(0, hr[1]*1.42, -.12), .16, .035), .16))
         # patas
         fx, fr = br[0]*.55, (.098, .078, .135)
@@ -117,6 +117,14 @@ class Creature:
         for _ in range(60): p[:, 2] -= self.field(p) * .8
         return p
 
+    def seen(self, center, xy, a=.42, lean=0.):
+        """Como `project`, pero la forma se dibuja en el plano de quien mira desde `a` radianes por encima:
+        un círculo se ve círculo y no una almendra enfadada."""
+        q = np.tile(np.asarray(center, float), (len(xy), 1)); up = lambda p: p[:, 1]*cos(a) - p[:, 2]*sin(a); o = up(self.project(q[:1]))[0]
+        q = q + xy
+        for _ in range(14): p = self.project(q); q[:, 1] += np.clip((o + xy[:, 1] - up(p)) * .75, -.03, .03)
+        return self.project(q)
+
     def build(self):
         L, hc, hr, bc, br = self.L, self.hc, self.hr, self.bc, self.br; self.P = self.pieces()
         h = .0205 if self.tier else .0195; lo = V(-.95, -.02, -.8); n = np.ceil((V(.95, 1.75, .72) - lo) / h).astype(int)
@@ -134,11 +142,11 @@ class Creature:
         self.features(); self.paint()
 
     def features(self):
-        """Ojos grandes, bajos y separados; hocico diminuto."""
+        """Ojos grandes y separados; hocico diminuto. La cara va alta porque la cámara la mira desde arriba."""
         hc, hr, L = self.hc, self.hr, self.L
         big = [.128, .122, .112, .106][self.tier] * (.72 + .28*L['eyeSize']); self.er = V(big * (1.0 if L['eyes'] != 'almond' else 1.04), big * (1.1 if L['eyes'] != 'almond' else 1.02))
-        ex, ey = hr[0]*.50, hc[1] - hr[1]*.16
-        self.eyes = [V(s*ex, ey) for s in (1, -1)]; self.nose = V(0, hc[1] - hr[1]*.29); self.mouth = V(0, hc[1] - hr[1]*.44)
+        ex, ey = hr[0]*.45, hc[1] + hr[1]*.10
+        self.eyes = [V(s*ex, ey) for s in (1, -1)]; self.nose = V(0, hc[1] - hr[1]*.05); self.mouth = V(0, hc[1] - hr[1]*.21)
     
     def paint(self):
         L, v, n, hc, hr, bc, br = self.L, self.v, self.n, self.hc, self.hr, self.bc, self.br
@@ -170,13 +178,13 @@ class Creature:
         c = put(c, mark, pat * .85)
         # Tripa clara
         b = 1 - ((v[:, 0]/(br[0]*.72))**2 + ((v[:, 1]-bc[1]+.02)/(br[1]*.98))**2); c = put(c, belly, smooth(-.12, .22, b) * smooth(.0, .09, v[:, 2]) * (1-head))
-        # Antifaz claro en forma de corazón: rodea los ojos y baja por los mofletes
-        x, y = q[:, 0]/hr[0], q[:, 1]/hr[1]; m = np.maximum.reduce([1 - ((x-s*.42)/.52)**2 - ((y+.24)/.56)**2 for s in (-1, 1)] + [1 - (x/.5)**2 - ((y+.42)/.46)**2])
+        # Cara clara y redonda: rodea los ojos y baja por los mofletes, sin pico entre ellos que parezca un ceño
+        x, y = q[:, 0]/hr[0], q[:, 1]/hr[1]; m = np.maximum.reduce([1 - ((x-s*.42)/.52)**2 - ((y+.04)/.52)**2 for s in (-1, 1)] + [1 - (x/.6)**2 - ((y+.08)/.56)**2])
         face = smooth(-.10, .24, m) * smooth(.08, .2, q[:, 2]) * head; c = put(c, belly, face)
         # Mechón claro en la frente y rubor
-        c = put(c, belly, smooth(1.25, .55, np.hypot(x/(.10*(1.25-(y-.5))), (y-.6)/.17)) * smooth(.05, .15, q[:, 2]) * head * .85)
+        c = put(c, belly, smooth(1.25, .55, np.hypot(x/(.10*(1.25-(y-.5))), (y-.72)/.15)) * smooth(.05, .15, q[:, 2]) * head * .85)
         blush = mix(srgb('#ff8f86'), accent, .12)
-        for s in (-1, 1): c = put(c, blush, np.exp(-(((x-s*.66)/.17)**2 + ((y+.47)/.125)**2)) * smooth(.05, .15, q[:, 2]) * .85)
+        for s in (-1, 1): c = put(c, blush, np.exp(-(((x-s*.66)/.17)**2 + ((y+.24)/.125)**2)) * smooth(.05, .15, q[:, 2]) * .85)
         feet = is_('legL', 'legR') & (v[:, 1] < .14); c = put(c, belly, smooth(.135, .1, v[:, 1]) * is_('legL', 'legR')); 
         hand = np.linalg.norm(v - V(1, 1, 1) * 0, axis=1) * 0; tip = smooth(self.arm[1] - .05, self.arm[1] - .13, v[:, 1]) * is_('armL', 'armR'); c = put(c, belly, tip * .9)
         if L['ears'] in ('tuft', 'antenna', 'antennaCurl', 'plume'): c = put(c, mix(blush, belly, .45), is_('earL', 'earR') * smooth(.35, .7, n[:, 2]) * .85)
@@ -372,7 +380,7 @@ def export(form):
     def patch(center, r, bulge, off, name, mat, nn=17):
         u = np.linspace(-1, 1, nn); X, Y = np.meshgrid(u, u); xy = np.column_stack([X.ravel(), Y.ravel()]); d = np.clip(np.hypot(X, Y).ravel(), 0, 1)
         if bulge: k = np.maximum(np.hypot(X, Y).ravel(), 1e-6); mx = np.maximum(np.abs(X), np.abs(Y)).ravel(); xy = xy * (mx/k)[:, None]; d = np.hypot(xy[:, 0], xy[:, 1])
-        p = c.project(center + xy*r); m = c.grad(p); flat = m.mean(0); flat /= np.linalg.norm(flat); m = mix(m, flat, .75 if bulge else 0); h = off + bulge*np.sqrt(np.clip(1-d**2, 0, 1)) - (.02*d**6 if bulge else 0); p = p + m*np.reshape(h, (-1, 1))
+        p = c.seen(center, xy*r) if bulge else c.project(center + xy*r); m = c.grad(p); flat = m.mean(0); flat /= np.linalg.norm(flat); m = mix(m, flat, .75 if bulge else 0); h = off + bulge*np.sqrt(np.clip(1-d**2, 0, 1)) - (.02*d**6 if bulge else 0); p = p + m*np.reshape(h, (-1, 1))
         i = np.arange(nn*nn).reshape(nn, nn); a, b, cc, dd = i[:-1, :-1].ravel(), i[:-1, 1:].ravel(), i[1:, 1:].ravel(), i[1:, :-1].ravel(); F = np.concatenate([np.stack([a, b, cc], 1), np.stack([a, cc, dd], 1)])
         nrm = m + (np.column_stack([xy*r/np.array(r).mean()*.75, np.zeros(len(xy))]) if bulge else 0); nrm /= np.linalg.norm(nrm, axis=1, keepdims=True); pv = p.mean(0) if bulge else pivot['head']
         uv = np.column_stack([xy[:, 0]*.5+.5, .5-xy[:, 1]*.5]); return g.node(name, ids['head'], t=pv-pivot['head'], mesh=g.mesh(name, mat, p-pv, nrm, F, uv=uv))

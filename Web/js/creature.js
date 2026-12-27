@@ -1,5 +1,6 @@
-// Da vida a una criatura del paquete «Art»: pelo por capas, ojos y boca expresivos y tinte propio de cada individuo.
+// Da vida a una criatura del paquete «Art»: pelaje pintado con trazo de tinta, ojos y boca expresivos y tinte propio de cada individuo.
 import * as THREE from '../vendor/three.module.min.js';
+import { flat, outline } from './paint.js';
 
 const noise = (() => { let s = 7; return () => (s = (s * 16807) % 2147483647) / 2147483647; })();
 
@@ -26,47 +27,34 @@ function strandMap() {
   return strands;
 }
 
-/** Luz que envuelve: el paso a la sombra es suave, como en un peluche, no como en porcelana. */
-export function soften(shader, wrap = .45) {
-  shader.fragmentShader = shader.fragmentShader.replace('#include <lights_lambert_pars_fragment>',
-    THREE.ShaderChunk.lights_lambert_pars_fragment.replace('saturate( dot( geometryNormal, directLight.direction ) )', `saturate( ( dot( geometryNormal, directLight.direction ) + ${wrap.toFixed(2)} ) / ${(1 + wrap).toFixed(2)} )`));
-}
-
 const TINT = `
   vec3 toHSV(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-5)),d/(q.x+1e-5),q.x); }
   vec3 toRGB(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
-  vec3 individual(vec3 c, float shift){ vec3 h=toHSV(c); h.x=fract(h.x+shift*smoothstep(.08,.3,h.y)); return toRGB(h); }`;
+  vec3 individual(vec3 c, float shift){ vec3 h=toHSV(c); h.x=fract(h.x+shift*smoothstep(.08,.3,h.y)); return toRGB(h); }
+  vec3 lively(vec3 c){ vec3 h=toHSV(c); h.y=min(1.,h.y*1.22+.03*step(.05,h.y)); h.z=min(1.,h.z*1.08+.02); return toRGB(h); }`;
+/** Bulto del pelaje: la malla se engorda lo que medía el pelo. */
+const GROWN = '{ vec3 n = normalize(objectNormal); transformed += n * uLength * color.a * .55; }';
 
-function furMaterial(length, shared, shells) {
+/** Pelaje pintado: color plano con pinceladas cortas de pelo, sin capas ni brillo. */
+function furMaterial(length, shared) {
   const material = new THREE.MeshLambertMaterial({ vertexColors: true });
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, shared, { uStrands: { value: strandMap() }, uLength: { value: length } });
     shader.vertexShader = shader.vertexShader
-      .replace('#include <common>', `#include <common>
-        uniform float uLength; uniform float uShells; uniform float uTime; varying float vH; varying float vLen; varying vec3 vP; varying vec3 vN;`)
-      .replace('#include <begin_vertex>', `#include <begin_vertex>
-        vH = ${shells ? '1. - float(gl_InstanceID) / uShells' : '0.'}; vLen = color.a; vP = position; vN = normal;`)
-      .replace('#include <skinning_vertex>', `#include <skinning_vertex>
-        ${shells ? `{ float l = uLength * color.a; vec3 n = normalize(objectNormal);
-          transformed += n * l * vH + vec3(sin(uTime * 1.7 + position.y * 9.) * .10, -.42, 0.) * l * vH * vH; }` : ''}`);
+      .replace('#include <common>', '#include <common>\nuniform float uLength; varying float vLen; varying vec3 vP; varying vec3 vN;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvLen = color.a; vP = position; vN = normal;')
+      .replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${GROWN}`);
     shader.fragmentShader = shader.fragmentShader
       .replace('#include <common>', `#include <common>
-        uniform sampler2D uStrands; uniform float uShift; uniform float uWet; varying float vH; varying float vLen; varying vec3 vP; varying vec3 vN; ${TINT}`)
+        uniform sampler2D uStrands; uniform float uShift; uniform float uWet; varying float vLen; varying vec3 vP; varying vec3 vN; ${TINT}`)
       .replace('#include <color_fragment>', `
-        ${shells ? `vec3 a = abs(vN); vec2 q = a.x > a.y && a.x > a.z ? vP.zy : a.y > a.z ? vP.xz : vP.xy;
-        float s = texture2D(uStrands, q * 1.55).r; float tuft = texture2D(uStrands, q * .16 + .3).r;
-        float reach = s * (.72 + .5 * tuft) * mix(1., .55, uWet);
-        if (vLen < .02 || reach < vH * .93 + .02) discard;` : ''}
-        vec3 tone = individual(vColor.rgb, uShift); tone = mix(tone, vec3(dot(tone, vec3(.3, .55, .15))), .14); tone = tone * .9 + .09;
-        float root = mix(.66, 1.05, pow(vH, .7)) ; root = mix(1., root, smoothstep(0., .3, vLen));
-        diffuseColor.rgb = pow(tone, vec3(2.2)) * root * mix(1., .8, uWet);`)
-      .replace('#include <opaque_fragment>', `
-        float rim = pow(1. - saturate(dot(normalize(vViewPosition), normal)), 2.6);
-        outgoingLight += diffuseColor.rgb * rim * .55;
-        #include <opaque_fragment>`);
-    soften(shader, .5);
+        vec3 a = abs(vN); vec2 q = a.x > a.y && a.x > a.z ? vP.zy : a.y > a.z ? vP.xz : vP.xy;
+        float stroke = smoothstep(.66, .8, texture2D(uStrands, q * vec2(1.5, .55)).r) * smoothstep(.1, .5, vLen);
+        vec3 tone = lively(individual(vColor.rgb, uShift));
+        diffuseColor.rgb = pow(tone, vec3(2.2)) * (1. - .13 * stroke) * mix(1., .8, uWet);`);
+    flat(shader, { soft: .04 });
   };
-  material.customProgramCacheKey = () => 'fur' + shells;
+  material.customProgramCacheKey = () => 'fur';
   return material;
 }
 
@@ -76,11 +64,8 @@ export function trimMaterial(shared) {
     Object.assign(shader.uniforms, shared);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = 1. - color.a;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uShift; uniform float uTime; uniform float uDark; varying float vGlow; ${TINT}`)
-      .replace('#include <color_fragment>', 'diffuseColor.rgb = pow(individual(vColor.rgb, uShift * .6), vec3(2.2)); diffuseColor.a = 1.;')
-      .replace('#include <opaque_fragment>', `float rim = pow(1. - saturate(abs(dot(normalize(vViewPosition), normal))), 2.); outgoingLight += diffuseColor.rgb * rim * .35;
-        outgoingLight = mix(outgoingLight, diffuseColor.rgb * (1.15 + .25 * sin(uTime * 2.4)) * (1. + uDark * .8), vGlow);
-        #include <opaque_fragment>`);
-    soften(shader, .5);
+      .replace('#include <color_fragment>', 'diffuseColor.rgb = pow(lively(individual(vColor.rgb, uShift * .6)), vec3(2.2)); diffuseColor.a = 1.;');
+    flat(shader, { soft: .04, after: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * (1.1 + .2 * sin(uTime * 2.4)) * (1. + uDark * .5), vGlow);' });
   };
   material.customProgramCacheKey = () => 'trim';
   return material;
@@ -100,16 +85,12 @@ function eyeAtlas(tint, style) {
   const canvas = document.createElement('canvas'), S = 256, x = canvas.getContext('2d');
   canvas.width = S * 4; canvas.height = S * 2;
   const iris = new THREE.Color(tint), hsl = {}; iris.getHSL(hsl);
-  const glow = new THREE.Color().setHSL(hsl.h, Math.min(.75, hsl.s + .25), .46).getStyle(), mid = new THREE.Color().setHSL(hsl.h, Math.min(.6, hsl.s + .1), .2).getStyle(), ink = '#241614';
+  const glow = new THREE.Color().setHSL(hsl.h, Math.min(.75, hsl.s + .25), .52).getStyle(), mid = new THREE.Color().setHSL(hsl.h, Math.min(.6, hsl.s + .1), .3).getStyle(), ink = '#241614';
   const at = (i, draw) => { x.save(); x.translate((i % 4) * S + S / 2, Math.floor(i / 4) * S + S / 2); x.scale(S / 2, S / 2); draw(); x.restore(); };
   const disc = (cx, cy, rx, ry, fill, turn = 0) => { x.beginPath(); x.ellipse(cx, cy, rx, ry, turn, 0, 7); x.fillStyle = fill; x.fill(); };
   const open = (size = 1, shine = 1) => {
-    const g = x.createLinearGradient(0, -.9, 0, .9); g.addColorStop(0, '#120b0c'); g.addColorStop(.5, ink); g.addColorStop(.78, mid); g.addColorStop(1, glow);
-    disc(0, 0, .93, .93, '#1c1112'); disc(0, .01, .86, .87, g);
-    x.save(); x.beginPath(); x.ellipse(0, 0, .84, .85, 0, 0, 7); x.clip();
-    const r = x.createRadialGradient(0, .62, .02, 0, .5, .72); r.addColorStop(0, glow); r.addColorStop(1, 'rgba(0,0,0,0)'); x.globalAlpha = .9; disc(0, .5, .8, .55, r); x.globalAlpha = 1;
-    disc(0, -.02, .42 * size, .46 * size, 'rgba(14,8,10,.85)'); x.restore();
-    disc(-.29, -.36, .29 * shine, .32 * shine, '#fff', -.4); disc(.34, .30, .13 * shine, .13 * shine, 'rgba(255,255,255,.95)'); disc(.1, .58, .07, .05, 'rgba(255,255,255,.55)');
+    disc(0, 0, .93, .93, ink); x.save(); x.beginPath(); x.ellipse(0, 0, .80, .82, 0, 0, 7); x.clip(); disc(0, .58, .82, .62, mid); disc(0, .80, .62, .42, glow); disc(0, -.02, .50 * size, .54 * size, ink); x.restore();
+    disc(-.26, -.36, .28 * shine, .32 * shine, '#fff', -.3); disc(.32, .26, .13 * shine, .14 * shine, '#fff');
   };
   const arc = (y, bend, width = .2) => { x.beginPath(); x.moveTo(-.72, y); x.quadraticCurveTo(0, y + bend * 2, .72, y); x.lineWidth = width; x.lineCap = 'round'; x.strokeStyle = ink; x.stroke(); };
   // Párpado relajado: siempre curvado hacia arriba, para que nunca parezca enfado.
@@ -149,18 +130,15 @@ function faceMaterial(map, eye) {
   return material;
 }
 
-export function dressCreature(gltf, { shells = 18 } = {}) {
+export function dressCreature(gltf) {
   let fur = null, trim = null; const eyes = []; let mouth = null;
   gltf.scene.traverse(node => { if (!node.isMesh) return; if (node.name.startsWith('fur')) fur = node; else if (node.name.startsWith('trim')) trim = node; else if (node.name.startsWith('eye_')) eyes.push(node); else if (node.name.startsWith('mouth')) mouth = node; });
   if (!fur) return null;
-  const info = gltf.scene.children[0].userData, shared = { uShells: { value: shells }, uTime: { value: 0 }, uShift: { value: 0 }, uWet: { value: 0 }, uDark: { value: 0 } };
-  // Capas de pelo: una sola llamada de dibujo con tantas copias como capas, de fuera adentro.
-  const g = new THREE.InstancedBufferGeometry();
-  g.index = fur.geometry.index; Object.assign(g.attributes, fur.geometry.attributes); g.instanceCount = shells;
-  const coat = new THREE.SkinnedMesh(g, furMaterial(info.furLength, shared, true));
-  coat.bind(fur.skeleton, fur.bindMatrix); coat.name = 'coat'; coat.frustumCulled = false; coat.receiveShadow = true;
-  fur.material = furMaterial(info.furLength, shared, false); fur.castShadow = true; fur.receiveShadow = true; fur.frustumCulled = false; fur.parent.add(coat);
+  const info = gltf.scene.children[0].userData, shared = { uTime: { value: 0 }, uShift: { value: 0 }, uWet: { value: 0 }, uDark: { value: 0 } };
+  fur.material = furMaterial(info.furLength, shared); fur.castShadow = true; fur.receiveShadow = true; fur.frustumCulled = false;
   trim.material = trimMaterial(shared); trim.castShadow = true; trim.receiveShadow = true; trim.frustumCulled = false;
+  // Trazo de tinta alrededor, para que se lea sobre cualquier fondo.
+  const inks = [[fur, GROWN], [trim, '']].map(([mesh, grow]) => { const line = new THREE.SkinnedMesh(mesh.geometry, outline(.015, { skinned: true, grow, tone: 'individual(vColor.rgb, uShift)', head: `uniform float uShift; ${TINT}`, uniforms: { uShift: shared.uShift, uLength: { value: info.furLength } } })); line.bind(mesh.skeleton, mesh.bindMatrix); line.name = 'ink'; line.frustumCulled = false; mesh.parent.add(line); return line.material; });
   const eyeMap = eyeAtlas(info.eye, info.eyes), mouthMap = mouthAtlas().clone(); mouthMap.needsUpdate = true;
   const eyeMaterial = faceMaterial(eyeMap, true), mouthMaterial = faceMaterial(mouthMap, false);
   for (const eye of eyes) { eye.material = eyeMaterial; eye.renderOrder = 3; eye.frustumCulled = false; }
@@ -168,9 +146,7 @@ export function dressCreature(gltf, { shells = 18 } = {}) {
   const pick = (map, list, name) => { const i = Math.max(0, list.indexOf(name)); map.offset.set((i % 4) * .25, Math.floor(i / 4) * .5); };
   let clock = 0;
   return {
-    info, shared, eyes, showing: ['open', 'smile'], materials: [fur.material, coat.material, trim.material, eyeMaterial, mouthMaterial],
-    /** Menos capas cuando se ve pequeña: mismo aspecto con menos trabajo para el teléfono. */
-    detail(count) { g.instanceCount = shared.uShells.value = Math.max(5, Math.min(shells, Math.round(count))); },
+    info, shared, eyes, showing: ['open', 'smile'], materials: [fur.material, ...inks, trim.material, eyeMaterial, mouthMaterial],
     face(clip, dt, blink, mood) {
       clock += dt;
       const [look, first, second, rate] = (mood && ['Idle', 'Walk', 'Sit', 'LookAround'].includes(clip) && mood) || FACES[clip] || FACES.Idle;

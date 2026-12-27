@@ -291,17 +291,21 @@ public final class SaveMemoryStore: SaveStoring, @unchecked Sendable {
     public func load() throws -> LoadResult {
         lock.lock(); defer { lock.unlock() }
         var sawFile = false
-        var lastProblem = "sin datos"
+        var lastProblem = "sin datos", empty: LoadResult?
         for (name, label) in [(SaveSlots.main, nil), (SaveSlots.backups[0], SaveSlots.backups[0]),
                               (SaveSlots.backups[1], SaveSlots.backups[1])] as [(String, String?)] {
             guard let data = slots[name] else { continue }
             sawFile = true
             do {
-                return LoadResult(save: try SaveCodec.decode(data), recoveredFrom: label)
+                let found = LoadResult(save: try SaveCodec.decode(data), recoveredFrom: label)
+                // Empezar de nuevo aparta también las copias: una copia con criatura junto a una principal vacía es una pérdida, no una decisión.
+                if found.save.pet != nil { return found }
+                empty = empty ?? found
             } catch {
                 lastProblem = String(describing: error)
             }
         }
+        if let empty { return empty }
         if !sawFile { throw SaveError.notFound }
         throw SaveError.corrupted(lastProblem)
     }

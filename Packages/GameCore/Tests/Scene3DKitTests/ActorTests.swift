@@ -87,7 +87,7 @@ final class ActorTests: XCTestCase {
         var actor = try makeActor()
         let layout = actor.layout
         actor.perform(PetChoreography.steps(for: .ate(foodID: "x", preference: .favorite, newlyDiscovered: false),
-                                            layout: layout, rest: layout.spawn))
+                                            layout: layout))
         var reachedTable = false
         var clips: [PetClip] = []
         for _ in 0..<(60 * 30) {
@@ -100,8 +100,8 @@ final class ActorTests: XCTestCase {
             if !actor.isBusy { break }
         }
         XCTAssertTrue(reachedTable)
-        XCTAssertEqual(clips, [.run, .eat, .happy, .run, .idle], "la cocina queda lejos: va trotando")
-        XCTAssertLessThan(actor.position.groundDistance(to: layout.spawn), 0.05)
+        XCTAssertEqual(clips, [.walk, .eat, .happy, .idle], "va andando y se queda donde está: no vuelve a ningún sitio fijo")
+        XCTAssertLessThan(actor.position.groundDistance(to: layout.food), 0.05)
         XCTAssertEqual(actor.position.y, layout.spawn.y, accuracy: 0.001, "los pies siguen en el suelo")
     }
 
@@ -110,7 +110,7 @@ final class ActorTests: XCTestCase {
         let bed = actor.layout.bed
         actor.setBase(.sleeping)
         let going = drive(&actor, seconds: 20)
-        XCTAssertEqual(going.clips.first, .walk)
+        XCTAssertTrue([.walk, .run].contains(going.clips.first), "\(going.clips)")
         XCTAssertTrue(going.clips.contains(.jump))
         drive(&actor, seconds: 0.5, untilIdle: false)
         XCTAssertEqual(actor.clip, .sleep)
@@ -119,7 +119,7 @@ final class ActorTests: XCTestCase {
         actor.setBase(.idle)
         let waking = drive(&actor, seconds: 20)
         XCTAssertEqual(waking.clips.first, .wake)
-        XCTAssertLessThan(actor.position.groundDistance(to: actor.layout.spawn), 0.05)
+        XCTAssertLessThan(actor.position.groundDistance(to: actor.layout.bedApproach), 0.05, "se queda al pie de la cama y sigue con su día")
         XCTAssertEqual(actor.position.y, actor.layout.spawn.y, accuracy: 0.001)
     }
 
@@ -138,7 +138,7 @@ final class ActorTests: XCTestCase {
         actor.perform([.move(to: layout.play, run: true)])
         drive(&actor, seconds: 10)
         let place = actor.position
-        actor.perform(PetChoreography.steps(for: .evolved(from: "brumin", to: "hojuelo"), layout: layout, rest: layout.spawn))
+        actor.perform(PetChoreography.steps(for: .evolved(from: "brumin", to: "hojuelo"), layout: layout))
         var signals: [String] = []
         var clips: [PetClip] = []
         for _ in 0..<(60 * 12) {
@@ -171,7 +171,7 @@ final class ActorTests: XCTestCase {
         ] + HabitID.allCases.map { .didHabit($0) }
             + ["gift", "dance", "explore", "greet", "practice"].map { .scene(id: $0, seeds: 0) }
         for event in events {
-            for step in PetChoreography.steps(for: event, layout: layout, rest: layout.spawn) {
+            for step in PetChoreography.steps(for: event, layout: layout) {
                 if case let .play(clip, _) = step { XCTAssertNotNil(actorModel.clips[clip.rawValue], "\(event)") }
             }
         }
@@ -189,7 +189,7 @@ final class ActorTests: XCTestCase {
         actor.nav = try Pack.ground("mistwood")
         for _ in 0..<(60 * 180) {
             _ = actor.update(frame)
-            XCTAssertTrue((-5.2...7).contains(actor.position.x) && (-5.2...7).contains(actor.position.z), "\(actor.position)")
+            XCTAssertTrue((-5.9...5.9).contains(actor.position.x) && (-5.4...8.5).contains(actor.position.z), "\(actor.position)")
             XCTAssertTrue(actor.pose.locals.allSatisfy { $0.t.x.isFinite && $0.r.w.isFinite && $0.s.x.isFinite })
         }
     }

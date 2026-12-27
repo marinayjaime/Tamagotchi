@@ -17,10 +17,10 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Huevo, calor y nacimiento | hecho | Swift y navegador. El huevo es una luz hasta tener su modelo |
 | Comer, beber, caricias, jugar, baño, aseo, dormir, limpiar | hecho | Swift y recorrido completo en navegador |
 | 10 necesidades, ausencias, refugio, cambio de reloj | hecho | Swift |
-| Guardado con recuperación, copia, dos pestañas | hecho | Swift y navegador |
+| Guardado en tres copias que resiste el cierre de golpe, recuperación, copia, dos pestañas | hecho | Swift y navegador (cierre forzado a 0,15, 1,5 y 9 s). **Sin probar en un iPhone real** |
 | Minijuego Rocío veloz | hecho | Swift y navegador |
 | Minijuego Bosque de memoria y lista con récords | hecho | Swift y navegador |
-| Caminar sin atravesar muebles | hecho | 33 formas en casa y jardín |
+| Caminar sin atravesar muebles y vivir a su aire por toda la casa | hecho | Swift y navegador, 8 hogares |
 | Prueba en iPhone real | **pendiente** | |
 
 ## Fase 2: profundidad — parcial
@@ -60,7 +60,7 @@ Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vec
 | Kawaii 3D v1: 33 criaturas, casa y jardín | integrado y probado en navegador |
 | Cozy V2, sustituido (`ad270b6`): 33 criaturas, 8 hogares con casa, baño y jardín, huevo, hoja de estilo, tinte y partículas | integrado; probado en Chromium con tamaño de iPhone. **Sin probar en un iPhone real**: rendimiento, memoria y Safari |
 | Entornos propios de los 8 hogares | hecho |
-| Mundo único por hogar, criaturas con pelo, efectos de agua, agradecimientos y sonido nuevos (`ArtStudio/`) | hecho; probado en Chromium con tamaño de iPhone, horizontal y ordenador. **Sin probar en un iPhone real**: fluidez, calor, memoria y altavoz |
+| Casa de cuento vista de frente, dibujo plano con contorno, criaturas repintadas, efectos de agua, agradecimientos y sonido nuevos (`ArtStudio/`) | hecho; probado en Chromium con tamaño de iPhone, horizontal y ordenador. **Sin probar en un iPhone real**: fluidez, calor, memoria y altavoz |
 
 ## Siguiente tarea
 **F3-06, quinto minijuego**.

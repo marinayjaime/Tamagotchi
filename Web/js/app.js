@@ -1,5 +1,6 @@
 // Interfaz de NIDO. Las reglas viven en el motor Swift: aquí se envían comandos y se representa su respuesta.
-import { loadEngine, readSlots } from './core.js';
+import { loadEngine } from './core.js';
+import * as vault from './vault.js';
 import { loadArt } from './art.js';
 import { Stage } from './stage.js';
 import { Sound, haptic } from './sound.js';
@@ -16,7 +17,7 @@ const ACTIONS = ['feed', 'water', 'caress', 'play', 'bath', 'toilet', 'sleep', '
 const STAGES = ['egg', 'newborn', 'baby', 'child', 'juvenile', 'teen', 'youngAdult', 'adult', 'veteran'];
 
 let engine, stage, art, worlds, ambience;
-let state = null, onboarding = null, biome = null, place = 'home';
+let state = null, onboarding = null, biome = null;
 let texts = {}, language = 'es', gameMinStage = 'baby', gameList = [];
 let sheetName = null, trayName = null, overlayName = null, bubble = null, nextSpontaneous = Infinity;
 let received = 0;
@@ -109,11 +110,9 @@ function accept(reply) {
   }
   if (engine.saveError && !accept.warned) { accept.warned = true; toast(t('app.saveFailed')); }
   if (!engine.saveError) accept.warned = false;
-  if (biome !== previousBiome) enterPlace(place);
+  if (biome !== previousBiome) enterHome();
   restock();
-  // Se duerme en su cama, no en mitad del jardín ni en el baño.
-  if (asleep() && place !== 'home') enterPlace('home');
-  const deed = (reply.events || []).some(event => DEEDS.has(event.t)) && place && !document.hidden;
+  const deed = (reply.events || []).some(event => DEEDS.has(event.t)) && lot && !document.hidden;
   const big = (reply.events || []).some(event => BIG.has(event.t));
   if ((deed || big && !document.hidden) && !stage.covered) acting = performance.now() + 30000;
   render();
@@ -139,21 +138,21 @@ function atmosphere() {
 }
 
 let placing = Promise.resolve(), lot = null;
-/** Una sola parcela: ir a otra zona es ir andando. La cortina solo se cierra al cargar un hogar nuevo. */
-function enterPlace(next) {
-  place = next;
+/** Carga el escenario del hogar. Es uno solo: dentro, la criatura va y viene cuando quiere. */
+function enterHome() {
   placing = placing.then(async () => {
-    const fresh = lot !== biome;
-    if (fresh) { hideBubble(); $('stage').classList.add('away'); }
-    try { const reply = await stage.setPlace(next, biome); lot = biome; if (reply) accept(reply); }
+    if (lot === biome && lot) return;
+    hideBubble(); $('stage').classList.add('away');
+    try { const reply = await stage.setHome(biome); lot = biome; if (reply) accept(reply); }
     catch (error) { console.error(error); toast(t('app.modelFailed')); }
     $('stage').classList.remove('away');
   });
   return placing;
 }
 
+/** Mirar una zona mueve la cámara, nunca a la criatura. Al rato vuelve con ella. */
 const PLACES = ['home', 'kitchen', 'care', 'garden'];
-function go(next) { sound.play('soft'); enterPlace(next).then(render); render(); }
+function look(zone) { sound.play('soft'); stage.look(zone); render(); }
 
 async function needModel(form) {
   try { const reply = await stage.ensureCreature(form); if (reply) accept(reply); }
@@ -287,7 +286,7 @@ function render() {
   $('hud').hidden = !inGame;
   layers();
   if (inGame) { renderHud(); renderBottom(); }
-  $('scene').setAttribute('aria-label', !inGame ? 'NIDO' : hatched() ? t('scene.pet', pet().name, moodText(), t('place.' + place)) : t('scene.egg'));
+  $('scene').setAttribute('aria-label', !inGame ? 'NIDO' : hatched() ? t('scene.pet', pet().name, moodText()) : t('scene.egg'));
   if (sheetName) renderSheet();
   renderOverlay();
   $('stats').hidden = pref.get('stats') !== '1';
@@ -301,6 +300,7 @@ function layers() {
   $('egg').hidden = !free || acting;
 }
 function renderBottom() {
+  renderWish();
   if (sheltered()) renderShelter(); else if (hatched()) renderDock(); else renderEgg();
 }
 function renderShelter() {
@@ -317,12 +317,12 @@ const skillNews = () => state.skills?.openSlots > 0;
 const PLACE_ART = { home: 'sleep', kitchen: 'meal', care: 'bath', garden: 'garden' };
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '';
-  setChildren($('hud'), [language, pet().name, moodText(), worst, place, trayName === 'places', hatched(), asleep(), sheltered(), !!state.goals, !!state.goals?.claimable, skillNews()].join('|'), () => [
+  setChildren($('hud'), [language, pet().name, moodText(), worst, trayName === 'places', hatched(), asleep(), sheltered(), !!state.goals, !!state.goals?.claimable, skillNews()].join('|'), () => [
     h('button', { class: 'tag' + (skillNews() ? ' news' : ''), id: 'open-needs', 'aria-label': skillNews() ? `${pet().name}, ${moodText()}. ${t('skills.pending')}` : null, onclick: () => { if (hatched()) { profileTab = 'state'; openSheet('needs'); } } },
       h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
     h('div', { class: 'group' },
-      hatched() && !asleep() && !sheltered() && h('button', { class: 'round', id: 'go-place', 'aria-expanded': String(trayName === 'places'), 'aria-label': `${t('place.' + place)}. ${t('dock.places')}`,
-        onclick: () => trayName === 'places' ? closeTray() : openTray('places') }, drawing(PLACE_ART[place], 27)),
+      hatched() && !asleep() && !sheltered() && h('button', { class: 'round', id: 'go-place', 'aria-expanded': String(trayName === 'places'), 'aria-label': t('dock.places'),
+        onclick: () => trayName === 'places' ? closeTray() : openTray('places') }, drawing('home', 27)),
       h('button', { class: 'round' + (state.goals?.claimable ? ' news' : ''), id: 'open-journal', 'aria-label': t(state.goals ? 'goals.book' : 'journal.title') + (state.goals?.claimable ? '. ' + t('goals.pending') : ''), onclick: () => openSheet('journal') }, drawing('book', 27)),
       h('button', { class: 'round', id: 'open-settings', 'aria-label': t('settings.title'), onclick: () => openSheet('settings') }, drawing('gear', 27))),
   ]);
@@ -341,18 +341,32 @@ function renderEgg() {
   $('egg-bar').style.width = Math.round((state.eggProgress ?? 0) * 100) + '%';
 }
 
+/** Lo que le hace falta, dibujado sobre su cabeza: tocarlo es atenderlo. */
+const WISH_ART = { feed: 'food', water: 'water', play: 'yarn', caress: 'hand', bath: 'bath', toilet: 'toilet', clean: 'clean', clinic: 'clinic', sleep: 'sleep', rest: 'sleep' };
+function renderWish() {
+  const s = state.snapshot, need = hatched() && !asleep() && !sheltered() && !state.save.pause && (s?.wish || s?.suggestion === 'clinic') && WISH_ART[s.suggestion] ? s.suggestion : null, node = $('wish');
+  node.dataset.need = need || '';
+  if (need) setChildren(node, need + language, () => [drawing(WISH_ART[need], 30)]);
+  node.setAttribute('aria-label', need ? t(suggestionLabel[need]) : '');
+}
+function placeWish() {
+  const node = $('wish'), at = node.dataset.need && $('bubble').hidden && !acting && !overlayName && !sheetName && !trayName ? stage.bubbleAnchor() : null;
+  node.hidden = !at || at.y < 90 || at.x < 0 || at.x > innerWidth;
+  if (!node.hidden) node.style.transform = `translate(${Math.round(at.x - 26)}px, ${Math.round(at.y - 62)}px)`;
+}
+
 const WISH = { feed: 'food', water: 'water', play: 'play', caress: 'care', bath: 'care', toilet: 'care', clean: 'care', clinic: 'care', sleep: 'sleep', rest: 'sleep' };
 
 function renderDock() {
   const wish = asleep() ? null : WISH[state.snapshot?.suggestion];
   const canPlay = STAGES.indexOf(pet().stage) >= STAGES.indexOf(gameMinStage);
   const dirty = (state.snapshot?.roomDirt ?? 0) > 5;
-  setChildren($('dock'), [language, place, wish, asleep(), trayName, canPlay, !!state.save.pause, dirty, state.save.home.lampOn, state.snapshot?.suggestion === 'clinic'].join('|'), () => {
+  setChildren($('dock'), [language, wish, asleep(), trayName, canPlay, !!state.save.pause, dirty, state.save.home.lampOn, state.snapshot?.suggestion === 'clinic'].join('|'), () => {
     const item = (id, label, action, tray) => h('button', { id: 'dock-' + id, class: wish === id ? 'wish' : '', 'aria-expanded': tray ? String(trayName === tray) : null,
       onclick: () => { sound.play('tap'); action(); } }, drawing(id === 'sleep' && asleep() ? 'wake' : id, 34), h('span', {}, label));
     const pick = (id, iconName, label, action, extra = {}) => h('button', { id, ...extra, onclick: () => { closeTray(); action(); } }, drawing(iconName, 34), h('span', {}, label, extra.hint ? h('small', {}, extra.hint) : null));
     const trays = {
-      places: () => PLACES.map(id => pick('go-' + id, PLACE_ART[id], t('place.' + id), () => go(id), { disabled: id === place, 'aria-current': id === place ? 'true' : null })),
+      places: () => PLACES.map(id => pick('go-' + id, PLACE_ART[id], t('place.' + id), () => look(id))),
       play: () => [
         pick('do-toy', 'yarn', t('dock.toy'), () => command('playWithToy', { toyID: state.basicToy })),
         pick('do-game', 'cards', t('game.list'), () => openSheet('games'), !canPlay ? { disabled: true, hint: t('dock.game.locked', t('stage.' + gameMinStage)) } : asleep() ? { disabled: true, hint: t('mood.asleep') } : state.save.pause ? { disabled: true, hint: t('settings.pause') } : {}),
@@ -569,6 +583,7 @@ function settingsBody() {
     h('h3', {}, t('settings.data')), h('p', { class: 'note' }, t('settings.storage')),
     h('button', { class: 'row', id: 'export', onclick: exportBackup }, t('settings.export')),
     h('button', { class: 'row', onclick: importBackup }, t('settings.import')),
+    h('button', { class: 'row', id: 'earlier', onclick: earlier }, t('recovery.earlier')),
     'serviceWorker' in navigator && window.top === window && h('button', { class: 'row', id: 'save-offline', disabled: pantry.busy, onclick: saveEverything }, h('span', { class: 'grow' }, t('settings.offline')),
       h('span', { class: 'value' }, pantry.busy ? t('settings.offline.progress', pantry.done, pantry.total) : t('settings.offline.size', Math.round(art.all().reduce((sum, item) => sum + (item.bytes || 0), 0) / 1e6)))),
     h('button', { class: 'row', id: 'start-over', onclick: () => ask(t('settings.reset'), t('settings.reset.confirm'), t('recovery.startOver'), () => { closeSheet(); startOver(); }) }, t('settings.reset')),
@@ -624,27 +639,44 @@ function importBackup() {
   const input = h('input', { type: 'file', accept: '.json,application/json' });
   input.addEventListener('change', async () => {
     if (!input.files[0]) return;
+    vault.shelve();
     const reply = send('import', { text: await input.files[0].text() }, { silent: true });
     toast(t(reply.ok ? 'settings.import.done' : 'settings.import.failed'));
-    if (reply.ok) { sheetName = null; $('sheet').hidden = true; hideBubble(); creation = []; needModel.failed = null; enterPlace('home'); render(); }
+    if (reply.ok) { sheetName = null; $('sheet').hidden = true; hideBubble(); creation = []; needModel.failed = null; enterHome(); render(); }
   });
   input.click();
 }
 
 // ---------- Prólogo, momentos y recuperación ----------
 
-const draft = { biome: null, lineage: null, careMode: 'serene', pronouns: '', bedtime: 22 * 60, wake: 450 };
+const draft = { biome: null, lineage: null, careMode: 'serene', bedtime: 22 * 60, wake: 450 };
+
+/** Partidas anteriores que se guardan en el dispositivo. */
+async function earlier() {
+  const list = await vault.history().catch(() => []), node = $('ask'), before = document.activeElement;
+  const close = () => { node.hidden = true; node.replaceChildren(); shield(); before?.focus?.({ preventScroll: true }); };
+  const date = new Intl.DateTimeFormat(language, { dateStyle: 'medium', timeStyle: 'short' });
+  node.replaceChildren(h('div', { class: 'moment center' }, h('div', { role: 'alertdialog', 'aria-modal': 'true', 'aria-label': t('recovery.earlier') }, h('h2', {}, t('recovery.earlier')),
+    list.length ? h('div', { class: 'answers tall' }, list.map(item => h('button', { class: 'quiet', onclick: async () => {
+      halted = true;
+      try { await vault.adopt(item); } finally { location.reload(); }
+    } }, `${item.pet === true ? '' : item.pet + ' · '}${date.format(item.at)}`))) : h('p', {}, t('recovery.none')),
+    h('div', { class: 'answers' }, h('button', { class: 'primary', id: 'ask-no', onclick: close }, t('common.close'))))));
+  node.hidden = false;
+  shield();
+}
 
 function startOver() {
   hideBubble();
   creation = [];
+  vault.shelve(); engine.fresh = true;
   const reply = send('startOver');
-  if (reply.ok) { Object.assign(draft, { biome: null, lineage: null, careMode: 'serene', pronouns: '', bedtime: 22 * 60, wake: 450 }); enterPlace('home'); }
+  if (reply.ok) { Object.assign(draft, { biome: null, lineage: null, careMode: 'serene', bedtime: 22 * 60, wake: 450 }); enterHome(); }
 }
 
 const step = (action, args = {}) => { sound.play('soft'); return send('onboarding', { action, ...args }); };
 function createEgg() {
-  const reply = send('onboardingCreate', { careMode: draft.careMode, pronouns: draft.pronouns, bedtimeMinutes: draft.bedtime, wakeMinutes: draft.wake });
+  const reply = send('onboardingCreate', { careMode: draft.careMode, bedtimeMinutes: draft.bedtime, wakeMinutes: draft.wake });
   if (!reply.ok) return;
   Object.assign(draft, { biome: null, lineage: null });
   // Texto de creación del paquete narrativo.
@@ -686,7 +718,9 @@ function renderOverlay() {
   if (game) overlayName = 'game';
   else if (state.session === 'corrupted') {
     overlayName = 'recovery';
-    card('recovery', t('recovery.title'), [t('recovery.body')], () => ask(t('settings.reset'), t('settings.reset.confirm'), t('recovery.startOver'), startOver), t('recovery.startOver'));
+    setChildren($('overlay'), 'recovery', () => [h('div', { class: 'moment center scrim' }, h('div', { role: 'dialog', 'aria-label': t('recovery.title') }, h('h2', {}, t('recovery.title')), h('p', {}, t('recovery.body')),
+      h('div', { class: 'answers tall' }, h('button', { class: 'primary', id: 'recovery-retry', onclick: () => location.reload() }, t('app.retry')), h('button', { class: 'quiet', id: 'recovery-earlier', onclick: earlier }, t('recovery.earlier')),
+        h('button', { class: 'quiet', onclick: importBackup }, t('settings.import')), h('button', { class: 'quiet', id: 'recovery-over', onclick: () => ask(t('settings.reset'), t('settings.reset.confirm'), t('recovery.startOver'), startOver) }, t('recovery.startOver')))))]);
   } else if (!pet() && onboarding) { overlayName = 'prologue'; prologue.render(onboarding, language); }
   else if (creation.length) { overlayName = 'creation'; prologue.tale(creation[0], creation.length, biome, () => { creation.shift(); render(); }); }
   else if (report?.items.length) {
@@ -826,26 +860,17 @@ function travel(seconds) {
 function bindGestures() {
   const node = $('scene'), pointers = new Map();
   let drag = null, pinch = 0, twist = 0;
+  // Solo responde la criatura: tocarla es llamar su atención; acariciarla, pasar el dedo. El resto de la casa no da órdenes.
   const tap = target => {
     if (trayName) return closeTray();
     if (!pet() || overlayName || sheltered()) return;
-    if (!hatched()) { if (target === 'bed') command('warmEgg'); return; }
-    switch (target) {
-      // Tocar es llamar su atención; acariciar es pasar el dedo.
-      case 'pet': if (asleep() || !talk('tap')) command('caress', {}, { silent: true }); break;
-      case 'bed': command(asleep() ? 'wake' : 'startSleep'); break;
-      case 'food': openSheet('food'); break;
-      case 'water': command('giveWater'); break;
-      case 'toy': command('playWithToy', { toyID: state.basicToy }); break;
-      case 'bath': command('bath'); break;
-      case 'toilet': command('useToilet'); break;
-      case 'floor': if (!asleep()) { sound.play('tap'); stage.go(); } break;
-    }
+    if (target === 'egg') command('warmEgg');
+    else if (target === 'pet' && hatched() && (asleep() || !talk('tap'))) command('caress', {}, { silent: true });
   };
   node.addEventListener('pointerdown', event => {
     node.setPointerCapture(event.pointerId);
     pointers.set(event.pointerId, [event.clientX, event.clientY]);
-    if (pointers.size === 1) drag = { x: event.clientX, y: event.clientY, target: hatched() || pet() ? stage.pick(event.clientX, event.clientY) : 'floor', moved: 0, stroke: 0 };
+    if (pointers.size === 1) drag = { x: event.clientX, y: event.clientY, target: pet() ? stage.pick(event.clientX, event.clientY) : null, moved: 0, stroke: 0 };
     else { drag = null; const [a, b] = [...pointers.values()]; pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); twist = Math.atan2(b[1] - a[1], b[0] - a[0]); }
   });
   node.addEventListener('pointermove', event => {
@@ -877,8 +902,9 @@ function bindGestures() {
   };
   node.addEventListener('pointerup', end);
   node.addEventListener('pointercancel', end);
-  node.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); tap(hatched() ? 'pet' : 'bed'); } });
+  node.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); tap(hatched() ? 'pet' : 'egg'); } });
   $('sheet').addEventListener('click', event => { if (event.target === $('sheet')) closeSheet(); });
+  $('wish').addEventListener('click', () => { sound.play('tap'); SUGGESTIONS[$('wish').dataset.need]?.(); });
   $('bubble').addEventListener('click', event => { if (!event.target.closest('button')) hideBubble(); });
   addEventListener('pointerdown', event => { pressed = event.target; sound.unlock(); }, { capture: true });
   addEventListener('pointerup', () => { sound.unlock(); released(); }, { capture: true });
@@ -940,20 +966,27 @@ async function main() {
   gameList = JSON.parse(catalog).miniGames.filter(item => GAMES[item.id]);
   gameMinStage = gameList.map(item => item.minStage).sort((a, b) => STAGES.indexOf(a) - STAGES.indexOf(b))[0] || 'baby';
   const foodNames = Object.fromEntries(Object.entries(texts.es).filter(([key]) => /^food\.[a-z]+_/.test(key)).map(([key, value]) => [key.slice(5), value]));
-  const reply = engine.call('boot', { balance, catalog, forms, dialogue, worlds: worldsText, saves: readSlots(), debug: DEBUG, clockOffset: Number(pref.get('offset')) || 0,
-    foodNames, actions: ACTIONS, renderedBiomes: worlds.biomes.map(item => item.id).filter(id => art.hasBiome(id)) });
+  // Se prueban las copias de mejor a peor: solo se da por ilegible si no se puede leer ninguna.
+  const copies = await vault.candidates();
+  let reply;
+  for (const copy of copies.length ? copies : [{ slots: {} }]) {
+    engine.fresh = !!copy.fresh;
+    reply = engine.call('boot', { balance, catalog, forms, dialogue, worlds: worldsText, saves: copy.slots, debug: DEBUG, clockOffset: Number(pref.get('offset')) || 0,
+      foodNames, actions: ACTIONS, renderedBiomes: worlds.biomes.map(item => item.id).filter(id => art.hasBiome(id)) });
+    if (!reply.ok || reply.state.session !== 'corrupted') break;
+  }
   if (!reply.ok) throw new Error(reply.error.code + ' ' + (reply.error.args || []).join('; '));
   stage = new Stage($('stage'), engine, art, reply.extra.clips);
   stage.onMissing = needModel;
   stage.onSignals = thank;
   stage.onCue = cue;
   await dress();
-  prologue = new Prologue($('overlay'), { worlds, ambience, art, draft, step, createEgg, importBackup, toast, neonatal: Object.fromEntries(JSON.parse(forms).forms.filter(form => form.tier === 'neonatal').map(form => [form.lineage, form.id])),
+  prologue = new Prologue($('overlay'), { worlds, ambience, art, draft, step, createEgg, importBackup, earlier, toast, neonatal: Object.fromEntries(JSON.parse(forms).forms.filter(form => form.tier === 'neonatal').map(form => [form.lineage, form.id])),
     preview: id => sound.setBiome(ambience.biomes[id], id === 'starlitgrove', id) });
   biome = reply.biome ?? null;
   accept(reply);
   // Sin hogar elegido aún no hay escenario que cargar.
-  if (pet()) await enterPlace('home');
+  if (pet()) await enterHome();
   bar.style.width = '92%';
   if (hatched()) await needModel(pet().formID);
   bindGestures();
@@ -962,13 +995,14 @@ async function main() {
   scheduleTalk();
   document.body.dataset.ready = '1';
 
-  let last = performance.now(), nextTick = 0;
+  let last = performance.now(), nextTick = 0, nextSave = last + 20000;
   const loop = now => {
     if (halted || engine.crashed) return;
     requestAnimationFrame(loop);
     stepGame(Math.min(.1, (now - last) / 1000));
     last = now;
     placeBubble();
+    placeWish();
     if (bubble && now > bubble.until && !$('bubble').hidden) hideBubble();
     if (acting && now > acting) { acting = 0; render(); }
     if (owed && now > owed.until) { const say = owed.say; owed = null; speak(say); }
@@ -977,6 +1011,7 @@ async function main() {
       send('tick', {}, { silent: true });
       if (!$('stats').hidden) $('stats').textContent = `${stage.stats.fps} FPS\n${stage.stats.calls} llamadas\n${stage.stats.triangles} triángulos\nescenario ${Math.round(stage.stats.loadMs)} ms`;
     }
+    if (now > nextSave && pet()) { nextSave = now + 20000; engine.call('persist'); }
     if (now > nextSpontaneous) { scheduleTalk(); if (hatched() && !sheltered() && !overlayName && !sheetName && !trayName && !bubble) talk('spontaneous'); }
   };
   requestAnimationFrame(loop);

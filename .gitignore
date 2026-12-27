@@ -10,3 +10,6 @@ build/
 # Compilación web
 .build-web/
 node_modules/
+
+# Python
+__pycache__/

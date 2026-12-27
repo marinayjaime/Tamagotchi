@@ -61,6 +61,19 @@ public struct NavGrid: Sendable {
         return seen
     }
 
+    /// La zona abierta más grande para ese tamaño: la casa y el jardín. Los huecos sueltos entre muebles no cuentan,
+    /// porque de ahí no se podría salir andando.
+    private func mainland(radius: Float) -> [Bool] {
+        var seen = [Bool](repeating: false, count: clearance.count), best = seen, most = 0
+        for i in clearance.indices where clearance[i] >= radius && !seen[i] {
+            let zone = reachable(from: i, radius: radius)
+            var size = 0
+            for j in zone.indices where zone[j] { seen[j] = true; size += 1 }
+            if size > most { most = size; best = zone }
+        }
+        return best
+    }
+
     private func nearest(to p: V3, where allowed: (Int) -> Bool) -> Int? {
         var best: Int?, bestDistance = Float.infinity
         for i in clearance.indices where allowed(i) {
@@ -72,15 +85,16 @@ public struct NavGrid: Sendable {
 
     /// El punto pedido o, si ahí no cabe, el libre más cercano.
     public func settle(_ p: V3, radius: Float) -> V3 {
-        if isFree(p, radius: radius) { return p }
-        guard let i = nearest(to: p, where: { clearance[$0] >= radius }) else { return p }
+        let zone = mainland(radius: radius)
+        if isFree(p, radius: radius), { let (c, r) = index(p); return zone[r * cols + c] }() { return p }
+        guard let i = nearest(to: p, where: { zone[$0] }) else { return p }
         return center(i, y: p.y)
     }
 
     /// Camino que rodea los obstáculos. Termina en el punto alcanzable más cercano al destino.
     public func path(from start: V3, to goal: V3, radius: Float) -> [V3] {
-        guard let from = nearest(to: start, where: { clearance[$0] >= radius }) else { return [goal] }
-        let zone = reachable(from: from, radius: radius)
+        let zone = mainland(radius: radius)
+        guard let from = nearest(to: start, where: { zone[$0] }) else { return [goal] }
         let goalFree = isFree(goal, radius: radius) && { let (c, r) = index(goal); return zone[r * cols + c] }()
         guard let to = goalFree ? { let (c, r) = index(goal); return r * cols + c }() : nearest(to: goal, where: { zone[$0] }) else { return [] }
         let end = goalFree ? goal : center(to, y: goal.y)

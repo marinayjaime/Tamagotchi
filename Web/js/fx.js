@@ -1,7 +1,7 @@
 // Todo lo que se mueve alrededor de la criatura: ducha, espuma, vapor, gotas, corazones, migas, mariposas.
 // Es puro dibujo: reacciona al clip y a los avisos que manda el director de escena, nunca decide nada del juego.
 import * as THREE from '../vendor/three.module.min.js';
-import { soften } from './creature.js';
+import { flat } from './paint.js';
 
 const CELLS = ['heart', 'sparkle', 'note', 'bubble', 'drop', 'puff', 'zed', 'leaf', 'star', 'ring', 'crumb', 'flake', 'petal', 'glow', 'swirl', 'note2'];
 const cell = name => CELLS.indexOf(name);
@@ -102,7 +102,7 @@ function buildShower(uniforms) {
 /** Copos de espuma: bolitas mates que crecen y tiemblan. */
 function buildFoam(count) {
   const material = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xdff1ff, emissiveIntensity: .22 });
-  material.onBeforeCompile = shader => soften(shader, .7); material.customProgramCacheKey = () => 'foam';
+  material.onBeforeCompile = shader => flat(shader, { soft: .3 }); material.customProgramCacheKey = () => 'foam';
   const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), material, count);
   mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.visible = false; mesh.receiveShadow = true;
   return mesh;
@@ -243,7 +243,7 @@ export class Effects {
     ease('ball', flags.ball ? 1 : 0, 5);
     const ball = this.movers.ball;
     if (ball) {
-      const beat = this.clock * 1.9 % 1, side = Math.sin(this.clock * 1.9 * Math.PI) * .28, k = level.ball, [fx, fz] = this.front(.42), hop = pet.height * .55 + 1.0 * Math.sin(beat * Math.PI);
+      const beat = this.clock * 1.9 % 1, side = Math.sin(this.clock * 1.9 * Math.PI) * .28, k = level.ball, [fx, fz] = this.front(.1), hop = pet.height * 1.02 + .75 * Math.sin(beat * Math.PI);
       ball.position.set(ball.home.x + (fx + side * Math.cos(pet.yaw) - ball.home.x) * k, ball.home.y + (y + hop - ball.home.y) * k, ball.home.z + (fz - side * Math.sin(pet.yaw) - ball.home.z) * k);
       ball.rotation.x += dt * 7 * k; ball.rotation.z += dt * 4 * k;
       if (k > .5 && beat < (this.beat || 0)) this.cue('boing'); this.beat = beat;
@@ -275,7 +275,7 @@ export class Effects {
     if (air && !this.still) for (let i = this.often('air', 7, dt); i--;) { const falls = air.fall > 0; sprites.add(air.cell, rand(-4.5, 7), falls ? rand(2.4, 4.2) : rand(.2, 2), rand(-4.5, 6.5), { vy: -air.fall * rand(.7, 1.3), size: rand(...air.size), life: falls ? 7 : 5, sway: air.sway, spin: air.spin ? rand(-air.spin, air.spin) : 0, alpha: air.alpha, color: any(air.color), floor: .03, pop: .8, fade: .3 }); }
     this.butterflies.visible = !night && !this.still && !!this.butterflies.tones;
     if (this.butterflies.visible) for (const b of this.butterflies.items) {
-      b.wait -= dt; if (b.wait < 0) { b.wait = rand(1.5, 4); b.to.set(rand(-3, 6), rand(.5, 1.7), rand(2.9, 6)); if (Math.random() < .35) b.to.set(...['garden_bed_1_look', 'garden_bed_2_look', 'garden_bed_3_look'].map(k => anchor[k]).filter(Boolean).slice(0, 1).flatMap(p => [p.x + rand(-.6, .6), .55, p.z + rand(-.4, .4)]).concat([1, .6, 4]).slice(0, 3)); }
+      b.wait -= dt; if (b.wait < 0) { b.wait = rand(1.5, 4); b.to.set(rand(-4.6, 4.6), rand(.5, 1.7), rand(2.6, 7.4)); if (Math.random() < .35) b.to.set(...['garden_bed_1_look', 'garden_bed_2_look', 'garden_bed_3_look'].map(k => anchor[k]).filter(Boolean).slice(0, 1).flatMap(p => [p.x + rand(-.6, .6), .55, p.z + rand(-.4, .4)]).concat([1, .6, 4]).slice(0, 3)); }
       const p = b.at, dx = b.to.x - p.x, dz = b.to.z - p.z, far = Math.hypot(dx, dz), v = Math.min(1, far) * .75 * dt / Math.max(far, .01);
       p.x += dx * v; p.z += dz * v; p.y += (b.to.y - p.y) * dt * .8; b.one.position.set(p.x, p.y + .07 * Math.sin(this.clock * 5 + b.seed), p.z); b.one.rotation.y = Math.atan2(dx, dz) + .4 * Math.sin(this.clock + b.seed);
       const flap = Math.sin(this.clock * (far < .25 ? 5 : 19) + b.seed) * .6 + .55; b.wings[0].rotation.z = flap; b.wings[1].rotation.z = -flap;

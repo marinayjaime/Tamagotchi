@@ -19,12 +19,13 @@ final class LotTests: XCTestCase {
     func testEverySpotOfEveryHomeCanBeReached() throws {
         for biome in Pack.biomes {
             let layout = try XCTUnwrap(SceneLayout.lot(try Pack.lot(biome)), biome), nav = try Pack.ground(biome)
-            var stands = [layout.bedApproach, layout.food, layout.water, layout.play, layout.bathApproach, layout.toiletApproach, layout.care, layout.kitchen] + layout.rests.values
-            for place in [StagePlace.home, .kitchen, .care, .garden] {
-                let spots = try XCTUnwrap(layout.spots[place])
-                XCTAssertGreaterThanOrEqual(spots.count, 3, "\(biome) \(place)")
+            var stands = [layout.bedApproach, layout.food, layout.water, layout.play, layout.bathApproach, layout.toiletApproach, layout.care, layout.kitchen]
+            for zone in StagePlace.allCases {
+                let spots = layout.spots.filter { $0.zone == zone }
+                XCTAssertGreaterThanOrEqual(spots.count, 3, "\(biome) \(zone)")
                 stands += spots.map(\.stand)
             }
+            XCTAssertGreaterThanOrEqual(layout.spots.count, 20, biome)
             for point in stands {
                 let end = try XCTUnwrap(nav.path(from: layout.spawn, to: point, radius: 0.26).last)
                 XCTAssertLessThan(end.groundDistance(to: point), 0.3, "\(biome): no llega a \(point)")
@@ -32,9 +33,9 @@ final class LotTests: XCTestCase {
         }
     }
 
-    private func director(_ place: StagePlace, pet: Pet, form: String = "brumin", hatched: Bool = true) throws -> StageDirector {
+    private func director(pet: Pet, form: String = "brumin", hatched: Bool = true) throws -> StageDirector {
         var director = StageDirector()
-        director.setWorld(try Pack.lot(), place: place)
+        director.setWorld(try Pack.lot())
         director.setGround(try Pack.ground("mistwood"))
         director.addCreature(try Pack.creature(form), formID: form)
         if hatched { director.sync(pet: pet, snapshot: nil, catalog: try Catalog.load(), immediate: true) }
@@ -65,7 +66,7 @@ final class LotTests: XCTestCase {
 
     func testTheEggOpensBeforeTheCreatureIsBorn() throws {
         let pets = try grown()
-        var director = try director(.home, pet: pets.egg, form: pets.form, hatched: false)
+        var director = try director(pet: pets.egg, form: pets.form, hatched: false)
         director.sync(pet: pets.egg, snapshot: nil, catalog: try Catalog.load(), immediate: true)
         XCTAssertTrue(director.showsEgg)
         // Mientras incuba no hay modelos: se vuelve a pedir al nacer.
@@ -88,68 +89,110 @@ final class LotTests: XCTestCase {
             (.ate(foodID: "x", preference: .favorite, newlyDiscovered: false), .eat, layout.food, ["thanks:food"]),
             (.played(toyID: "x", strength: 1), .dance, layout.play, ["ball:on", "ball:off", "thanks:play"]),
         ]
-        for place in [StagePlace.home, .garden] {
-            for (event, clip, at, signals) in cares {
-                var director = try director(place, pet: pets.born, form: pets.form)
-                director.handle([event])
-                let seen = watch(&director, seconds: 60)
-                XCTAssertEqual(seen.signals, signals, "\(event)")
-                let where_ = try XCTUnwrap(seen.during[clip], "\(event)")
-                XCTAssertLessThan(where_.groundDistance(to: at), 0.3, "\(event)")
-                XCTAssertEqual(where_.y, at.y, accuracy: 0.02, "\(event)")
-                let actor = try XCTUnwrap(director.actor)
-                XCTAssertFalse(actor.isBusy)
-                XCTAssertEqual(actor.position.y, 0, accuracy: 0.02)
-                XCTAssertLessThan(actor.position.groundDistance(to: try XCTUnwrap(layout.rests[place])), 0.4, "vuelve a su zona")
-            }
+        for (event, clip, at, signals) in cares {
+            var director = try director(pet: pets.born, form: pets.form)
+            director.handle([event])
+            let seen = watch(&director, seconds: 60)
+            XCTAssertEqual(seen.signals, signals, "\(event)")
+            let where_ = try XCTUnwrap(seen.during[clip], "\(event)")
+            XCTAssertLessThan(where_.groundDistance(to: at), 0.3, "\(event)")
+            XCTAssertEqual(where_.y, at.y, accuracy: 0.02, "\(event)")
+            let actor = try XCTUnwrap(director.actor)
+            XCTAssertFalse(actor.isBusy)
+            XCTAssertEqual(actor.position.y, 0, accuracy: 0.02)
         }
     }
 
-    func testChangingAreaMakesItWalkThere() throws {
+    /// Nadie le dice adónde ir: en un cuarto de hora ha pasado por toda la casa y el jardín, siempre andando.
+    func testItLivesOnItsOwnAllOverTheLot() throws {
         let pets = try grown()
-        var director = try director(.home, pet: pets.born, form: pets.form)
-        for place in [StagePlace.kitchen, .garden, .care, .home] {
-            let from = try XCTUnwrap(director.actor).position
-            director.setArea(place)
-            XCTAssertEqual(try XCTUnwrap(director.actor).position, from, "no se teletransporta")
-            _ = watch(&director, seconds: 30)
-            XCTAssertLessThan(try XCTUnwrap(director.actor).position.groundDistance(to: try XCTUnwrap(director.layout?.rests[place])), 0.4, "\(place)")
+        var director = try director(pet: pets.born, form: pets.form), last = try XCTUnwrap(director.actor).position, still: Float = 0, longest: Float = 0
+        var visited = Set<String>(), zones = Set<StagePlace>()
+        let layout = try XCTUnwrap(director.layout)
+        for _ in 0..<(15 * 60 * 15) {
+            _ = director.update(1 / 15)
+            let actor = try XCTUnwrap(director.actor)
+            XCTAssertLessThan(actor.position.groundDistance(to: last), 0.45, "no se teletransporta: \(last) → \(actor.position) \(actor.clip) \(actor.steps.count)")
+            still = actor.isBusy ? 0 : still + 1 / 15
+            longest = max(longest, still)
+            last = actor.position
+            for spot in layout.spots where spot.stand.groundDistance(to: actor.position) < 0.3 { visited.insert(spot.id); zones.insert(spot.zone) }
         }
+        XCTAssertEqual(zones, Set(StagePlace.allCases))
+        XCTAssertGreaterThanOrEqual(visited.count, 14, "\(visited.sorted())")
+        XCTAssertLessThan(longest, 5, "nunca se queda parada mucho rato")
     }
 
-    /// Un paseo se deja a medias si hay un cuidado; un cuidado no se corta por tocar el suelo.
-    func testCareInterruptsAStrollButNotTheOtherWayRound() throws {
+    /// Si le falta algo se acerca a ese sitio, para que se note.
+    func testItGoesToWhatItNeeds() throws {
+        let pets = try grown(), engine = try GameEngine.standard(), tz = TimeZone(identifier: "Europe/Madrid")!, start = Date(timeIntervalSince1970: 1_800_000_000)
+        var director = try director(pet: pets.born, form: pets.form)
+        var save = engine.newGame(now: start, seed: 4, timeZoneID: tz.identifier)
+        save.pet = pets.born
+        for need in NeedKind.allCases { save.pet?.needs[need] = 90 }
+        save.pet?.needs[.hydration] = 8
+        let snapshot = try XCTUnwrap(engine.snapshot(of: save, at: start.addingTimeInterval(400), timeZone: tz))
+        XCTAssertEqual(snapshot.mood, .thirsty)
+        director.sync(pet: save.pet, snapshot: snapshot, catalog: try Catalog.load(), immediate: false)
+        let water = try XCTUnwrap(director.layout).water
+        var near = Float.infinity
+        for _ in 0..<(60 * 30) { _ = director.update(1 / 30); near = min(near, try XCTUnwrap(director.actor).position.groundDistance(to: water)) }
+        XCTAssertLessThan(near, 0.4)
+    }
+
+    /// Un entretenimiento se deja a medias si hay un cuidado.
+    func testCareInterruptsAPastime() throws {
         let pets = try grown()
-        var director = try director(.home, pet: pets.born, form: pets.form)
-        let bench = try XCTUnwrap(director.layout?.spots[.garden]?.first { $0.seat != nil })
-        XCTAssertTrue(director.go(to: try XCTUnwrap(bench.seat)))
-        for _ in 0..<20 { _ = director.update(1 / 30) }
+        var director = try director(pet: pets.born, form: pets.form)
+        for _ in 0..<(30 * 60) where !(director.actor?.leisure ?? false) || director.actor?.clip != .walk { _ = director.update(1 / 30) }
+        XCTAssertTrue(try XCTUnwrap(director.actor).leisure)
         director.handle([.drank])
-        XCTAssertFalse(director.go(to: V3(0, 0, 2)))
-        let seen = watch(&director, seconds: 60)
-        XCTAssertEqual(seen.signals, ["thanks:water"])
-        XCTAssertFalse(seen.clips.contains(.sit))
-        XCTAssertTrue(director.go(to: try XCTUnwrap(bench.seat)))
-        let sat = watch(&director, seconds: 60)
-        XCTAssertEqual(try XCTUnwrap(sat.during[.sit]).y, try XCTUnwrap(bench.seat).y, accuracy: 0.02)
-        XCTAssertEqual(try XCTUnwrap(director.actor).position.y, 0, accuracy: 0.02)
+        XCTAssertFalse(try XCTUnwrap(director.actor).leisure)
+        XCTAssertEqual(watch(&director, seconds: 60).signals, ["thanks:water"])
     }
 
-    func testTappingFindsTheFurniture() throws {
+    /// Si deja la pelota a medias para atender un cuidado, la pelota vuelve a su sitio.
+    func testAnInterruptedBallIsPutAway() throws {
         let pets = try grown()
-        let director = try director(.home, pet: pets.born, form: pets.form), layout = try XCTUnwrap(director.layout)
-        XCTAssertEqual(director.tap(ground: layout.bed), .bed)
-        XCTAssertEqual(director.tap(ground: layout.bath), .bath)
-        XCTAssertEqual(director.tap(ground: layout.toilet), .toilet)
-        XCTAssertEqual(director.tap(ground: layout.foodLook), .food)
-        XCTAssertEqual(director.tap(ground: layout.waterLook), .water)
-        XCTAssertEqual(director.tap(ground: layout.playLook), .toy)
-        XCTAssertEqual(director.tap(ground: V3(2, 0, 2.6)), .floor)
+        var director = try director(pet: pets.born, form: pets.form), signals: [String] = []
+        for _ in 0..<(30 * 900) where !signals.contains("ball:on") { signals += director.update(1 / 30) }
+        XCTAssertEqual(signals, ["ball:on"])
+        director.handle([.drank])
+        XCTAssertEqual(watch(&director, seconds: 60).signals, ["ball:off", "thanks:water"])
+    }
+
+    /// Una frase no la pone a bañarse en mitad del salón.
+    func testAGestureNeverBathesOutsideTheTub() throws {
+        let pets = try grown()
+        var director = try director(pet: pets.born, form: pets.form)
+        for name in ["Bathe", "Eat", "Drink"] {
+            XCTAssertTrue(director.gesture(name))
+            let clips = watch(&director, seconds: 6).clips
+            XCTAssertTrue(clips.contains(.talk)); XCTAssertFalse(clips.contains { [.bathe, .eat, .drink].contains($0) }, "\(clips)")
+        }
+    }
+
+    /// Si se duerme mientras evoluciona, termina de cambiar y se va a la cama.
+    func testFallingAsleepWhileEvolvingEndsInBed() throws {
+        let pets = try grown(), engine = try GameEngine.standard(), tz = TimeZone(identifier: "Europe/Madrid")!, start = Date(timeIntervalSince1970: 1_800_000_000), catalog = try Catalog.load()
+        var director = try director(pet: pets.born, form: pets.form), save = engine.newGame(now: start, seed: 4, timeZoneID: tz.identifier)
+        let next = try XCTUnwrap(catalog.forms.first { $0.id != pets.form }).id
+        director.addCreature(try Pack.creature(next), formID: next)
+        save.pet = pets.born
+        save.pet?.formID = next
+        save.pet?.sleep = SleepState(isAsleep: true, kind: .nap, since: start.addingTimeInterval(400))
+        let snapshot = try XCTUnwrap(engine.snapshot(of: save, at: start.addingTimeInterval(400), timeZone: tz))
+        XCTAssertEqual(snapshot.mood, .asleep)
+        director.sync(pet: save.pet, snapshot: snapshot, catalog: catalog, immediate: false)
+        for _ in 0..<(30 * 40) { _ = director.update(1 / 30) }
+        XCTAssertEqual(director.shownForm, next)
+        XCTAssertEqual(director.actor?.clip, .sleep)
+        XCTAssertEqual(director.actor?.position, director.layout?.bed)
     }
 
     func testSpeakingWithoutAGestureUsesTalk() throws {
         let pets = try grown()
-        var director = try director(.home, pet: pets.born, form: pets.form)
+        var director = try director(pet: pets.born, form: pets.form)
         XCTAssertTrue(director.gesture("nada"))
         XCTAssertTrue(watch(&director, seconds: 6).clips.contains(.talk))
         XCTAssertTrue(director.gesture("Happy"))

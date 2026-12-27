@@ -69,6 +69,19 @@ final class PersistenceTests: XCTestCase {
         XCTAssertEqual(try store.load().save, good)
     }
 
+    /// Una partida vacía nunca tapa a una copia que todavía tiene a la criatura.
+    func testAnEmptyMainNeverHidesABackupWithAPet() throws {
+        let engine = try GameEngine.standard(), zone = TimeZone(identifier: "Europe/Madrid")!, start = Date(timeIntervalSince1970: 1_800_000_000)
+        let empty = engine.newGame(now: start, seed: 4, timeZoneID: zone.identifier)
+        var full = empty
+        _ = try engine.perform(GameAction(id: UUID(), at: start, command: .createEgg(lineage: .brumal, name: "Miga", pronouns: "", caretakerName: "", careMode: .standard, bedtimeMinutes: 1320, wakeMinutes: 450)), on: &full, timeZone: zone)
+        let store = SaveMemoryStore(slots: [SaveSlots.main: try SaveCodec.encode(empty), SaveSlots.backups[0]: try SaveCodec.encode(full)])
+        let found = try store.load()
+        XCTAssertEqual(found.save.pet?.name, "Miga")
+        XCTAssertEqual(found.recoveredFrom, SaveSlots.backups[0])
+        XCTAssertNil(try SaveMemoryStore(slots: [SaveSlots.main: try SaveCodec.encode(empty)]).load().save.pet)
+    }
+
     func testImportValidation() throws {
         var h = try Harness()
         h.hatch()

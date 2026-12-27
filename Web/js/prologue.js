@@ -80,7 +80,7 @@ export class Prologue {
     this.air = AIR.tale;
     this.scene.replaceChildren(h('img', { src: picture('cover'), alt: '', class: 'front' }), this.canvas, h('div', { class: 'cover' }, h('h1', {}, 'NIDO'),
       h('button', { class: 'primary', id: 'cover-start', onclick: () => { this.opened = true; this.render(this.state, this.language); } }, t('intro.start')),
-      h('button', { class: 'quiet', id: 'cover-import', onclick: this.context.importBackup }, t('intro.import'))));
+      h('button', { class: 'quiet', id: 'cover-import', onclick: this.context.importBackup }, t('intro.import')), h('button', { class: 'quiet', id: 'cover-earlier', onclick: this.context.earlier }, t('recovery.earlier'))));
     this.scene.style.marginBottom = '0';
     this.root.replaceChildren(this.scene);
     for (const name of ['prologue1', 'prologue2', 'prologue3']) new Image().src = picture(name);
@@ -168,22 +168,17 @@ export class Prologue {
   }
 
   names(state, language, back, place, accent) {
-    const { draft, step, toast } = this.context;
+    const { step, toast } = this.context;
     const sign = h('div', { class: 'sign', hidden: !state.petName }, state.petName);
     const fit = () => sign.classList.toggle('long', sign.textContent.length > 11);
     fit();
-    const petName = h('input', { type: 'text', id: 'pet-name', maxlength: '24', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'next', oninput: () => { sign.textContent = petName.value; fit(); sign.hidden = !petName.value.trim(); } });
+    const petName = h('input', { type: 'text', id: 'pet-name', maxlength: '24', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', oninput: () => { sign.textContent = petName.value; fit(); sign.hidden = !petName.value.trim(); } });
     petName.value = state.petName;
-    const caretaker = h('input', { type: 'text', id: 'caretaker-name', maxlength: '24', autocomplete: 'off', autocapitalize: 'words' });
-    caretaker.value = state.caretakerName;
     this.compose('names' + language, { name: place, extra: [sign], accent, back, next: () => {
-      const reply = step('names', { pet: petName.value.normalize('NFC').trim(), caretaker: caretaker.value.normalize('NFC').trim() });
+      const reply = step('names', { pet: petName.value.normalize('NFC').trim() });
       if (!reply.ok) { toast(t('error.invalidName')); petName.focus(); }
     }, body: [h('h1', {}, t('intro.names')),
-      h('label', { class: 'field' }, h('span', {}, t('onboarding.name.placeholder')), petName),
-      h('label', { class: 'field' }, h('span', {}, t('intro.pronouns')), h('select', { id: 'pronouns', onchange: event => { draft.pronouns = event.target.value; } },
-        [['', 'none'], ['she', 'she'], ['he', 'he'], ['they', 'they']].map(([id, name]) => h('option', { value: id, selected: draft.pronouns === id }, t('intro.pronouns.' + name))))),
-      h('label', { class: 'field' }, h('span', {}, t('intro.caretaker')), caretaker)] });
+      h('label', { class: 'field' }, h('span', {}, t('onboarding.name.placeholder')), petName)] });
   }
 
   review(state, language, back, place, accent) {

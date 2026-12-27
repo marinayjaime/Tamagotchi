@@ -177,7 +177,6 @@ final class WebAppTests: XCTestCase {
         XCTAssertTrue(sawEat)
         XCTAssertEqual(app.frame[13], 0)
         XCTAssertEqual(call(app, "state")["state"]["save"]["pet"]["needs"]["satiety"], satiety)
-        XCTAssertEqual(call(app, "tap", ["x": .num(-4.0), "z": .num(-4.2)])["extra"]["tap"], .str("bed"))
     }
 
     func testEvolutionWaitsForTheNewModel() throws {
@@ -424,17 +423,13 @@ final class WebAppTests: XCTestCase {
         throw XCTSkip("no ha evolucionado")
     }
 
-    func testAreaAndGoMoveTheCreatureAcrossTheLot() throws {
+    /// Tocar el escenario no mueve a la criatura: no existe ninguna orden para hacerlo.
+    func testNothingCanTellTheCreatureWhereToGo() throws {
         let (app, _) = try boot()
         try load(app, place: "home")
         hatch(app)
         try load(app, form: try XCTUnwrap(call(app, "state")["stage"]["missing"].string))
-        for _ in 0..<900 { app.advance(0.05) }
-        XCTAssertEqual(call(app, "area", ["place": .str("garden")])["stage"]["place"], .str("garden"))
-        for _ in 0..<600 where app.frame[4] < 1 { app.advance(0.05) }
-        XCTAssertGreaterThan(app.frame[4], 1, "ha salido al jardín")
-        XCTAssertEqual(call(app, "area", ["place": .str("luna")])["error"]["code"], .str("badRequest"))
-        XCTAssertNotNil(call(app, "go", ["x": .num(0), "z": .num(2.5)])["extra"]["going"])
+        for op in ["go", "area", "tap"] { XCTAssertEqual(call(app, op, ["x": .num(0), "z": .num(2.5), "place": .str("garden")])["ok"], .bool(false), op) }
     }
 
     func testChangingPlaceDuringEvolutionStillSwapsTheModel() throws {

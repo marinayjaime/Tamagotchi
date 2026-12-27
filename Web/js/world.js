@@ -1,6 +1,6 @@
 // Dibuja la parcela: materiales mates con textura de madera, lana o piedra, agua en movimiento, hierba y luz de farolillos.
 import * as THREE from '../vendor/three.module.min.js';
-import { soften } from './creature.js';
+import { flat, outline } from './paint.js';
 
 // ---------- Texturas de detalle, generadas en el dispositivo ----------
 let detail = null;
@@ -29,10 +29,10 @@ function detailMaps() {
   return detail = { a, b };
 }
 
-const HAZE = `gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, smoothstep(9.2, 16.5, length(vPlace.xz - .6)) * .97);`;
+const HAZE = `gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, smoothstep(9.5, 17., length(vPlace.xz - vec2(0., 1.2))) * .97);`;
 const VARY = 'varying vec3 vPlace;';
 
-function patch(material, key, shared, vertexHead, vertexBody, fragmentHead, colour, light, wrap = .35) {
+function patch(material, key, shared, vertexHead, vertexBody, fragmentHead, colour, light, look = {}) {
   material.onBeforeCompile = shader => {
     Object.assign(shader.uniforms, shared);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${VARY}\n${vertexHead}`)
@@ -40,7 +40,7 @@ function patch(material, key, shared, vertexHead, vertexBody, fragmentHead, colo
     if (!vertexBody.includes('vPlace =')) shader.vertexShader = shader.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvPlace = (modelMatrix * vec4(transformed, 1.)).xyz;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSky; uniform float uTime; ${VARY}\n${fragmentHead}`)
       .replace('#include <color_fragment>', colour).replace('#include <aomap_fragment>', light).replace('#include <fog_fragment>', HAZE);
-    soften(shader, wrap);
+    flat(shader, look);
   };
   material.customProgramCacheKey = () => key;
   return material;
@@ -51,11 +51,6 @@ export function worldUniforms() {
   return { uSky: { value: new THREE.Color() }, uTime: { value: 0 }, uLamp: { value: 0 }, uGlow: { value: .3 }, uPane: { value: new THREE.Color('#cfe9f5') }, uPaneLow: { value: new THREE.Color('#fff3d6') }, uWind: { value: 1 }, uFineA: { value: a }, uFineB: { value: b } };
 }
 
-const LIT = `
-  float occ = vAO; vec3 shade = mix(vec3(.50, .40, .46), vec3(1.), occ);
-  reflectedLight.indirectDiffuse *= shade * shade;
-  reflectedLight.directDiffuse *= mix(vec3(.62, .55, .60), vec3(1.), smoothstep(.1, .75, occ));`;
-
 function toyMaterial(shared) {
   return patch(new THREE.MeshLambertMaterial({ vertexColors: true }), 'toy', shared,
     'attribute vec4 _detail; uniform float uTime; uniform float uWind; varying vec4 vDetail; varying float vAO; varying vec3 vFine; varying vec3 vFace;',
@@ -65,19 +60,18 @@ function toyMaterial(shared) {
     `vec3 tone = pow(vColor.rgb, vec3(2.2)); int code = int(vDetail.x * 32. + .5), kind = code / 3, axis = code - kind * 3; float fine = .5, force = 0.;
      vec3 face = abs(vFace); vec2 q = face.y > .62 ? vFine.xz : face.x > face.z ? vFine.zy : vFine.xy;
      if (kind == 1) q = axis == 0 ? vec2(vFine.x, vFine.y + vFine.z) : axis == 1 ? vec2(vFine.y, vFine.x + vFine.z) : vec2(vFine.z, vFine.x + vFine.y);
-     if (kind == 1) { fine = texture2D(uFineA, q * vec2(.55, 1.35)).r; force = .75; }
-     else if (kind == 2) { fine = texture2D(uFineA, q * 2.1).g; force = .62; }
-     else if (kind == 3) { fine = texture2D(uFineA, q * .55).b; force = .30; }
-     else if (kind == 4) { fine = texture2D(uFineB, q * .42).r; force = .55; }
-     else if (kind == 5) { fine = texture2D(uFineB, q * .8).g; force = .5; }
-     else if (kind == 6) { fine = texture2D(uFineB, q * 1.25).b; force = .8; }
+     if (kind == 1) { fine = texture2D(uFineA, q * vec2(.55, 1.35)).r; force = .20; }
+     else if (kind == 2) { fine = texture2D(uFineA, q * 2.1).g; force = .22; }
+     else if (kind == 3) { fine = texture2D(uFineA, q * .55).b; force = .10; }
+     else if (kind == 4) { fine = texture2D(uFineB, q * .42).r; force = .16; }
+     else if (kind == 5) { fine = texture2D(uFineB, q * .8).g; force = .14; }
+     else if (kind == 6) { fine = texture2D(uFineB, q * 1.25).b; force = .22; }
      float pane = kind == 7 ? 1. : 0.;
      tone *= 1. + (fine - .5) * force;
      diffuseColor.rgb = tone * (1. - pane); diffuseColor.a = 1.;`,
-    `${LIT}
-     reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3(1., .66, .34) * vDetail.w * uLamp;
+    `totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .34) * vDetail.w * uLamp;
      totalEmissiveRadiance += tone * vec3(1., .86, .62) * vDetail.z * uGlow;
-     if (pane > .5) { float s = smoothstep(.0, .9, fract(vFine.y * .72 - .1)); vec3 view = mix(uPaneLow, uPane, s); view += .10 * smoothstep(.02, .0, abs(fract((vFine.x + vFine.z + vFine.y) * .9) - .5) - .07); totalEmissiveRadiance += view * view; }`);
+     if (pane > .5) { float s = step(.45, fract(vFine.y * .5 + .1)); vec3 view = mix(uPaneLow, uPane, s); view += .14 * step(abs(fract((vFine.x + vFine.z + vFine.y) * .7) - .5), .07); totalEmissiveRadiance += view * view; }`, { soft: .05, occ: 'smoothstep(.12, .62, vAO)' });
 }
 
 function waterMaterial(shared) {
@@ -94,7 +88,7 @@ function waterMaterial(shared) {
      float foam = smoothstep(.55, .62, vDetail.x * (.72 + .5 * wave)) ;
      tone = mix(tone * vec3(.78, .92, 1.02), mix(tone, vec3(1.), .62), lines * (speed > .9 ? .75 : .6)); tone = mix(tone, vec3(.96, 1., 1.), foam * .92);
      diffuseColor.rgb = tone; diffuseColor.a = mix(.84, .97, max(foam, step(.9, speed)));`,
-    `totalEmissiveRadiance += diffuseColor.rgb * (.10 + .22 * lines) * (1. - uLamp * .55);`, .6);
+    `totalEmissiveRadiance += diffuseColor.rgb * (.10 + .22 * lines) * (1. - uLamp * .55);`);
 }
 
 // Manojos: cada punto del modelo es una mata; aquí se repite una mata tipo.
@@ -120,21 +114,22 @@ function scatterMaterial(shared) {
     'attribute float level; uniform float uTime; uniform float uWind; varying float vLevel;',
     `vLevel = level; { vec3 root = instanceMatrix[3].xyz; float g = sin(uTime * .9 + root.x * .6 + root.z * .5) * .5 + .5; transformed.x += position.y * uWind * (.16 * sin(uTime * 2.1 + root.x * 3. + root.z * 2.) + .30 * g); vPlace = root; }`,
     'varying float vLevel;',
-    `diffuseColor.rgb = pow(vColor, vec3(2.2)); diffuseColor.rgb = vLevel > 1.5 ? vec3(1., .72, .12) : vLevel < .01 ? diffuseColor.rgb * .55 : mix(diffuseColor.rgb * .72, diffuseColor.rgb * 1.22, vLevel);`, '');
+    `diffuseColor.rgb = pow(vColor, vec3(2.2)); diffuseColor.rgb = vLevel > 1.5 ? vec3(1., .72, .12) : vLevel < .01 ? diffuseColor.rgb * .55 : mix(diffuseColor.rgb * .72, diffuseColor.rgb * 1.22, vLevel);`, '', { soft: .6 });
 }
 
 export function dressWorld(gltf, uniforms) {
-  const root = gltf.scene, info = root.getObjectByName('world').userData, toy = toyMaterial(uniforms), water = waterMaterial(uniforms), scatter = scatterMaterial(uniforms), solid = [], points = [];
+  const root = gltf.scene, info = root.getObjectByName('world').userData, toy = toyMaterial(uniforms), water = waterMaterial(uniforms), scatter = scatterMaterial(uniforms), solid = [], points = [], inks = [], ink = outline(.011);
   root.traverse(node => { if (node.isMesh) points.push(node); });
   for (const node of points) {
     if (node.name.startsWith('scatter_')) {
       const p = node.geometry.attributes.position, q = node.geometry.attributes.uv, c = node.geometry.attributes.color, flower = node.name.endsWith('bloom');
-      const many = new THREE.InstancedMesh(flower ? bloom() : blades(6, .17, .013), scatter, p.count), m = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3(), colour = new THREE.Color();
+      const many = new THREE.InstancedMesh(flower ? bloom() : blades(5, .17, .026), scatter, p.count), m = new THREE.Matrix4(), turn = new THREE.Quaternion(), up = new THREE.Vector3(0, 1, 0), at = new THREE.Vector3(), size = new THREE.Vector3(), colour = new THREE.Color();
       for (let i = 0; i < p.count; i++) { many.setMatrixAt(i, m.compose(at.fromBufferAttribute(p, i), turn.setFromAxisAngle(up, q.getX(i)), size.setScalar(q.getY(i)))); many.setColorAt(i, colour.setRGB(c.getX(i), c.getY(i), c.getZ(i))); }
       many.receiveShadow = true; many.frustumCulled = false; many.name = node.name; node.parent.add(many); node.parent.remove(node); node.geometry.dispose();
     } else if (node.name.startsWith('water')) { node.material = water; node.receiveShadow = true; node.renderOrder = 1; }
-    else { node.material = toy; node.castShadow = !/zone_[45]/.test(node.name); node.receiveShadow = true; solid.push(node); }
+    else { node.material = toy; if (!/zone_2\d/.test(node.name)) inks.push(node); node.castShadow = !/zone_2\d/.test(node.name); node.receiveShadow = true; solid.push(node); }
   }
+  for (const node of inks) { const line = new THREE.Mesh(node.geometry, ink); line.position.copy(node.position); line.quaternion.copy(node.quaternion); line.scale.copy(node.scale); line.name = 'ink'; node.parent.add(line); if (node.name.startsWith('mover_')) { node.add(line); line.position.set(0, 0, 0); line.quaternion.identity(); line.scale.setScalar(1); } }
   uniforms.uSky.value.set(info.sky);
-  return { root, info, solid, materials: [toy, water, scatter] };
+  return { root, info, solid, materials: [toy, water, scatter, ink] };
 }

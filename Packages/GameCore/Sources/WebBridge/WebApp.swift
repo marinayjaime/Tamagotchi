@@ -107,7 +107,6 @@ public final class WebApp {
     }
 
     struct StageDTO: Encodable {
-        var place: String
         var form: String?
         var pending: String?
         var missing: String?
@@ -231,7 +230,7 @@ public final class WebApp {
         }
         var reference: [String: [Float]] = [:]
         for (role, color) in director.referenceTint?.roles ?? [:] { reference[role] = color.map { GeneticTint.srgb($0) } }
-        let out = StageDTO(place: director.place.rawValue, form: director.shownForm, pending: director.pendingForm,
+        let out = StageDTO(form: director.shownForm, pending: director.pendingForm,
                            missing: director.missingForm, clip: director.actor?.clip.rawValue,
                            busy: director.actor?.isBusy ?? false, egg: director.showsEgg,
                            revision: director.appearanceRevision, scale: director.tint?.scale ?? 1, tint: tint, reference: reference,
@@ -454,21 +453,13 @@ public final class WebApp {
             syncStage(immediate: true)
             return done()
         case "world":
-            guard let place = args["place"].string.flatMap(StagePlace.init(rawValue:)) else { return failure("badRequest") }
             do {
                 let model = try Model3D.load(glb: Data(binary), geometry: false)
                 guard SceneLayout.lot(model) != nil else { return failure("badModel", ["faltan anclas"]) }
-                director.setWorld(model, place: place)
+                director.setWorld(model)
             } catch { return failure("badModel", ["\(error)"]) }
             syncStage(immediate: director.shownForm == nil)
             return done()
-        case "area":
-            guard let place = args["place"].string.flatMap(StagePlace.init(rawValue:)) else { return failure("badRequest") }
-            director.setArea(place)
-            return done()
-        case "go":
-            let going = director.go(to: V3(Float(args["x"].double ?? 0), 0, Float(args["z"].double ?? 0)))
-            return encode(Reply(stage: stageState(), extra: .obj(["going": .bool(going)])))
         case "ground":
             guard let x0 = args["x0"].double, let z0 = args["z0"].double, let cell = args["cell"].double,
                   let cols = args["cols"].double, let free = args["free"].string, cols >= 2,
@@ -493,9 +484,6 @@ public final class WebApp {
             return done()
         case "poll":
             return encode(Reply(stage: stageState(drainSignals: true)))
-        case "tap":
-            let kind = director.tap(ground: V3(Float(args["x"].double ?? 0), 0, Float(args["z"].double ?? 0)))
-            return encode(Reply(extra: .obj(["tap": .str(kind.rawValue)])))
         case "gameStart":
             var generator = SystemRandomNumberGenerator()
             let seed = args["seed"].double.map { UInt64(max(1, $0)) } ?? generator.next()

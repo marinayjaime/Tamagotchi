@@ -1,11 +1,13 @@
-const L=require('./lib.js');let bad=0;const ok=(c,m)=>{console.log((c?'  bien  ':'  FALLA ')+m);if(!c)bad++};
-(async()=>{const {b,p,errors}=await L.open({});const st=f=>p.evaluate(f);await L.onboard(p,{});
+const L=require('./lib.js');let bad=0;const t0=Date.now();const ok=(c,m)=>{console.log((c?'  bien  ':'  FALLA ')+m+' ('+Math.round((Date.now()-t0)/1000)+' s)');if(!c)bad++};
+(async()=>{const {b,p,errors}=await L.open({q:'?debug=1&calidad=0'});const st=f=>p.evaluate(f);await L.onboard(p,{});
 await p.click('#open-settings');const pause=()=>p.locator('#sheet label.row',{hasText:'Pausa'}).locator('input');await pause().click();await p.waitForTimeout(400);ok(!await pause().isChecked(),'pausa rechazada con huevo: el interruptor vuelve');await p.click('#sheet-close');
 await st(()=>nido.travel(400));await p.waitForTimeout(2500);await L.clear(p);await L.noon(p);if(await st(()=>nido.state.save.pet.sleep.isAsleep))await p.click('#dock-sleep');await L.clear(p);
 // Parpadea y luego duerme: ojos cerrados
-const blinked=await st(async()=>{const s=nido.stage;for(let i=0;i<600;i++){await new Promise(r=>requestAnimationFrame(r));if(s.shown.dress.showing[0]==='closed')return true}return false});ok(blinked,'ha parpadeado');
-await L.noon(p,23);if(!await st(()=>nido.state.save.pet.sleep.isAsleep))console.log(JSON.stringify((await st(()=>nido.command('startSleep'))).error||'duerme'));await p.waitForTimeout(500);await st(()=>{for(let i=0;i<400;i++)nido.stage.engine.frame(1/30)});await p.waitForTimeout(5000);
-const eyes=await st(()=>nido.stage.shown.dress.showing[0]);ok(eyes==='sleep'||eyes==='closed','duerme con los ojos cerrados '+eyes);await p.screenshot({path:require('os').tmpdir()+'/nido-eyes.png'});
+await st(()=>{const s=nido.stage;s.renderer.setAnimationLoop(null);s.renderer.render=()=>{};window.roll=(n,stop)=>{let t=s.last??performance.now();for(let i=0;i<n;i++){t+=1000/30;s.tick(t);if(stop&&stop())return true}return false}});// sin dibujar: aquí no hay GPU
+const blinked=await st(()=>roll(1800,()=>nido.stage.shown.dress.showing[0]==='closed'));ok(blinked,'ha parpadeado');
+await L.noon(p,23);if(!await st(()=>nido.state.save.pet.sleep.isAsleep))console.log(JSON.stringify((await st(()=>nido.command('startSleep'))).error||'duerme'));await p.waitForTimeout(500);await st(()=>roll(900)&&0);
+const eyes=await st(()=>nido.stage.shown.dress.showing[0]);ok(eyes==='sleep'||eyes==='closed','duerme con los ojos cerrados '+eyes+' '+await st(()=>{const f=nido.stage.engine.frame(0);return [nido.stage.clipNames[f[7]],f[2].toFixed(1),f[4].toFixed(1),nido.state.save.pet.sleep.isAsleep,nido.stage.covered].join(' ')}));
+await L.quick(p);// lo que sigue es de menús: sin dibujar la escena va mucho más deprisa
 if(await st(()=>nido.state.save.pet.sleep.isAsleep))await p.click('#dock-sleep');await L.clear(p);
 await p.click('#open-settings');const times=p.locator('#sheet input[type=time]');await times.nth(0).fill('23:00');await times.nth(1).focus();await times.nth(1).fill('08:00');await p.waitForTimeout(400);const s=await st(()=>[nido.state.save.settings.bedtimeMinutes,nido.state.save.settings.wakeMinutes]);ok(s[0]===1380&&s[1]===480,'horario: se guardan los dos cambios '+s);
 await st(()=>document.activeElement.blur());await pause().click();await p.waitForTimeout(400);await p.click('#sheet-close');await st(()=>nido.travel(26*3600));await L.clear(p);await p.click('#dock-play');ok(await p.isDisabled('#do-game'),'minijuego bloqueado en pausa: '+await p.textContent('#do-game small'));await p.click('#dock-play');await p.click('#open-settings');await pause().click();await p.waitForTimeout(300);

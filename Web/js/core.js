@@ -1,9 +1,7 @@
 // Carga el módulo WebAssembly del juego (Swift) y habla con él en JSON.
 // Aquí no hay reglas del juego: solo transporte, reloj del sistema y guardado en el navegador.
 
-// La depuración (?debug=1) usa su propia partida: nunca toca la de verdad.
-const DEBUG = new URLSearchParams(location.search).has('debug');
-const SLOT_PREFIX = DEBUG ? 'nido:d:' : 'nido:p:';
+import { keep } from './vault.js';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
@@ -60,28 +58,6 @@ function wasiImports(module, memory) {
   return out;
 }
 
-export function readSlots() {
-  const slots = {};
-  try {
-    for (let i = 0; i < localStorage.length; i++) {
-      const key = localStorage.key(i);
-      if (key.startsWith(SLOT_PREFIX)) slots[key.slice(SLOT_PREFIX.length)] = localStorage.getItem(key);
-    }
-  } catch (error) { console.info('Sin almacenamiento: la partida no se conservará.', error.name); }
-  return slots;
-}
-
-function writeSlots(slots) {
-  // Primero se escribe lo nuevo; solo después se retira lo que sobra.
-  for (const [name, text] of Object.entries(slots)) localStorage.setItem(SLOT_PREFIX + name, text);
-  const stale = [];
-  for (let i = 0; i < localStorage.length; i++) {
-    const key = localStorage.key(i);
-    if (key.startsWith(SLOT_PREFIX) && !(key.slice(SLOT_PREFIX.length) in slots)) stale.push(key);
-  }
-  stale.forEach(key => localStorage.removeItem(key));
-}
-
 async function gunzip(bytes) {
   if (bytes[0] !== 0x1f || bytes[1] !== 0x8b) return bytes;   // el servidor ya lo descomprimió
   const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
@@ -113,6 +89,8 @@ export async function loadEngine(url, onProgress, bytes = 0) {
 
   const engine = {
     saveError: null,
+    /** Se ha empezado de nuevo a propósito: la partida vacía es la buena. */
+    fresh: false,
     crashed: null,
     onCrash: null,
     /** Envía una petición al juego. `binary` lleva los bytes de un GLB cuando hace falta. */
@@ -149,7 +127,7 @@ export async function loadEngine(url, onProgress, bytes = 0) {
     if (binaryPointer) ex.nido_free(binaryPointer);
     const reply = JSON.parse(decoder.decode(new Uint8Array(ex.memory.buffer, ex.nido_reply_json(), length)));
     if (reply.persist) {
-      try { writeSlots(reply.persist); engine.saveError = null; } catch (error) { engine.saveError = String(error); }
+      keep(reply.persist, reply.state?.save?.pet?.name || !!reply.state?.save?.pet, engine.fresh).then(() => { engine.saveError = null; }, error => { engine.saveError = String(error); });
     }
     return reply;
   }
