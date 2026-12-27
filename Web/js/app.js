@@ -11,6 +11,7 @@ import { PulseBoard } from './pulse.js';
 import { fillScreen, tall } from './screen.js';
 import { t, h, icon, drawing, pic, usePictures, setTexts, duration, clock, minutesOf, formName } from './ui.js';
 import { Chores } from './chores.js';
+import { Profile } from './profile.js';
 import { LifeSheet, lifeToast, lifeLines, foodPic, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART } from './life.js';
 import { Menus } from './menus.js';
 
@@ -363,7 +364,7 @@ function side(id, art, news) {
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '', ripe = !!state.life?.plots.some(plot => plot.stage === 'ripe');
   setChildren($('hud'), [language, pet().name, moodText(), worst, hatched(), asleep(), sheltered(), dead(), !!state.goals, !!state.goals?.claimable, skillNews(), !!state.guide, pet().formID, ripe].join('|'), () => [
-    h('button', { class: 'tag' + (skillNews() ? ' news' : ''), id: 'open-needs', 'aria-label': skillNews() ? `${pet().name}, ${moodText()}. ${t('skills.pending')}` : null, onclick: () => { if (hatched()) { profileTab = 'state'; openSheet('needs'); } } },
+    h('button', { class: 'tag' + (skillNews() ? ' news' : ''), id: 'open-needs', 'aria-label': skillNews() ? `${pet().name}, ${moodText()}. ${t('skills.pending')}` : null, onclick: () => { if (hatched()) openProfile(); } },
       state.guide ? h('span', { class: 'ring small', id: 'stage-ring' }, h('span', {}, portrait(pet().formID))) : h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
     h('nav', { class: 'side', 'aria-label': t('hud.menu') }, MENU.map(([id, art, news]) => side(id, art, news)).filter(Boolean)),
   ]);
@@ -380,7 +381,7 @@ function renderGauges() {
   const needs = pet().needs, bands = state.snapshot.bands, vital = state.vital;
   node.style.setProperty('--tag', Math.round($('open-needs').getBoundingClientRect().right) + 'px');
   setChildren(node, language + grave() + lifeSheet.chipKey() + asleep(), () => [
-    h('button', { class: 'gauges', id: 'open-gauges', 'aria-label': t('hud.needs'), onclick: () => { profileTab = 'state'; openSheet('needs'); } }, GAUGES.map(([kind, art]) => h('span', { class: 'gauge', 'data-need': kind }, drawing(art, 22)))),
+    h('button', { class: 'gauges', id: 'open-gauges', 'aria-label': t('hud.needs'), onclick: () => openProfile() }, GAUGES.map(([kind, art]) => h('span', { class: 'gauge', 'data-need': kind }, drawing(art, 22)))),
     grave() ? h('button', { class: 'alarm', id: 'open-grave', onclick: () => openSheet('clinic') }, drawing('clinic', 26), h('span', {}, h('b', {}, t('vital.title')), h('small', { id: 'grave-left' }))) : null,
     !asleep() && lifeSheet.chip(() => openLife({ cook: 'kitchen', paint: 'art', build: 'works', gather: 'works' }[state.life.doing?.id] ?? (state.life.doing?.plot != null ? 'garden' : 'crafts'))),
   ].filter(Boolean));
@@ -483,7 +484,10 @@ const LEADS = {
   tending: () => openLife('garden'), harvests: () => openLife('garden'), crops: () => openLife('garden'), dishes: () => openLife('kitchen'), recipes: () => openLife('kitchen'),
   artworks: () => openLife('art'), projects: () => openLife('works'), craft: () => openSkills(), mastery: () => openSkills(), skill: () => openSkills(), habits: () => openSkills(),
 };
-function openSkills() { profileTab = 'skills'; openSheet('needs'); }
+const profile = new Profile({ state: () => state, command: (...args) => command(...args), portrait: () => portrait(pet().formID), mood: () => moodText(), refresh: () => renderSheet(), tapSound: () => sound.play('tap'), date: at => date(at),
+  care: id => { closeSheet(); SUGGESTIONS[id]?.(); }, open: name => openSheet(name) });
+function openProfile(tab) { profile.reset(tab); openSheet('needs'); }
+const openSkills = () => openProfile('skills');
 const menus = new Menus({
   state: () => state, command: (...args) => command(...args), goalArt: (...args) => goalArt(...args), goalText: (...args) => goalText(...args), portrait: () => portrait(pet().formID), doingArt: id => DOING_ART[id],
   care: id => { closeSheet(); (id === 'play' ? LEADS.plays : SUGGESTIONS[id])?.(); }, plot: index => tapPlot(index), leads: metric => !!LEADS[metric], act: metric => { closeSheet(); LEADS[metric]?.(); },
@@ -520,10 +524,7 @@ function journalText(entry) {
 
 const SHEETS = {
   life: () => lifeSheet.page(),
-  needs: () => {
-    const page = { state: statePage, skills: skillsPage }[profileTab]();
-    return { title: pet().name, key: profileTab + state.skills.openSlots + page.key, body: () => [tabs([['state', 'skills.tab.state'], ['skills', 'skills.tab', state.skills.openSlots > 0]], profileTab, id => { profileTab = id; }), ...page.body()] };
-  },
+  needs: () => profile.page(),
   food: () => ({ title: t('food.title'), key: JSON.stringify([state.foods, state.market, state.save.wallet.seeds]), body: () => [
     ...state.foods.map(food => h('button', { class: 'row', id: 'food-' + food.id, onclick: () => { closeSheet(); command('feed', { foodID: food.id }); } }, foodPic(food, 50, FOOD_ART[food.category]),
       h('span', { class: 'grow' }, t('food.' + food.id), h('small', {}, t('food.category.' + food.category) + (/^(huerto|casero)_/.test(food.id) ? ' · ' + t('food.homemade') : ''))), h('span', { class: 'value' }, food.owned == null ? t('food.free') : '×' + food.owned))),
@@ -541,47 +542,6 @@ const SHEETS = {
   settings: () => ({ title: t('settings.title'), key: JSON.stringify([state.save.settings, !!state.save.pause, pet().status, pet().name, pantry]), body: settingsBody }),
   gallery: () => ({ title: 'Galería 3D', key: 'gallery' + gallery.form + gallery.clip + gallery.info, body: galleryBody }),
 };
-
-let profileTab = 'state';
-const statePage = () => ({ key: JSON.stringify([state.snapshot.suggestion === 'clinic', state.snapshot.bands, Object.values(pet().needs).map(Math.round), pet().stage, state.snapshot.level, state.snapshot.xpIntoLevel, state.snapshot.bondTier, duration(state.snapshot.secondsToNextStage ?? 0), state.save.settings.careMode, pet().gut?.log?.length, pet().gut?.log?.at(-1)?.at, Math.round(pet().toiletTraining)]), body: () => {
-    const s = state.snapshot;
-    return [
-      s.suggestion === 'clinic' && h('button', { class: 'row', id: 'needs-clinic', onclick: () => openSheet('clinic') }, drawing('clinic', 38), h('span', { class: 'grow' }, t('clinic.unwell'), h('small', {}, t('clinic.title')))),
-      ...Object.keys(s.bands).sort((a, b) => pet().needs[a] - pet().needs[b]).map(kind => h('div', { class: 'need' },
-        h('div', {}, h('span', {}, t('need.' + kind)), h('small', {}, t('band.' + s.bands[kind]))),
-        h('div', { class: 'meter ' + s.bands[kind] }, h('i', { style: `width:${Math.round(pet().needs[kind])}%` })))),
-      h('h3', {}, t('toilet.title')),
-      h('div', { class: 'row', id: 'toilet-training' }, drawing('toilet', 34), h('span', { class: 'grow' }, t('toilet.training'), h('small', {}, t(pet().toiletTraining >= state.toiletGoal ? 'toilet.learned' : 'toilet.how')),
-        pet().toiletTraining < state.toiletGoal && h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(pet().toiletTraining / state.toiletGoal * 100)}%` })))),
-      ...(pet().gut?.log ?? []).slice(-4).reverse().map(item => h('div', { class: 'row stool' }, h('span', { class: 'grow' }, t(item.kind === 'puddle' ? 'toilet.pee' : 'toilet.' + item.stool), h('small', {}, date(item.at) + ' · ' + t(item.inToilet ? 'toilet.in' : 'toilet.out'))))),
-      h('h3', {}, t('needs.stage')),
-      row(t('stage.' + pet().stage), s.nextStage ? t('stage.' + s.nextStage) + ' · ' + duration(s.secondsToNextStage) : ''),
-      row(t('hud.level', s.level), `${s.xpIntoLevel}/${s.xpNeeded} XP`), row(t('needs.bond'), t('bond.' + s.bondTier)),
-      biome && row(t('needs.biome'), biomeName(biome)), row(t('needs.mode'), t('mode.' + state.save.settings.careMode)),
-    ];
-  } });
-
-const SKILL_ART = { athletics: 'play', logic: 'cards', sociability: 'hand', selfCare: 'bath', order: 'clean' };
-const skillsPage = () => ({ key: JSON.stringify([state.habits, state.life?.crafts, state.life?.likes, state.skills.skills.map(item => ({ ...item, talents: item.talents.map(talent => ({ ...talent, secondsLeft: talent.secondsLeft && duration(talent.secondsLeft) })) }))]), body: () => [
-  h('h3', {}, t('skills.title')),
-  h('p', { class: 'note' }, t('skills.detail', ...new Set(state.skills.skills[0].talents.map(talent => talent.level)))),
-  ...state.skills.skills.flatMap(item => {
-    const steps = [...new Set(item.talents.map(talent => talent.level))];
-    return [h('div', { class: 'row skill', id: 'skill-' + item.id }, drawing(SKILL_ART[item.id], 38), h('span', { class: 'grow' }, t('skill.' + item.id), h('small', {}, t(`skill.${item.id}.how`)),
-      item.favorite && h('small', { class: 'fav' }, t('skills.favorite')), item.tired && h('small', {}, t('skills.tired')),
-      item.level < item.maxLevel && h('div', { class: 'meter', role: 'img', 'aria-label': `${item.points}/${item.needed}` }, h('i', { style: `width:${Math.round(item.points / item.needed * 100)}%` }))), h('span', { class: 'value', 'aria-label': t('skills.level', item.level, item.maxLevel) }, `${item.level}/${item.maxLevel}`)),
-    ...steps.filter(level => level <= item.level).map(level => {
-      const pair = item.talents.filter(talent => talent.level === level), wait = Math.max(...pair.map(talent => talent.secondsLeft)), chosen = pair.some(talent => talent.chosen);
-      return h('div', { class: 'talents' + (chosen ? '' : ' open') }, !chosen && h('small', {}, t('talent.pick')), ...pair.map(talent => h('button', { class: 'talent', id: 'talent-' + talent.id, 'aria-pressed': String(talent.chosen), disabled: talent.chosen || talent.secondsLeft > 0,
-        onclick: () => command('chooseTalent', { id: talent.id }) }, h('b', {}, t('talent.' + talent.id)), h('span', {}, t('effect.' + talent.effect, talent.amount)))), wait > 0 && h('small', {}, t('talent.wait', duration(wait))));
-    })];
-  }),
-  h('h3', {}, t('habit.title')), h('p', { class: 'note' }, t('habit.detail')),
-  ...state.habits.map(item => h('div', { class: 'row', id: 'habit-' + item.id }, drawing(HABIT_ART[item.id], 34), h('span', { class: 'grow' }, t('habit.' + item.id),
-    h('small', {}, item.learned ? t('habit.learned') : item.needsStage ? t('habit.needsStage', t('stage.' + item.needsStage)) : item.needsBond ? t('habit.needsBond', t('bond.' + item.needsBond)) : t('habit.steps', item.practice, item.steps)),
-    !item.learned && h('div', { class: 'meter' }, h('i', { style: `width:${Math.round(item.practice / item.steps * 100)}%` }))))),
-  ...(state.life ? [h('h3', {}, t('life.tab.crafts')), ...lifeSheet.crafts()] : []),
-] });
 
 const tabs = (items, current, choose) => h('div', { class: 'tabs', role: 'tablist' }, items.map(([id, label, news]) =>
   h('button', { role: 'tab', id: 'tab-' + id, class: news ? 'news' : '', 'aria-selected': String(current === id), onclick: () => { choose(id); sound.play('tap'); renderSheet(); $('sheet').querySelector('.body').scrollTop = 0; } }, t(label))));
@@ -706,7 +666,7 @@ function renderSheet() {
   // Mientras se escribe en un campo no se reconstruye la hoja.
   if (!fresh && node.contains(document.activeElement) && /INPUT|SELECT/.test(document.activeElement.tagName) && document.activeElement.type !== 'checkbox' && node.dataset.key) return;
   setChildren(node, sheetName + language + sheet.title + !!sheet.back, () => [h('section', { class: 'panel', role: 'dialog', 'aria-modal': 'true', 'aria-label': sheet.title, style: fresh ? null : 'animation:none' },
-    h('header', {}, sheet.back && h('button', { class: 'close', id: 'sheet-back', 'aria-label': t('common.back'), onclick: () => { sound.play('tap'); SHEETS[sheetName]().back(); } }, icon('left')), h('h2', {}, sheet.title), h('button', { class: 'close', id: 'sheet-close', 'aria-label': t('common.close'), onclick: closeSheet }, icon('close'))),
+    h('header', {}, sheet.back && h('button', { class: 'close', id: 'sheet-back', 'aria-label': t('common.back'), onclick: () => { SHEETS[sheetName]().back(); } }, icon('left')), h('h2', {}, sheet.title), h('button', { class: 'close', id: 'sheet-close', 'aria-label': t('common.close'), onclick: closeSheet }, icon('close'))),
     h('div', { class: 'body' }))]);
   // La cabecera permanece; solo cambia el contenido.
   const body = node.querySelector('.body');

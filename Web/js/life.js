@@ -2,7 +2,7 @@
 import { t, h, has, icon, drawing, duration, pic } from './ui.js';
 import { paintArt } from './atelier.js';
 
-const CRAFT_ART = { garden: 'ui_garden', build: 'tool_hammer', cook: 'tool_spoon', art: 'set_easel', music: 'tool_lute', letters: 'tool_quill', nature: 'tool_net', home: 'tool_broom' };
+export const CRAFT_ART = { garden: 'ui_garden', build: 'tool_hammer', cook: 'tool_spoon', art: 'set_easel', music: 'tool_lute', letters: 'tool_quill', nature: 'tool_net', home: 'tool_broom' };
 export const DOING_ART = { water: 'ui_pour', till: 'ui_till', sow: 'ui_sow', weed: 'ui_weed', harvest: 'ui_harvest', compost: 'mat_compost', gather: 'tool_basket', build: 'tool_hammer', cook: 'tool_spoon', paint: 'tool_brush', sweep: 'tool_broom', read: 'tool_book', music: 'tool_lute',
   fish: 'tool_rod', knit: 'tool_needles', write: 'tool_quill', blocks: 'set_blocks', bubbles: 'tool_wand', butterflies: 'tool_net', tea: 'tool_cup', stars: 'tool_spyglass', flowers: 'tool_flowers', dust: 'tool_duster', birds: 'tool_pouch', juggle: 'bit_ball' };
 const MATERIALS = ['wood', 'stone', 'fibre', 'clay'];
@@ -157,13 +157,6 @@ export class LifeSheet {
       const canvas = h('canvas', { width: 220, height: 220, role: 'img', 'aria-label': t('subject.' + item.subject) }); paintArt(canvas, item, { size: 220, skin });
       return h('figure', {}, canvas, h('figcaption', {}, t('subject.' + item.subject), h('small', {}, this.app.date(item.at))));
     }))];
-  }
-
-  crafts() {
-    const life = this.life;
-    return [h('p', { class: 'note' }, t('crafts.detail')), ...[...life.crafts].sort((a, b) => b.level - a.level || b.into / (b.needed || 1) - a.into / (a.needed || 1)).map(c => h('div', { class: 'row craft', id: 'craft-' + c.id }, pic(CRAFT_ART[c.id], 48),
-      h('span', { class: 'grow' }, t('craft.' + c.id), h('small', {}, t(`craft.${c.id}.how`)), c.needed > 0 && bar(c.into / c.needed)), h('span', { class: 'value', 'aria-label': t('hud.level', c.level) }, h('b', { class: 'level' }, String(c.level))))),
-      life.likes.length ? h('h3', {}, t('life.likes')) : null, h('div', { class: 'likes' }, life.likes.map(id => h('span', {}, pic(DOING_ART[id], 40, 'play'), t('doing.' + id, t('crops.any')))))];
   }
 
   // ---------- En la pantalla de juego ----------

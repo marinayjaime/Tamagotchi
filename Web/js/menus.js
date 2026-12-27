@@ -114,7 +114,7 @@ export class Menus {
   // ---------- Álbum ----------
 
   albumPage() {
-    const { goals, life, save } = this.state, page = goals ? this.album : 'diary', back = goals ? () => { this.album = null; this.app.refresh(); } : null;
+    const { goals, life, save } = this.state, page = goals ? this.album : 'diary', back = goals ? () => { this.app.tapSound(); this.album = null; this.app.refresh(); } : null;
     if (page) { const inside = { medals: this.app.medals, diary: this.app.diary }[page](); return { title: t(page === 'medals' ? 'goals.medals' : 'journal.title'), back, key: page + inside.key, body: inside.body }; }
     const earned = goals.medals.reduce((sum, item) => sum + item.tier, 0), total = goals.medals.reduce((sum, item) => sum + item.tiers, 0), art = life?.artworks.length ?? 0, painted = art ? life.artworks.at(-1).number : 0;
     return { title: t('album.title'), key: JSON.stringify([earned, painted, save.journal.length]), body: () => [h('p', { class: 'note' }, t('album.how')), h('div', { class: 'hub' },

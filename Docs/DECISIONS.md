@@ -128,3 +128,10 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - **Con el dedo**: la cámara baja al bancal y se rasca la costra, se siembra hoyo a hoyo, se pasea la regadera y se tira de cada planta (`Web/js/chores.js`). Solo al terminar se manda una orden al motor: dejarlo a medias no gasta nada. Con teclado, el botón hace la faena entera.
 - La calidad depende de cómo se ha cuidado la planta: estrellas y cosecha las calcula `Life.swift`.
 - La tierra sin cavar es una costra seca en 3D; se nota a simple vista cuál está lista.
+
+## La ficha que se abre al tocar su nombre (27-12-2026)
+- Tres pestañas que responden a una pregunta cada una: «Cómo está», «Qué sabe» y «Cómo es».
+- Lo primero es siempre lo que hace falta ahora, con su botón. Si no hace falta nada, dice qué será lo próximo y dentro de cuánto. Ese tiempo lo calcula el motor (`Profile.swift`) con el ritmo del momento: si duerme o sale a jugar, cambia.
+- Las necesidades se leen por color y por palabras («Aguanta 3 h»); el porcentaje solo sale al tocar una.
+- Cada habilidad tiene su página: con qué mejora, cuánto da cada cosa, el tope de práctica de hoy y sus dos talentos.
+- El carácter y los gustos se enseñan con lo que el motor ya guardaba; la ficha no añade valores nuevos a la partida.
