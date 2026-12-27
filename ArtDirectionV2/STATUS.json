@@ -1,6 +1,8 @@
 {
   "status": "in_progress",
   "ready": false,
-  "checkpoint": "Source for V2 creature generation and preview; assets/worlds/QA pending. Do not integrate.",
-  "baseContract": "claude/amazing-archimedes-5o7kr6"
+  "checkpoint": "13 verified model GLBs, full creature and world generators. Remaining assets, validation and interface pending. Do not integrate.",
+  "creaturesPublished": 13,
+  "requiredCreatures": 33,
+  "requiredWorlds": 24
 }

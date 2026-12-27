@@ -5,7 +5,7 @@ CACHE={}
 def height(kind,size):
  rng=np.random.default_rng(413+sum(map(ord,kind)))
  y,x=np.mgrid[0:size,0:size]/size; t=2*np.pi; n=rng.random((size,size))-.5
- if kind=='fur':h=.38*np.sin(t*(31*x+2*np.sin(t*2*y)+.55*np.sin(t*5*y)))+.18*np.sin(t*(47*x+5*y))+.17*n
+ if kind=='fur':h=.18*np.sin(t*(33*x+2*np.sin(t*2*y)+.8*np.sin(t*5*y)))+.11*np.sin(t*(49*x+7*y))+.31*n+.12*np.sin(t*(17*x+12*y))*np.sin(t*(23*x+8*y))
  elif kind=='linen':h=.28*np.sin(t*36*x)+.28*np.sin(t*36*y)+.15*np.sin(t*(36*x+36*y))+.15*n
  elif kind=='knit':h=.42*np.cos(t*(12*x+.23*np.sin(t*12*y)))+.28*np.cos(t*18*y)*np.sin(t*12*x)**2+.08*n
  elif kind=='wood':h=.43*np.sin(t*(12*x+.7*np.sin(t*y)+.12*np.sin(t*4*y)))+.18*np.sin(t*(31*x+.5*np.sin(t*2*y)))+.10*n

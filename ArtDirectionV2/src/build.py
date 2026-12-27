@@ -79,7 +79,7 @@ def sculpt(fid,look,stage,head,matl,lineage):
  # integrated into the sculpt with a feathered vertex color gradient.
  br=lineage=='brumal';na=lineage=='nacar'
  width=.69*look['bodyWidth'];height=.67*look['bodyHeight']+.09*stage;depth=.54*sqrt(look['bodyWidth'])
- if fid=='brumin':width=.77;height=.68;depth=.59
+ if fid=='brumin':width=.79;height=.60;depth=.62
  if look['body']=='tall':width*=.86;height*=1.17
  if look['body']=='drop':width*=.92;height*=1.10
  if look['body']=='bean':depth*=1.12;width*=1.04;height*=.84
@@ -100,10 +100,10 @@ def sculpt(fid,look,stage,head,matl,lineage):
  def col(x,y,z,a,b):
   zt=(z-z0)/height;f=max(0,-sin(b));xn=x/width
   face=(xn/.81)**2+((zt+.14)/.86)**2
-  mask=smooth01((1.18-face)*3.1)*smooth01((f-.25)*2.8)
+  mask=smooth01((1.22-face)*1.95)*smooth01((f-.25)*2.8)
   c=blend(base,belly,.91*mask)
-  cheek=max(0,1-((abs(xn)-.49)/.20)**2-((zt+.22)/.17)**2)*smooth01((f-.38)*2)
-  c=blend(c,rgb('#E49B76'),cheek*.48)
+  cheek=max(0,1-((abs(xn)-.50)/.29)**2-((zt+.34)/.24)**2)*smooth01((f-.38)*2)
+  c=blend(c,rgb('#E49B76'),cheek*.76)
   forehead=max(0,1-((abs(xn)-.13)/.055)**2-((zt-.48)/.12)**2)*f
   if br:c=blend(c,belly,.77*forehead)
   # subtle gradient & distinct organic markings
@@ -140,9 +140,9 @@ def model(form):
  coat=m('CoatComposite','#FFFFFF',.90 if br else .66,'fur' if br or not na else 'shell',vertex=True)
  w,d,h,z,sf,base,belly,accent,detail=sculpt(fid,look,stage,head,coat,lineage)
  # Named material roles retained for genetics. Composite gradient stays authored; limb accents can be tinted.
- skin=m('Skin',base,.88 if br else .65,'fur' if not na else 'shell',base_map=False)
- soft=m('Soft',blend(base,belly,.43),.86,'fur' if not na else 'shell',base_map=False)
- tipmat=m('Marking',belly,.80,'fur' if not na else 'shell',base_map=False)
+ skin=m('CoatPaw',base,.88 if br else .65,'fur' if not na else 'shell',base_map=False)
+ soft=m('CoatSoft',blend(base,belly,.43),.86,'fur' if not na else 'shell',base_map=False)
+ tipmat=m('CoatToe',belly,.80,'fur' if not na else 'shell',base_map=False)
  leafm=m('Accent',accent,.75,'leaf' if br else 'shell',base_map=False)
  leaflight=m('Inner',blend(accent,belly,.25),.68,'leaf' if br else 'shell',base_map=False)
  dark=m('Detail',detail,.81,'leaf' if br else 'shell',base_map=False)
@@ -153,13 +153,13 @@ def model(form):
  glow=m('Glow',look.get('glow',look['accent']),.50,emit=.55 if 'glowTips' in look['extras'] else 0)
  eyes=[]
  for side in (-1,1):
-  x=side*w*.43;ez=z+h*.04;ey=sf(x,ez)-.012
+  x=side*w*.43;ez=z-h*.04;ey=sf(x,ez)-.012
   o=empty('eye_L' if side<0 else 'eye_R',(x,ey,ez),head);o.rotation_euler.z=side*.38;eyes.append(o)
-  a=.165*look['eyeSize']*(1.05 if stage==0 else .92);v=a*(1.04 if look['eyes']=='round' else .86)
-  solid('eye_eyelid',(0,.010,0),(a*1.12,.071,v*1.12),eyeedge,o,28,18)
+  a=.135*look['eyeSize']*(1.05 if stage==0 else .92);v=a*(1.04 if look['eyes']=='round' else .86)
+  solid('eye_eyelid',(0,.010,0),(a*1.045,.071,v*1.045),eyeedge,o,28,18)
   solid('eye_iris',(0,-.010,0),(a,.094,v),iris,o,28,18)
   solid('eye_pupil',(0,-.069,.006),(a*.80,.045,v*.81),pupil,o,28,18)
-  solid('reflection_primary',(-a*.28,-.109,v*.40),(a*.245,.009,v*.19),glint,o,16,10)
+  solid('reflection_primary',(-a*.28,-.109,v*.40),(a*.18,.009,v*.15),glint,o,16,10)
   solid('reflection_secondary',(a*.37,-.103,-v*.32),(a*.10,.007,v*.11),glint,o,12,8)
   if stage>0:
    a0=Vector((x-a*.58,sf(x-a*.58,ez+v*1.27)-.014,ez+v*1.27));a1=Vector((x+a*.58,sf(x+a*.58,ez+v*1.30)-.014,ez+v*1.30))
@@ -176,16 +176,17 @@ def model(form):
  # feathered crests and curved tendrils, shaped by the actual catalogue.
  ears=[]
  for side in (-1,1):
-  e=empty('ear_L' if side<0 else 'ear_R',(side*w*.21,.025,z+h*.90),head);ears.append(e);typ=look['ears'];sz=look['earSize']
+  e=empty('ear_L' if side<0 else 'ear_R',(side*w*(.045 if fid=='brumin' else .21),-.02,z+h*.91),head);ears.append(e);typ=look['ears'];sz=look['earSize']
   if br or typ in ('leaf','leafLong','tuft','plume'):
    L=(.44+.09*stage)*sz;W=.17+.04*stage
-   if fid=='brumin':L=.48;W=.22
+   if fid=='brumin':L=.58;W=.21
    if typ=='tuft':L*=.72;W*=.72
    if typ=='leafLong':L*=1.28
    count=3 if typ in ('plume','tuft') else 2
    for j in range(count):
     ang=(j-(count-1)/2)*.48;en=(side*L*(.84+.13*j),-.16+.15*j,L*(.23+ang))
-    blade('crown_leaf_'+str(j),e,(0,0,0),en,W*(1-.12*j),.045,leafm if j!=1 else leaflight,dark,bend=-.08)
+    if fid=='brumin':en=(side*L*(.94 if j==0 else .44),-.33+.18*j,-.12-.10*j)
+    blade('crown_leaf_'+str(j),e,(0,0,0),en,W*(1-.12*j),.036,leafm if j!=1 else leaflight,dark,bend=-.08)
    if side>0:
     if fid=='brumin':
      pts=[(.03,.01,0),(.11,.01,.16),(.12,0,.30),(.055,-.02,.40),(-.06,-.035,.42),(-.13,-.04,.34),(-.085,-.04,.29)]
@@ -206,10 +207,10 @@ def model(form):
  arms=[];feet=[]
  for side in (-1,1):
   if br or look['arms']=='paw':
-   arm=empty('arm_L' if side<0 else 'arm_R',(side*w*.61,-d*.50,.35*h+.13),root)
-   solid('front_paw',(0,-.04,-.125),(.17,.24,.21),skin,arm,24,16,rot=(.10,side*.12,0))
-   solid('soft_toes',(0,-.17,-.23),(.145,.118,.10),tipmat,arm,20,12)
-   for j in (-1,0,1):solid('toe_tip',(j*.061,-.225,-.235),(.043,.061,.049),tipmat,arm,14,9)
+   arm=empty('arm_L' if side<0 else 'arm_R',(side*w*.50,-d*.54,.35*h+.17),root)
+   solid('front_paw',(0,-.04,-.125),(.168,.24,.235),skin,arm,24,16,rot=(.10,side*.12,0))
+   solid('soft_toes',(0,-.16,-.22),(.139,.102,.105),soft,arm,20,12)
+   for j in (-1,0,1):solid('toe_tip',(j*.061,-.225,-.235),(.043,.061,.049),soft,arm,14,9)
   else:
    arm=empty('arm_L' if side<0 else 'arm_R',(side*w*.78,0,z-h*.10),hip)
    if look['arms']=='fin':
@@ -303,6 +304,7 @@ def main():
   for form in selected:
    clean();r,rig=model(form);export(ROOT/'models'/f"{form['id']}.glb",clips(rig,form))
  if a.worlds or a.egg:
+  sys.modules['build']=sys.modules[__name__]
   from worlds import build_all,build_egg
   if a.worlds:build_all(a.worlds)
   if a.egg:clean();build_egg()
