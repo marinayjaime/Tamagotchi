@@ -8,8 +8,10 @@ import { Prologue } from './prologue.js';
 import { MemoryBoard } from './memory.js';
 import { GardenBoard } from './garden.js';
 import { PulseBoard } from './pulse.js';
+import { fillScreen, tall } from './screen.js';
 import { t, h, icon, drawing, setTexts, duration, clock, minutesOf, formName } from './ui.js';
 
+fillScreen();
 const DEBUG = new URLSearchParams(location.search).has('debug');
 const $ = id => document.getElementById(id);
 // Acciones que la interfaz ofrece de verdad; el motor de diálogo solo puede sugerir estas.
@@ -224,9 +226,9 @@ function speak(say) {
 /** En la clínica la escena sube para que se vea a la criatura por encima de la hoja. */
 function liftCreature() {
   const panel = $('sheet').querySelector('.panel'), anchor = stage.bubbleAnchor();
-  if (!panel || !anchor || innerWidth > innerHeight) { stage.sinkGoal = 0; return; }
+  if (!panel || !anchor || innerWidth > tall()) { stage.sinkGoal = 0; return; }
   const top = $('hud').getBoundingClientRect().bottom, room = panel.getBoundingClientRect().top - top;
-  stage.sinkGoal = Math.max(-innerHeight * .4, Math.min(0, stage.sink + top + room * .16 - anchor.y));
+  stage.sinkGoal = Math.max(-tall() * .4, Math.min(0, stage.sink + top + room * .16 - anchor.y));
 }
 
 function hideBubble() { bubble = null; $('bubble').hidden = true; }
@@ -236,16 +238,16 @@ function placeBubble() {
   const node = $('bubble');
   if (sheetName === 'clinic') { liftCreature(); return; }
   if (!bubble || node.hidden) { stage.sinkGoal = 0; return; }
-  const anchor = stage.bubbleAnchor() || { x: innerWidth / 2, y: innerHeight * .45 };
+  const anchor = stage.bubbleAnchor() || { x: innerWidth / 2, y: tall() * .45 };
   const width = node.offsetWidth, height = node.offsetHeight;
   // En pantallas bajas no cabe encima de la criatura: va a su lado.
-  const top = Math.max($('hud').getBoundingClientRect().bottom, $('gauges').getBoundingClientRect().bottom) + 8, beside = innerWidth > innerHeight && (innerHeight < 560 || anchor.y - top < height + 14);
+  const top = Math.max($('hud').getBoundingClientRect().bottom, $('gauges').getBoundingClientRect().bottom) + 8, beside = innerWidth > tall() && (tall() < 560 || anchor.y - top < height + 14);
   const x = Math.max(16, Math.min(innerWidth - width - 16, beside ? (anchor.x + 50 + width > innerWidth - 16 && anchor.x - 50 - width > 16 ? anchor.x - 50 - width : anchor.x + 50) : anchor.x - width / 2));
   // Entre la cabecera y las acciones, nunca encima de ellas.
-  const floor = $('dock').hidden ? innerHeight - 16 : $('dock').getBoundingClientRect().top - 14;
+  const floor = $('dock').hidden ? tall() - 16 : $('dock').getBoundingClientRect().top - 14;
   const y = Math.max(top, Math.min(floor - height, anchor.y - height - 14));
   // Si el bocadillo es alto, la escena baja un poco para que se siga viendo a quien habla.
-  stage.sinkGoal = beside ? 0 : Math.max(0, Math.min(innerHeight * .2, stage.sink + top + height + 14 - anchor.y));
+  stage.sinkGoal = beside ? 0 : Math.max(0, Math.min(tall() * .2, stage.sink + top + height + 14 - anchor.y));
   node.style.transform = `translate(${x}px, ${y}px)`;
   node.style.setProperty('--tail', Math.max(26, Math.min(width - 26, anchor.x - x)) + 'px');
   node.classList.toggle('below', beside || y > anchor.y - height - 8);
@@ -897,7 +899,7 @@ function stepGame(dt) {
   game.left.textContent = game.board ? GAMES[game.id].status(game.view) : Math.ceil(game.view.remaining) + ' s';
   // Antes de empezar no se enseñan las cartas: el tiempo para mirarlas empieza al pulsar «Jugar».
   if (game.board) { if (game.started) game.board.render(game.view); return; }
-  const { canvas, view } = game, ratio = Math.min(2, devicePixelRatio || 1), w = innerWidth, height = innerHeight;
+  const { canvas, view } = game, ratio = Math.min(2, devicePixelRatio || 1), w = innerWidth, height = tall();
   if (canvas.width !== Math.round(w * ratio)) { canvas.width = Math.round(w * ratio); canvas.height = Math.round(height * ratio); }
   const c = canvas.getContext('2d');
   c.setTransform(ratio, 0, 0, ratio, 0, 0);

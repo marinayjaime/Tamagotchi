@@ -7,6 +7,7 @@ import { dressCreature, trimMaterial } from './creature.js';
 import { dressWorld, worldUniforms } from './world.js';
 import { Effects } from './fx.js';
 import { paint } from './paint.js';
+import { edgeTone, tall } from './screen.js';
 
 const YAW = 0, PITCH = .76, FOV = 40, HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 const NEAR = 2.8, FAR = 9.4, HOME_SPAN = 5.8, CLOSE = 4.2, WIDE = .8;
@@ -105,7 +106,7 @@ export class Stage {
   }
 
   resize() {
-    const width = this.canvas.clientWidth || innerWidth, height = this.canvas.clientHeight || innerHeight;
+    const width = this.canvas.clientWidth || innerWidth, height = this.canvas.clientHeight || tall();
     this.renderer.setSize(width, height, false);
     this.size = { width, height };
     this.camera.aspect = width / Math.max(1, height);
@@ -254,6 +255,7 @@ export class Stage {
     const { phase, lampOn } = this.lighting, look = LIGHTS[phase] || LIGHTS.day, color = value => new THREE.Color(value), tint = c => { c.r *= this.tint[0]; c.g *= this.tint[1]; c.b *= this.tint[2]; return c; };
     this.goal = { light: tint(color(look.light)), shade: tint(color(look.shade)), back: color(this.world?.info.sky || '#dfe6cf').lerp(color(look.haze[0]), look.haze[1]),
       sun: new THREE.Vector3(...look.sun), lamp: look.lamp * (lampOn ? 1 : .18), glow: look.glow * (lampOn ? 1 : .45), pane: color(look.pane), low: color(look.low) };
+    edgeTone('#' + this.goal.back.getHexString());
     if (now) this.glide(1);
   }
   glide(k) {
