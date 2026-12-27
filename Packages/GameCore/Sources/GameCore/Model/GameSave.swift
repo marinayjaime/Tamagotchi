@@ -91,7 +91,8 @@ public struct CareEvent: Codable, Equatable, Sendable, Identifiable {
 }
 
 public enum PetStatus: String, Codable, Sendable {
-    case active, sheltered
+    /// `sheltered` solo existe en partidas anteriores: ya no se entra en el refugio.
+    case active, sheltered, dead
 }
 
 public struct EvolutionRecord: Codable, Equatable, Sendable {
@@ -168,6 +169,8 @@ public struct Pet: Codable, Equatable, Sendable, Identifiable {
     public var routine: RoutineState?
     /// Práctica y talentos por habilidad. Opcional por el mismo motivo.
     public var skills: [String: SkillState]?
+    /// Opcional por el mismo motivo.
+    public var vital: VitalState?
 
     public var hasHatched: Bool { stage != .egg }
 
@@ -225,6 +228,8 @@ public struct AwayReport: Codable, Equatable, Sendable {
     public var from: Date
     public var to: Date
     public var items: [AwayItem]
+    /// Necesidades al empezar la ausencia, para enseñar cuánto han cambiado.
+    public var before: [String: Double]?
 }
 
 public struct PauseState: Codable, Equatable, Sendable {
@@ -294,4 +299,7 @@ public struct GameSave: Codable, Equatable, Sendable {
     /// Recarga común de los premios de minijuegos; en partidas anteriores empieza llena.
     public var gamePrizeCharge: Double?
     public var gamePrizeChargeAt: Date?
+    /// Desde cuándo puede morir por desatención. Vacío en partidas anteriores a esa regla.
+    public var mortalSince: Date?
+    public var memorials: [Memorial]?
 }

@@ -2,16 +2,16 @@
   "version": 1,
   "needs": {
     "decayPerHour": {
-      "satiety": 5,
-      "hydration": 6,
-      "energy": 5,
-      "happiness": 3,
-      "hygiene": 3,
-      "comfort": 1,
-      "social": 2,
+      "satiety": 12,
+      "hydration": 15,
+      "energy": 6,
+      "happiness": 6,
+      "hygiene": 5,
+      "comfort": 3,
+      "social": 8,
       "health": 0,
-      "stimulation": 3,
-      "bathroom": 2
+      "stimulation": 12,
+      "bathroom": 8
     },
     "sleepDecayMultiplier": {
       "satiety": 0.3,
@@ -25,11 +25,11 @@
     },
     "stageMultiplier": {
       "egg": 0,
-      "newborn": 1.4,
-      "baby": 1.3,
+      "newborn": 1.25,
+      "baby": 1.2,
       "child": 1.1,
       "juvenile": 1.05,
-      "teen": 1.0,
+      "teen": 1,
       "youngAdult": 0.95,
       "adult": 0.9,
       "veteran": 0.9
@@ -40,13 +40,70 @@
       "challenge": 1.25
     },
     "absenceSlowdownAfterHours": 3,
-    "absenceDecayMultiplier": 0.5,
+    "absenceDecayMultiplier": 0.3,
     "attentionThreshold": 30,
     "criticalThreshold": 10,
     "goodThreshold": 55,
     "greatThreshold": 80,
     "sereneFloor": 20,
-    "sereneHealthFloor": 45
+    "sereneHealthFloor": 45,
+    "links": [
+      {
+        "when": "satiety",
+        "affects": "energy",
+        "multiplier": 1.35
+      },
+      {
+        "when": "satiety",
+        "affects": "happiness",
+        "multiplier": 1.3
+      },
+      {
+        "when": "hydration",
+        "affects": "energy",
+        "multiplier": 1.25
+      },
+      {
+        "when": "hydration",
+        "affects": "comfort",
+        "multiplier": 1.5
+      },
+      {
+        "when": "hygiene",
+        "affects": "comfort",
+        "multiplier": 1.6
+      },
+      {
+        "when": "hygiene",
+        "affects": "social",
+        "multiplier": 1.2
+      },
+      {
+        "when": "energy",
+        "affects": "happiness",
+        "multiplier": 1.3
+      },
+      {
+        "when": "social",
+        "affects": "happiness",
+        "multiplier": 1.4
+      },
+      {
+        "when": "stimulation",
+        "affects": "happiness",
+        "multiplier": 1.25
+      },
+      {
+        "when": "comfort",
+        "affects": "energy",
+        "multiplier": 1.2
+      },
+      {
+        "when": "health",
+        "affects": "happiness",
+        "multiplier": 1.5
+      }
+    ]
   },
   "sleep": {
     "nightEnergyPerHour": 12.5,
@@ -80,14 +137,8 @@
   "absence": {
     "autoCareAfterHours": 20,
     "autoCareRestoreTo": 75,
-    "shelterAfterHours": {
-      "standard": 48,
-      "challenge": 36
-    },
-    "shelterNeedsLevel": 65,
     "awayReportMinMinutes": 20,
-    "shelterHealthBelow": 20,
-    "shelterMinAbsenceHours": 12
+    "awayReportMinDrop": 12
   },
   "stages": {
     "thresholdSeconds": {
@@ -154,10 +205,10 @@
     "cleanRoomRestore": 100
   },
   "xp": {
-    "base": 50,
-    "linear": 18,
-    "powerCoefficient": 1.15,
-    "powerExponent": 1.65,
+    "base": 40,
+    "linear": 22,
+    "powerCoefficient": 2.2,
+    "powerExponent": 2.0,
     "maxLevel": 100,
     "careMeaningful": 6,
     "careMinor": 1,
@@ -1114,5 +1165,18 @@
         "secret": false
       }
     ]
+  },
+  "vital": {
+    "graveBelow": 25,
+    "graveExit": 45,
+    "eachExtraNeed": 0.35,
+    "ailmentPerHour": 1,
+    "ailmentFloor": 40,
+    "dirtyHome": 50,
+    "dirtyComfort": 1.6,
+    "doseHealth": 8,
+    "doseMinutes": 40,
+    "doseBondXP": 6,
+    "legacy": 0.25
   }
 }

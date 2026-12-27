@@ -4,8 +4,8 @@ import XCTest
 final class ProgressTests: XCTestCase {
     func testXPCurveMatchesFormulaAndIsMonotonic() throws {
         let balance = try Balance.load()
-        XCTAssertEqual(balance.xpToAdvance(from: 1), Int((50 + 18 + 1.15).rounded(.up)))
-        XCTAssertEqual(balance.xpToAdvance(from: 10), Int((50.0 + 180.0 + 1.15 * pow(10.0, 1.65)).rounded(.up)))
+        XCTAssertEqual(balance.xpToAdvance(from: 1), Int((40 + 22 + 2.2).rounded(.up)))
+        XCTAssertEqual(balance.xpToAdvance(from: 10), Int((40.0 + 220.0 + 2.2 * 100.0).rounded(.up)))
         var previous = 0
         for level in 1..<100 {
             let needed = balance.xpToAdvance(from: level)
@@ -176,6 +176,7 @@ final class ProgressTests: XCTestCase {
         for _ in 0..<60 {
             h.advance(30 * 60)
             if h.pet.sleep.isAsleep { continue }
+            for need in GameEngine.basics { try h.run(.debugSetNeed(need, 90)) }
             for event in try h.run(.caress) {
                 if case let .bondTierReached(tier) = event { reached.append(tier) }
             }

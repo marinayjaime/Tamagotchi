@@ -121,7 +121,7 @@ public struct GameEngine: Sendable {
         }
     }
 
-    static let milestoneKinds: Set<String> = ["born", "evolved", "stage", "bondTier", "favoriteFood", "shelterOut"]
+    static let milestoneKinds: Set<String> = ["born", "evolved", "stage", "bondTier", "favoriteFood", "shelterOut", "died", "survived"]
 
     func moment(_ save: inout GameSave, at: Date, _ kind: String, _ params: [String: String] = [:]) {
         // Las subidas de nivel se funden en un único momento pendiente.

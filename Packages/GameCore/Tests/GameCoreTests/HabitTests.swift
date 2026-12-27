@@ -42,7 +42,7 @@ final class HabitTests: XCTestCase {
         XCTAssertTrue(h.save.pendingMoments.contains { $0.kind == "habit" })
         try h.run(.debugSetNeed(.hydration, 40))
         XCTAssertTrue(h.advance(hour * 1.2).contains(.didHabit(.drink)))
-        XCTAssertGreaterThan(h.pet.needs.hydration, 55)
+        XCTAssertGreaterThan(h.pet.needs.hydration, 48)
         // Tiene pausa: no sustituye al cuidador.
         XCTAssertTrue(try h.run(.debugSetNeed(.hydration, 20)).isEmpty)
         XCTAssertLessThan(h.pet.needs.hydration, 21)

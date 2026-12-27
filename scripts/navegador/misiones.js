@@ -13,7 +13,7 @@ ok(!(await st(()=>nido.command('claimQuest',{id:'first.caresses'})))?.ok&&await 
 await p.click('#tab-medals');await p.waitForTimeout(200);ok((await p.textContent('#medal-gifts')).includes('secreta'),'la secreta no se desvela');await shot('medallas0');await p.click('#sheet-close');await L.clear(p);
 const fill=()=>st(()=>{for(const need of Object.keys(nido.state.save.pet.needs))nido.command('debugSetNeed',{need,value:90})});
 const day0=await st(()=>nido.state.save.goals.day);
-await st(()=>nido.travel(26*3600));for(let i=0;i<14&&await st(()=>nido.state.save.pet.sleep.isAsleep);i++)await st(()=>nido.travel(3600));await fill();await L.clear(p);
+await st(()=>vive(26*3600));for(let i=0;i<14&&await st(()=>nido.state.save.pet.sleep.isAsleep);i++)await st(()=>nido.travel(3600));await fill();await L.clear(p);
 ok(await st(()=>nido.state.save.goals.day)>day0&&await st(()=>nido.state.goals.daily.length)===3,'al día siguiente hay tres nuevas: '+await st(()=>nido.state.goals.daily.map(q=>q.id).join(' ')));
 await st(()=>{for(let i=0;i<4;i++){nido.command('debugSetNeed',{need:'hygiene',value:40});nido.command('bath',{quality:1})}nido.command('playWithToy',{toyID:nido.state.basicToy});nido.command('debugSetNeed',{need:'hydration',value:40});nido.command('giveWater');});await L.clear(p);await p.waitForTimeout(300);
 await p.click('#open-journal');await p.click('#tab-medals');await p.waitForTimeout(200);ok((await p.textContent('#medal-baths')).includes('1/3'),'medalla de baños: '+await p.textContent('#medal-baths'));ok(!await st(()=>nido.send('cmd',{name:'completeMiniGame',gameID:'bosque_memoria',score:90,durationSeconds:60},{silent:true}).ok),'la página no puede inventarse una puntuación');await shot('medallas');

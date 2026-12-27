@@ -45,26 +45,32 @@ extension GameEngine {
             }
             return []
         }
-        let start = save.lastSimulatedAt
+        let start = save.lastSimulatedAt, needsBefore = save.pet?.hasHatched == true ? save.pet?.needs : nil
         save.timeZoneID = timeZone.identifier
         var ctx = SimContext(tz: timeZone)
         advance(&save, to: now, &ctx)
         save.lastSimulatedAt = now
+        if save.mortalSince == nil { save.mortalSince = now }
         if now > save.maxObservedTime { save.maxObservedTime = now }
         updateGoals(&save, at: now, tz: timeZone, caretaker: [], background: ctx.events, events: &ctx.events)
 
         let gap = now.timeIntervalSince(start)
-        if gap >= balance.absence.awayReportMinMinutes * 60, !ctx.away.isEmpty {
+        let dropped = NeedKind.allCases.contains { kind in
+            guard let before = needsBefore, let after = save.pet?.needs else { return false }
+            return before[kind] - after[kind] >= balance.absence.awayReportMinDrop
+        }
+        if gap >= balance.absence.awayReportMinMinutes * 60, !ctx.away.isEmpty || dropped {
             let previous = save.awayReport
             let items = (previous?.items ?? []) + ctx.away
-            save.awayReport = AwayReport(from: previous?.from ?? start, to: now, items: GameEngine.summarize(items))
+            let before = needsBefore.map { needs in Dictionary(uniqueKeysWithValues: NeedKind.allCases.map { ($0.rawValue, needs[$0]) }) }
+            save.awayReport = AwayReport(from: previous?.from ?? start, to: now, items: GameEngine.summarize(items), before: previous?.before ?? before)
         }
         return ctx.events
     }
 
     /// Reduce la lista de sucesos de una ausencia a un máximo de cinco, por relevancia y sin repetir tipo.
     static func summarize(_ items: [AwayItem]) -> [AwayItem] {
-        let priority = ["hatched", "evolved", "sheltered", "caretaker", "stage", "accident", "critical", "unwell", "recovered",
+        let priority = ["hatched", "died", "grave", "survived", "evolved", "caretaker", "stage", "accident", "critical", "unwell", "recovered",
                         "habit.tidy", "habit.eat", "habit.drink", "habit.brush", "toiletAuto", "sleptNight", "selfPlay", "napped", "woke"]
         var byKind: [String: (item: AwayItem, count: Int)] = [:]
         for item in items {
@@ -110,6 +116,7 @@ extension GameEngine {
     func segmentRates(_ save: GameSave, at t: Date, _ tz: TimeZone) -> SegmentRates {
         var rates = SegmentRates()
         guard let pet = save.pet, pet.hasHatched, save.pause == nil else { return rates }
+        guard pet.status != .dead else { return rates }
         let criticalHealth = pet.needs.health <= balance.needs.criticalThreshold + GameEngine.epsilon
         rates.development = criticalHealth ? balance.health.developmentRateWhenCritical : 1
         guard pet.status == .active else { return rates }
@@ -126,7 +133,7 @@ extension GameEngine {
         for kind in NeedKind.allCases where kind != .health {
             var decay = (balance.needs.decayPerHour[kind.rawValue] ?? 0) * stageMult * modeMult * absenceMult
             if let perk, perk.need == kind { decay *= perk.decayMultiplier }
-            decay *= ailmentDrain(pet, kind)
+            decay *= ailmentDrain(pet, kind) * linkedDrain(save, pet, kind)
             switch kind {
             case .social: decay *= talent(.socialDecay, pet)
             case .hygiene: decay *= talent(.hygieneDecay, pet)
@@ -153,22 +160,7 @@ extension GameEngine {
             rates.needs[kind] = rate
         }
 
-        // Salud ficticia: baja solo con un factor de riesgo mantenido y tras un margen de gracia.
-        var healthRate = 0.0
-        let grace = (balance.health.riskGraceHours[mode.rawValue] ?? 3) * 3600
-        if let riskSince = pet.riskSince {
-            if t >= riskSince.addingTimeInterval(grace) { healthRate = -balance.health.decayPerHour * modeMult }
-        } else if GameEngine.basics.allSatisfy({ pet.needs[$0] > balance.needs.attentionThreshold + GameEngine.epsilon }) {
-            healthRate = balance.health.recoveryPerHour
-        }
-        let health = pet.needs.health
-        if healthRate < 0 {
-            let floor = mode == .serene ? balance.needs.sereneHealthFloor : 0
-            if health <= floor + GameEngine.epsilon { healthRate = 0 }
-        } else if healthRate > 0, health >= 100 - GameEngine.epsilon {
-            healthRate = 0
-        }
-        rates.needs[.health] = healthRate
+        rates.needs[.health] = healthRate(save, pet, at: t)
         return rates
     }
 
@@ -201,8 +193,6 @@ extension GameEngine {
         consider(save.lastInteractionAt.addingTimeInterval(balance.needs.absenceSlowdownAfterHours * 3600))
         if mode == .serene {
             consider(save.nextAutoCareAt)
-        } else if let hours = balance.absence.shelterAfterHours[mode.rawValue] {
-            consider(save.lastInteractionAt.addingTimeInterval(hours * 3600))
         }
         if let riskSince = pet.riskSince {
             consider(riskSince.addingTimeInterval((balance.health.riskGraceHours[mode.rawValue] ?? 3) * 3600))
@@ -210,9 +200,6 @@ extension GameEngine {
         for event in pet.digestion { consider(event.dueAt) }
         for date in clinicBoundaries(pet) { consider(date) }
         for date in routineBoundaries(pet) { consider(date) }
-        if mode != .serene {
-            consider(save.lastInteractionAt.addingTimeInterval(balance.absence.shelterMinAbsenceHours * 3600))
-        }
         if let last = pet.lastSelfPlayAt {
             consider(last.addingTimeInterval(balance.autonomy.selfPlayCooldownHours * 3600))
         }
@@ -250,7 +237,7 @@ extension GameEngine {
             case .stimulation:
                 thresholds.append(balance.autonomy.selfPlayThreshold)
             case .health:
-                thresholds.append(balance.absence.shelterHealthBelow)
+                thresholds += [balance.vital.graveBelow, balance.vital.graveExit, balance.vital.ailmentFloor]
             default:
                 break
             }
@@ -364,30 +351,8 @@ extension GameEngine {
             return true
         }
 
-        // Refugio provisional tras una ausencia prolongada (estándar y reto). Nunca hay pérdida por defecto.
-        let absentFor = t.timeIntervalSince(save.lastInteractionAt)
-        let longAbsence = absentFor >= (balance.absence.shelterAfterHours[mode.rawValue] ?? .infinity) * 3600
-        let protective = absentFor >= balance.absence.shelterMinAbsenceHours * 3600
-            && pet.needs.health <= balance.absence.shelterHealthBelow + GameEngine.epsilon
-        if mode != .serene, longAbsence || protective {
-            pet.status = .sheltered
-            pet.shelteredSince = t
-            pet.sleep.isAsleep = false
-            pet.sleep.since = nil
-            pet.riskSince = nil
-            pet.digestion = []
-            closeClinic(&pet, at: t)
-            let level = balance.absence.shelterNeedsLevel
-            for kind in NeedKind.allCases { pet.needs[kind] = max(pet.needs[kind], level) }
-            for index in pet.careEvents.indices where pet.careEvents[index].resolvedAt == nil {
-                pet.careEvents[index].resolvedAt = t
-            }
-            save.pet = pet
-            journal(&save, at: t, "shelterIn")
-            ctx.note(t, "sheltered")
-            ctx.events.append(.sheltered)
-            return true
-        }
+        // Estado grave y muerte.
+        if settleVital(&save, at: t, &ctx) { return true }
 
         // Sueño.
         let night = isNight(t, ctx.tz, save.settings)

@@ -33,6 +33,8 @@ func parse() -> Options {
 /// Horas locales de visita de cada perfil.
 func visitHours(_ profile: String) -> [Double] {
     switch profile {
+    case "none": return []
+    case "daily": return [20.5]
     case "casual": return [8.5, 20.5]
     case "moderate": return [8, 13.5, 18, 21.5]
     case "intensive": return [7.75, 9.5, 11.5, 13.5, 15.5, 17.5, 19.5, 21.5]
@@ -47,7 +49,8 @@ struct Report {
     var criticalEvents = 0
     var accidents = 0
     var caretaker = 0
-    var sheltered = 0
+    var grave = 0
+    var diedDay: Double?
     var visits = 0
     var goalSeeds = 0
 }
@@ -56,6 +59,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
     let tz = TimeZone(identifier: "Europe/Madrid")!
     // 15 de enero de 2027, 07:00 locales.
     var now = Date(timeIntervalSince1970: 1_799_992_800)
+    let start = now
     var save = engine.newGame(now: now, seed: seed, timeZoneID: tz.identifier)
     var report = Report()
 
@@ -71,7 +75,8 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
             case .needBecameCritical: report.criticalEvents += 1
             case .accident: report.accidents += 1
             case .caretakerHelped: report.caretaker += 1
-            case .sheltered: report.sheltered += 1
+            case .becameGrave: report.grave += 1
+            case .died: report.diedDay = now.timeIntervalSince(start) / 86400
             case let .questClaimed(_, seeds, _): report.goalSeeds += seeds
             default: break
             }
@@ -82,7 +87,8 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
         guard let pet = save.pet, pet.hasHatched else { return }
         report.visits += 1
         _ = run(.checkIn)
-        if pet.status == .sheltered { _ = run(.leaveShelter) }
+        if pet.status == .dead { return }
+        if pet.vital?.graveSince != nil { _ = run(.intensiveCare) }
         if save.pet?.sleep.isAsleep == true { return }
         let basics = engine.catalog.foods.filter { $0.basic && $0.minStage <= pet.stage }
         var guardCount = 0
@@ -149,7 +155,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
         "forma \((pet.formID ?? "-").padding(toLength: 9, withPad: " ", startingAt: 0))",
         "vínculo \(String(format: "%3.0f", engine.balance.bondPercent(for: pet.bondXP)))",
         "críticos \(report.criticalEvents)", "limpiezas \(report.accidents)",
-        "cuidadora \(report.caretaker)", "refugio \(report.sheltered)",
+        "cuidadora \(report.caretaker)", "graves \(report.grave)", report.diedDay.map { String(format: "MUERE día %.1f", $0) } ?? "vive",
         "| media/mín: sac \(avg(.satiety)) hid \(avg(.hydration)) ene \(avg(.energy)) ale \(avg(.happiness))"
             + " hig \(avg(.hygiene)) soc \(avg(.social)) est \(avg(.stimulation)) sal \(avg(.health))",
     ].joined(separator: "  ")

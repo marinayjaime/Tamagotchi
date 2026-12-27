@@ -118,7 +118,6 @@ final class PersistenceTests: XCTestCase {
         h.hatch()
         for _ in 0..<1500 {
             h.advance(20 * 60)
-            if h.pet.status == .sheltered { try h.run(.leaveShelter) }
             if h.pet.sleep.isAsleep { continue }
             _ = h.attempt(.giveWater)
             _ = h.attempt(.caress)

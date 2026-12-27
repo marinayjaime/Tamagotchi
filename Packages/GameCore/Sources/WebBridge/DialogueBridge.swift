@@ -44,7 +44,7 @@ enum DialogueBridge {
         c.activeBiomeID = activeBiomeID
         c.sleeping = pet.sleep.isAsleep
         c.paused = save.pause != nil
-        c.sheltered = pet.status == .sheltered
+        c.sheltered = pet.status != .active
         c.availableActions = enabledActions
         c.archetype = Archetype.emerging(from: pet.traits).rawValue
         c.displayValues["caretaker"] = save.settings.caretakerName

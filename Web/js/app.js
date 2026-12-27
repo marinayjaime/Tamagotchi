@@ -2,7 +2,7 @@
 import { loadEngine } from './core.js';
 import * as vault from './vault.js';
 import { loadArt } from './art.js';
-import { Stage } from './stage.js';
+import { Stage, portraits } from './stage.js';
 import { Sound, haptic } from './sound.js';
 import { Prologue } from './prologue.js';
 import { MemoryBoard } from './memory.js';
@@ -45,7 +45,7 @@ const EVENT_SOUNDS = {
   caressed: 'purr', accident: 'sad', roomCleaned: 'sparkle',
   fellAsleep: 'sleep', wokeUp: 'chirp', lampChanged: 'tap', bought: 'coin', miniGameRewarded: 'coin', leveledUp: 'levelUp', bondTierReached: 'sparkle',
   evolved: 'levelUp', hatched: 'hatch', eggWarmed: 'soft', eggCreated: 'sparkle', refusedFood: 'sad', refusedWater: 'sad', needBecameCritical: 'sad',
-  fellIll: 'sad', examined: 'tap', treated: 'soft', recovered: 'sparkle', brushed: 'splash', caredAtClinic: 'sparkle',
+  fellIll: 'sad', becameGrave: 'sad', died: 'sad', pulledThrough: 'levelUp', examined: 'tap', treated: 'soft', recovered: 'sparkle', brushed: 'splash', caredAtClinic: 'sparkle',
   habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp', questCompleted: 'sparkle', questClaimed: 'coin', medalEarned: 'levelUp', skillLevel: 'sparkle', talentChosen: 'sparkle',
 };
 
@@ -99,8 +99,8 @@ function accept(reply) {
   const previousBiome = biome;
   biome = reply.biome ?? null;
   if (reply.stage) stage.applyStage(reply.stage);
-  stage.away = sheltered();
-  if (sheltered()) hideBubble();
+  stage.away = sheltered() || dead();
+  if (stage.away) hideBubble();
   let voiced = false;
   for (const event of reply.events || []) {
     const name = EVENT_SOUNDS[event.t];
@@ -122,6 +122,8 @@ function accept(reply) {
 const pet = () => state?.save.pet;
 const hatched = () => !!pet() && pet().stage !== 'egg';
 const sheltered = () => pet()?.status === 'sheltered';
+const dead = () => pet()?.status === 'dead';
+const grave = () => !!state?.vital?.grave && !dead();
 const asleep = () => !!pet()?.sleep.isAsleep;
 
 // ---------- Escena ----------
@@ -216,7 +218,7 @@ function placeBubble() {
   const anchor = stage.bubbleAnchor() || { x: innerWidth / 2, y: innerHeight * .45 };
   const width = node.offsetWidth, height = node.offsetHeight;
   // En pantallas bajas no cabe encima de la criatura: va a su lado.
-  const top = $('hud').getBoundingClientRect().bottom + 8, beside = innerWidth > innerHeight && (innerHeight < 560 || anchor.y - top < height + 14);
+  const top = Math.max($('hud').getBoundingClientRect().bottom, $('gauges').getBoundingClientRect().bottom) + 8, beside = innerWidth > innerHeight && (innerHeight < 560 || anchor.y - top < height + 14);
   const x = Math.max(16, Math.min(innerWidth - width - 16, beside ? (anchor.x + 50 + width > innerWidth - 16 && anchor.x - 50 - width > 16 ? anchor.x - 50 - width : anchor.x + 50) : anchor.x - width / 2));
   // Entre la cabecera y las acciones, nunca encima de ellas.
   const floor = $('dock').hidden ? innerHeight - 16 : $('dock').getBoundingClientRect().top - 14;
@@ -295,12 +297,13 @@ function render() {
 
 /** Abajo hay una sola cosa a la vez: las acciones, el huevo o el aviso del refugio. */
 function layers() {
-  const free = !!pet() && state.session !== 'corrupted' && overlayName === null, acting = hatched() && !sheltered();
+  const free = !!pet() && state.session !== 'corrupted' && overlayName === null, acting = hatched() && !sheltered() && !dead();
   $('dock').hidden = !free || !acting;
-  $('egg').hidden = !free || acting;
+  $('egg').hidden = !free || acting || dead();
 }
 function renderBottom() {
   renderWish();
+  if (dead()) return;
   if (sheltered()) renderShelter(); else if (hatched()) renderDock(); else renderEgg();
 }
 function renderShelter() {
@@ -317,7 +320,7 @@ const skillNews = () => state.skills?.openSlots > 0;
 const PLACE_ART = { home: 'sleep', kitchen: 'meal', care: 'bath', garden: 'garden' };
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '';
-  setChildren($('hud'), [language, pet().name, moodText(), worst, trayName === 'places', hatched(), asleep(), sheltered(), !!state.goals, !!state.goals?.claimable, skillNews()].join('|'), () => [
+  setChildren($('hud'), [language, pet().name, moodText(), worst, trayName === 'places', hatched(), asleep(), sheltered(), dead(), !!state.goals, !!state.goals?.claimable, skillNews()].join('|'), () => [
     h('button', { class: 'tag' + (skillNews() ? ' news' : ''), id: 'open-needs', 'aria-label': skillNews() ? `${pet().name}, ${moodText()}. ${t('skills.pending')}` : null, onclick: () => { if (hatched()) { profileTab = 'state'; openSheet('needs'); } } },
       h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
     h('div', { class: 'group' },
@@ -326,6 +329,26 @@ function renderHud() {
       h('button', { class: 'round' + (state.goals?.claimable ? ' news' : ''), id: 'open-journal', 'aria-label': t(state.goals ? 'goals.book' : 'journal.title') + (state.goals?.claimable ? '. ' + t('goals.pending') : ''), onclick: () => openSheet('journal') }, drawing('book', 27)),
       h('button', { class: 'round', id: 'open-settings', 'aria-label': t('settings.title'), onclick: () => openSheet('settings') }, drawing('gear', 27))),
   ]);
+}
+
+/** Cómo está de un vistazo: seis medidores que se vacían y cambian de color, y el aviso si está grave. */
+const GAUGES = [['satiety', 'food', 'feed'], ['hydration', 'water', 'water'], ['energy', 'sleep', 'sleep'], ['happiness', 'care', 'caress'], ['stimulation', 'yarn', 'play'], ['hygiene', 'bath', 'bath']];
+function renderGauges() {
+  const node = $('gauges'), show = hatched() && !sheltered() && !dead() && overlayName === null;
+  node.hidden = !show;
+  if (!show) return;
+  const needs = pet().needs, bands = state.snapshot.bands, vital = state.vital;
+  node.style.setProperty('--tag', Math.round($('open-needs').getBoundingClientRect().right) + 'px');
+  setChildren(node, language + grave(), () => [
+    h('button', { class: 'gauges', id: 'open-gauges', 'aria-label': t('hud.needs'), onclick: () => { profileTab = 'state'; openSheet('needs'); } }, GAUGES.map(([kind, art]) => h('span', { class: 'gauge', 'data-need': kind }, drawing(art, 22)))),
+    grave() ? h('button', { class: 'alarm', id: 'open-grave', onclick: () => openSheet('clinic') }, drawing('clinic', 26), h('span', {}, h('b', {}, t('vital.title')), h('small', { id: 'grave-left' }))) : null,
+  ].filter(Boolean));
+  for (const gauge of node.querySelectorAll('.gauge')) {
+    const kind = gauge.dataset.need;
+    gauge.style.setProperty('--p', Math.round(needs[kind]));
+    gauge.className = 'gauge ' + bands[kind];
+  }
+  if (grave()) $('grave-left').textContent = vital.secondsLeft == null ? t('vital.stable') : t('vital.left', duration(vital.secondsLeft));
 }
 
 function eggSeconds() { return Math.max(0, (state.eggRemaining ?? 0) - (performance.now() - received) / 1000); }
@@ -438,7 +461,7 @@ const SHEETS = {
     return h('button', { class: 'row', id: 'game-' + item.id, disabled: young || asleep() || !!state.save.pause, onclick: () => { closeSheet(); startGame(item.id); } }, drawing(look.art, 44),
       h('span', { class: 'grow' }, t(`game.${look.text}.title`), h('small', {}, young ? t('dock.game.locked', t('stage.' + item.minStage)) : asleep() ? t('mood.asleep') : state.save.pause ? t('settings.pause') : best ? t('game.best', best) : t(`game.${look.text}.how`))));
   })] }),
-  clinic: () => ({ title: t('clinic.title'), key: JSON.stringify([{ ...state.clinic, secondsLeft: duration(state.clinic.secondsLeft ?? 0) }, asleep()]), body: clinicBody }),
+  clinic: () => ({ title: t('clinic.title'), key: JSON.stringify([state.vital && { ...state.vital, health: Math.round(state.vital.health), secondsLeft: state.vital.secondsLeft && duration(state.vital.secondsLeft), secondsToDose: duration(state.vital.secondsToDose) }, { ...state.clinic, secondsLeft: duration(state.clinic.secondsLeft ?? 0) }, asleep()]), body: clinicBody }),
   journal: () => {
     // Un huevo aún no tiene misiones: solo diario.
     const tab = state.goals ? bookTab : 'diary', page = { goals: goalsPage, medals: medalsPage, diary: diaryPage }[tab]();
@@ -517,10 +540,11 @@ function medalsPage() {
   })] };
 }
 
-const diaryPage = () => ({ key: JSON.stringify(state.save.journal.map(e => [e.id, e.isFavorite])), body: () => state.save.journal.length
-    ? [...state.save.journal].reverse().map(entry => h('div', { class: 'row' }, drawing(JOURNAL_ART[entry.kind] || 'book', 34), h('span', { class: 'grow' }, journalText(entry), h('small', {}, date(entry.at))),
+const memorials = () => (state.save.memorials || []).length ? [h('h3', {}, t('memorial.title')), ...[...state.save.memorials].reverse().map(item => h('div', { class: 'row memorial' }, h('span', { class: 'locket' }, portrait(item.formID)), h('span', { class: 'grow' }, item.name, h('small', {}, t('memorial.line', formName(item.formID), item.level, duration((item.diedAt - item.bornAt) / 1000))))))] : [];
+const diaryPage = () => ({ key: JSON.stringify([state.save.journal.map(e => [e.id, e.isFavorite]), state.save.memorials?.length]), body: () => state.save.journal.length
+    ? [...memorials(), ...(state.save.memorials?.length ? [h('h3', {}, t('journal.title'))] : []), ...[...state.save.journal].reverse().map(entry => h('div', { class: 'row' }, drawing(JOURNAL_ART[entry.kind] || 'book', 34), h('span', { class: 'grow' }, journalText(entry), h('small', {}, date(entry.at))),
       h('button', { class: 'star', 'aria-pressed': String(entry.isFavorite), 'aria-label': t('journal.favorite'),
-        onclick: () => command('setJournalFavorite', { id: entry.id, favorite: !entry.isFavorite }) }, icon('star'))))
+        onclick: () => command('setJournalFavorite', { id: entry.id, favorite: !entry.isFavorite }) }, icon('star'))))]
     : [h('p', { class: 'note' }, t('journal.empty'))] });
 
 const WATCH_ART = { tired: 'sleep', mistCold: 'bath', tummy: 'sweet', teeth: 'brush', overwhelm: 'yarn', dust: 'clean' };
@@ -530,7 +554,7 @@ function clinicBody() {
   const c = state.clinic, resting = asleep();
   if (c.status === 'tooYoung') return [notice('clinic', t('clinic.healthy'), t('clinic.tooYoung', t('stage.baby')))];
   const ailment = c.ailment && t('ailment.' + c.ailment);
-  const head = {
+  let head = {
     healthy: () => notice('clinic', t('clinic.healthy'), t(c.checkedToday ? 'clinic.checked' : 'clinic.healthy.detail')),
     unwell: () => notice('clinic', t('clinic.unwell'), t('clinic.unwell.detail')),
     diagnosed: () => notice('clinic', ailment, t('ailment.' + c.ailment + '.cause') + ' ' + t('clinic.diagnosed.detail')),
@@ -539,8 +563,10 @@ function clinicBody() {
   const tile = (id, art, label, detail, disabled, action) => h('button', { class: 'tile' + (detail ? ' seen' : ''), id, disabled, onclick: action }, drawing(art, 44), h('span', {}, label), detail && h('small', {}, detail));
   const past = c.history.map(item => h('div', { class: 'row' }, drawing(WATCH_ART[item.ailment] || 'clinic', 34),
     h('span', { class: 'grow' }, t('ailment.' + item.ailment), h('small', {}, t('ailment.' + item.ailment + '.cause')), h('small', {}, date(item.endedAt) + ' · ' + t(item.treated ? 'clinic.history.treated' : 'clinic.history.alone')))));
+  if (grave()) head = notice('clinic', t('vital.title'), state.vital.cause ? t('vital.detail', t('lack.' + state.vital.cause)) : t('vital.detail.plain'));
   return [
     head,
+    ...(grave() ? graveCare(resting) : []),
     resting && h('p', { class: 'note' }, t('error.asleep')),
     c.status === 'diagnosed' && h('h3', {}, t('clinic.remedies')),
     c.status === 'diagnosed' && h('div', { class: 'tiles', id: 'remedies' }, c.remedies.map(item => tile('remedy-' + item.id, REMEDY_ART[item.id] || item.id, t('remedy.' + item.id), item.tried && t('clinic.tried'), resting || item.tried, () => command('treat', { remedy: item.id })))),
@@ -552,6 +578,15 @@ function clinicBody() {
     h('button', { class: 'row', id: 'brush', disabled: resting || !c.canBrush, onclick: () => command('brushTeeth') }, drawing('brush', 38), h('span', { class: 'grow' }, t(c.canBrush ? 'clinic.brush' : 'clinic.brush.done'))),
     c.canCare && h('button', { class: 'row', id: 'clinic-care', disabled: resting, onclick: () => command('clinicCare') }, drawing('care', 38), h('span', { class: 'grow' }, t('clinic.care'), h('small', {}, t('clinic.care.detail')))),
     past.length > 0 && h('h3', {}, t('clinic.history')), ...past,
+  ];
+}
+function graveCare(resting) {
+  const v = state.vital, wait = v.secondsToDose > 0;
+  return [
+    h('div', { class: 'need' }, h('div', {}, h('span', {}, t('need.health')), h('small', {}, v.secondsLeft == null ? t('vital.stable') : t('vital.left', duration(v.secondsLeft)))),
+      h('div', { class: 'meter critical goal', style: `--goal:${v.goal}%` }, h('i', { style: `width:${Math.max(2, Math.round(v.health))}%` }))),
+    h('button', { class: 'primary wide', id: 'grave-dose', disabled: resting || wait || !!v.blockedBy, onclick: () => command('intensiveCare') }, t('vital.dose')),
+    h('p', { class: 'note center' }, v.blockedBy ? t('vital.dose.first', t('lack.' + v.blockedBy)) : wait ? t('vital.dose.wait', duration(v.secondsToDose)) : t('vital.doses', v.doses)),
   ];
 }
 const notice = (art, title, detail) => h('div', { class: 'notice' }, drawing(art, 58), h('div', {}, h('b', {}, title), h('p', {}, detail)));
@@ -649,7 +684,7 @@ function importBackup() {
 
 // ---------- Prólogo, momentos y recuperación ----------
 
-const draft = { biome: null, lineage: null, careMode: 'serene', bedtime: 22 * 60, wake: 450 };
+const draft = { biome: null, lineage: null, careMode: 'standard', bedtime: 22 * 60, wake: 450 };
 
 /** Partidas anteriores que se guardan en el dispositivo. */
 async function earlier() {
@@ -671,7 +706,7 @@ function startOver() {
   creation = [];
   vault.shelve(); engine.fresh = true;
   const reply = send('startOver');
-  if (reply.ok) { Object.assign(draft, { biome: null, lineage: null, careMode: 'serene', bedtime: 22 * 60, wake: 450 }); enterHome(); }
+  if (reply.ok) { Object.assign(draft, { biome: null, lineage: null, careMode: 'standard', bedtime: 22 * 60, wake: 450 }); enterHome(); }
 }
 
 const step = (action, args = {}) => { sound.play('soft'); return send('onboarding', { action, ...args }); };
@@ -712,6 +747,38 @@ function card(key, title, lines, action, label = t('common.ok'), art = null) {
     lines?.length ? h('ul', {}, lines.map(line => h('li', {}, line))) : null, h('button', { class: 'primary', id: 'moment-ok', onclick: action }, label)))]);
 }
 
+/** Al volver: lo que ha pasado y cuánto ha bajado cada cosa, con la barra vaciándose desde donde estaba. */
+function homecoming(report) {
+  const needs = pet().needs, bands = state.snapshot?.bands ?? {}, before = report.before ?? {};
+  const changed = GAUGES.filter(([kind]) => before[kind] - needs[kind] >= 5).sort((a, b) => needs[a[0]] - needs[b[0]]).slice(0, 4);
+  const lines = report.items.slice(-12).map(awayText);
+  setChildren($('overlay'), 'away' + report.to, () => [h('div', { class: 'moment center scrim' }, h('div', { class: 'homecoming', role: 'dialog', 'aria-label': t('away.title', '') },
+    h('h2', {}, t('away.title', duration((report.to - report.from) / 1000))),
+    lines.length ? h('ul', {}, lines.map(line => h('li', {}, line))) : null,
+    changed.length ? h('div', { class: 'changes' }, h('small', {}, t('away.needs')), changed.map(([kind, art]) => h('div', { class: 'change' }, drawing(art, 26), h('span', {}, t('need.' + kind)),
+      h('div', { class: 'meter ' + (bands[kind] ?? '') }, h('i', { class: 'drain', style: `--from:${Math.round(before[kind])}%;width:${Math.round(needs[kind])}%` }))))) : null,
+    h('button', { class: 'primary', id: 'moment-ok', onclick: () => command('dismissAwayReport', {}, { silent: true }) }, t('common.ok'))))]);
+}
+
+/** Despedida. No tiene prisa: solo se cierra cuando la persona quiere. */
+function farewell() {
+  const p = pet(), v = p.vital, lived = duration((v.diedAt - p.bornAt) / 1000);
+  setChildren($('overlay'), 'farewell' + language, () => [h('div', { class: 'moment center night' }, h('div', { class: 'farewell', role: 'dialog', 'aria-label': t('farewell.title', p.name) },
+    h('div', { class: 'keepsake' }, portrait(p.formID, true)), h('h2', {}, t('farewell.title', p.name)),
+    h('p', { class: 'lived' }, t('farewell.lived', lived) + ' · ' + t('hud.level', state.snapshot.level) + ' · ' + t('bond.' + state.snapshot.bondTier)),
+    v.cause && h('p', {}, t('farewell.cause', t('lack.' + v.cause))), h('p', { class: 'note' }, t('farewell.keep')),
+    h('button', { class: 'primary wide', id: 'farewell-go', onclick: () => command('sayGoodbye') }, t('farewell.go')),
+    h('button', { class: 'quiet', id: 'farewell-earlier', onclick: earlier }, t('farewell.earlier'))))]);
+}
+const faces = {};
+const needPortrait = (form, resting) => faces[form + !!resting] ??= portraits(stage.art, [form], 300, resting ? ['closed', 'closed'] : undefined).then(images => images[form]);
+/** Retrato de una forma, dibujado con su propio modelo. */
+function portrait(form, resting = false) {
+  const image = h('img', { alt: formName(form), hidden: true });
+  needPortrait(form, resting).then(src => { if (src) { image.src = src; image.hidden = false; } }).catch(() => {});
+  return image;
+}
+
 function renderOverlay() {
   const before = overlayName;
   const moment = state.save.pendingMoments?.[0], report = state.save.awayReport;
@@ -721,12 +788,10 @@ function renderOverlay() {
     setChildren($('overlay'), 'recovery', () => [h('div', { class: 'moment center scrim' }, h('div', { role: 'dialog', 'aria-label': t('recovery.title') }, h('h2', {}, t('recovery.title')), h('p', {}, t('recovery.body')),
       h('div', { class: 'answers tall' }, h('button', { class: 'primary', id: 'recovery-retry', onclick: () => location.reload() }, t('app.retry')), h('button', { class: 'quiet', id: 'recovery-earlier', onclick: earlier }, t('recovery.earlier')),
         h('button', { class: 'quiet', onclick: importBackup }, t('settings.import')), h('button', { class: 'quiet', id: 'recovery-over', onclick: () => ask(t('settings.reset'), t('settings.reset.confirm'), t('recovery.startOver'), startOver) }, t('recovery.startOver')))))]);
-  } else if (!pet() && onboarding) { overlayName = 'prologue'; prologue.render(onboarding, language); }
+  } else if (dead()) { overlayName = 'farewell'; farewell(); }
+  else if (!pet() && onboarding) { overlayName = 'prologue'; prologue.render(onboarding, language); }
   else if (creation.length) { overlayName = 'creation'; prologue.tale(creation[0], creation.length, biome, () => { creation.shift(); render(); }); }
-  else if (report?.items.length) {
-    overlayName = 'away';
-    card('away' + report.to, t('away.title', duration((report.to - report.from) / 1000)), report.items.slice(-12).map(awayText), () => command('dismissAwayReport', {}, { silent: true }), t('common.ok'), 'book');
-  } else if (moment && acting) overlayName = null;
+  else if (report && (report.items.length || report.before)) { overlayName = 'away'; homecoming(report); } else if (moment && acting) overlayName = null;
   else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), { hatched: 'home', evolved: 'garden', stageGrew: 'garden', levelUp: 'wake', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
   else { if (moment) queueMicrotask(() => command('acknowledgeMoment', { id: moment.id }, { silent: true })); overlayName = null; }
   $('overlay').hidden = overlayName === null;
@@ -735,6 +800,7 @@ function renderOverlay() {
   stage.covered = ['prologue', 'creation', 'game'].includes(overlayName);
   if (before && !stage.covered && prologue.root.isConnected) prologue.close();
   if (overlayName === null) $('overlay').dataset.key = '';
+  renderGauges();
   if (before !== overlayName) {
     $('bubble').hidden = overlayName !== null || !bubble || sheetName !== null;
     const inGame = !!pet() && state.session !== 'corrupted';

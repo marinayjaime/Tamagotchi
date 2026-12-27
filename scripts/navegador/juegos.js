@@ -4,7 +4,7 @@ const L=require('./lib.js');let bad=0;const ok=(c,m)=>{console.log((c?'  bien  '
 (async()=>{const dir=process.argv[2],{b,p,errors}=await L.open({quick:true});const st=(f,a)=>p.evaluate(f,a),shot=async n=>{if(dir)await p.screenshot({path:dir+'/'+n+'.png'})};
 await L.onboard(p,{});await st(()=>nido.travel(400));await p.waitForTimeout(1500);await L.clear(p);
 await p.click('#dock-play');ok(await p.isDisabled('#do-game'),'bloqueado al nacer: '+await p.textContent('#do-game small'));await p.click('#dock-play');
-await st(()=>nido.travel(30*3600));for(let i=0;i<14&&await st(()=>nido.state.save.pet.sleep.isAsleep);i++)await st(()=>nido.travel(3600));
+await st(()=>vive(30*3600));for(let i=0;i<14&&await st(()=>nido.state.save.pet.sleep.isAsleep);i++)await st(()=>nido.travel(3600));
 await st(()=>{for(const need of Object.keys(nido.state.save.pet.needs))nido.command('debugSetNeed',{need,value:90})});await p.waitForTimeout(500);await L.clear(p);
 const open=async()=>{await p.click('#dock-play');await p.click('#do-game');await p.waitForTimeout(350)};
 await open();await shot('lista');await p.click('#game-bosque_memoria');await p.waitForTimeout(300);ok(await st(()=>!document.querySelector('.card')),'las cartas no se ven antes de empezar');await shot('inicio');

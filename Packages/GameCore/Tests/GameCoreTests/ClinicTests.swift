@@ -160,21 +160,13 @@ final class ClinicTests: XCTestCase {
     func testFreeCareWhenHealthIsLow() throws {
         var h = try ready()
         XCTAssertEqual(h.attempt(.clinicCare), .failure(.notNeeded))
-        try h.run(.debugSetNeed(.health, 25))
+        try h.run(.debugSetNeed(.health, 30))
         h.save.wallet.seeds = 0
         try h.run(.clinicCare)
         XCTAssertGreaterThan(h.pet.needs.health, 54)
         XCTAssertEqual(h.save.wallet.seeds, 0)
         try h.run(.debugSetNeed(.health, 25))
         XCTAssertEqual(h.attempt(.clinicCare), .failure(.notNeeded))
-    }
-
-    func testShelterEndsTheAilment() throws {
-        var h = try ready()
-        h.save.home.roomDirt["den"] = 70
-        h.advance(80 * hour)
-        XCTAssertEqual(h.pet.status, .sheltered)
-        XCTAssertNil(h.pet.clinic?.current)
     }
 
     func testSerenePetLeftAloneNeverFallsIll() throws {

@@ -201,22 +201,6 @@ extension GameEngine {
         }
     }
 
-    /// El refugio también cuida: al entrar se cierra cualquier malestar.
-    func closeClinic(_ pet: inout Pet, at t: Date) {
-        guard var clinic = pet.clinic else { return }
-        if var episode = clinic.current {
-            episode.treatedAt = episode.treatedAt ?? t
-            episode.endedAt = t
-            remember(episode, in: &clinic)
-        }
-        clinic.current = nil
-        clinic.causeSince = [:]
-        clinic.sweets = []
-        clinic.plays = []
-        clinic.examined = []
-        pet.clinic = clinic
-    }
-
     // MARK: Lo que suma o previene
 
     func noteSweet(_ pet: inout Pet, category: String, at now: Date) {
@@ -328,7 +312,7 @@ extension GameEngine {
     }
 
     private func canCare(_ pet: Pet, _ clinic: ClinicState, at now: Date) -> Bool {
-        pet.needs.health < balance.clinic.careBelow
+        pet.vital?.graveSince == nil && pet.needs.health < balance.clinic.careBelow
             && (clinic.careAt.map { now.timeIntervalSince($0) >= balance.clinic.careEveryHours * 3600 } ?? true)
     }
 

@@ -106,7 +106,8 @@ extension GameEngine {
         let wish = ordered.first { (bands[$0]?.order ?? 9) <= NeedBand.attention.order }
 
         // Una necesidad crítica pasa por delante; si no, lo que más pesa es el malestar.
-        let unwell = pet.clinic?.current?.isUnwell == true && wish.flatMap { bands[$0] } != .critical
+        let grave = pet.vital?.graveSince != nil
+        let unwell = grave || pet.clinic?.current?.isUnwell == true && wish.flatMap { bands[$0] } != .critical
         let mood: PetMood
         if pet.sleep.isAsleep {
             mood = .asleep

@@ -143,6 +143,7 @@ final class CareTests: XCTestCase {
     func testCriticalEventOpensOnceAndClosesWhenFixed() throws {
         var h = try Harness(mode: .standard)
         h.hatch()
+        try h.run(.debugSetNeed(.satiety, 90))
         try h.run(.debugSetNeed(.hydration, 11))
         var opened = 0
         for _ in 0..<40 {
@@ -187,24 +188,6 @@ final class CareTests: XCTestCase {
         XCTAssertGreaterThan(caretaker, 20, "en una ausencia de un mes la cuidadora pasa a diario")
         XCTAssertNotNil(h.save.awayReport)
         XCTAssertLessThanOrEqual(h.save.awayReport!.items.count, 5)
-    }
-
-    func testStandardAbsenceLeadsToShelterWithoutLoss() throws {
-        for mode in [CareMode.standard, .challenge] {
-            var h = try Harness(mode: mode)
-            h.hatch()
-            let xpBefore = h.pet.totalXP
-            h.advance(30 * day)
-            XCTAssertEqual(h.pet.status, .sheltered)
-            XCTAssertGreaterThanOrEqual(h.pet.totalXP, xpBefore)
-            XCTAssertGreaterThanOrEqual(h.pet.needs.health, 0)
-            XCTAssertGreaterThan(h.pet.developmentSeconds, 20 * day, "el desarrollo no se pierde por la ausencia")
-            XCTAssertEqual(h.attempt(.giveWater), .failure(.sheltered))
-            XCTAssertTrue(try h.run(.leaveShelter).contains(.leftShelter))
-            XCTAssertEqual(h.pet.status, .active)
-            for kind in NeedKind.allCases { XCTAssertGreaterThanOrEqual(h.pet.needs[kind], 60) }
-            XCTAssertEqual(h.attempt(.leaveShelter), .failure(.notSheltered))
-        }
     }
 
     func testNamesAreNormalizedAndValidated() throws {

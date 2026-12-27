@@ -190,7 +190,7 @@ export class Prologue {
     const time = (key, label) => h('label', { class: 'field' }, h('span', {}, label), h('input', { type: 'time', id: 'time-' + key, value: clock(draft[key]), onchange: event => { if (event.target.value) draft[key] = minutesOf(event.target.value); } }));
     this.compose('review' + language, { name: place, extra: [h('div', { class: 'sign' + (state.petName.length > 11 ? ' long' : '') }, state.petName)], accent, back, nextLabel: t('onboarding.start'), next: createEgg, body: [
       h('h1', {}, t('intro.review')), row(t('intro.home'), worlds.biomes.find(item => item.id === state.biomeID)?.name), row(t('onboarding.lineage'), worlds.lineages.find(item => item.id === state.lineageID)?.name),
-      h('h3', {}, t('onboarding.mode')), ...modes, h('div', { class: 'pair', style: 'margin-top:16px' }, time('bedtime', t('intro.bedtime')), time('wake', t('intro.wake')))] });
+      h('details', { class: 'more' }, h('summary', {}, t('intro.more')), ...modes, h('div', { class: 'pair', style: 'margin-top:16px' }, time('bedtime', t('intro.bedtime')), time('wake', t('intro.wake'))))] });
   }
 
   // ---------- Aire: luces, pétalos, burbujas o nieve ----------

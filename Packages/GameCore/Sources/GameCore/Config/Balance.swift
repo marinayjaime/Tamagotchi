@@ -21,6 +21,28 @@ public struct Balance: Codable, Sendable {
         public var greatThreshold: Double
         public var sereneFloor: Double
         public var sereneHealthFloor: Double
+        public struct Link: Codable, Sendable {
+            public var when: NeedKind
+            public var affects: NeedKind
+            public var multiplier: Double
+        }
+        /// Con `when` baja, `affects` cae más deprisa.
+        public var links: [Link]
+    }
+
+    /// Estado grave, tratamiento de urgencia y muerte.
+    public struct VitalRules: Codable, Sendable {
+        public var graveBelow: Double
+        public var graveExit: Double
+        public var eachExtraNeed: Double
+        public var ailmentPerHour: Double
+        public var ailmentFloor: Double
+        public var dirtyHome: Double
+        public var dirtyComfort: Double
+        public var doseHealth: Double
+        public var doseMinutes: Double
+        public var doseBondXP: Double
+        public var legacy: Double
     }
 
     public struct SleepRules: Codable, Sendable {
@@ -44,11 +66,9 @@ public struct Balance: Codable, Sendable {
     public struct AbsenceRules: Codable, Sendable {
         public var autoCareAfterHours: Double
         public var autoCareRestoreTo: Double
-        public var shelterAfterHours: [String: Double]
-        public var shelterNeedsLevel: Double
-        public var shelterHealthBelow: Double
-        public var shelterMinAbsenceHours: Double
         public var awayReportMinMinutes: Double
+        /// Bajada de una necesidad que ya merece contarse al volver.
+        public var awayReportMinDrop: Double
     }
 
     public struct StageRules: Codable, Sendable {
@@ -307,6 +327,7 @@ public struct Balance: Codable, Sendable {
     public var needs: NeedsRules
     public var sleep: SleepRules
     public var health: HealthRules
+    public var vital: VitalRules
     public var absence: AbsenceRules
     public var clinic: ClinicRules
     public var routine: RoutineRules

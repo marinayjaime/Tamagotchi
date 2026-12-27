@@ -2,6 +2,14 @@
 
 ## 0.1.0 (sin publicar)
 
+### El tiempo pasa y puede morir (27-12-2026)
+- **Puede morir** si no se atienden sus necesidades. Antes hay estado grave, con aviso en pantalla y el tiempo que queda, y cuidados de urgencia para salvarla. La muerte es definitiva: despedida, recuerdo en el Cuaderno y un huevo nuevo que hereda parte de lo que sabía. Sustituye al refugio.
+- Dos horas sin abrir se notan. Las necesidades bajan más rápido y unas arrastran a otras.
+- Al volver, un resumen enseña cómo estaba y cómo está cada necesidad.
+- Seis medidores siempre a la vista.
+- Subir de nivel cuesta más: en 30 días simulados, entre el nivel 18 y el 24, cuando antes era entre el 24 y el 34.
+- Ritmo y horario ya vienen puestos al empezar; se cambian en un desplegable o en Ajustes.
+
 ### Vive sola, casa de cuento y guardado a prueba de cierres (27-12-2026)
 - **Corregido: cerrar la app de golpe perdía a la criatura.** La partida se guardaba solo en `localStorage`, que el navegador baja a disco cuando quiere. Ahora cada guardado va además a IndexedDB con escritura inmediata y a una tercera copia; al abrir se elige la mejor y una partida vacía nunca tapa a una con criatura.
 - Partidas anteriores: se guardan hasta ocho versiones y se pueden recuperar desde la portada, desde Ajustes y desde el aviso de partida dañada. Empezar de nuevo aparta la anterior, no la borra.

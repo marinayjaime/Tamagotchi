@@ -40,6 +40,10 @@ public enum GameCommand: Equatable, Sendable {
     case treat(remedy: String)
     case brushTeeth
     case clinicCare
+    /// Dosis de urgencia en estado grave.
+    case intensiveCare
+    /// Despedirse de quien ha muerto y dejar sitio a otro huevo.
+    case sayGoodbye
     /// Recoger la recompensa de una misión cumplida.
     case claimQuest(String)
     case chooseTalent(String)
@@ -80,6 +84,9 @@ public enum GameError: Error, Equatable, Sendable {
     case notSleepy
     case paused
     case sheltered
+    case dead
+    case tooWeak
+    case needsFirst(NeedKind)
     case notSheltered
     case notNeeded
     case notDiagnosed
@@ -139,7 +146,10 @@ public enum GameEvent: Equatable, Sendable {
     case questCompleted(id: String)
     case questClaimed(id: String, seeds: Int, xp: Int)
     case medalEarned(id: String, tier: Int)
-    case sheltered
+    case becameGrave
+    case pulledThrough
+    case died
+    case saidGoodbye
     case leftShelter
     case pauseStarted
     case pauseEnded

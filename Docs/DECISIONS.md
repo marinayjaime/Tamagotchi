@@ -85,3 +85,9 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Al empezar no se preguntan pronombres ni el nombre de quien cuida.
 - **Guardado**: tres copias independientes. `localStorage` sola no basta: se comprobó matando el navegador. La prueba `condiciones cierre` lo repite a 0,15, 1,5 y 9 segundos.
 - **Error de proceso que no se repite**: compilar el WebAssembly de forma incremental tras cambiar propiedades guardadas dio un motor que leía mal la memoria. Con esos cambios, siempre carpeta nueva en `NIDO_SCRATCH`.
+
+## Puede morir (27-12-2026)
+- Jaime: «el tamagotchi tiene que morir si es necesario y no se atienden sus necesidades». Contradice el documento maestro, que lo prohibía, y manda esto. Fuera el refugio.
+- Simulado 30 días en modo estándar: sin nadie muere al día y medio; con una sola visita diaria vive, con descuidos; con dos o más vive bien. El modo Sereno sigue sin muerte.
+- Las partidas anteriores empiezan a contar desde que se abren con esta versión: nadie muere por ausencias pasadas.
+- No hay avisos con la app cerrada: harían falta un servidor y permiso de notificaciones.

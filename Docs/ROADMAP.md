@@ -16,7 +16,9 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Prólogo, hogar, linaje y nombres | hecho | Swift y navegador |
 | Huevo, calor y nacimiento | hecho | Swift y navegador. El huevo es una luz hasta tener su modelo |
 | Comer, beber, caricias, jugar, baño, aseo, dormir, limpiar | hecho | Swift y recorrido completo en navegador |
-| 10 necesidades, ausencias, refugio, cambio de reloj | hecho | Swift |
+| 10 necesidades que se afectan entre sí, ausencias, cambio de reloj | hecho | Swift |
+| Medidores a la vista y resumen al volver | hecho | Navegador |
+| Estado grave, cuidados de urgencia, muerte, recuerdo y herencia | hecho | Swift, simulación de 30 días y navegador (`muerte.js`) |
 | Guardado en tres copias que resiste el cierre de golpe, recuperación, copia, dos pestañas | hecho | Swift y navegador (cierre forzado a 0,15, 1,5 y 9 s). **Sin probar en un iPhone real** |
 | Minijuego Rocío veloz | hecho | Swift y navegador |
 | Minijuego Bosque de memoria y lista con récords | hecho | Swift y navegador |

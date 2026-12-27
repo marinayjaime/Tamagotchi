@@ -47,6 +47,7 @@ extension GameEngine {
         let pet = try hatchedPet(save)
         if save.pause != nil { throw GameError.paused }
         if pet.status == .sheltered { throw GameError.sheltered }
+        if pet.status == .dead { throw GameError.dead }
         return pet
     }
 
@@ -108,7 +109,7 @@ extension GameEngine {
             case .nacar: traits.nudge(.sensitivity, by: 8); traits.nudge(.sociability, by: 8)
             case .lucero: traits.nudge(.curiosity, by: 8); traits.nudge(.exploration, by: 8)
             }
-            let pet = Pet(
+            var pet = Pet(
                 id: petRNG.nextUUID(), name: cleanName, pronouns: String(pronouns.prefix(24)), lineage: lineage,
                 genome: genome, rng: petRNG, createdAt: now, bornAt: nil, stage: .egg, stageStartedAt: now,
                 formID: nil, developmentSeconds: 0,
@@ -118,6 +119,8 @@ extension GameEngine {
                 digestion: [], careEvents: [], riskSince: nil, recentMeals: [], foodPreferences: [:], toiletTraining: 0,
                 careProfile: CareProfile(), lifetimeCounts: [:], evolutionHistory: [], room: .den, lastSelfPlayAt: nil
             )
+            pet.skills = inheritedSkills(save)
+            save.mortalSince = min(save.mortalSince ?? now, now)
             save.pet = pet
             save.lastInteractionAt = now
             events.append(.eggCreated)
@@ -264,6 +267,7 @@ extension GameEngine {
             guard let toy = catalog.toy(toyID) else { throw GameError.unknownItem(toyID) }
             guard pet.stage >= toy.minStage else { throw GameError.stageTooYoung(required: toy.minStage) }
             if !toy.basic, (save.inventory[toyID] ?? 0) <= 0 { throw GameError.notInInventory(toyID) }
+            if pet.vital?.graveSince != nil { throw GameError.tooWeak }
             if pet.needs.energy < balance.play.minEnergy { throw GameError.tooTired }
             touch(&save, now: now, tz: tz)
             pet = save.pet ?? pet
@@ -531,6 +535,9 @@ extension GameEngine {
         case .examine, .treat, .brushTeeth, .clinicCare:
             try applyClinic(command, now: now, tz: tz, &save, &events)
 
+        case .intensiveCare: try intensiveCare(&save, now: now, tz: tz, events: &events)
+        case .sayGoodbye: try sayGoodbye(&save, events: &events)
+
         case .checkIn:
             save.lastInteractionAt = now
             refreshAutoCare(&save)
@@ -562,7 +569,7 @@ extension GameEngine {
 
     /// ¿Puede jugar ahora? Lo consulta la interfaz antes de abrir un juego.
     public func canPlay(_ pet: Pet) -> Bool {
-        pet.hasHatched && pet.status == .active && !pet.sleep.isAsleep && pet.needs.energy >= balance.play.minEnergy
+        pet.hasHatched && pet.status == .active && pet.vital?.graveSince == nil && !pet.sleep.isAsleep && pet.needs.energy >= balance.play.minEnergy
     }
 
     func claimPeek(_ save: GameSave, _ key: String) -> Bool {

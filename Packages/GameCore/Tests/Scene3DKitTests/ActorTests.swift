@@ -165,7 +165,7 @@ final class ActorTests: XCTestCase {
             .movedRoom(.washKitchen), .miniGameRewarded(gameID: "x", seeds: 1, xp: 1, newRecord: true),
             .bought(itemID: "x", quantity: 1, cost: 1), .xpGained(1), .leveledUp(level: 2), .stageChanged(.baby),
             .evolved(from: nil, to: "hojuelo"), .needBecameCritical(.satiety), .needRecovered(.satiety), .caretakerHelped,
-            .sheltered, .leftShelter, .pauseStarted, .pauseEnded, .settingsChanged, .clockAnomaly, .duplicateIgnored,
+            .becameGrave, .pulledThrough, .died, .saidGoodbye, .leftShelter, .pauseStarted, .pauseEnded, .settingsChanged, .clockAnomaly, .duplicateIgnored,
             .fellIll, .examined(tool: "x", clue: "y"), .checkupDone, .treated(remedy: "x", effective: true),
             .treated(remedy: "x", effective: false), .recovered(ailment: "x"), .brushed, .caredAtClinic, .habitLearned(.drink),
         ] + HabitID.allCases.map { .didHabit($0) }

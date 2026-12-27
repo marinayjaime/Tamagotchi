@@ -433,7 +433,7 @@ export class Stage {
 }
 
 /** Retratos de criaturas con los modelos reales, sobre fondo transparente. Un único contexto WebGL que se libera al acabar. */
-export async function portraits(art, forms, size = 420) {
+export async function portraits(art, forms, size = 420, eyes = ['sparkle', 'open']) {
   const canvas = document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true }), loader = new GLTFLoader();
   renderer.setSize(size, size, false);
   renderer.toneMapping = THREE.NoToneMapping;
@@ -444,7 +444,7 @@ export async function portraits(art, forms, size = 420) {
   try {
     for (const form of forms) {
       const pet = await raiseCreature(loader, await fetchModel(art.creature(form)), form);
-      const idle = pet.actions.get('Idle'); idle.play(); idle.time = .5; pet.mixer.update(0); pet.dress.face('Idle', .01, false, ['sparkle', 'open']);
+      const idle = pet.actions.get('Idle'); idle.play(); idle.time = .5; pet.mixer.update(0); pet.dress.face('Idle', .01, false, eyes);
       pet.root.rotation.y = .3;
       scene.add(pet.root); pet.root.updateMatrixWorld(true);
       const height = pet.height, distance = height * .60 / Math.tan(THREE.MathUtils.degToRad(10));

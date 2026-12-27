@@ -129,6 +129,7 @@ public final class WebApp {
         var save: GameSave
         var snapshot: SnapshotDTO?
         var clinic: ClinicReport?
+        var vital: VitalReport?
         var habits: [HabitReport]
         var goals: GoalsReport?
         var gamePrize: Double
@@ -205,7 +206,7 @@ public final class WebApp {
                             secondsToNextStage: $0.secondsToNextStage, affectionCharge: $0.affectionCharge,
                             playCharge: $0.playCharge, roomDirt: $0.roomDirt)
             },
-            clinic: session.engine.clinicReport(of: save, at: now, timeZone: timeZone), habits: session.engine.habitReports(of: save),
+            clinic: session.engine.clinicReport(of: save, at: now, timeZone: timeZone), vital: session.engine.vitalReport(of: save, at: now), habits: session.engine.habitReports(of: save),
             goals: session.engine.goalsReport(of: save, at: now, timeZone: timeZone),
             gamePrize: session.engine.gamePrizeFactor(save, at: now),
             skills: session.engine.skillsReport(of: save, at: now, timeZone: timeZone),
@@ -817,6 +818,8 @@ public final class WebApp {
         case "treat": return s("remedy").map { .treat(remedy: $0) }
         case "brushTeeth": return .brushTeeth
         case "clinicCare": return .clinicCare
+        case "intensiveCare": return .intensiveCare
+        case "sayGoodbye": return .sayGoodbye
         case "claimQuest": return s("id").map { .claimQuest($0) }
         case "chooseTalent": return s("id").map { .chooseTalent($0) }
         case "checkIn": return .checkIn

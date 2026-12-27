@@ -5,6 +5,8 @@ module.exports.open=async(opt={})=>{
  const p=await c.newPage();const errors=[];
  p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|GL Driver|404/.test(m.text())){errors.push(m.text());console.log(m.type(),m.text().slice(0,300))}});p.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',e.stack.slice(0,500))});
  if(opt.init)await c.addInitScript(opt.init);
+ // Pasar mucho tiempo sin que muera por desatención: cada seis horas se le cubre todo.
+ await c.addInitScript(()=>{window.vive=seconds=>{for(let left=seconds;left>0;left-=6*3600){nido.travel(Math.min(left,6*3600));for(const need of Object.keys(nido.state.save.pet?.needs||{}))nido.command('debugSetNeed',{need,value:90})}}});
  await p.goto('http://localhost:8123/Web/'+(opt.q??'?debug=1'));
  await Promise.race([p.waitForSelector('body[data-ready]',{timeout:90000}),p.waitForEvent('console',{timeout:90000,predicate:m=>m.type()==='error'&&/badContent|badRequest/.test(m.text())}).then(m=>{throw new Error('no arranca: '+m.text().slice(0,300))},()=>new Promise(()=>{}))]);
  // Sin dibujar la escena, las comprobaciones de lógica van mucho más deprisa (aquí no hay GPU).
@@ -22,7 +24,8 @@ module.exports.onboard=async(p,{biome=0,lineage='brumal',name='Miga',shot=async(
 };
 // Las tarjetas esperan a que termine la animación: se espera también aquí.
 module.exports.clear=async p=>{await p.waitForFunction(()=>!window.nido?.waiting,null,{timeout:45000}).catch(()=>console.log('sigue esperando'));for(let i=0;i<12;i++){await p.waitForTimeout(250);if(!await p.isVisible('#moment-ok'))break;await p.click('#moment-ok')}};
-module.exports.noon=async(p,h=13)=>{await p.evaluate(h=>{const n=new Date(nido.state.now+3600e3);const m=n.getUTCHours()*60+n.getUTCMinutes();nido.travel(((h*60-m+1440)%1440)*60)},h);await p.waitForTimeout(1500);await module.exports.clear(p)};
+module.exports.noon=async(p,h=13)=>{await p.evaluate(h=>{const n=new Date(nido.state.now+3600e3);const m=n.getUTCHours()*60+n.getUTCMinutes();nido.travel(((h*60-m+1440)%1440)*60);const low=nido.state.save.pet?.needs;if(low&&nido.state.debug)for(const need of Object.keys(low))if(low[need]<60)nido.command('debugSetNeed',{need,value:need==='health'?100:60})},h);await p.waitForTimeout(1500);await module.exports.clear(p)};
 
+// `noon` también la cuida: ahora puede morir y las pruebas viajan muchas horas.
 // Las pruebas no deben depender de la hora a la que se lancen: recién nacida no puede jugar.
 module.exports.baby=async p=>{for(let i=0;i<8&&await p.evaluate(()=>nido.state.save.pet.stage)==='newborn';i++)await p.evaluate(()=>{nido.travel(3*3600);for(const need of Object.keys(nido.state.save.pet.needs))nido.command('debugSetNeed',{need,value:90})});await module.exports.clear(p)};
