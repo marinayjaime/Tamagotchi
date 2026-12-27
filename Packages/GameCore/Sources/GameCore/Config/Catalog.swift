@@ -153,6 +153,15 @@ public struct Catalog: Sendable {
                        version: formsFile.version * 1000 + content.version)
     }
 
+    /// Catálogo a partir de los JSON ya leídos (la web los descarga en lugar de leerlos del paquete).
+    public static func load(forms: Data, content: Data) throws -> Catalog {
+        let formsFile = try JSONDecoder().decode(FormsFile.self, from: forms)
+        let content = try JSONDecoder().decode(ContentFile.self, from: content)
+        return Catalog(forms: formsFile.forms, foods: content.foods, toys: content.toys,
+                       miniGames: content.miniGames, starterInventory: content.starterInventory,
+                       version: formsFile.version * 1000 + content.version)
+    }
+
     public func form(_ id: String) -> FormDefinition? { formIndex[id] }
     public func food(_ id: String) -> FoodDefinition? { foodIndex[id] }
     public func toy(_ id: String) -> ToyDefinition? { toyIndex[id] }

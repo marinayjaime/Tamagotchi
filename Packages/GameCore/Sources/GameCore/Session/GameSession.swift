@@ -12,7 +12,7 @@ public enum SessionState: Equatable, Sendable {
 /// No depende de ninguna interfaz; la app la envuelve para publicar cambios.
 public final class GameSession {
     public let engine: GameEngine
-    public let store: SaveFileStore
+    public let store: any SaveStoring
     public let clock: GameClock
     public var timeZone: () -> TimeZone
 
@@ -22,7 +22,7 @@ public final class GameSession {
     private var dirty = false
     private var lastPersistAt: Date?
 
-    public init(engine: GameEngine, store: SaveFileStore, clock: GameClock, seed: UInt64? = nil,
+    public init(engine: GameEngine, store: any SaveStoring, clock: GameClock, seed: UInt64? = nil,
                 timeZone: @escaping () -> TimeZone = { TimeZone.current }) {
         self.engine = engine
         self.store = store

@@ -1,0 +1,209 @@
+import Foundation
+import GameCore
+
+public enum StagePlace: String, Sendable, CaseIterable {
+    case home, garden
+}
+
+public enum StageTap: String, Sendable {
+    case pet, bed, food, water, toy, floor
+}
+
+/// Dirige la escena sin depender de ningún motor gráfico: qué modelo se ve, dónde está la criatura,
+/// qué clip suena y cuándo se cambia de forma. Solo representa lo que el motor del juego ya decidió.
+public struct StageDirector: Sendable {
+    public private(set) var place: StagePlace = .home
+    public private(set) var world: Model3D?
+    public private(set) var worldPlayer: ClipPlayer?
+    public private(set) var layout: SceneLayout?
+    public private(set) var actor: PetActor?
+    /// Forma cuyo modelo se está mostrando.
+    public private(set) var shownForm: String?
+    /// Evolución en curso: el modelo cambia cuando termina el clip `Evolve`.
+    public private(set) var pendingForm: String?
+    public private(set) var tint: GeneticTint?
+    /// Hay huevo incubándose (no hay criatura que mostrar).
+    public private(set) var showsEgg = false
+    /// Forma que hace falta y cuyo modelo aún no se ha cargado.
+    public private(set) var missingForm: String?
+    /// Sube cada vez que cambia el modelo o el tinte mostrado, para que el dibujo se actualice.
+    public private(set) var appearanceRevision = 0
+    public var restYaw: Float = 0.32
+
+    private var models: [String: Model3D] = [:]
+    private var room: RoomID = .den
+    private var genome: Genome?
+    private var looks: [String: CreatureLook] = [:]
+    private var swapWaiting: String?
+    private var focus: V3?
+
+    public init() {}
+
+    public func hasModel(_ formID: String) -> Bool { models[formID] != nil }
+    public var shownModel: Model3D? { shownForm.flatMap { models[$0] } }
+
+    /// Cambia de escenario. La criatura se recoloca en el punto de descanso del nuevo lugar.
+    public mutating func setWorld(_ model: Model3D, place: StagePlace) {
+        self.place = place
+        world = model
+        var player = ClipPlayer(model: model)
+        player.play("AmbientLoop", loop: true, fade: 0)
+        worldPlayer = player
+        layout = place == .home ? SceneLayout.home(model) : SceneLayout.garden(model)
+        if var current = actor, let layout {
+            current.layout = layout
+            current.restPoint = layout.rest(for: room)
+            current.position = current.restPoint
+            current.perform([], replacing: true)
+            current.setBase(current.base, immediate: true)
+            if current.base == .sleeping, layout.bed == nil { current.position = current.restPoint }
+            actor = current
+        }
+        focus = nil
+    }
+
+    /// Añade un modelo ya leído. Solo se conservan el que se muestra y el que se espera.
+    public mutating func addCreature(_ model: Model3D, formID: String) {
+        models[formID] = model
+        if swapWaiting == formID {
+            swapWaiting = nil
+            install(formID)
+        }
+    }
+
+    /// Ajusta la escena a la partida. Con `immediate` coloca todo sin transiciones (al abrir o restaurar).
+    public mutating func sync(pet: Pet?, snapshot: PetSnapshot?, catalog: Catalog, immediate: Bool) {
+        guard let pet, pet.hasHatched, let formID = pet.formID, let form = catalog.form(formID) else {
+            actor = nil
+            if shownForm != nil { appearanceRevision += 1 }
+            shownForm = nil
+            pendingForm = nil
+            swapWaiting = nil
+            missingForm = nil
+            tint = nil
+            showsEgg = pet != nil
+            return
+        }
+        room = pet.room
+        genome = pet.genome
+        looks[formID] = form.look
+        let base = PetChoreography.base(for: snapshot?.mood ?? .content)
+        if shownForm == nil || immediate {
+            guard models[formID] != nil, layout != nil else {
+                missingForm = formID
+                return
+            }
+            missingForm = nil
+            let hatching = showsEgg && !immediate
+            showsEgg = false
+            if shownForm != formID || actor == nil { install(formID) }
+            if var current = actor, let layout {
+                current.restPoint = layout.rest(for: room)
+                if hatching, let bed = layout.bed, let approach = layout.bedApproach {
+                    current.position = bed
+                    current.perform([.play(.wake, seconds: nil), .hop(to: approach), .move(to: current.restPoint, run: false),
+                                     .play(.happy, seconds: nil), .play(.wave, seconds: nil)], replacing: true)
+                } else {
+                    current.setBase(base, immediate: true)
+                }
+                actor = current
+            }
+            if immediate { focus = nil }
+            return
+        }
+        if shownForm != formID, pendingForm != formID {
+            // Evolución ya aprobada por el motor: se representa y el modelo cambia al llegar el aviso.
+            pendingForm = formID
+            if models[formID] == nil { missingForm = formID }
+            actor?.perform([.play(.evolve, seconds: nil), .signal("swap:\(formID)"), .play(.happy, seconds: nil)], replacing: true)
+        }
+        if shownForm == formID {
+            let wanted = GeneticTint(look: form.look, genome: pet.genome)
+            if tint != wanted {
+                tint = wanted
+                appearanceRevision += 1
+            }
+        }
+        if var current = actor, let layout {
+            current.restPoint = layout.rest(for: room)
+            if pendingForm == nil { current.setBase(base) }
+            actor = current
+        }
+    }
+
+    private mutating func install(_ formID: String) {
+        guard let model = models[formID], let layout else { return }
+        if var current = actor {
+            current.setModel(model)
+            actor = current
+        } else {
+            var created = PetActor(model: model, layout: layout, at: layout.rest(for: room), seed: genome?.seed ?? 1)
+            created.restYaw = restYaw
+            created.yaw = restYaw
+            actor = created
+        }
+        shownForm = formID
+        pendingForm = nil
+        if missingForm == formID { missingForm = nil }
+        tint = looks[formID].map { GeneticTint(look: $0, genome: genome) }
+        models = models.filter { $0.key == formID }
+        appearanceRevision += 1
+    }
+
+    /// Representa los sucesos que el motor ya aplicó.
+    public mutating func handle(_ events: [GameEvent]) {
+        guard var current = actor, let layout, pendingForm == nil else { return }
+        for event in events {
+            switch event {
+            case .evolved, .hatched, .fellAsleep, .wokeUp: continue
+            default: current.perform(PetChoreography.steps(for: event, layout: layout, rest: layout.rest(for: room)))
+            }
+        }
+        actor = current
+    }
+
+    /// Avanza las animaciones. Devuelve los avisos de la coreografía (p. ej. `bath:on`).
+    public mutating func update(_ dt: Float) -> [String] {
+        worldPlayer?.update(dt)
+        var signals: [String] = []
+        if var current = actor {
+            signals = current.update(dt)
+            actor = current
+        }
+        for signal in signals where signal.hasPrefix("swap:") {
+            let formID = String(signal.dropFirst(5))
+            if models[formID] != nil { install(formID) } else { swapWaiting = formID; missingForm = formID }
+        }
+        let wanted = cameraTarget
+        if let current = focus {
+            focus = current.mix(wanted, min(1, dt * 3.5))
+        } else {
+            focus = wanted
+        }
+        return signals.filter { !$0.hasPrefix("swap:") }
+    }
+
+    /// Punto que debe seguir la cámara.
+    public var cameraTarget: V3 {
+        if let actor { return V3(actor.position.x, actor.position.y + 0.42, actor.position.z) }
+        if let layout {
+            let point = showsEgg ? (layout.bed ?? layout.spawn) : layout.spawn
+            return V3(point.x, point.y + 0.3, point.z)
+        }
+        return V3(0, 0.5, 0.6)
+    }
+
+    /// Seguimiento suavizado de `cameraTarget`.
+    public var cameraFocus: V3 { focus ?? cameraTarget }
+
+    /// Qué hay en el punto del suelo tocado.
+    public func tap(ground p: V3) -> StageTap {
+        guard place == .home, let layout else { return .floor }
+        var candidates: [(StageTap, V3)] = [(.food, layout.foodLook), (.water, layout.waterLook),
+                                            (.toy, V3(layout.play.x - 0.42, layout.play.y, layout.play.z))]
+        if let bed = layout.bed { candidates.append((.bed, bed)) }
+        let nearest = candidates.min { $0.1.groundDistance(to: p) < $1.1.groundDistance(to: p) }
+        if let nearest, nearest.1.groundDistance(to: p) < (nearest.0 == .bed ? 1.1 : 0.6) { return nearest.0 }
+        return .floor
+    }
+}

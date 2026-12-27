@@ -140,7 +140,15 @@ public struct LoadResult: Sendable {
 
 /// Guardado en disco: escritura atómica, validación antes de sustituir y copias rotatorias.
 /// Nunca se sobrescribe la única copia válida ni se reinicia la partida en silencio.
-public final class SaveFileStore: @unchecked Sendable {
+/// Dónde se guarda la partida. La app nativa usa archivos; la web, un almacén en memoria que el navegador conserva.
+public protocol SaveStoring: AnyObject {
+    func write(_ save: GameSave) throws
+    func load() throws -> LoadResult
+    func archiveAll() throws
+    var hasAnyFile: Bool { get }
+}
+
+public final class SaveFileStore: SaveStoring, @unchecked Sendable {
     public let directory: URL
     private let lock = NSLock()
     private let fileManager = FileManager.default
@@ -218,5 +226,63 @@ public final class SaveFileStore: @unchecked Sendable {
                 try fileManager.moveItem(at: url, to: archive.appendingPathComponent(name))
             }
         }
+    }
+}
+
+/// Almacén en memoria con la misma rotación de copias que los archivos. El anfitrión (el navegador)
+/// lee `slots` tras cada cambio de `revision` y lo conserva; al arrancar, se lo devuelve.
+public final class SaveMemoryStore: SaveStoring, @unchecked Sendable {
+    private let lock = NSLock()
+    public private(set) var slots: [String: Data]
+    /// Sube con cada escritura o archivado.
+    public private(set) var revision = 0
+
+    public init(slots: [String: Data] = [:]) {
+        self.slots = slots
+    }
+
+    public var hasAnyFile: Bool {
+        lock.lock(); defer { lock.unlock() }
+        return ([SaveFileStore.mainName] + SaveFileStore.backupNames).contains { slots[$0] != nil }
+    }
+
+    public func write(_ save: GameSave) throws {
+        lock.lock(); defer { lock.unlock() }
+        let data = try SaveCodec.encode(save)
+        _ = try SaveCodec.decode(data)
+        if let current = slots[SaveFileStore.mainName], (try? SaveCodec.decode(current)) != nil {
+            if let first = slots[SaveFileStore.backupNames[0]] { slots[SaveFileStore.backupNames[1]] = first }
+            slots[SaveFileStore.backupNames[0]] = current
+        }
+        slots[SaveFileStore.mainName] = data
+        revision += 1
+    }
+
+    public func load() throws -> LoadResult {
+        lock.lock(); defer { lock.unlock() }
+        var sawFile = false
+        var lastProblem = "sin datos"
+        for (name, label) in [(SaveFileStore.mainName, nil), (SaveFileStore.backupNames[0], SaveFileStore.backupNames[0]),
+                              (SaveFileStore.backupNames[1], SaveFileStore.backupNames[1])] as [(String, String?)] {
+            guard let data = slots[name] else { continue }
+            sawFile = true
+            do {
+                return LoadResult(save: try SaveCodec.decode(data), recoveredFrom: label)
+            } catch {
+                lastProblem = String(describing: error)
+            }
+        }
+        if !sawFile { throw SaveError.notFound }
+        throw SaveError.corrupted(lastProblem)
+    }
+
+    /// Aparta la partida actual bajo el prefijo `archivo.`; solo se conserva el último archivado.
+    public func archiveAll() throws {
+        lock.lock(); defer { lock.unlock() }
+        for name in [SaveFileStore.mainName] + SaveFileStore.backupNames {
+            slots["archivo." + name] = slots[name]
+            slots[name] = nil
+        }
+        revision += 1
     }
 }
