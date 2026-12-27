@@ -31,7 +31,7 @@ final class WebAppTests: XCTestCase {
     private func boot(saves: [String: J] = [:], debug: Bool = true, offset: Double = 0) throws -> (WebApp, J) {
         let app = WebApp()
         let reply = call(app, "boot", ["balance": .str(try text("balance.json")), "catalog": .str(try text("catalog.json")),
-                                       "forms": .str(try text("forms.json")), "saves": .obj(saves), "debug": .bool(debug),
+                                       "forms": .str(try text("forms.json")), "home": .str(try text("home.json")), "saves": .obj(saves), "debug": .bool(debug),
                                        "tz": .num(3600), "seed": .num(7), "clockOffset": .num(offset),
                                        "dialogue": .str(try narrative("catalog.es.json")), "worlds": .str(try narrative("worlds.es.json")),
                                        "actions": .arr(["feed", "water", "caress", "play", "bath", "toilet", "sleep", "clean", "journal"].map { .str($0) }),

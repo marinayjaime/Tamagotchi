@@ -27,10 +27,11 @@ def audit(name, every=False):
     w = World(name); L = []
     for n, p, at in w.movers: p.at(*at).tag = ('suelta', n, 0)
     for n, ph in w.yard.items(): ph[3].at(w.SITES[n][0], 0, w.SITES[n][1]).tag = ('obra', n, 0); w.parts.insert(0, ph[3])
+    for p, x, y, z, _ in w.fills: p.at(x, y, z).tag = ('relleno', round(x, 1), 0); w.parts.append(p); p.tag = ('relleno', round(x, 1), 0)
     for p in list(w.parts)+[p for n, p, _ in w.movers if n not in ('flame', 'meal')]:
         if not len(p.f): continue
         q = p.v[np.unique(p.f)]; lo, hi = q.min(0), q.max(0)
-        if hi[1] < FLOOR or (np.abs(q.mean(0)[[0, 2]]) > (7, 9.4)).any() or hi[0]-lo[0] > 12: continue
+        if hi[1] < FLOOR or abs(q.mean(0)[0]) > 7 or not -11 < q.mean(0)[2] < 9.4 or hi[0]-lo[0] > 12: continue
         L.append((p, lo, hi))
     S, Q, out = {}, {}, []
     def scene(i):

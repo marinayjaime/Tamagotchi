@@ -157,9 +157,13 @@ extension GameEngine {
             if let perk, perk.need == kind { decay *= perk.decayMultiplier }
             decay *= ailmentDrain(pet, kind) * linkedDrain(save, pet, kind)
             switch kind {
+            // Una estancia bien puesta también cuida: baño, salón, cocina, cuarto de juegos e invernadero.
             case .social: decay *= talent(.socialDecay, pet)
-            case .hygiene: decay *= talent(.hygieneDecay, pet)
-            case .comfort: decay *= talent(.comfortDecay, pet)
+            case .hygiene: decay *= talent(.hygieneDecay, pet) * roomRelief("bathroom", save)
+            case .comfort: decay *= talent(.comfortDecay, pet) * roomRelief("living", save)
+            case .satiety: decay *= roomRelief("kitchen", save)
+            case .stimulation: decay *= roomRelief("playroom", save)
+            case .happiness: decay *= roomRelief("greenhouse", save)
             case .bathroom: decay *= talent(.bathroomDecay, pet)
             default: break
             }
@@ -167,7 +171,7 @@ extension GameEngine {
             if pet.sleep.isAsleep {
                 rate = -decay * (balance.needs.sleepDecayMultiplier[kind.rawValue] ?? 0.3)
                 if kind == .energy {
-                    rate = (pet.sleep.kind == .night ? balance.sleep.nightEnergyPerHour : balance.sleep.napEnergyPerHour) * talent(.sleepEnergy, pet)
+                    rate = (pet.sleep.kind == .night ? balance.sleep.nightEnergyPerHour : balance.sleep.napEnergyPerHour) * talent(.sleepEnergy, pet) * roomBoost("bedroom", save)
                 } else if kind == .comfort {
                     rate = balance.sleep.comfortPerHour * talent(.sleepComfort, pet)
                 }
@@ -224,6 +228,8 @@ extension GameEngine {
         for date in clinicBoundaries(pet) { consider(date) }
         for date in routineBoundaries(pet) { consider(date) }
         for date in lifeBoundaries(save) { consider(date) }
+        for date in villageBoundaries(save) { consider(date) }
+        consider(save.home.dwelling?.work?.endsAt)
         if let last = pet.lastSelfPlayAt {
             consider(last.addingTimeInterval(balance.autonomy.selfPlayCooldownHours * 3600))
         }
@@ -324,6 +330,7 @@ extension GameEngine {
             ctx.events.append(.pauseEnded)
             return true
         }
+        if settleHome(&save, at: t, &ctx) { return true }
         guard var pet = save.pet else { return false }
 
         // Eclosión: una sola vez, en el instante previsto aunque la app estuviera cerrada.
@@ -475,7 +482,8 @@ extension GameEngine {
             }
         }
         // Su vida: huerto, oficios y aficiones.
-        if settleLife(&save, at: t, &ctx) { return true }
+        if settleVillage(&save, at: t, &ctx) { return true }
+        if save.village?.trip == nil, settleLife(&save, at: t, &ctx) { return true }
         // Lo último: una escena espontánea, cuando no hay nada más importante.
         return settleScene(&save, at: t, &ctx)
     }

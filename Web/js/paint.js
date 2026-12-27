@@ -5,12 +5,12 @@ import * as THREE from '../vendor/three.module.min.js';
 /** Colores de luz compartidos por toda la escena; los mueve `Stage` según la hora. */
 export const paint = { uLight: { value: new THREE.Color(1, 1, 1) }, uShade: { value: new THREE.Color(.82, .76, .84) }, uGrain: { value: 1 },
   // Farolillos de la parcela (posición y fuerza): alumbran lo que se mueve igual que la luz grabada en las paredes.
-  uLamps: { value: Array.from({ length: 12 }, () => new THREE.Vector4()) }, uLampOn: { value: 0 } };
+  uLamps: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uLampOn: { value: 0 } };
 
 /** Sombra de contacto: el mismo tono que la sombra de rincón grabada en la parcela. */
 export const CORNER = [.74, .64, .68];
-const LAMPLIGHT = `uniform vec4 uLamps[12]; varying float vLampLit;
-  float lampAt(vec3 p, vec3 n) { float sum = 0.; for (int i = 0; i < 12; i++) { vec3 e = uLamps[i].xyz - p; float r = length(e); sum += max(0., dot(n, e / max(r, .05)) * .75 + .25) * uLamps[i].w / (.55 + r * r) * clamp(1. - r / 6.5, 0., 1.); } return min(1., sum * .8); }`;
+const LAMPLIGHT = `uniform vec4 uLamps[16]; varying float vLampLit;
+  float lampAt(vec3 p, vec3 n) { float sum = 0.; for (int i = 0; i < 16; i++) { vec3 e = uLamps[i].xyz - p; float r = length(e); sum += max(0., dot(n, e / max(r, .05)) * .75 + .25) * uLamps[i].w / (.55 + r * r) * clamp(1. - r / 6.5, 0., 1.); } return min(1., sum * .8); }`;
 
 const PARS = `uniform vec3 uLight; uniform vec3 uShade;
   vec3 painted(vec3 tone, vec3 n, float soft, float occ) {

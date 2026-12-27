@@ -1,0 +1,198 @@
+"""Piezas del editor de la casa. Escribe `home.json` (huellas, usos y precios: lo lee el motor) y un paquete por hogar en `Art/home/`:
+paredes, suelos y remates de 60 cm, y los muebles de `furniture.py` con su sombra de rincón. Uso: python3 homekit.py [hogar…]"""
+import json, os, sys
+from furniture import *
+from kit import *
+from house import H as WALL
+import embreex.rtcore_scene as rs
+from ligero import slim
+from embreex.mesh_construction import TriangleMesh
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE+'/../Art/home'; RULES = HERE+'/../Packages/GameCore/Sources/GameCore/Resources/home.json'
+SPAN, U = 24, .3
+FRONT, AROUND = 'front', 'around'
+# id: (familia, sitio, nivel, precio, encanto, usos). Un uso es (nombre, lado por el que se llega, asiento o plato).
+R = lambda role, side=FRONT, seat=None: dict(role=role, side=side, **({'seat': seat} if seat else {}))
+SHELF, SIT = [R('shelf')], lambda y, z=.05: [R('sofa', FRONT, [0, y, z])]
+TABLE = {
+ 'bed_bear': ('sleep', 'floor', 1, 120, 9, [R('bed', AROUND, [0, .72, .12])]), 'bed_cloud': ('sleep', 'floor', 4, 340, 16, [R('bed', AROUND, [0, .72, .12])]), 'bed_nest': ('sleep', 'floor', 8, 620, 24, [R('bed', AROUND, [0, .5, .1])]), 'bed_canopy': ('sleep', 'floor', 13, 1400, 40, [R('bed', AROUND, [0, .72, .1])]),
+ 'nightstand': ('sleep', 'floor', 1, 30, 3, []), 'wardrobe': ('sleep', 'floor', 1, 90, 7, SHELF), 'dresser': ('sleep', 'floor', 2, 80, 6, SHELF), 'vanity': ('sleep', 'floor', 5, 190, 11, [R('mirror')]), 'screen': ('sleep', 'floor', 6, 150, 9, []), 'mirror_tall': ('sleep', 'floor', 3, 90, 6, [R('mirror')]), 'coat_rack': ('sleep', 'floor', 2, 45, 4, []), 'tent': ('sleep', 'floor', 9, 520, 22, [R('sofa', FRONT, [0, .06, .1])]),
+ 'sofa_cloud': ('living', 'floor', 1, 130, 9, SIT(.58)), 'armchair': ('living', 'floor', 2, 90, 7, SIT(.5)), 'rocker': ('living', 'floor', 4, 140, 9, SIT(.56)), 'pouf': ('living', 'floor', 1, 35, 3, SIT(.36, 0)), 'egg_chair': ('living', 'floor', 7, 380, 18, SIT(.62)), 'hammock': ('living', 'floor', 6, 260, 14, SIT(.5, 0)),
+ 'fireplace': ('living', 'floor', 1, 160, 12, [R('fire')]), 'coffee_table': ('living', 'floor', 1, 55, 4, []), 'gramophone': ('living', 'floor', 1, 110, 8, [R('radio')]), 'piano': ('living', 'floor', 10, 900, 30, [R('radio')]), 'guitar': ('living', 'floor', 5, 160, 9, [R('radio')]), 'drums': ('living', 'floor', 8, 420, 18, [R('radio')]),
+ 'lamp_mushroom': ('living', 'floor', 1, 60, 5, []), 'lamp_moon': ('living', 'floor', 4, 150, 9, []), 'lamp_crystal': ('living', 'floor', 7, 240, 13, []), 'bookcase': ('study', 'floor', 2, 140, 9, SHELF), 'bookcase_low': ('study', 'floor', 1, 80, 6, SHELF), 'clock_tall': ('living', 'floor', 6, 300, 15, SHELF), 'aquarium': ('living', 'floor', 9, 560, 24, SHELF), 'screen_photo': ('living', 'floor', 5, 170, 9, SHELF), 'statue_snail': ('living', 'floor', 11, 650, 25, []), 'chest': ('living', 'floor', 3, 100, 6, SHELF),
+ 'desk': ('study', 'floor', 3, 150, 8, SHELF), 'globe': ('study', 'floor', 4, 130, 8, SHELF), 'telescope': ('study', 'floor', 7, 460, 20, [R('window')]), 'easel': ('study', 'floor', 5, 160, 9, SHELF), 'workbench': ('study', 'floor', 6, 280, 13, SHELF), 'sewing': ('study', 'floor', 8, 390, 17, SHELF), 'loom': ('study', 'floor', 10, 640, 25, SHELF), 'potter': ('study', 'floor', 9, 480, 20, SHELF),
+ 'counter': ('kitchen', 'floor', 1, 45, 3, []), 'sink': ('kitchen', 'floor', 1, 80, 5, []), 'stove': ('kitchen', 'floor', 1, 110, 7, [R('stove')]), 'fridge': ('kitchen', 'floor', 1, 120, 7, [R('fridge')]), 'pantry': ('kitchen', 'floor', 3, 180, 10, [R('fridge')]), 'island': ('kitchen', 'floor', 6, 320, 14, []), 'oven_clay': ('kitchen', 'floor', 10, 720, 27, [R('stove')]), 'tea_cart': ('kitchen', 'floor', 5, 190, 11, []),
+ 'table_round': ('kitchen', 'floor', 1, 90, 7, [R('food', AROUND, [.27, .605, 0])]), 'table_long': ('kitchen', 'floor', 6, 260, 14, [R('food', 'left', [.55, .65, .12])]), 'stool': ('kitchen', 'floor', 1, 25, 2, [R('stool', AROUND, [0, .39, 0])]), 'chair': ('kitchen', 'floor', 2, 40, 3, [R('stool', FRONT, [0, .45, .04])]), 'bench': ('kitchen', 'floor', 3, 60, 4, [R('stool', FRONT, [0, .46, 0])]),
+ 'bowl': ('kitchen', 'floor', 1, 25, 3, [R('water', AROUND)]), 'fountain': ('kitchen', 'floor', 12, 980, 34, [R('water', AROUND)]),
+ 'tub_sunflower': ('bath', 'floor', 1, 170, 11, [R('bath', FRONT, [.05, .32, .02])]), 'tub_barrel': ('bath', 'floor', 7, 520, 22, [R('bath', FRONT, [0, .32, .02])]), 'toilet': ('bath', 'floor', 1, 90, 5, [R('toilet', FRONT, [0, .5, .1])]), 'basin': ('bath', 'floor', 1, 70, 5, [R('mirror')]), 'hamper': ('bath', 'floor', 2, 45, 4, []), 'washer': ('bath', 'floor', 5, 260, 12, []), 'drying_rack': ('bath', 'floor', 4, 70, 5, []),
+ 'toy_box': ('play', 'floor', 2, 90, 7, SHELF), 'rocking_horse': ('play', 'floor', 5, 210, 12, []), 'dollhouse': ('play', 'floor', 8, 440, 19, SHELF), 'trampoline': ('play', 'floor', 9, 520, 21, []), 'train': ('play', 'floor', 11, 780, 29, []), 'ball_pit': ('play', 'floor', 14, 1300, 38, []),
+ 'plant_bloom': ('plants', 'floor', 1, 30, 4, []), 'plant_leaf': ('plants', 'floor', 1, 35, 4, []), 'plant_topiary': ('plants', 'floor', 3, 70, 6, []), 'cactus': ('plants', 'floor', 4, 80, 6, []), 'plant_big': ('plants', 'floor', 5, 120, 8, []), 'plant_stand': ('plants', 'floor', 7, 260, 14, SHELF), 'tree_indoor': ('plants', 'floor', 12, 800, 28, []), 'sprouts': ('plants', 'floor', 6, 180, 10, SHELF),
+ 'rug_round': ('rugs', 'rug', 1, 60, 5, []), 'rug_small': ('rugs', 'rug', 1, 40, 3, []), 'rug_flower': ('rugs', 'rug', 4, 110, 8, []), 'runner': ('rugs', 'rug', 1, 35, 3, []), 'rug_long': ('rugs', 'rug', 3, 80, 6, []), 'rug_big': ('rugs', 'rug', 6, 220, 12, []), 'rug_star': ('rugs', 'rug', 5, 140, 9, []), 'rug_bear': ('rugs', 'rug', 9, 380, 16, []), 'bath_mat': ('rugs', 'rug', 1, 25, 2, []),
+ 'window_round': ('wall', 'window', 1, 80, 6, [R('window')]), 'window_square': ('wall', 'window', 1, 90, 6, [R('window')]), 'window_big': ('wall', 'window', 6, 260, 13, [R('window')]), 'shelf': ('wall', 'wall', 1, 45, 4, []), 'shelf_bath': ('wall', 'wall', 2, 40, 3, []), 'shelf_spice': ('wall', 'wall', 3, 60, 5, []),
+ 'frame_face': ('wall', 'wall', 1, 20, 2, []), 'frame_print': ('wall', 'wall', 1, 20, 2, []), 'frames_trio': ('wall', 'wall', 2, 55, 5, []), 'painting': ('wall', 'wall', 4, 130, 8, []), 'map': ('wall', 'wall', 5, 140, 8, []), 'clock_wall': ('wall', 'wall', 1, 40, 3, []), 'cuckoo': ('wall', 'wall', 7, 320, 15, []), 'mirror_flower': ('wall', 'wall', 1, 60, 5, [R('mirror')]),
+ 'lights': ('wall', 'wall', 2, 70, 6, []), 'bunting': ('wall', 'wall', 1, 35, 4, []), 'garland': ('wall', 'wall', 3, 90, 7, []), 'towels': ('wall', 'wall', 1, 25, 2, []), 'paper_roll': ('wall', 'wall', 1, 10, 1, []), 'pans': ('wall', 'wall', 2, 45, 4, []), 'hanging_plant': ('wall', 'wall', 3, 60, 5, []), 'star_lamp': ('wall', 'wall', 4, 110, 7, []), 'cloud_lamp': ('wall', 'wall', 6, 190, 11, []), 'kite': ('wall', 'wall', 5, 90, 6, []), 'tapestry': ('wall', 'wall', 8, 340, 15, []),
+ 'lamp_table': ('small', 'top', 1, 35, 3, []), 'vase': ('small', 'top', 1, 25, 3, []), 'books': ('small', 'top', 1, 20, 2, []), 'teapot': ('small', 'top', 1, 30, 3, []), 'bread': ('small', 'top', 1, 20, 2, []), 'fruit': ('small', 'top', 1, 30, 3, []), 'spices': ('small', 'top', 1, 30, 3, []), 'mug': ('small', 'top', 1, 15, 1, []), 'cupcake': ('small', 'top', 3, 45, 4, []), 'plush': ('small', 'top', 1, 30, 3, []), 'snack': ('small', 'top', 2, 35, 3, []), 'photo': ('small', 'top', 1, 20, 2, []), 'candle': ('small', 'top', 2, 30, 3, []), 'candy': ('small', 'top', 3, 45, 4, []), 'radio': ('small', 'top', 4, 120, 7, []), 'cake': ('small', 'top', 5, 90, 6, []),
+ 'terrarium': ('small', 'top', 6, 150, 9, []), 'fireflies': ('small', 'top', 7, 170, 10, []), 'crystal_ball': ('small', 'top', 9, 260, 13, []), 'microscope': ('small', 'top', 8, 240, 12, []), 'music_box': ('small', 'top', 10, 320, 15, []), 'giftbox': ('small', 'top', 2, 40, 3, []),
+ 'toy_ball': ('play', 'toy', 1, 20, 2, []), 'toy_yarn': ('play', 'toy', 1, 15, 2, []), 'toy_plush': ('play', 'toy', 1, 30, 3, []), 'toy_block_1': ('play', 'toy', 1, 12, 1, []), 'toy_block_2': ('play', 'toy', 1, 12, 1, []), 'toy_block_3': ('play', 'toy', 1, 12, 1, []),
+}
+# Dónde se puede apoyar algo encima: (x, z) en el mueble; la altura se mide.
+TOPS = {'nightstand': [(0, 0)], 'dresser': [(-.36, 0), (0, 0), (.36, 0)], 'coffee_table': [(-.3, 0), (.1, .08)], 'counter': [(-.2, 0), (.22, 0)], 'island': [(-.45, 0), (0, 0), (.45, 0)], 'bookcase_low': [(-.32, 0), (.32, 0)], 'chest': [(0, 0)], 'aquarium': [], 'wardrobe': [], 'fireplace': [(-.45, -.08), (0, -.08), (.45, -.08)], 'desk': [(-.36, -.05)], 'table_long': [(.2, .0)], 'sprouts': [], 'washer': [(0, 0)]}
+LAMPS = {'fireplace': (0, .45, .8, 2.2), 'lamp_mushroom': (0, 1.0, .3, 1.5), 'lamp_moon': (0, 1.2, .3, 1.4), 'lamp_crystal': (0, .8, .3, 1.4), 'lamp_table': (0, .35, .1, 1.0), 'star_lamp': (0, 1.7, .4, 1.2), 'cloud_lamp': (0, 1.7, .4, 1.4), 'lights': (0, 2.0, .7, 1.6), 'fireflies': (0, .15, .1, .7), 'candle': (0, .3, .1, .7), 'stove': (0, 1.5, .5, 1.1), 'tub_sunflower': (0, 1.9, .4, 1.1), 'tub_barrel': (0, 1.9, .4, 1.1)}
+SHOWER = {'tub_sunflower': (-.52, 1.95, 0), 'tub_barrel': (0, 1.95, -.3)}
+FLOORS = {'planks': (1, 0), 'checks': (1, 0), 'tiles': (1, 0), 'boards': (2, 60), 'hex': (3, 90), 'parquet': (4, 120), 'carpet': (5, 150), 'stone': (7, 180), 'petals': (9, 240), 'cloud': (12, 320)}
+PAPERS = {'motif': (1, 0), 'bath': (1, 0), 'stripes': (2, 60), 'plain': (2, 40), 'gingham': (4, 110), 'panel': (5, 140), 'dots': (6, 160), 'brick': (8, 220), 'scallop': (10, 280), 'night': (13, 360)}
+
+class Kit(Furniture):
+    def toy_ball(s): f = s.f; return carve('ball_', f[0], WHITE, f[3], s.t['water']).at(0, .2)
+    def toy_yarn(s): return s.yarn(.14, s.f[0]).at(0, 0)
+    def toy_plush(s): return House.plush(s, .22, s.f[3], 'bunny')
+    def block(s, i): return carve('block', s.f[(0, 2, 3)[i]], i).at(0, .11)
+    def toy_block_1(s): return s.block(0)
+    def toy_block_2(s): return s.block(1)
+    def toy_block_3(s): return s.block(2)
+
+    # ---------- Suelos: baldosas de 60 × 60 centradas; `k` alterna para que no se note la repetición ----------
+    def floor(s, id, k):
+        t = s.t; f = s.f; q = .6; W = lambda c, a: mix(C(c), [1, 1, 1], a); slab = lambda w, d, x, z, c, r=.02, l='none': box(w, .1, d, r, c, l, sub=.3).at(x, -.05, z); under = lambda c: box(q, .06, q, .001, c, 'none', sub=.31).at(0, -.036)
+        if id == 'planks': fl = t['floor']; return join([under(t['dark'])]+[slab(l-.012, .288, x, -.15+j*.3, fl[(j+i+k*2) % 3], .02, 'wood') for j in range(2) for i, (l, x) in enumerate([[(.6, 0)], [(.3, -.15), (.3, .15)], [(.42, -.09), (.18, .21)], [(.6, 0)]][(k+j*2) % 4])])
+        if id == 'boards': return join([under(t['dark'])]+[slab(.138, .59, -.225+i*.15, 0, mix(C(t['floor'][(i+k) % 3]), C(t['trim']), .25), .016, 'wood') for i in range(4)])
+        if id == 'checks':
+            a = mix(C(t['check'][1]), C(t['dark']), .18); b, c = C(t['check'][1]), mix(C(t['check'][0]), C(t['check'][1]), .25); p = [under(a)]
+            d = lambda x, z, col: Part(np.array([(x+dx*.15*.96, -.0045, z+dz*.15*.96) for dx, dz in ((0, -1), (-1, 0), (0, 1), (1, 0))]), np.tile([0, 1, 0], (4, 1)), [[0, 1, 2], [0, 2, 3]], np.zeros((4, 2)), col, 'none')
+            for i in range(-1, 4):
+                for j in range(-1, 4):
+                    if (i+j) % 2 == 0:
+                        x, z = -.225+i*.15, -.225+j*.15
+                        if abs(x) < .3 and abs(z) < .3: p.append(d(x, z, [b, c][(i % 2+k) % 2]))
+            for i in range(4):
+                for j in range(4):
+                    if (i+j) % 2: p.append(d(-.225+i*.15, -.225+j*.15, [c, b][(i % 2+k) % 2]))
+            return join([under(a)]+[slab(.292, .292, -.15+.3*i, -.15+.3*j, [b, c][(i+j) % 2], .012) for i in range(2) for j in range(2)])
+        if id == 'tiles': return join([under(W(t['tile'][0], .6))]+[slab(.286, .286, -.15+.3*i, -.15+.3*j, t['tile'][(i+j) % 2]) for i in range(2) for j in range(2)])
+        if id == 'hex':
+            p = [under(W(t['tile'][0], .5))]; c = [C(t['tile'][1]), W(t['tile'][0], .15), W(f[3], .35)]
+            for i in range(-2, 3):
+                for j in range(-2, 3):
+                    x, z = i*.2, j*.2*1.0+(i % 2)*.1; pts = [(x+cos(a)*.108, z+sin(a)*.1) for a in np.arange(6)*pi/3]; pts = [(np.clip(a, -.3, .3), np.clip(b, -.3, .3)) for a, b in pts]
+                    if abs(x) < .4 and abs(z) < .4: v = flatpoly([(a, -b) for a, b in pts], c[(i*2+j+k) % 3]).turn(x=-pi/2).at(0, -.003); p.append(v)
+            return join(p)
+        if id == 'parquet': return join([under(t['dark'])]+[slab(*((.094, .29) if (i+j+k) % 2 else (.29, .094)), -.15+.3*i+(((m-1)*.1) if (i+j+k) % 2 else 0), -.15+.3*j+(0 if (i+j+k) % 2 else (m-1)*.1), t['floor'][(m+i) % 3], .012, 'wood') for i in range(2) for j in range(2) for m in range(3)])
+        if id == 'carpet': return join([box(q, .06, q, .001, W(f[0], .35), 'knit', sub=.16).at(0, -.03)]+[oval(x, z, .035, .035, W(f[1], .2), .002).turn(x=-pi/2) for x, z in ((-.15, -.15), (.15, .15))])
+        if id == 'stone':
+            g = np.random.default_rng(3+k); p = [under(mix(C(t['rock']), C(t['dark']), .35))]
+            for i in range(2):
+                for j in range(2): p.append(ball(.146, .05, .144, c=mix(C(t['rock']), [1, .97, .9], .15+.35*g.random()), nu=16, nv=7, p=4., lump=.04, seed=i+j*2+k*4, layer='stone', solid=False).at(-.15+.3*i, -.045, -.15+.3*j))
+            return join(p)
+        if id == 'petals':
+            p = [under(W(t['tile'][1], .2))]
+            for x, z in ((0, 0),): p += [oval(cos(a)*.13, sin(a)*.13, .12, .07, W(f[0], .3 if i % 2 else .5), .002, a=a) for i, a in enumerate(np.arange(8)*pi/4)]+[oval(0, 0, .06, .06, f[3], .004)]
+            p += [oval(a*.3-.0*a, b*.3, .05, .05, W(t['leaf'][0], .3), .002) for a, b in ()]; return join([p[0]]+[q_.turn(x=-pi/2) for q_ in p[1:]])
+        g = np.random.default_rng(k); return join([under('#cfe6f7')]+[ball(.17+.03*g.random(), .03, .16, c='#ffffff', nu=16, nv=6, layer='none', solid=False).at(-.15+.3*i, -.028, -.15+.3*j) for i in range(2) for j in range(2)])
+
+    # ---------- Papeles: paños de 60 cm con todo el alto; en la escena se recortan a la altura de cada pared ----------
+    def paper(s, id, k):
+        t = s.t; w = .6; f = s.f; W = lambda c, a: mix(C(c), [1, 1, 1], a)
+        if id in ('motif', 'bath'): return s.sheetwall(id, k)
+        p = []; low = .92
+        def plank(x0, x1, y0, y1, c, z=0., layer='none'): nx, ny = max(1, round((x1-x0)/.3)), max(1, round((y1-y0)/.3)); X, Y = np.meshgrid(np.linspace(x0, x1, nx+1), np.linspace(y0, y1, ny+1)); v = np.stack([X.ravel(), Y.ravel(), np.full(X.size, z)], 1); p.append(Part(v, np.tile([0, 0, 1], (len(v), 1)), quads(ny+1, nx+1), v[:, :2], c, layer))
+        if id == 'brick':
+            c = [C('#d6805a'), C('#e39a73'), C('#c96f4b')]; plank(0, w, 0, WALL, '#f0cfa8')
+            for j in range(int(WALL/.12)): off = .1 if j % 2 else 0; [plank(max(0, x+off+.006), min(w, x+off+.194), j*.12+.006, j*.12+.114, c[(i*2+j*3+k) % 3], .006) for i, x in enumerate(np.arange(-.2, .6, .2)) if min(w, x+off+.194)-max(0, x+off+.006) > .02]
+        elif id == 'panel':
+            for i in range(4): plank(i*.15+.004, i*.15+.146, 0, WALL, mix(C(t['wood']), [1, .95, .8], .15+.12*((i+k) % 2)), .004, 'wood')
+            plank(0, w, 0, WALL, mix(C(t['wood']), C(t['dark']), .5))
+        else:
+            for i in range(2): plank(i*.3, i*.3+.3, 0, low, W(t['wains'], .10*(i % 2)))
+            base = dict(stripes=t['wall'], plain=t['wall2'], gingham=W(f[1], .3), dots=W(f[0], .55), scallop=W(t['water'], .45), night='#5a5f9e')[id]
+            if id == 'stripes': [plank(i*.1, i*.1+.1, low, WALL, [C(t['wall']), W(t['wall2'], .55)][i % 2]) for i in range(6)]
+            else: plank(0, w, low, WALL, base)
+            ys = np.arange(low+.16, WALL-.12, .2)
+            if id == 'gingham': [plank(i*.1, i*.1+.1, low+j*.1, low+j*.1+.1, W(f[0], [.5, .72, 1][(i % 2)+(j % 2)] if (i % 2)+(j % 2) < 2 else 1), .002) for i in range(6) for j in range(15) if (i % 2)+(j % 2) < 2]
+            if id == 'dots': p += [oval(.1+.2*i+(.1 if j % 2 else 0), y, .035, .035, WHITE, .004) for j, y in enumerate(ys) for i in range(3) if .1+.2*i+(.1 if j % 2 else 0) < .59]
+            if id == 'scallop': p += [oval(.1+.2*i+(.1 if j % 2 else 0), y, .098 if .1+.2*i+(.1 if j % 2 else 0) < .5 else .0999, .098, W(t['water'], .25+.2*((i+j) % 2)), .002+.0008*(len(ys)-j)) for j, y in enumerate(ys) for i in range(3) if .1+.2*i+(.1 if j % 2 else 0) < .55]
+            if id == 'plain': p += [s.print_(.06, i+k).at(.15+.3*i, low+.12, .004) for i in range(2)]
+            if id == 'night': p += [star(.045 if (i+j) % 3 else .07, '#ffe58a', glow=.7).at(.1+.2*i+(.08 if j % 2 else 0), y, .004) for j, y in enumerate(ys) for i in range(3) if (i*2+j+k) % 3 == 0 and .1+.2*i+(.08 if j % 2 else 0) < .55]
+        p += [box(w, .075, .075, .03, t['trim'], 'wood').at(w/2, low, .03)] if id not in ('brick', 'panel') else []
+        return join(p+s.mould())
+    def mould(s): w = .6; t = s.t; return [box(w, .09, .1, .035, t['trim'], 'wood').at(w/2, WALL-.03, .04), box(w, .15, .06, .025, t['trim'], 'wood').at(w/2, .07, .025)]
+    def sheetwall(s, id, k): return s.panel(.6, WALL, 'bath' if id == 'bath' else 'paper')
+
+    # ---------- Remates ----------
+    def trims(s):
+        t = s.t; back = mix(C(t['wains']), C(t['trim']), .25); f = s.f; w = .6
+        tile = lambda r, i: ball(.205, .075, .25, c=mix(C(t['roof']), [1, .95, .8], .16*((i+r) % 2)), nu=14, nv=8, layer='none').turn(x=.45)
+        p = [box(w, .3, .34, .08, t['wood'], 'wood', sub=.3).at(0, .15), box(w, .08, .42, .035, t['trim'], 'wood', sub=.3).at(0, .3)]; pl = []
+        for k in range(3): pl.append(join(p+[ball(.18, .15, .17, c=t['leaf'][(i+k) % 3], nu=12, nv=8, layer='none').at(-.15+i*.3, .4) for i in range(2)]+[s.bloom(t['flowers'][(i+k) % 3], .11).at(-.15+i*.3, .56, .07) for i in range(2)]))
+        return {'rail': tube([(0, 0, 0), (.5, 0, 0), (1, 0, 0)], .1, t['trim'], sides=10, seg=1, layer='wood', caps=False), 'post': tube([(0, -.02, 0), (0, 1, 0)], .09, t['trim'], sides=12), 'knob': ball(.135, .12, c=f[3], nu=16, nv=10), 'core': box(1, 1, 1, .001, back, 'none').at(0, .5),
+                'cap': box(w, .1, .3, .045, t['trim'], 'wood'), 'sill': box(w, .16, .22, .06, t['trim'], 'wood'), 'step': box(w, .03, .24, .012, t['trim'], 'wood'), 'eave': box(w, .14, .34, .05, t['trim'], 'wood'), 'roof_0': join([tile(0, i).at(-.15+i*.3, 0, 0) for i in range(2)]+[tile(1, i).at(i*.3-.3, .13, -.23) for i in range(2)]),
+                'planter_0': pl[0], 'planter_1': pl[1], 'planter_2': pl[2],
+                'mat': join([ball(.98, .07, .42, c=t['rock'], p=3, nu=30, nv=8, layer='none'), ball(.62, .045, .25, c=f[0], p=3.4, nu=26, nv=8, layer='knit').at(0, .05, -.02)]+[tube([(-.5, .1, z), (.5, .1, z)], .02, f[1], sides=6, seg=1, layer='none') for z in (-.14, .1)]),
+                'chimney': join([box(.62, .95, .5, .06, '#d98d68', 'none').at(0, .42), box(.78, .16, .64, .06, t['trim'], 'wood').at(0, .93), lathe([(.17, 0), (.2, .12), (.15, .2), (0, .19)], '#b8694a', 14, 'none').at(0, 1.0)]+[box(.2, .1, .02, .01, ['#c9744f', '#eaa886'][i % 2], 'none').at(-.18+.2*(i % 3), .16+.17*(i//2), .255) for i in range(8)]),
+                'meal': carve('fruit').size(.4)}
+
+# ---------- Medidas ----------
+def frame(k, id):
+    """Pieza lista: ajustada a su huella en medios palmos (30 cm) para que nada se meta en lo de al lado."""
+    p = k.make(id); slot = TABLE[id][1]; lo, hi = p.v.min(0), p.v.max(0); s = hi-lo; n = lambda x: max(1, int(np.ceil(x/U*.905)))
+    w, d = n(s[0]), 1 if slot in ('wall', 'window') else n(s[2]); q = 1.
+    if slot in ('floor', 'rug', 'wall', 'window'): q = min(1, (w*U-.012)/s[0], 1 if slot in ('wall', 'window') else (d*U-.012)/s[2])
+    off = V(-(lo[0]+hi[0])/2, 0, 0 if slot in ('wall', 'window') else -(lo[2]+hi[2])/2) if slot in ('floor', 'rug', 'wall', 'window') else V(0, 0, 0)
+    if slot in ('top', 'toy'): w = d = 1
+    fit = lambda v: (np.asarray(v, float)+off)*V(q, 1, q)
+    p.v = fit(p.v); return p, w, d, fit
+def shade(p, slot):
+    sc = rs.EmbreeScene(); TriangleMesh(sc, p.v[p.f].astype('f4')); g = np.random.default_rng(1); N = len(p.v); ao = np.zeros(N); K = 32; o = p.v+p.n*.012
+    for _ in range(K):
+        d = g.normal(size=(N, 3)); d /= np.linalg.norm(d, axis=1, keepdims=True); d = d+p.n*1.02; d /= np.linalg.norm(d, axis=1, keepdims=True); h = sc.run(o.astype('f4'), d.astype('f4'), query='DISTANCE', dists=np.full(N, 1.7, 'f4'))
+        if slot != 'wall': h = np.minimum(h, np.where(d[:, 1] < -1e-3, np.maximum(o[:, 1], 0)/np.maximum(-d[:, 1], 1e-3), 9))      # el suelo también tapa
+        else: h = np.minimum(h, np.where(d[:, 2] < -1e-3, np.maximum(o[:, 2], 0)/np.maximum(-d[:, 2], 1e-3), 9))
+        ao += np.where(h < 1.69, np.clip(h/1.7, 0, 1)**.7*.75, 1)
+    return np.clip(ao/K, 0, 1)
+def weld(p, ao):
+    key = np.column_stack([np.round(p.v*2500), np.round(p.n*24), np.round(p.c*255), np.round(p.d*[32, 63, 31, 0])]).astype(np.int32); key = np.ascontiguousarray(key).view(np.dtype((np.void, key.shape[1]*4))).ravel(); _, one, inv = np.unique(key, return_index=True, return_inverse=True); f = one[inv.ravel()][p.f]; f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]; f = slim(p.v, p.n, p.c, f, np.column_stack([ao, p.d[:, 1:3]])); u, inv = np.unique(f, return_inverse=True); f = inv.reshape(-1, 3); return u, f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+def seen(p, deck=False):
+    """Quita lo que nadie verá: los bajos de los muebles y, en las baldosas, todo lo que no mira hacia arriba."""
+    t = p.v[p.f]; n = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]); n = n/np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); keep = n[:, 1] > .2 if deck else ~((n[:, 1] < -.95) & (t[:, :, 1].max(1) < .012)); p.f = p.f[keep]; p.solid = p.solid[keep]; return p
+def toy(g, name, top, p, slot='floor', at=None, extras=None, ao=True):
+    if slot == 'floor' and at is None and not name.startswith(('trim', 'paper')) and '__' not in name: p = seen(p.copy(), name.startswith('floor_'))
+    d = p.d.copy(); d[:, 0] = (np.round(p.d[:, 0]*8)*3+np.argmax(np.abs(p.g), 1))/32; a = shade(p, slot) if ao else np.ones(len(p.v)); q = p.copy(); q.d = d; u, f = weld(q, a); flat = max(1, np.abs(p.v).max())
+    return g.node(name, top, t=at, extras=extras, s=[SPAN]*3, mesh=g.mesh(name, 'Toy', p.v[u], p.n[u], f, color=np.column_stack([p.c[u], a[u]]), detail=d[u], span=SPAN)), len(f)
+
+def export(theme):
+    from glb import GLB
+    k = Kit(theme); g = GLB(); top = g.node('home', extras={'theme': theme, 'water': k.t['water']}); tri = n = 0
+    for id, row in TABLE.items():
+        p, w, d, fit = frame(k, id); i, t = toy(g, id, top, p, 'wall' if row[1] in ('wall', 'window') else 'floor'); tri += t; n += 1
+        for name, q, at in k.moves[id]: 
+            if name == 'meal': continue
+            toy(g, f'{id}__{name}', top, q, ao=False, extras={'at': [round(float(x), 3) for x in fit([at])[0]]}); n += 1
+        for j, x in enumerate(k.waters[id]): v = fit(x[0]); g.node(f'{id}__water_{j}', top, mesh=g.mesh(f'{id}__water_{j}', 'Water', v, x[1], x[2], color=np.column_stack([np.tile(C(k.t['water']), (len(v), 1)), np.ones(len(v))]), uv=x[3], detail=np.column_stack([x[4], np.zeros((len(v), 2))]))); n += 1
+    for id in FLOORS:
+        for q in range(4 if id in ('planks', 'stone', 'cloud') else 2): tri += toy(g, f'floor_{id}_{q}', top, k.floor(id, q), ao=False)[1]; n += 1
+    for id in PAPERS:
+        for q in range(2): tri += toy(g, f'paper_{id}_{q}', top, k.paper(id, q), ao=False)[1]; n += 1
+    for id, p in k.trims().items(): tri += toy(g, 'trim_'+id, top, p, ao=id in ('chimney', 'meal', 'mat') or id[:7] == 'planter')[1]; n += 1
+    os.makedirs(OUT, exist_ok=True); out = g.save(f'{OUT}/home_{theme}.glb.gz'); return {'id': 'home_'+theme, 'file': f'home/home_{theme}.glb.gz', **out, 'triangles': tri, 'vertices': 0, 'meshCount': n, 'attachments': [], 'animations': {}}
+
+def rules():
+    """Lo que el motor necesita saber de cada pieza. Las medidas salen de la geometría de un hogar: la huella es la misma en los ocho."""
+    k = Kit('mistwood'); items = []
+    for id, (cat, slot, level, price, charm, uses) in TABLE.items():
+        p, w, d, fit = frame(k, id); lo, hi = p.v.min(0), p.v.max(0); one = dict(id=id, cat=cat, slot=slot, level=level, price=price, charm=charm, w=w, d=d, y0=round(float(max(0, lo[1])), 2), y1=round(float(hi[1]), 2), uses=uses)
+        if id in TOPS and TOPS[id]:
+            spots = []
+            for x, z in TOPS[id]:
+                X, _, Z = fit([[x, 0, z]])[0]; near = (np.hypot(p.v[:, 0]-X, p.v[:, 2]-Z) < .16); t = p.v[p.f]; m = t.mean(1); up = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0])[:, 1] > 0; a, b = t.min(1), t.max(1); hit = up & (a[:, 0] <= X) & (b[:, 0] >= X) & (a[:, 2] <= Z) & (b[:, 2] >= Z); y = b[hit][:, 1].max() if hit.any() else p.v[near][:, 1].max(); spots.append([round(float(X), 3), round(float(y), 3), round(float(Z), 3)])
+            one['tops'] = spots
+        for key, D in (('lamp', LAMPS), ('shower', SHOWER)):
+            if id in D: x = D[id]; q = fit([x[:3]])[0]; one[key] = [round(float(v), 3) for v in (*q, *x[3:])]
+        items.append(one)
+    plan = json.load(open(RULES)) if os.path.exists(RULES) else {}
+    plan.update(items=items, floors=[dict(id=i, level=a, price=b) for i, (a, b) in FLOORS.items()], papers=[dict(id=i, level=a, price=b) for i, (a, b) in PAPERS.items()]); json.dump(plan, open(RULES, 'w'), ensure_ascii=False, indent=1)
+    print(len(items), 'muebles')
+
+if __name__ == '__main__':
+    from concurrent.futures import ProcessPoolExecutor
+    want = sys.argv[1:] or list(T); rules()
+    with ProcessPoolExecutor(4) as ex: res = list(ex.map(export, want))
+    for r in res: print(r['id'], r['triangles'], r['bytes'])
+    if len(sys.argv) < 2: json.dump(res, open(HERE+'/homes.json', 'w'), ensure_ascii=False)

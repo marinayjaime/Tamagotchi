@@ -14,11 +14,15 @@ public enum GoalMetric: String, Codable, CaseIterable, Sendable {
     case foods, habits, skill, level, bond, stage, days, rainRecord, memoryRecord, gardenRecord, pulseRecord
     /// Vida propia. `tending` cuenta lo que hace quien juega en el huerto; el resto se lee de la casa.
     case tending, harvests, crops, dishes, recipes, artworks, projects, craft, mastery
+    /// Vecinos: gestos con ellos, encargos, viajes, tesoros encontrados, conocidos y corazones.
+    case friendActs, errands, trips, finds, friends, hearts, chapters
+    /// Casa: nivel y estrellas de sus estancias.
+    case homeLevel, homeStars
 
     /// Se mide por lo que hay, no por lo hecho desde cierto momento.
     var isLevel: Bool {
         switch self {
-        case .foods, .habits, .skill, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .crops, .recipes, .projects, .craft, .mastery: return true
+        case .foods, .habits, .skill, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .crops, .recipes, .projects, .craft, .mastery, .friends, .hearts, .chapters, .homeLevel, .homeStars: return true
         default: return false
         }
     }
@@ -128,6 +132,11 @@ extension GameEngine {
         case .recipes: return save.yard?.cooked.count ?? 0
         case .mastery: return Craft.allCases.map { craftLevel($0, pet) }.reduce(0, +)
         case .craft: return Craft.allCases.map { craftLevel($0, pet) }.max() ?? 0
+        case .friends: return save.village?.friends.count ?? 0
+        case .hearts: return save.village?.friends.values.map { hearts($0.points) }.reduce(0, +) ?? 0
+        case .chapters: return save.village?.friends.values.map(\.chapter).reduce(0, +) ?? 0
+        case .homeLevel: return dwelling(of: save).level
+        case .homeStars: return dwelling(of: save).stars.values.reduce(0, +)
         default: return goals.counts[metric.rawValue] ?? 0
         }
     }
@@ -152,6 +161,10 @@ extension GameEngine {
             case .brushed where byCaretaker: metric = .brushings
             case .tended where byCaretaker, .sown where byCaretaker: metric = .tending
             case .bought where byCaretaker: metric = .purchases
+            case .friendAct where byCaretaker: metric = .friendActs
+            case .errandDone where byCaretaker: metric = .errands
+            case .tripStarted where byCaretaker: metric = .trips
+            case let .searched(_, heat, _, _) where byCaretaker: metric = heat == 3 ? .finds : nil
             default: metric = nil
             }
             if let metric { counts[metric.rawValue, default: 0] += 1 }

@@ -1,0 +1,2518 @@
+{
+ "items": [
+  {
+   "id": "bed_bear",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 1,
+   "price": 120,
+   "charm": 9,
+   "w": 6,
+   "d": 7,
+   "y0": 0.0,
+   "y1": 1.6,
+   "uses": [
+    {
+     "role": "bed",
+     "side": "around",
+     "seat": [
+      0,
+      0.72,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bed_cloud",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 4,
+   "price": 340,
+   "charm": 16,
+   "w": 6,
+   "d": 6,
+   "y0": 0.0,
+   "y1": 1.34,
+   "uses": [
+    {
+     "role": "bed",
+     "side": "around",
+     "seat": [
+      0,
+      0.72,
+      0.12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bed_nest",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 8,
+   "price": 620,
+   "charm": 24,
+   "w": 7,
+   "d": 6,
+   "y0": 0.0,
+   "y1": 0.66,
+   "uses": [
+    {
+     "role": "bed",
+     "side": "around",
+     "seat": [
+      0,
+      0.5,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bed_canopy",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 13,
+   "price": 1400,
+   "charm": 40,
+   "w": 6,
+   "d": 7,
+   "y0": 0.0,
+   "y1": 2.17,
+   "uses": [
+    {
+     "role": "bed",
+     "side": "around",
+     "seat": [
+      0,
+      0.72,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "nightstand",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 1,
+   "price": 30,
+   "charm": 3,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.53,
+   "uses": [],
+   "tops": [
+    [
+     0.0,
+     0.526,
+     0.0
+    ]
+   ]
+  },
+  {
+   "id": "wardrobe",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 1,
+   "price": 90,
+   "charm": 7,
+   "w": 4,
+   "d": 3,
+   "y0": 0.04,
+   "y1": 1.93,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "dresser",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 2,
+   "price": 80,
+   "charm": 6,
+   "w": 4,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.92,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ],
+   "tops": [
+    [
+     -0.36,
+     0.92,
+     -0.017
+    ],
+    [
+     0.0,
+     0.92,
+     -0.017
+    ],
+    [
+     0.36,
+     0.92,
+     -0.017
+    ]
+   ]
+  },
+  {
+   "id": "vanity",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 5,
+   "price": 190,
+   "charm": 11,
+   "w": 4,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.66,
+   "uses": [
+    {
+     "role": "mirror",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "screen",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 6,
+   "price": 150,
+   "charm": 9,
+   "w": 5,
+   "d": 1,
+   "y0": 0.08,
+   "y1": 1.43,
+   "uses": []
+  },
+  {
+   "id": "mirror_tall",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 3,
+   "price": 90,
+   "charm": 6,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.61,
+   "uses": [
+    {
+     "role": "mirror",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "coat_rack",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 2,
+   "price": 45,
+   "charm": 4,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.68,
+   "uses": []
+  },
+  {
+   "id": "tent",
+   "cat": "sleep",
+   "slot": "floor",
+   "level": 9,
+   "price": 520,
+   "charm": 22,
+   "w": 5,
+   "d": 4,
+   "y0": 0.0,
+   "y1": 2.03,
+   "uses": [
+    {
+     "role": "sofa",
+     "side": "front",
+     "seat": [
+      0,
+      0.06,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "sofa_cloud",
+   "cat": "living",
+   "slot": "floor",
+   "level": 1,
+   "price": 130,
+   "charm": 9,
+   "w": 6,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.18,
+   "uses": [
+    {
+     "role": "sofa",
+     "side": "front",
+     "seat": [
+      0,
+      0.58,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "id": "armchair",
+   "cat": "living",
+   "slot": "floor",
+   "level": 2,
+   "price": 90,
+   "charm": 7,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.14,
+   "uses": [
+    {
+     "role": "sofa",
+     "side": "front",
+     "seat": [
+      0,
+      0.5,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "id": "rocker",
+   "cat": "living",
+   "slot": "floor",
+   "level": 4,
+   "price": 140,
+   "charm": 9,
+   "w": 3,
+   "d": 4,
+   "y0": 0.01,
+   "y1": 1.13,
+   "uses": [
+    {
+     "role": "sofa",
+     "side": "front",
+     "seat": [
+      0,
+      0.56,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "id": "pouf",
+   "cat": "living",
+   "slot": "floor",
+   "level": 1,
+   "price": 35,
+   "charm": 3,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.39,
+   "uses": [
+    {
+     "role": "sofa",
+     "side": "front",
+     "seat": [
+      0,
+      0.36,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "egg_chair",
+   "cat": "living",
+   "slot": "floor",
+   "level": 7,
+   "price": 380,
+   "charm": 18,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.92,
+   "uses": [
+    {
+     "role": "sofa",
+     "side": "front",
+     "seat": [
+      0,
+      0.62,
+      0.05
+     ]
+    }
+   ]
+  },
+  {
+   "id": "hammock",
+   "cat": "living",
+   "slot": "floor",
+   "level": 6,
+   "price": 260,
+   "charm": 14,
+   "w": 6,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.14,
+   "uses": [
+    {
+     "role": "sofa",
+     "side": "front",
+     "seat": [
+      0,
+      0.5,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "fireplace",
+   "cat": "living",
+   "slot": "floor",
+   "level": 1,
+   "price": 160,
+   "charm": 12,
+   "w": 5,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.47,
+   "uses": [
+    {
+     "role": "fire",
+     "side": "front"
+    }
+   ],
+   "tops": [
+    [
+     -0.487,
+     1.456,
+     -0.08
+    ],
+    [
+     -0.037,
+     1.135,
+     -0.08
+    ],
+    [
+     0.413,
+     1.398,
+     -0.08
+    ]
+   ],
+   "lamp": [
+    -0.037,
+    0.45,
+    0.8,
+    2.2
+   ]
+  },
+  {
+   "id": "coffee_table",
+   "cat": "living",
+   "slot": "floor",
+   "level": 1,
+   "price": 55,
+   "charm": 4,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 0.43,
+   "uses": [],
+   "tops": [
+    [
+     -0.3,
+     0.423,
+     0.0
+    ],
+    [
+     0.1,
+     0.427,
+     0.08
+    ]
+   ]
+  },
+  {
+   "id": "gramophone",
+   "cat": "living",
+   "slot": "floor",
+   "level": 1,
+   "price": 110,
+   "charm": 8,
+   "w": 4,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.23,
+   "uses": [
+    {
+     "role": "radio",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "piano",
+   "cat": "living",
+   "slot": "floor",
+   "level": 10,
+   "price": 900,
+   "charm": 30,
+   "w": 5,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.4,
+   "uses": [
+    {
+     "role": "radio",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "guitar",
+   "cat": "living",
+   "slot": "floor",
+   "level": 5,
+   "price": 160,
+   "charm": 9,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.16,
+   "uses": [
+    {
+     "role": "radio",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "drums",
+   "cat": "living",
+   "slot": "floor",
+   "level": 8,
+   "price": 420,
+   "charm": 18,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 0.89,
+   "uses": [
+    {
+     "role": "radio",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "lamp_mushroom",
+   "cat": "living",
+   "slot": "floor",
+   "level": 1,
+   "price": 60,
+   "charm": 5,
+   "w": 3,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.39,
+   "uses": [],
+   "lamp": [
+    0.0,
+    1.0,
+    0.3,
+    1.5
+   ]
+  },
+  {
+   "id": "lamp_moon",
+   "cat": "living",
+   "slot": "floor",
+   "level": 4,
+   "price": 150,
+   "charm": 9,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.46,
+   "uses": [],
+   "lamp": [
+    0.065,
+    1.2,
+    0.3,
+    1.4
+   ]
+  },
+  {
+   "id": "lamp_crystal",
+   "cat": "living",
+   "slot": "floor",
+   "level": 7,
+   "price": 240,
+   "charm": 13,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.1,
+   "uses": [],
+   "lamp": [
+    -0.002,
+    0.8,
+    0.3,
+    1.4
+   ]
+  },
+  {
+   "id": "bookcase",
+   "cat": "study",
+   "slot": "floor",
+   "level": 2,
+   "price": 140,
+   "charm": 9,
+   "w": 4,
+   "d": 2,
+   "y0": 0.06,
+   "y1": 1.95,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "bookcase_low",
+   "cat": "study",
+   "slot": "floor",
+   "level": 1,
+   "price": 80,
+   "charm": 6,
+   "w": 4,
+   "d": 2,
+   "y0": 0.07,
+   "y1": 0.95,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ],
+   "tops": [
+    [
+     -0.32,
+     0.95,
+     0.0
+    ],
+    [
+     0.32,
+     0.95,
+     0.0
+    ]
+   ]
+  },
+  {
+   "id": "clock_tall",
+   "cat": "living",
+   "slot": "floor",
+   "level": 6,
+   "price": 300,
+   "charm": 15,
+   "w": 3,
+   "d": 2,
+   "y0": 0.03,
+   "y1": 1.96,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "aquarium",
+   "cat": "living",
+   "slot": "floor",
+   "level": 9,
+   "price": 560,
+   "charm": 24,
+   "w": 4,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.16,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "screen_photo",
+   "cat": "living",
+   "slot": "floor",
+   "level": 5,
+   "price": 170,
+   "charm": 9,
+   "w": 3,
+   "d": 2,
+   "y0": 0.08,
+   "y1": 1.81,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "statue_snail",
+   "cat": "living",
+   "slot": "floor",
+   "level": 11,
+   "price": 650,
+   "charm": 25,
+   "w": 3,
+   "d": 3,
+   "y0": 0.02,
+   "y1": 0.92,
+   "uses": []
+  },
+  {
+   "id": "chest",
+   "cat": "living",
+   "slot": "floor",
+   "level": 3,
+   "price": 100,
+   "charm": 6,
+   "w": 3,
+   "d": 2,
+   "y0": 0.02,
+   "y1": 0.59,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ],
+   "tops": [
+    [
+     0.0,
+     0.57,
+     -0.012
+    ]
+   ]
+  },
+  {
+   "id": "desk",
+   "cat": "study",
+   "slot": "floor",
+   "level": 3,
+   "price": 150,
+   "charm": 8,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 0.74,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ],
+   "tops": [
+    [
+     -0.36,
+     0.7,
+     -0.054
+    ]
+   ]
+  },
+  {
+   "id": "globe",
+   "cat": "study",
+   "slot": "floor",
+   "level": 4,
+   "price": 130,
+   "charm": 8,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.95,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "telescope",
+   "cat": "study",
+   "slot": "floor",
+   "level": 7,
+   "price": 460,
+   "charm": 20,
+   "w": 2,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.35,
+   "uses": [
+    {
+     "role": "window",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "easel",
+   "cat": "study",
+   "slot": "floor",
+   "level": 5,
+   "price": 160,
+   "charm": 9,
+   "w": 3,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.39,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "workbench",
+   "cat": "study",
+   "slot": "floor",
+   "level": 6,
+   "price": 280,
+   "charm": 13,
+   "w": 5,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.33,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "sewing",
+   "cat": "study",
+   "slot": "floor",
+   "level": 8,
+   "price": 390,
+   "charm": 17,
+   "w": 4,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.12,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "loom",
+   "cat": "study",
+   "slot": "floor",
+   "level": 10,
+   "price": 640,
+   "charm": 25,
+   "w": 4,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.46,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "potter",
+   "cat": "study",
+   "slot": "floor",
+   "level": 9,
+   "price": 480,
+   "charm": 20,
+   "w": 3,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 0.77,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "counter",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 1,
+   "price": 45,
+   "charm": 3,
+   "w": 3,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.86,
+   "uses": [],
+   "tops": [
+    [
+     -0.2,
+     0.86,
+     -0.012
+    ],
+    [
+     0.22,
+     0.86,
+     -0.012
+    ]
+   ]
+  },
+  {
+   "id": "sink",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 1,
+   "price": 80,
+   "charm": 5,
+   "w": 3,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.2,
+   "uses": []
+  },
+  {
+   "id": "stove",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 1,
+   "price": 110,
+   "charm": 7,
+   "w": 3,
+   "d": 2,
+   "y0": 0.07,
+   "y1": 1.28,
+   "uses": [
+    {
+     "role": "stove",
+     "side": "front"
+    }
+   ],
+   "lamp": [
+    0.0,
+    1.5,
+    0.485,
+    1.1
+   ]
+  },
+  {
+   "id": "fridge",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 1,
+   "price": 120,
+   "charm": 7,
+   "w": 3,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 2.01,
+   "uses": [
+    {
+     "role": "fridge",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "pantry",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 3,
+   "price": 180,
+   "charm": 10,
+   "w": 4,
+   "d": 2,
+   "y0": 0.06,
+   "y1": 1.93,
+   "uses": [
+    {
+     "role": "fridge",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "island",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 6,
+   "price": 320,
+   "charm": 14,
+   "w": 5,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 0.86,
+   "uses": [],
+   "tops": [
+    [
+     -0.45,
+     0.86,
+     -0.018
+    ],
+    [
+     0.0,
+     0.86,
+     -0.018
+    ],
+    [
+     0.45,
+     0.86,
+     -0.018
+    ]
+   ]
+  },
+  {
+   "id": "oven_clay",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 10,
+   "price": 720,
+   "charm": 27,
+   "w": 4,
+   "d": 4,
+   "y0": 0.0,
+   "y1": 1.5,
+   "uses": [
+    {
+     "role": "stove",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "tea_cart",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 5,
+   "price": 190,
+   "charm": 11,
+   "w": 3,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.91,
+   "uses": []
+  },
+  {
+   "id": "table_round",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 1,
+   "price": 90,
+   "charm": 7,
+   "w": 4,
+   "d": 4,
+   "y0": 0.0,
+   "y1": 0.69,
+   "uses": [
+    {
+     "role": "food",
+     "side": "around",
+     "seat": [
+      0.27,
+      0.605,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "table_long",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 6,
+   "price": 260,
+   "charm": 14,
+   "w": 6,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 0.73,
+   "uses": [
+    {
+     "role": "food",
+     "side": "left",
+     "seat": [
+      0.55,
+      0.65,
+      0.12
+     ]
+    }
+   ],
+   "tops": [
+    [
+     0.181,
+     0.612,
+     0.0
+    ]
+   ]
+  },
+  {
+   "id": "stool",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 1,
+   "price": 25,
+   "charm": 2,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.44,
+   "uses": [
+    {
+     "role": "stool",
+     "side": "around",
+     "seat": [
+      0,
+      0.39,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "chair",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 2,
+   "price": 40,
+   "charm": 3,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.95,
+   "uses": [
+    {
+     "role": "stool",
+     "side": "front",
+     "seat": [
+      0,
+      0.45,
+      0.04
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bench",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 3,
+   "price": 60,
+   "charm": 4,
+   "w": 5,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.46,
+   "uses": [
+    {
+     "role": "stool",
+     "side": "front",
+     "seat": [
+      0,
+      0.46,
+      0
+     ]
+    }
+   ]
+  },
+  {
+   "id": "bowl",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 1,
+   "price": 25,
+   "charm": 3,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.19,
+   "uses": [
+    {
+     "role": "water",
+     "side": "around"
+    }
+   ]
+  },
+  {
+   "id": "fountain",
+   "cat": "kitchen",
+   "slot": "floor",
+   "level": 12,
+   "price": 980,
+   "charm": 34,
+   "w": 4,
+   "d": 4,
+   "y0": 0.0,
+   "y1": 0.95,
+   "uses": [
+    {
+     "role": "water",
+     "side": "around"
+    }
+   ]
+  },
+  {
+   "id": "tub_sunflower",
+   "cat": "bath",
+   "slot": "floor",
+   "level": 1,
+   "price": 170,
+   "charm": 11,
+   "w": 6,
+   "d": 4,
+   "y0": 0.0,
+   "y1": 2.21,
+   "uses": [
+    {
+     "role": "bath",
+     "side": "front",
+     "seat": [
+      0.05,
+      0.32,
+      0.02
+     ]
+    }
+   ],
+   "lamp": [
+    0.0,
+    1.9,
+    0.392,
+    1.1
+   ],
+   "shower": [
+    -0.484,
+    1.95,
+    0.02
+   ]
+  },
+  {
+   "id": "tub_barrel",
+   "cat": "bath",
+   "slot": "floor",
+   "level": 7,
+   "price": 520,
+   "charm": 22,
+   "w": 5,
+   "d": 5,
+   "y0": 0.0,
+   "y1": 2.21,
+   "uses": [
+    {
+     "role": "bath",
+     "side": "front",
+     "seat": [
+      0,
+      0.32,
+      0.02
+     ]
+    }
+   ],
+   "lamp": [
+    -0.0,
+    1.9,
+    0.371,
+    1.1
+   ],
+   "shower": [
+    -0.0,
+    1.95,
+    -0.258
+   ]
+  },
+  {
+   "id": "toilet",
+   "cat": "bath",
+   "slot": "floor",
+   "level": 1,
+   "price": 90,
+   "charm": 5,
+   "w": 3,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.22,
+   "uses": [
+    {
+     "role": "toilet",
+     "side": "front",
+     "seat": [
+      0,
+      0.5,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
+   "id": "basin",
+   "cat": "bath",
+   "slot": "floor",
+   "level": 1,
+   "price": 70,
+   "charm": 5,
+   "w": 3,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 1.01,
+   "uses": [
+    {
+     "role": "mirror",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "hamper",
+   "cat": "bath",
+   "slot": "floor",
+   "level": 2,
+   "price": 45,
+   "charm": 4,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.46,
+   "uses": []
+  },
+  {
+   "id": "washer",
+   "cat": "bath",
+   "slot": "floor",
+   "level": 5,
+   "price": 260,
+   "charm": 12,
+   "w": 3,
+   "d": 3,
+   "y0": 0.07,
+   "y1": 0.92,
+   "uses": [],
+   "tops": [
+    [
+     0.0,
+     0.92,
+     -0.027
+    ]
+   ]
+  },
+  {
+   "id": "drying_rack",
+   "cat": "bath",
+   "slot": "floor",
+   "level": 4,
+   "price": 70,
+   "charm": 5,
+   "w": 4,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.94,
+   "uses": []
+  },
+  {
+   "id": "toy_box",
+   "cat": "play",
+   "slot": "floor",
+   "level": 2,
+   "price": 90,
+   "charm": 7,
+   "w": 3,
+   "d": 2,
+   "y0": 0.04,
+   "y1": 0.63,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "rocking_horse",
+   "cat": "play",
+   "slot": "floor",
+   "level": 5,
+   "price": 210,
+   "charm": 12,
+   "w": 2,
+   "d": 4,
+   "y0": 0.01,
+   "y1": 1.07,
+   "uses": []
+  },
+  {
+   "id": "dollhouse",
+   "cat": "play",
+   "slot": "floor",
+   "level": 8,
+   "price": 440,
+   "charm": 19,
+   "w": 4,
+   "d": 2,
+   "y0": 0.08,
+   "y1": 1.19,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "trampoline",
+   "cat": "play",
+   "slot": "floor",
+   "level": 9,
+   "price": 520,
+   "charm": 21,
+   "w": 5,
+   "d": 5,
+   "y0": 0.0,
+   "y1": 0.38,
+   "uses": []
+  },
+  {
+   "id": "train",
+   "cat": "play",
+   "slot": "floor",
+   "level": 11,
+   "price": 780,
+   "charm": 29,
+   "w": 5,
+   "d": 4,
+   "y0": 0.0,
+   "y1": 0.34,
+   "uses": []
+  },
+  {
+   "id": "ball_pit",
+   "cat": "play",
+   "slot": "floor",
+   "level": 14,
+   "price": 1300,
+   "charm": 38,
+   "w": 6,
+   "d": 6,
+   "y0": 0.0,
+   "y1": 0.46,
+   "uses": []
+  },
+  {
+   "id": "plant_bloom",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 1,
+   "price": 30,
+   "charm": 4,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.68,
+   "uses": []
+  },
+  {
+   "id": "plant_leaf",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 1,
+   "price": 35,
+   "charm": 4,
+   "w": 3,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 0.46,
+   "uses": []
+  },
+  {
+   "id": "plant_topiary",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 3,
+   "price": 70,
+   "charm": 6,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.8,
+   "uses": []
+  },
+  {
+   "id": "cactus",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 4,
+   "price": 80,
+   "charm": 6,
+   "w": 2,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.83,
+   "uses": []
+  },
+  {
+   "id": "plant_big",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 5,
+   "price": 120,
+   "charm": 8,
+   "w": 3,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.41,
+   "uses": []
+  },
+  {
+   "id": "plant_stand",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 7,
+   "price": 260,
+   "charm": 14,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.19,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "tree_indoor",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 12,
+   "price": 800,
+   "charm": 28,
+   "w": 4,
+   "d": 3,
+   "y0": 0.04,
+   "y1": 2.12,
+   "uses": []
+  },
+  {
+   "id": "sprouts",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 6,
+   "price": 180,
+   "charm": 10,
+   "w": 5,
+   "d": 2,
+   "y0": 0.0,
+   "y1": 0.7,
+   "uses": [
+    {
+     "role": "shelf",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "rug_round",
+   "cat": "rugs",
+   "slot": "rug",
+   "level": 1,
+   "price": 60,
+   "charm": 5,
+   "w": 7,
+   "d": 7,
+   "y0": 0.0,
+   "y1": 0.06,
+   "uses": []
+  },
+  {
+   "id": "rug_small",
+   "cat": "rugs",
+   "slot": "rug",
+   "level": 1,
+   "price": 40,
+   "charm": 3,
+   "w": 5,
+   "d": 5,
+   "y0": 0.0,
+   "y1": 0.05,
+   "uses": []
+  },
+  {
+   "id": "rug_flower",
+   "cat": "rugs",
+   "slot": "rug",
+   "level": 4,
+   "price": 110,
+   "charm": 8,
+   "w": 7,
+   "d": 7,
+   "y0": 0.0,
+   "y1": 0.03,
+   "uses": []
+  },
+  {
+   "id": "runner",
+   "cat": "rugs",
+   "slot": "rug",
+   "level": 1,
+   "price": 35,
+   "charm": 3,
+   "w": 6,
+   "d": 2,
+   "y0": 0.02,
+   "y1": 0.02,
+   "uses": []
+  },
+  {
+   "id": "rug_long",
+   "cat": "rugs",
+   "slot": "rug",
+   "level": 3,
+   "price": 80,
+   "charm": 6,
+   "w": 4,
+   "d": 8,
+   "y0": 0.02,
+   "y1": 0.02,
+   "uses": []
+  },
+  {
+   "id": "rug_big",
+   "cat": "rugs",
+   "slot": "rug",
+   "level": 6,
+   "price": 220,
+   "charm": 12,
+   "w": 9,
+   "d": 6,
+   "y0": 0.02,
+   "y1": 0.04,
+   "uses": []
+  },
+  {
+   "id": "rug_star",
+   "cat": "rugs",
+   "slot": "rug",
+   "level": 5,
+   "price": 140,
+   "charm": 9,
+   "w": 5,
+   "d": 5,
+   "y0": 0.01,
+   "y1": 0.04,
+   "uses": []
+  },
+  {
+   "id": "rug_bear",
+   "cat": "rugs",
+   "slot": "rug",
+   "level": 9,
+   "price": 380,
+   "charm": 16,
+   "w": 6,
+   "d": 5,
+   "y0": 0.01,
+   "y1": 0.03,
+   "uses": []
+  },
+  {
+   "id": "bath_mat",
+   "cat": "rugs",
+   "slot": "rug",
+   "level": 1,
+   "price": 25,
+   "charm": 2,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 0.05,
+   "uses": []
+  },
+  {
+   "id": "window_round",
+   "cat": "wall",
+   "slot": "window",
+   "level": 1,
+   "price": 80,
+   "charm": 6,
+   "w": 5,
+   "d": 1,
+   "y0": 1.16,
+   "y1": 2.31,
+   "uses": [
+    {
+     "role": "window",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "window_square",
+   "cat": "wall",
+   "slot": "window",
+   "level": 1,
+   "price": 90,
+   "charm": 6,
+   "w": 6,
+   "d": 1,
+   "y0": 1.0,
+   "y1": 2.35,
+   "uses": [
+    {
+     "role": "window",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "window_big",
+   "cat": "wall",
+   "slot": "window",
+   "level": 6,
+   "price": 260,
+   "charm": 13,
+   "w": 8,
+   "d": 1,
+   "y0": 1.0,
+   "y1": 2.35,
+   "uses": [
+    {
+     "role": "window",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "shelf",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 1,
+   "price": 45,
+   "charm": 4,
+   "w": 4,
+   "d": 1,
+   "y0": 1.22,
+   "y1": 1.71,
+   "uses": []
+  },
+  {
+   "id": "shelf_bath",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 2,
+   "price": 40,
+   "charm": 3,
+   "w": 3,
+   "d": 1,
+   "y0": 1.85,
+   "y1": 2.15,
+   "uses": []
+  },
+  {
+   "id": "shelf_spice",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 3,
+   "price": 60,
+   "charm": 5,
+   "w": 3,
+   "d": 1,
+   "y0": 1.06,
+   "y1": 1.37,
+   "uses": []
+  },
+  {
+   "id": "frame_face",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 1,
+   "price": 20,
+   "charm": 2,
+   "w": 2,
+   "d": 1,
+   "y0": 1.46,
+   "y1": 1.87,
+   "uses": []
+  },
+  {
+   "id": "frame_print",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 1,
+   "price": 20,
+   "charm": 2,
+   "w": 2,
+   "d": 1,
+   "y0": 1.46,
+   "y1": 1.83,
+   "uses": []
+  },
+  {
+   "id": "frames_trio",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 2,
+   "price": 55,
+   "charm": 5,
+   "w": 4,
+   "d": 1,
+   "y0": 1.31,
+   "y1": 1.95,
+   "uses": []
+  },
+  {
+   "id": "painting",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 4,
+   "price": 130,
+   "charm": 8,
+   "w": 4,
+   "d": 1,
+   "y0": 1.25,
+   "y1": 2.04,
+   "uses": []
+  },
+  {
+   "id": "map",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 5,
+   "price": 140,
+   "charm": 8,
+   "w": 4,
+   "d": 1,
+   "y0": 1.13,
+   "y1": 1.93,
+   "uses": []
+  },
+  {
+   "id": "clock_wall",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 1,
+   "price": 40,
+   "charm": 3,
+   "w": 2,
+   "d": 1,
+   "y0": 1.48,
+   "y1": 1.92,
+   "uses": []
+  },
+  {
+   "id": "cuckoo",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 7,
+   "price": 320,
+   "charm": 15,
+   "w": 2,
+   "d": 1,
+   "y0": 0.95,
+   "y1": 2.08,
+   "uses": []
+  },
+  {
+   "id": "mirror_flower",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 1,
+   "price": 60,
+   "charm": 5,
+   "w": 3,
+   "d": 1,
+   "y0": 1.14,
+   "y1": 1.96,
+   "uses": [
+    {
+     "role": "mirror",
+     "side": "front"
+    }
+   ]
+  },
+  {
+   "id": "lights",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 2,
+   "price": 70,
+   "charm": 6,
+   "w": 11,
+   "d": 1,
+   "y0": 2.08,
+   "y1": 2.43,
+   "uses": [],
+   "lamp": [
+    -0.001,
+    2.0,
+    0.659,
+    1.6
+   ]
+  },
+  {
+   "id": "bunting",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 1,
+   "price": 35,
+   "charm": 4,
+   "w": 11,
+   "d": 1,
+   "y0": 1.97,
+   "y1": 2.43,
+   "uses": []
+  },
+  {
+   "id": "garland",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 3,
+   "price": 90,
+   "charm": 7,
+   "w": 9,
+   "d": 1,
+   "y0": 2.04,
+   "y1": 2.41,
+   "uses": []
+  },
+  {
+   "id": "towels",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 1,
+   "price": 25,
+   "charm": 2,
+   "w": 3,
+   "d": 1,
+   "y0": 1.09,
+   "y1": 1.65,
+   "uses": []
+  },
+  {
+   "id": "paper_roll",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 1,
+   "price": 10,
+   "charm": 1,
+   "w": 1,
+   "d": 1,
+   "y0": 1.39,
+   "y1": 1.59,
+   "uses": []
+  },
+  {
+   "id": "pans",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 2,
+   "price": 45,
+   "charm": 4,
+   "w": 4,
+   "d": 1,
+   "y0": 1.22,
+   "y1": 1.72,
+   "uses": []
+  },
+  {
+   "id": "hanging_plant",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 3,
+   "price": 60,
+   "charm": 5,
+   "w": 2,
+   "d": 1,
+   "y0": 1.16,
+   "y1": 2.02,
+   "uses": []
+  },
+  {
+   "id": "star_lamp",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 4,
+   "price": 110,
+   "charm": 7,
+   "w": 2,
+   "d": 1,
+   "y0": 1.5,
+   "y1": 1.95,
+   "uses": [],
+   "lamp": [
+    0.0,
+    1.7,
+    0.4,
+    1.2
+   ]
+  },
+  {
+   "id": "cloud_lamp",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 6,
+   "price": 190,
+   "charm": 11,
+   "w": 3,
+   "d": 1,
+   "y0": 1.38,
+   "y1": 2.06,
+   "uses": [],
+   "lamp": [
+    -0.005,
+    1.7,
+    0.4,
+    1.4
+   ]
+  },
+  {
+   "id": "kite",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 5,
+   "price": 90,
+   "charm": 6,
+   "w": 2,
+   "d": 1,
+   "y0": 1.16,
+   "y1": 2.2,
+   "uses": []
+  },
+  {
+   "id": "tapestry",
+   "cat": "wall",
+   "slot": "wall",
+   "level": 8,
+   "price": 340,
+   "charm": 15,
+   "w": 4,
+   "d": 1,
+   "y0": 1.04,
+   "y1": 2.17,
+   "uses": []
+  },
+  {
+   "id": "lamp_table",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 35,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.47,
+   "uses": [],
+   "lamp": [
+    0.0,
+    0.35,
+    0.1,
+    1.0
+   ]
+  },
+  {
+   "id": "vase",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 25,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.43,
+   "uses": []
+  },
+  {
+   "id": "books",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 20,
+   "charm": 2,
+   "w": 1,
+   "d": 1,
+   "y0": 0.01,
+   "y1": 0.26,
+   "uses": []
+  },
+  {
+   "id": "teapot",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 30,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.25,
+   "uses": []
+  },
+  {
+   "id": "bread",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 20,
+   "charm": 2,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.23,
+   "uses": []
+  },
+  {
+   "id": "fruit",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 30,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.39,
+   "uses": []
+  },
+  {
+   "id": "spices",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 30,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.2,
+   "uses": []
+  },
+  {
+   "id": "mug",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 15,
+   "charm": 1,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.17,
+   "uses": []
+  },
+  {
+   "id": "cupcake",
+   "cat": "small",
+   "slot": "top",
+   "level": 3,
+   "price": 45,
+   "charm": 4,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.44,
+   "uses": []
+  },
+  {
+   "id": "plush",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 30,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.34,
+   "uses": []
+  },
+  {
+   "id": "snack",
+   "cat": "small",
+   "slot": "top",
+   "level": 2,
+   "price": 35,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.34,
+   "uses": []
+  },
+  {
+   "id": "photo",
+   "cat": "small",
+   "slot": "top",
+   "level": 1,
+   "price": 20,
+   "charm": 2,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.25,
+   "uses": []
+  },
+  {
+   "id": "candle",
+   "cat": "small",
+   "slot": "top",
+   "level": 2,
+   "price": 30,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.25,
+   "uses": [],
+   "lamp": [
+    0.0,
+    0.3,
+    0.1,
+    0.7
+   ]
+  },
+  {
+   "id": "candy",
+   "cat": "small",
+   "slot": "top",
+   "level": 3,
+   "price": 45,
+   "charm": 4,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.28,
+   "uses": []
+  },
+  {
+   "id": "radio",
+   "cat": "small",
+   "slot": "top",
+   "level": 4,
+   "price": 120,
+   "charm": 7,
+   "w": 1,
+   "d": 1,
+   "y0": 0.03,
+   "y1": 0.31,
+   "uses": []
+  },
+  {
+   "id": "cake",
+   "cat": "small",
+   "slot": "top",
+   "level": 5,
+   "price": 90,
+   "charm": 6,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.28,
+   "uses": []
+  },
+  {
+   "id": "terrarium",
+   "cat": "small",
+   "slot": "top",
+   "level": 6,
+   "price": 150,
+   "charm": 9,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.43,
+   "uses": []
+  },
+  {
+   "id": "fireflies",
+   "cat": "small",
+   "slot": "top",
+   "level": 7,
+   "price": 170,
+   "charm": 10,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.31,
+   "uses": [],
+   "lamp": [
+    0.0,
+    0.15,
+    0.1,
+    0.7
+   ]
+  },
+  {
+   "id": "crystal_ball",
+   "cat": "small",
+   "slot": "top",
+   "level": 9,
+   "price": 260,
+   "charm": 13,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.29,
+   "uses": []
+  },
+  {
+   "id": "microscope",
+   "cat": "small",
+   "slot": "top",
+   "level": 8,
+   "price": 240,
+   "charm": 12,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.35,
+   "uses": []
+  },
+  {
+   "id": "music_box",
+   "cat": "small",
+   "slot": "top",
+   "level": 10,
+   "price": 320,
+   "charm": 15,
+   "w": 1,
+   "d": 1,
+   "y0": 0.01,
+   "y1": 0.27,
+   "uses": []
+  },
+  {
+   "id": "giftbox",
+   "cat": "small",
+   "slot": "top",
+   "level": 2,
+   "price": 40,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.37,
+   "uses": []
+  },
+  {
+   "id": "toy_ball",
+   "cat": "play",
+   "slot": "toy",
+   "level": 1,
+   "price": 20,
+   "charm": 2,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.4,
+   "uses": []
+  },
+  {
+   "id": "toy_yarn",
+   "cat": "play",
+   "slot": "toy",
+   "level": 1,
+   "price": 15,
+   "charm": 2,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.14,
+   "uses": []
+  },
+  {
+   "id": "toy_plush",
+   "cat": "play",
+   "slot": "toy",
+   "level": 1,
+   "price": 30,
+   "charm": 3,
+   "w": 1,
+   "d": 1,
+   "y0": 0.01,
+   "y1": 0.61,
+   "uses": []
+  },
+  {
+   "id": "toy_block_1",
+   "cat": "play",
+   "slot": "toy",
+   "level": 1,
+   "price": 12,
+   "charm": 1,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.22,
+   "uses": []
+  },
+  {
+   "id": "toy_block_2",
+   "cat": "play",
+   "slot": "toy",
+   "level": 1,
+   "price": 12,
+   "charm": 1,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.22,
+   "uses": []
+  },
+  {
+   "id": "toy_block_3",
+   "cat": "play",
+   "slot": "toy",
+   "level": 1,
+   "price": 12,
+   "charm": 1,
+   "w": 1,
+   "d": 1,
+   "y0": 0.0,
+   "y1": 0.22,
+   "uses": []
+  }
+ ],
+ "floors": [
+  {
+   "id": "planks",
+   "level": 1,
+   "price": 0
+  },
+  {
+   "id": "checks",
+   "level": 1,
+   "price": 0
+  },
+  {
+   "id": "tiles",
+   "level": 1,
+   "price": 0
+  },
+  {
+   "id": "boards",
+   "level": 2,
+   "price": 60
+  },
+  {
+   "id": "hex",
+   "level": 3,
+   "price": 90
+  },
+  {
+   "id": "parquet",
+   "level": 4,
+   "price": 120
+  },
+  {
+   "id": "carpet",
+   "level": 5,
+   "price": 150
+  },
+  {
+   "id": "stone",
+   "level": 7,
+   "price": 180
+  },
+  {
+   "id": "petals",
+   "level": 9,
+   "price": 240
+  },
+  {
+   "id": "cloud",
+   "level": 12,
+   "price": 320
+  }
+ ],
+ "papers": [
+  {
+   "id": "motif",
+   "level": 1,
+   "price": 0
+  },
+  {
+   "id": "bath",
+   "level": 1,
+   "price": 0
+  },
+  {
+   "id": "stripes",
+   "level": 2,
+   "price": 60
+  },
+  {
+   "id": "plain",
+   "level": 2,
+   "price": 40
+  },
+  {
+   "id": "gingham",
+   "level": 4,
+   "price": 110
+  },
+  {
+   "id": "panel",
+   "level": 5,
+   "price": 140
+  },
+  {
+   "id": "dots",
+   "level": 6,
+   "price": 160
+  },
+  {
+   "id": "brick",
+   "level": 8,
+   "price": 220
+  },
+  {
+   "id": "scallop",
+   "level": 10,
+   "price": 280
+  },
+  {
+   "id": "night",
+   "level": 13,
+   "price": 360
+  }
+ ]
+}

@@ -552,6 +552,13 @@ extension GameEngine {
         case .intensiveCare: try intensiveCare(&save, now: now, tz: tz, events: &events)
         case .sayGoodbye: try sayGoodbye(&save, events: &events)
 
+        case .arrangeHome, .buyFurniture, .sellFurniture, .growHome:
+            try applyHome(command, &save, at: now, &events)
+
+        case .visitAct, .openParcel, .deliver, .dropErrand, .goVisit, .comeHome, .searchHome, .debugGuest, .debugFriend:
+            _ = try carePet(save)
+            try applyVillage(command, now: now, tz: tz, &save, &events)
+
         case .tend, .sowPlot, .buySeeds, .wantProject, .askFor:
             _ = try carePet(save)
             try applyLife(command, now: now, tz: tz, &save, &events)
@@ -572,6 +579,17 @@ extension GameEngine {
             guard amount > 0, amount <= 1_000_000 else { throw GameError.invalidValue }
             grantXP(amount, &save, at: now, events: &events)
 
+        case let .debugHomeLevel(level):
+            guard allowsDebugCommands else { throw GameError.debugOnly }
+            var home = dwelling(of: save)
+            for rule in homeRules.levels.prefix(level) where rule.cols >= home.plan.cols && rule.rows >= home.plan.rows {
+                let old = home.plan
+                home.plan = old.grown(cols: rule.cols, rows: rule.rows)
+                if home.plan != old { home.plan = home.plan.hugging(old, catalog.home) }
+            }
+            home.level = max(1, min(homeRules.levels.count, level)); home.work = nil
+            home.review(catalog.home, homeRules)
+            save.home.dwelling = home
         case let .debugGrantSeeds(amount):
             guard allowsDebugCommands else { throw GameError.debugOnly }
             guard amount > 0, amount <= 1_000_000 else { throw GameError.invalidValue }

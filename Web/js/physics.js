@@ -17,13 +17,15 @@ export class Physics {
   }
 
   setWorld(ground, movers) {
-    this.grid = ground; this.bodies = []; this.held = null;
+    this.grid = ground; const was = Object.fromEntries(this.bodies.map(b => [b.name, b])); this.bodies = []; this.held = null;
     for (const [name, node] of Object.entries(movers)) {
-      const kind = KINDS[name.replace(/_?\d+$/, '')];
+      const kind = KINDS[name.replace(/(_\d+)+$/, '')];
       if (!kind) continue;
       node.matrixAutoUpdate = false;
       const body = { name, kind, node, home: node.home.clone(), p: node.home.clone(), v: new THREE.Vector3(), turn: node.quaternion.clone(), spin: new THREE.Vector3(), squash: 0, sv: 0, rest: kind.base, size: node.size, stuck: 0, still: 0, ruled: false };
-      this.bodies.push(body); this.fence(body); this.pose(body);
+      // Lo que no se ha tocado al decorar se queda donde estaba.
+      const old = was[name]; if (old && old.home.distanceTo(body.home) < .05) { body.p.copy(old.p); body.turn.copy(old.turn); body.v.copy(old.v); }
+      body.ghost = !!node.userData.ghost; body.rest = body.base = node.home.y; this.bodies.push(body); this.fence(body); this.pose(body);
     }
   }
   body(name) { return this.bodies.find(item => item.name === name); }
@@ -49,7 +51,7 @@ export class Physics {
 
   hit(ray) {
     let best = null; const sphere = new THREE.Sphere(), at = new THREE.Vector3();
-    for (const body of this.bodies) { if (body.ruled) continue; sphere.set(body.p, Math.max(.22, body.kind.r * 1.25)); if (ray.intersectSphere(sphere, at)) { const far = at.distanceTo(ray.origin); if (!best || far < best.far) best = { far, target: 'toy:' + body.name }; } }
+    for (const body of this.bodies) { if (body.ruled || body.ghost) continue; sphere.set(body.p, Math.max(.22, body.kind.r * 1.25)); if (ray.intersectSphere(sphere, at)) { const far = at.distanceTo(ray.origin); if (!best || far < best.far) best = { far, target: 'toy:' + body.name }; } }
     return best;
   }
   /** El dedo la agarra: la cosa va detrás del dedo con inercia y, al soltarla, sale con la velocidad que llevaba. */
@@ -124,7 +126,7 @@ export class Physics {
       for (const o of [a, b]) o.p.y = Math.max(o.p.y, o.rest);
     }
   }
-  pose(b) { const q = Math.max(-.3, Math.min(.3, b.squash)), k = b.size; this.m.compose(new THREE.Vector3(b.p.x, b.p.y - b.kind.r * Math.max(0, q) * .9, b.p.z), new THREE.Quaternion(), this.s.set(1 + q * .5, 1 - q, 1 + q * .5)); b.node.matrix.copy(this.m).multiply(new THREE.Matrix4().compose(new THREE.Vector3(), b.turn, new THREE.Vector3(k, k, k))); b.node.matrixWorldNeedsUpdate = true; }
+  pose(b) { if (b.ghost) b.node.visible = b.ruled; const q = Math.max(-.3, Math.min(.3, b.squash)), k = b.size; this.m.compose(new THREE.Vector3(b.p.x, b.p.y - b.kind.r * Math.max(0, q) * .9, b.p.z), new THREE.Quaternion(), this.s.set(1 + q * .5, 1 - q, 1 + q * .5)); b.node.matrix.copy(this.m).multiply(new THREE.Matrix4().compose(new THREE.Vector3(), b.turn, new THREE.Vector3(k, k, k))); b.node.matrixWorldNeedsUpdate = true; }
 
   /** El guion la coge en brazos (`ruled`) y luego la suelta con el impulso que llevaba. */
   rule(b, on, v) { if (b.ruled === on) return; b.ruled = on; if (!on && v) { b.v.copy(v).clampLength(0, 3); this.spinFrom(b); } }

@@ -138,9 +138,12 @@ public struct Catalog: Sendable {
     private let foodIndex: [String: FoodDefinition]
     private let toyIndex: [String: ToyDefinition]
     private let gameIndex: [String: MiniGameDefinition]
+    /// Muebles, suelos y papeles.
+    public let home: HomeCatalog
 
     public init(forms: [FormDefinition], foods: [FoodDefinition], toys: [ToyDefinition],
-                miniGames: [MiniGameDefinition], starterInventory: [String: Int], version: Int) {
+                miniGames: [MiniGameDefinition], starterInventory: [String: Int], version: Int, home: HomeCatalog = HomeCatalog()) {
+        self.home = home
         self.version = version
         self.forms = forms
         self.foods = foods
@@ -159,17 +162,18 @@ public struct Catalog: Sendable {
         let content = try ResourceLoader.decode(ContentFile.self, named: "catalog")
         return Catalog(forms: formsFile.forms, foods: content.foods, toys: content.toys,
                        miniGames: content.miniGames, starterInventory: content.starterInventory,
-                       version: formsFile.version * 1000 + content.version)
+                       version: formsFile.version * 1000 + content.version, home: try ResourceLoader.decode(HomeCatalog.self, named: "home"))
     }
     #endif
 
     /// Catálogo a partir de los JSON ya leídos (la web los descarga en lugar de leerlos del paquete).
-    public static func load(forms: Data, content: Data) throws -> Catalog {
+    public static func load(forms: Data, content: Data, home: Data) throws -> Catalog {
         let formsFile = try JSONDecoder().decode(FormsFile.self, from: forms)
         let content = try JSONDecoder().decode(ContentFile.self, from: content)
+        let pieces = try JSONDecoder().decode(HomeCatalog.self, from: home)
         return Catalog(forms: formsFile.forms, foods: content.foods, toys: content.toys,
                        miniGames: content.miniGames, starterInventory: content.starterInventory,
-                       version: formsFile.version * 1000 + content.version)
+                       version: formsFile.version * 1000 + content.version, home: pieces)
     }
 
     public func form(_ id: String) -> FormDefinition? { formIndex[id] }
@@ -267,6 +271,6 @@ public struct Catalog: Sendable {
                 problems.append("\(game.id): límites de minijuego inválidos")
             }
         }
-        return problems
+        return problems + home.validate()
     }
 }

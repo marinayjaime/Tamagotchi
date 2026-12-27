@@ -143,7 +143,7 @@ final class EvolutionTests: XCTestCase {
         XCTAssertEqual(perk.need, .comfort)
         let rates = h.engine.segmentRates(h.save, at: h.now, h.tz)
         let balance = h.engine.balance
-        let expected = -(balance.needs.decayPerHour["comfort"]! * balance.needs.stageMultiplier["newborn"]! * perk.decayMultiplier)
+        let expected = -(balance.needs.decayPerHour["comfort"]! * balance.needs.stageMultiplier["newborn"]! * perk.decayMultiplier) * h.engine.roomRelief("living", h.save)
         XCTAssertEqual(rates.needs[.comfort]!, expected, accuracy: 0.0001)
     }
 

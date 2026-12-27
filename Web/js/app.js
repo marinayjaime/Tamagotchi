@@ -11,6 +11,7 @@ import { PulseBoard } from './pulse.js';
 import { fillScreen, tall } from './screen.js';
 import { t, h, icon, drawing, pic, usePictures, setTexts, duration, clock, minutesOf, formName } from './ui.js';
 import { Chores } from './chores.js';
+import { Decor } from './decor.js';
 import { Profile } from './profile.js';
 import { LifeSheet, lifeToast, lifeLines, foodPic, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART } from './life.js';
 import { Menus } from './menus.js';
@@ -78,6 +79,7 @@ function send(op, args = {}, { silent = false } = {}) {
   accept(reply);
   // Lo que hace por su cuenta se cuenta en una línea. Lo ocurrido durante una ausencia ya sale en su resumen.
   for (const event of reply.events || []) {
+    if (decor?.on && op !== 'cmd') continue;
     if (event.t === 'scene') toast(t('scene.did.' + event.id, event.seeds));
     else if (event.t === 'urge' && op !== 'resume') toast(t('toilet.urge', pet().name));
     else if (event.t === 'toiletPraised') toast(t('toilet.praised'));
@@ -124,6 +126,7 @@ function accept(reply) {
   if (engine.saveError && !accept.warned) { accept.warned = true; toast(t('app.saveFailed')); }
   if (!engine.saveError) accept.warned = false;
   if (biome !== previousBiome) enterHome();
+  else if (lot && reply.state?.home) stage.raiseHouse(false, reply.state.home.plan);
   restock();
   const deed = (reply.events || []).some(event => DEEDS.has(event.t)) && lot && !document.hidden;
   const big = (reply.events || []).some(event => BIG.has(event.t));
@@ -308,7 +311,7 @@ function shield() {
 
 function render() {
   if (!state) return;
-  stage.yard.sync(state.life); chores?.sync();
+  stage.yard.sync(state.life); chores?.sync(); decor?.sync();
   if (document.body.classList.contains('still') !== state.save.settings.reduceMotion) { document.body.classList.toggle('still', state.save.settings.reduceMotion); stage.applyMotes(); }
   sound.apply(state.save.settings);
   atmosphere();
@@ -355,7 +358,7 @@ const moodText = () => state.save.pause ? t('settings.pause') : sheltered() ? t(
 const skillNews = () => state.skills?.openSlots > 0;
 
 /** Los cuatro menús, siempre con su nombre. El punto avisa de que hay algo que recoger. */
-const MENU = [['path', 'leaf', () => state.goals?.claimable ? t('goals.pending') : ''], ['home', 'home', () => state.life?.plots.some(plot => plot.stage === 'ripe') ? t('plot.ripe') : ''], ['album', 'book'], ['settings', 'gear']];
+const MENU = [['path', 'leaf', () => state.goals?.claimable ? t('goals.pending') : ''], ['home', 'home', () => state.life?.plots.some(plot => plot.stage === 'ripe') ? t('plot.ripe') : state.home?.next?.ready ? t('house.ready') : ''], ['album', 'book'], ['settings', 'gear']];
 function side(id, art, news) {
   const inside = hatched() && !sheltered() && !dead(), alert = inside ? news?.() : '';
   if (id === 'path' && !(inside && state.guide) || id === 'home' && !inside) return null;
@@ -363,7 +366,7 @@ function side(id, art, news) {
 }
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '', ripe = !!state.life?.plots.some(plot => plot.stage === 'ripe');
-  setChildren($('hud'), [language, pet().name, moodText(), worst, hatched(), asleep(), sheltered(), dead(), !!state.goals, !!state.goals?.claimable, skillNews(), !!state.guide, pet().formID, ripe].join('|'), () => [
+  setChildren($('hud'), [language, pet().name, moodText(), worst, hatched(), asleep(), sheltered(), dead(), !!state.goals, !!state.goals?.claimable, skillNews(), !!state.guide, pet().formID, ripe, !!state.home?.next?.ready].join('|'), () => [
     h('button', { class: 'tag' + (skillNews() ? ' news' : ''), id: 'open-needs', 'aria-label': skillNews() ? `${pet().name}, ${moodText()}. ${t('skills.pending')}` : null, onclick: () => { if (hatched()) openProfile(); } },
       state.guide ? h('span', { class: 'ring small', id: 'stage-ring' }, h('span', {}, portrait(pet().formID))) : h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
     h('nav', { class: 'side', 'aria-label': t('hud.menu') }, MENU.map(([id, art, news]) => side(id, art, news)).filter(Boolean)),
@@ -423,7 +426,7 @@ function placeWish() {
 
 /** Sobre cada bancal que pide algo, el dibujo de lo que pide: tocarlo es hacerlo. */
 function placeMarks() {
-  const free = state?.life && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !dead() && !sheltered() && ($('bubble').hidden || !$('bubble').querySelector('button')), node = $('marks');
+  const free = state?.life && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on && !dead() && !sheltered() && ($('bubble').hidden || !$('bubble').querySelector('button')), node = $('marks');
   node.hidden = !free;
   if (!free) return;
   state.life.plots.forEach((plot, i) => {
@@ -491,7 +494,7 @@ const openSkills = () => openProfile('skills');
 const menus = new Menus({
   state: () => state, command: (...args) => command(...args), goalArt: (...args) => goalArt(...args), goalText: (...args) => goalText(...args), portrait: () => portrait(pet().formID), doingArt: id => DOING_ART[id],
   care: id => { closeSheet(); (id === 'play' ? LEADS.plays : SUGGESTIONS[id])?.(); }, plot: index => tapPlot(index), leads: metric => !!LEADS[metric], act: metric => { closeSheet(); LEADS[metric]?.(); },
-  open: name => openSheet(name), life: tab => openLife(tab), look: zone => { closeSheet(); look(zone); }, refresh: () => renderSheet(), tapSound: () => sound.play('tap'), medals: () => medalsPage(), diary: () => diaryPage(),
+  open: name => openSheet(name), decorate: () => { closeSheet(); hideBubble(); decor.open(); render(); }, snap: list => stage.snap(list), life: tab => openLife(tab), look: zone => { closeSheet(); look(zone); }, refresh: () => renderSheet(), tapSound: () => sound.play('tap'), medals: () => medalsPage(), diary: () => diaryPage(),
 });
 
 /** Huerto, obras, cocina, cuadros y oficios. */
@@ -538,7 +541,7 @@ const SHEETS = {
       h('span', { class: 'grow' }, t(`game.${look.text}.title`), h('small', {}, young ? t('dock.game.locked', t('stage.' + item.minStage)) : asleep() ? t('mood.asleep') : state.save.pause ? t('settings.pause') : best ? t('game.best', best) : t(`game.${look.text}.how`))));
   })] }),
   clinic: () => ({ title: t('clinic.title'), key: JSON.stringify([state.vital && { ...state.vital, health: Math.round(state.vital.health), secondsLeft: state.vital.secondsLeft && duration(state.vital.secondsLeft), secondsToDose: duration(state.vital.secondsToDose) }, { ...state.clinic, secondsLeft: duration(state.clinic.secondsLeft ?? 0) }, asleep()]), body: clinicBody }),
-  path: () => menus.path(), home: () => menus.home(), album: () => menus.albumPage(),
+  path: () => menus.path(), home: () => menus.home(), house: () => menus.house(), album: () => menus.albumPage(),
   settings: () => ({ title: t('settings.title'), key: JSON.stringify([state.save.settings, !!state.save.pause, pet().status, pet().name, pantry]), body: settingsBody }),
   gallery: () => ({ title: 'Galería 3D', key: 'gallery' + gallery.form + gallery.clip + gallery.info, body: galleryBody }),
 };
@@ -755,6 +758,7 @@ function momentText(moment) {
     case 'level': case 'levelUp': return t('moment.levelUp', p.level);
     case 'bondTier': return t('moment.bondTier', t('bond.' + p.tier));
     case 'habit': return t('moment.habit', t('habit.' + p.habit));
+    case 'homeLevel': return t('house.grown', p.level);
     default: return '';
   }
 }
@@ -817,8 +821,8 @@ function renderOverlay() {
   } else if (dead()) { overlayName = 'farewell'; farewell(); }
   else if (!pet() && onboarding) { overlayName = 'prologue'; prologue.render(onboarding, language); }
   else if (creation.length) { overlayName = 'creation'; prologue.tale(creation[0], creation.length, biome, () => { creation.shift(); render(); }); }
-  else if (report && (report.items.length || report.before)) { overlayName = 'away'; homecoming(report); } else if (moment && (acting || chores?.on)) overlayName = null;
-  else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), { hatched: 'home', evolved: 'sow', stageGrew: 'sow', levelUp: 'wake', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
+  else if (report && (report.items.length || report.before)) { overlayName = 'away'; homecoming(report); } else if (moment && (acting || chores?.on || decor?.on)) overlayName = null;
+  else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), { hatched: 'home', evolved: 'sow', stageGrew: 'sow', levelUp: 'wake', homeLevel: 'home', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
   else { if (moment) queueMicrotask(() => command('acknowledgeMoment', { id: moment.id }, { silent: true })); overlayName = null; }
   $('overlay').hidden = overlayName === null;
   if (overlayName !== null) $('hud').hidden = $('hud').hidden || ['prologue', 'creation', 'game', 'recovery'].includes(overlayName);
@@ -1014,7 +1018,7 @@ function bindGestures() {
   addEventListener('pointerdown', event => { pressed = event.target; sound.unlock(); }, { capture: true });
   addEventListener('pointerup', () => { sound.unlock(); released(); }, { capture: true });
   addEventListener('pointercancel', released, { capture: true });
-  addEventListener('keydown', event => { if (event.key === 'Escape') { if (chores?.on) chores.stop(); else if (!$('ask').hidden) $('ask-no').click(); else if (game) endGame(); else if (sheetName) closeSheet(); else if (trayName) closeTray(); } });
+  addEventListener('keydown', event => { if (event.key === 'Escape') { if (chores?.on) chores.stop(); else if (decor?.on && $('ask').hidden) decor.leave(); else if (!$('ask').hidden) $('ask-no').click(); else if (game) endGame(); else if (sheetName) closeSheet(); else if (trayName) closeTray(); } });
 }
 
 /** Tocar un bancal hace lo que le toca; si no le hace falta nada, abre el huerto. */
@@ -1025,7 +1029,7 @@ function tapPlot(index, event) {
 }
 
 /** Con el dedo se trabaja de verdad (`chores.js`). Con teclado, con lector de pantalla o con la escena en calma, la orden va directa. */
-let chores = null;
+let chores = null, decor = null;
 function tend(event, plot, action, extra = {}) {
   const byHand = !event || event.detail > 0;
   if (byHand && !asleep()) { if (sheetName) closeSheet(); hideBubble(); if (chores.start(plot, action, extra)) return render(); }
@@ -1072,9 +1076,9 @@ async function main() {
   const bar = $('loader').querySelector('i');
   const core = '../Packages/GameCore/Sources/GameCore/Resources/', narrative = '../DialogueSystem/Sources/NidoDialogue/Resources/';
   const build = JSON.parse(await text('engine/build.json'));
-  const [loaded, balance, catalog, forms, dialogue, worldsText, es, en, catalogArt, biomes] = await Promise.all([
+  const [loaded, balance, catalog, forms, home, dialogue, worldsText, es, en, catalogArt, biomes] = await Promise.all([
     loadEngine('engine/nido.wasm.gz?v=' + build.engine, p => { bar.style.width = p * 80 + '%'; }, build.bytes),
-    text(core + 'balance.json'), text(core + 'catalog.json'), text(core + 'forms.json'),
+    text(core + 'balance.json'), text(core + 'catalog.json'), text(core + 'forms.json'), text(core + 'home.json'),
     text(narrative + 'catalog.es.json'), text(narrative + 'worlds.es.json'), text('i18n/es.json'), text('i18n/en.json'),
     loadArt('data/art.json'), text('data/biomes.json'),
   ]);
@@ -1094,17 +1098,20 @@ async function main() {
   let reply;
   for (const copy of copies.length ? copies : [{ slots: {} }]) {
     engine.fresh = !!copy.fresh;
-    reply = engine.call('boot', { balance, catalog, forms, dialogue, worlds: worldsText, saves: copy.slots, debug: DEBUG, clockOffset: Number(pref.get('offset')) || 0,
+    reply = engine.call('boot', { balance, catalog, forms, home, dialogue, worlds: worldsText, saves: copy.slots, debug: DEBUG, clockOffset: Number(pref.get('offset')) || 0,
       foodNames, actions: ACTIONS, renderedBiomes: worlds.biomes.map(item => item.id).filter(id => art.hasBiome(id)) });
     if (!reply.ok || reply.state.session !== 'corrupted') break;
   }
   if (!reply.ok) throw new Error(reply.error.code + ' ' + (reply.error.args || []).join('; '));
   stage = new Stage($('stage'), engine, art, reply.extra.clips);
-  stage.onMissing = needModel;
+  stage.house.setRules(JSON.parse(home)); stage.onMissing = needModel;
   stage.onSignals = thank;
   stage.onCue = cue;
   chores = new Chores({ stage, sound, root: $('chore'), haptic: () => haptic(state.save.settings.hapticsEnabled), command: (...args) => command(...args), closed: () => render() });
-  stage.onWork = dt => chores.update(dt);
+  const houseRules = JSON.parse(home);
+  decor = new Decor({ stage, sound, root: $('decor'), haptic: () => haptic(state.save.settings.hapticsEnabled), state: () => state, command: (...args) => command(...args), ask, toast, closed: () => render(),
+    check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z) => engine.call('homeSpot', { plan, kind, x, z }).extra, covers: tab => houseRules[tab === 'floor' ? 'floors' : 'papers'] });
+  stage.onWork = dt => { chores.update(dt); decor.tick(dt); };
   await dress();
   prologue = new Prologue($('overlay'), { worlds, ambience, art, draft, step, createEgg, importBackup, earlier, toast, neonatal: Object.fromEntries(JSON.parse(forms).forms.filter(form => form.tier === 'neonatal').map(form => [form.lineage, form.id])),
     preview: id => sound.setBiome(ambience.biomes[id], id === 'starlitgrove', id) });
@@ -1139,7 +1146,7 @@ async function main() {
       if (!$('stats').hidden) $('stats').textContent = `${stage.stats.fps} FPS\n${stage.stats.calls} llamadas\n${stage.stats.triangles} triángulos\nescenario ${Math.round(stage.stats.loadMs)} ms`;
     }
     if (now > nextSave && pet()) { nextSave = now + 20000; engine.call('persist'); }
-    if (now > nextSpontaneous) { scheduleTalk(); if (hatched() && !sheltered() && !overlayName && !sheetName && !trayName && !bubble) talk('spontaneous'); }
+    if (now > nextSpontaneous) { scheduleTalk(); if (hatched() && !sheltered() && !overlayName && !sheetName && !trayName && !bubble && !decor.on) talk('spontaneous'); }
   };
   requestAnimationFrame(loop);
 
@@ -1205,7 +1212,7 @@ async function saveEverything() {
   renderSheet();
 }
 
-if (DEBUG) window.nido = { get state() { return state; }, get waiting() { return acting > 0; }, get stage() { return stage; }, get chores() { return chores; }, send: (...args) => send(...args), command: (...args) => command(...args), travel, speak, rehearse: scene => send('rehearse', scene) };
+if (DEBUG) window.nido = { get decor() { return decor; }, openSheet: name => openSheet(name), get state() { return state; }, get waiting() { return acting > 0; }, get stage() { return stage; }, get chores() { return chores; }, send: (...args) => send(...args), command: (...args) => command(...args), travel, speak, rehearse: scene => send('rehearse', scene) };
 
 main().catch(error => {
   console.error(error);

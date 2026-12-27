@@ -110,6 +110,9 @@ public final class WebApp {
         var form: String?
         var pending: String?
         var missing: String?
+        /// Forma de la visita, y su modelo si aún no ha llegado.
+        var guest: String?
+        var guestMissing: String?
         var clip: String?
         var busy: Bool
         var egg: Bool
@@ -162,6 +165,8 @@ public final class WebApp {
         var skills: SkillsReport?
         var life: LifeReport?
         var profile: ProfileReport?
+        var home: HomeReport?
+        var village: VillageReport?
         var phase: String
         var eggProgress: Double?
         var eggRemaining: Double?
@@ -243,6 +248,8 @@ public final class WebApp {
             skills: session.engine.skillsReport(of: save, at: now, timeZone: timeZone),
             life: session.engine.lifeReport(of: save, at: now),
             profile: session.engine.profileReport(of: save, at: now, timeZone: timeZone),
+            home: session.engine.homeReport(of: save, at: now),
+            village: session.engine.villageReport(of: save, at: now, timeZone: timeZone),
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
             eggRemaining: save.pet?.egg.map { max(0, $0.hatchDueAt.timeIntervalSince(now)) },
@@ -266,7 +273,7 @@ public final class WebApp {
         var reference: [String: [Float]] = [:]
         for (role, color) in director.referenceTint?.roles ?? [:] { reference[role] = color.map { GeneticTint.srgb($0) } }
         let out = StageDTO(form: director.shownForm, pending: director.pendingForm,
-                           missing: director.missingForm, clip: director.actor?.clip.rawValue,
+                           missing: director.missingForm, guest: director.companion?.form, guestMissing: director.missingCompanion, clip: director.actor?.clip.rawValue,
                            busy: director.actor?.isBusy ?? false, egg: director.showsEgg,
                            revision: director.appearanceRevision, scale: director.tint?.scale ?? 1, tint: tint, reference: reference,
                            signals: drainSignals ? signals : [],
@@ -289,10 +296,40 @@ public final class WebApp {
                       stand: [job.stand.x, job.stand.y, job.stand.z], look: job.look.map { [$0.x, $0.y, $0.z] })
     }
 
+    /// El plano de la casa que se visita: levantarlo cuesta, así que se hace una vez por viaje.
+    private var tripShown: (who: String, from: Date, plan: HomePlan)?
+
+    /// La casa que toca ver.
+    private func showHome() {
+        guard let session else { return }
+        // De visita se ve la del vecino.
+        if let trip = session.save.village?.trip {
+            if tripShown?.from != trip.from || tripShown?.who != trip.who { tripShown = (trip.who, trip.from, session.engine.tripPlan(of: session.save)?.plan ?? HomePlan.start()) }
+            director.setHome(tripShown!.plan, session.engine.catalog.home)
+        } else {
+            tripShown = nil
+            director.setHome(session.engine.dwelling(of: session.save).plan, session.engine.catalog.home)
+        }
+    }
+
+    /// Lo que el navegador necesita para levantar la casa: el plano y dónde queda cada cosa.
+    private func houseState() -> J {
+        guard let home = director.home else { return .null }
+        return .obj(["plan": WebApp.json(home.plan), "anchors": .obj(home.anchors.mapValues { .arr([.num($0.x), .num($0.y), .num($0.z)]) }),
+                     "ground": director.ground.map { .obj(["x0": .num(Double($0.x0)), "z0": .num(Double($0.z0)), "cell": .num(Double($0.cell)), "cols": .num(Double($0.cols)), "free": .str($0.map)]) } ?? .null])
+    }
+
+    static func json<T: Encodable>(_ value: T) -> J { (try? JSONDecoder().decode(J.self, from: JSONEncoder().encode(value))) ?? .null }
+
     private func syncStage(immediate: Bool) {
         guard let session else { return }
         let save = session.save, doing = save.pet?.life?.doing
-        director.setWorks((save.yard?.works ?? [:]).filter { $0.value > 0 }.keys.sorted())
+        showHome()
+        // De visita, el jardín también es el del vecino.
+        let state = save.village, away = state?.trip != nil
+        director.setWorks(away ? session.engine.villageReport(of: save, at: session.now, timeZone: timeZone)?.works?.sorted() ?? [] : (save.yard?.works ?? [:]).filter { $0.value > 0 }.keys.sorted())
+        let meet = state?.trip ?? state?.guest
+        director.setCompanion(meet?.who, form: meet.flatMap { m in session.engine.balance.village.neighbours.first { $0.id == m.who }?.form }, host: away, fresh: meet.map { session.now.timeIntervalSince($0.from) < 40 } ?? false)
         director.sync(pet: save.pet, snapshot: session.engine.snapshot(of: save, at: session.now, timeZone: timeZone),
                       catalog: session.engine.catalog, immediate: immediate, doing: doing, activity: activity(doing))
     }
@@ -302,7 +339,7 @@ public final class WebApp {
         guard let session else { return }
         let save = session.save, signal = session.engine.balance.toilet.signalThreshold
         let need = save.pet.map { $0.hasHatched && !$0.sleep.isAsleep && $0.status == .active ? max(0, 1 - $0.needs.bathroom / signal) : 0 } ?? 0
-        for spot in director.setMesses(save.home.messes ?? [], toiletFull: save.home.toiletFull == true, urge: Float(need), now: session.now) {
+        for spot in director.setMesses(save.village?.trip == nil ? save.home.messes ?? [] : [], toiletFull: save.home.toiletFull == true, urge: Float(need), now: session.now) {
             _ = session.perform(.placeMess(spot.id, x: Double(spot.at.x), z: Double(spot.at.z)))
         }
     }
@@ -529,8 +566,9 @@ public final class WebApp {
         case "world":
             do {
                 let model = try Model3D.load(glb: Data(binary), geometry: false)
-                guard SceneLayout.lot(model) != nil else { return failure("badModel", ["faltan anclas"]) }
                 director.setWorld(model)
+                showHome()
+                guard director.layout != nil else { return failure("badModel", ["faltan anclas"]) }
             } catch { return failure("badModel", ["\(error)"]) }
             syncStage(immediate: director.shownForm == nil)
             return done()
@@ -540,6 +578,24 @@ public final class WebApp {
                   let grid = NavGrid(x0: Float(x0), z0: Float(z0), cell: Float(cell), cols: Int(cols), rows: free.utf8.count / Int(cols),
                                      free: free.utf8.map { $0 == UInt8(ascii: "1") }) else { return failure("badRequest") }
             director.setGround(grid)
+            if let trip = session.save.village?.trip, session.now.timeIntervalSince(trip.from) < 40 { director.arrive() }
+            return done()
+        case "house":
+            showHome()
+            return encode(Reply(extra: houseState()))
+        case "homeCheck":
+            // El editor pregunta a cada movimiento: qué falla, cuánto cuesta y cómo queda la casa.
+            guard let data = try? JSONEncoder().encode(args["plan"]), let plan = try? JSONDecoder().decode(HomePlan.self, from: data) else { return failure("badRequest") }
+            let (problems, cost) = session.engine.review(plan, for: session.save)
+            let worth = problems.first?.code == .broken ? nil : plan.worth(session.engine.catalog.home, session.engine.balance.home)
+            return encode(Reply(extra: .obj(["problems": WebApp.json(problems), "cost": .num(Double(cost)), "worth": worth.map { WebApp.json($0) } ?? .null])))
+        case "homeSpot":
+            guard let data = try? JSONEncoder().encode(args["plan"]), let plan = try? JSONDecoder().decode(HomePlan.self, from: data),
+                  let kind = args["kind"].string, let x = args["x"].double, let z = args["z"].double else { return failure("badRequest") }
+            return encode(Reply(extra: plan.spot(for: kind, nearX: x, z: z, session.engine.catalog.home).map { WebApp.json($0) } ?? .null))
+        case "companion":
+            guard let form = args["form"].string else { return failure("badRequest") }
+            do { director.addCompanion(try Model3D.load(glb: Data(binary), geometry: false), formID: form, radius: Float(args["radius"].double ?? 0.35)) } catch { return failure("badModel", ["\(error)"]) }
             return done()
         case "creature":
             guard let form = args["form"].string else { return failure("badRequest") }
@@ -623,11 +679,11 @@ public final class WebApp {
 
     private func boot(_ args: J) -> WebReply {
         guard let balanceText = args["balance"].string, let catalogText = args["catalog"].string,
-              let formsText = args["forms"].string else { return failure("badRequest") }
+              let formsText = args["forms"].string, let homeText = args["home"].string else { return failure("badRequest") }
         do {
             let balance = try JSONDecoder().decode(Balance.self, from: Data(balanceText.utf8))
-            let catalog = try Catalog.load(forms: Data(formsText.utf8), content: Data(catalogText.utf8))
-            let problems = balance.validate() + catalog.validate()
+            let catalog = try Catalog.load(forms: Data(formsText.utf8), content: Data(catalogText.utf8), home: Data(homeText.utf8))
+            let problems = balance.validate() + catalog.validate() + balance.village.validate(catalog)
             guard problems.isEmpty else { return failure("badContent", problems) }
             debug = args["debug"].bool ?? false
             var slots: [String: Data] = [:]
@@ -715,6 +771,16 @@ public final class WebApp {
         frame[14] = director.missingForm == nil ? 0 : 1
         let focus = director.cameraFocus
         frame[19] = director.actor?.working == true ? 1 : 0
+        // La visita, o quien recibe en su casa.
+        if let other = director.companion?.actor {
+            frame[20] = 1
+            frame[21] = other.position.x; frame[22] = other.position.y; frame[23] = other.position.z; frame[24] = other.yaw
+            frame[25] = Float(other.player.clipName.flatMap { WebApp.clipNames.firstIndex(of: $0) } ?? -1)
+            frame[26] = other.player.time
+            frame[27] = other.player.loops ? 1 : 0
+            frame[28] = Float(other.player.overlayName.flatMap { WebApp.clipNames.firstIndex(of: $0) } ?? -1)
+            frame[29] = other.player.overlayTime
+        } else { frame[20] = 0; frame[25] = -1; frame[28] = -1 }
         frame[16] = focus.x; frame[17] = focus.y; frame[18] = focus.z
     }
 
@@ -813,6 +879,8 @@ public final class WebApp {
         case let v as Int: return .num(Double(v))
         case let v as Double: return .num(v)
         case let v as String: return .str(v)
+        case let v as Reward: return .obj(["kind": .str(v.kind.rawValue), "what": .str(v.what), "amount": .num(Double(v.amount))])
+        case let v as Reward?: return v.map { plain($0) } ?? .null
         case let v as String?: return v.map { .str($0) } ?? .null
         default: return .str("\(value)")
         }
@@ -906,12 +974,28 @@ public final class WebApp {
         case "buySeeds": return s("crop").map { .buySeeds(crop: $0, quantity: i("quantity") ?? 1) }
         case "wantProject": return s("id").map { .wantProject($0) }
         case "askFor": return .askFor(s("what"))
+        case "arrangeHome":
+            guard let data = try? JSONEncoder().encode(a["plan"]), let plan = try? JSONDecoder().decode(HomePlan.self, from: data) else { return nil }
+            return .arrangeHome(plan)
+        case "buyFurniture": return s("id").map { .buyFurniture($0) }
+        case "sellFurniture": return s("id").map { .sellFurniture($0) }
+        case "growHome": return .growHome
         case "chooseTalent": return s("id").map { .chooseTalent($0) }
         case "checkIn": return .checkIn
         case "debugSetNeed":
             guard let need = s("need").flatMap(NeedKind.init(rawValue:)), let value = d("value") else { return nil }
             return .debugSetNeed(need, value)
         case "debugGrantXP": return i("amount").map { .debugGrantXP($0) }
+        case "visitAct": return s("act").flatMap(VisitAct.init(rawValue:)).map { .visitAct($0, s("what")) }
+        case "openParcel": return i("id").map { .openParcel($0) }
+        case "deliver": return s("who").map { .deliver(who: $0, chapter: a["chapter"].bool ?? false) }
+        case "dropErrand": return s("who").map { .dropErrand(who: $0) }
+        case "goVisit": return s("who").map { .goVisit(who: $0) }
+        case "comeHome": return .comeHome
+        case "searchHome": return i("item").map { .searchHome(item: $0) }
+        case "debugGuest": return s("who").map { .debugGuest($0) }
+        case "debugFriend": return s("who").map { .debugFriend($0, points: i("points") ?? 0) }
+        case "debugHomeLevel": return i("level").map { .debugHomeLevel($0) }
         case "debugGrantSeeds": return i("amount").map { .debugGrantSeeds($0) }
         default: return nil
         }

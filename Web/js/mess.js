@@ -80,6 +80,7 @@ export class Messes {
       Object.assign(item, { at: mess.at });
     }
     for (const [id, item] of this.items) if (!seen.has(id)) { this.items.delete(id); this.drop(item); }
+    if (this.hidden) this.hide(true);
   }
   drop(item) { item.gone = 0; this.leaving.push(item); }
   raise(mess) {
@@ -163,5 +164,7 @@ export class Messes {
     }
     this.leaving = this.leaving.filter(item => item.gone < .5);
   }
+  /** Mientras se decora no estorban. */
+  hide(on) { this.hidden = on; for (const item of [...this.items.values(), ...this.leaving]) item.group.visible = !on; this.flies.visible = !on; this.bowl.visible = !on && this.full; }
   clear() { for (const item of [...this.items.values(), ...this.leaving]) this.scene.remove(item.group); this.items.clear(); this.leaving = []; this.bowl.visible = false; }
 }

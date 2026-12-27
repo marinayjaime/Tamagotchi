@@ -14,6 +14,7 @@ Necesitan Node y Playwright con Chromium. Simulan un iPhone por tamaño y tacto,
     node scripts/navegador/pantalla.js            # app instalada en iPhone: pantalla entera aunque iOS mida de menos
     node scripts/navegador/faenas.js <carpeta> [ANCHOxALTO]   # las faenas del huerto con el dedo y lo que cuestan
     node scripts/navegador/ficha.js <carpeta> [ANCHOxALTO]   # la ficha de su nombre: cómo está, qué sabe y cómo es
+    HOGAR=n node scripts/navegador/decorar.js <carpeta> [ANCHOxALTO]   # el editor de la casa y la subida de nivel (tarda 3 o 4 minutos)
     node scripts/navegador/guia.js                # tarjeta «qué hacer ahora» y Camino
     node scripts/navegador/misiones.js            # misiones, medallas y cobro único
     node scripts/navegador/regresiones.js         # fallos ya corregidos

@@ -46,6 +46,15 @@ enum Pack {
         return model
     }
     static func lot(_ biome: String = "mistwood") throws -> Model3D { try model("worlds/lot_\(biome).glb.gz") }
+    static let home = HomeSpace(HomePlan.start(), (try? Catalog.load().home) ?? HomeCatalog())
+    /// Parcela con la casa de salida puesta.
+    static func stage(_ biome: String = "mistwood", plan: HomePlan = .start()) throws -> StageDirector {
+        var director = StageDirector()
+        director.setHome(plan, try Catalog.load().home)
+        director.setWorld(try lot(biome))
+        director.setGround(try ground(biome))
+        return director
+    }
     static func creature(_ form: String) throws -> Model3D { try model("creatures/\(form).glb.gz") }
 
     /// Suelo libre que trae el propio escenario en su nodo `world`.

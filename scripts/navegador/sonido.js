@@ -1,6 +1,6 @@
 // Uso: node sonido.js [carpeta] — compone y mide de verdad la música de cada bioma y cada efecto, sin altavoces:
 // nada satura, la música es suave y no hay ruido de fondo constante.
-const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('http://localhost:8123/Web/data/art.json');
+const {chromium}=require('playwright'),fs=require('fs');(async()=>{const b=await chromium.launch(),p=await b.newPage();await p.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/data/art.json');
 const r=await p.evaluate(async()=>{const {Sound}=await import('/Web/js/sound.js');const biomes=['mistwood','dewmeadow','pearlcove','starlitgrove','cloudisles','amberwood','snowlantern','crystaloasis'],out=[],wav={};
  const measure=d=>{let peak=0,sum=0,quiet=1;const w=4410,rms=[];for(let i=0;i<d.length;i++){peak=Math.max(peak,Math.abs(d[i]));sum+=d[i]*d[i]}for(let i=22050;i+w<d.length;i+=w){let s=0;for(let k=0;k<w;k++)s+=d[i+k]**2;rms.push(Math.sqrt(s/w))}rms.sort((a,b)=>a-b);
   let z=0;for(let i=1;i<d.length;i++)if((d[i]>0)!==(d[i-1]>0))z++;return {peak:+peak.toFixed(3),rms:+Math.sqrt(sum/d.length).toFixed(4),floor:+(rms[Math.floor(rms.length*.03)]||0).toFixed(4),brillo:Math.round(z/2/(d.length/44100))}};

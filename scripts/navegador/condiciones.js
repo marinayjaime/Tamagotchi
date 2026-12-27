@@ -1,7 +1,7 @@
 const L=require('./lib.js');let bad=0;const ok=(c,m)=>{console.log((c?'  bien  ':'  FALLA ')+m);if(!c)bad++};const only=process.argv[2];
 const T={
 async corrupta(){const {b,p,errors}=await L.open({});await L.onboard(p,{});await p.evaluate(()=>nido.travel(400));await p.waitForTimeout(2500);
- const fuera=()=>p.goto('http://localhost:8123/Web/data/art.json'),dentro=async()=>{await p.goto('http://localhost:8123/Web/?debug=1');await p.waitForSelector('body[data-ready]');await p.waitForTimeout(800)};// fuera de la app no reescribe al salir
+ const fuera=()=>p.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/data/art.json'),dentro=async()=>{await p.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/?debug=1');await p.waitForSelector('body[data-ready]');await p.waitForTimeout(800)};// fuera de la app no reescribe al salir
  // Daña las tres copias que se pidan: la rápida, la de disco y la de repuesto
  const danar=donde=>p.evaluate(async donde=>{const mal=r=>({...r,slots:Object.fromEntries(Object.keys(r.slots).map(k=>[k,'basura']))});
   if(donde.includes('local'))for(const k of Object.keys(localStorage))if(k.startsWith('nido:d:partida'))localStorage.setItem(k,'basura');
@@ -15,19 +15,19 @@ async corrupta(){const {b,p,errors}=await L.open({});await L.onboard(p,{});await
 // El teléfono mata la app de golpe: la partida tiene que seguir ahí. Navegador real con disco, sin modo de pruebas.
 async cierre(){const {chromium,devices}=require('playwright'),{execSync}=require('child_process'),fs=require('fs'),os=require('os');
  await Promise.all([150,1500,9000].map(async ms=>{const dir=fs.mkdtempSync(os.tmpdir()+'/nido-cierre-'),abre=()=>chromium.launchPersistentContext(dir,{...devices['iPhone 14'],deviceScaleFactor:1,args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
-  let c=await abre(),p=c.pages()[0]||await c.newPage();await p.goto('http://localhost:8123/Web/');await p.waitForSelector('body[data-ready]',{timeout:60000});await L.onboard(p,{});await p.waitForTimeout(ms);
+  let c=await abre(),p=c.pages()[0]||await c.newPage();await p.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/');await p.waitForSelector('body[data-ready]',{timeout:60000});await L.onboard(p,{});await p.waitForTimeout(ms);
   try{execSync('pkill -9 -f '+dir)}catch{}await new Promise(r=>setTimeout(r,1500));
-  c=await abre();p=c.pages()[0]||await c.newPage();await p.goto('http://localhost:8123/Web/');await p.waitForSelector('body[data-ready]',{timeout:60000});await p.waitForTimeout(1500);
+  c=await abre();p=c.pages()[0]||await c.newPage();await p.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/');await p.waitForSelector('body[data-ready]',{timeout:60000});await p.waitForTimeout(1500);
   ok(await p.isVisible('#warm')&&!await p.isVisible('.story'),`matada a los ${ms} ms de nacer el huevo: sigue ahí`);await c.close()}))},
 // Una partida guardada por la versión anterior de la web, que solo usaba localStorage y no llevaba sello.
-async heredada(){const {b,p,errors}=await L.open({});await L.onboard(p,{});await p.waitForTimeout(1500);await p.goto('http://localhost:8123/Web/data/art.json');
+async heredada(){const {b,p,errors}=await L.open({});await L.onboard(p,{});await p.waitForTimeout(1500);await p.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/data/art.json');
  await p.evaluate(async()=>{localStorage.removeItem('nido:d:sello.json');await caches.delete('nido-partida');await new Promise(y=>{const r=indexedDB.deleteDatabase('nido');r.onsuccess=r.onerror=r.onblocked=y})});
- await p.goto('http://localhost:8123/Web/?debug=1');await p.waitForSelector('body[data-ready]');await p.waitForTimeout(1500);ok(await p.evaluate(()=>nido.state.save.pet?.name)==='Miga','se abre');
+ await p.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/?debug=1');await p.waitForSelector('body[data-ready]');await p.waitForTimeout(1500);ok(await p.evaluate(()=>nido.state.save.pet?.name)==='Miga','se abre');
  ok(await p.evaluate(async()=>!!localStorage.getItem('nido:d:sello.json')&&(await(await caches.open('nido-partida')).keys()).length>0),'y queda con las copias nuevas');
  // Empezar de nuevo guarda la anterior y se puede volver a ella
  await p.click('#open-settings');await p.click('#start-over');await p.click('#ask-yes');await p.waitForTimeout(1500);ok(await p.isVisible('#cover-earlier'),'la portada ofrece volver a una partida anterior');await p.click('#cover-earlier');await p.waitForTimeout(600);await p.click('#ask .answers.tall button, #ask button.row');await p.waitForTimeout(1500);await p.waitForSelector('body[data-ready]',{timeout:60000});await p.waitForTimeout(1500);
  ok(await p.evaluate(()=>nido.state.save.pet?.name)==='Miga','vuelve la criatura anterior');ok(!errors.length,'sin errores');await b.close()},
-async pestanas(){const {b,c,p}=await L.open({q:''});const q=await c.newPage();await q.goto('http://localhost:8123/Web/');await q.waitForTimeout(6000);ok(await q.isVisible('#loader button'),'segunda pestaña avisa: '+(await q.textContent('#loader strong').catch(()=>'')));await q.click('#loader button');await q.waitForSelector('body[data-ready]',{timeout:60000});ok(true,'puede tomar el control');await p.waitForTimeout(1500);ok(await p.isVisible('#loader button'),'la primera se detiene');await b.close()},
+async pestanas(){const {b,c,p}=await L.open({q:''});const q=await c.newPage();await q.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/');await q.waitForTimeout(6000);ok(await q.isVisible('#loader button'),'segunda pestaña avisa: '+(await q.textContent('#loader strong').catch(()=>'')));await q.click('#loader button');await q.waitForSelector('body[data-ready]',{timeout:60000});ok(true,'puede tomar el control');await p.waitForTimeout(1500);ok(await p.isVisible('#loader button'),'la primera se detiene');await b.close()},
 async sinconexion(){const {b,c,p,errors}=await L.open({q:'',sw:true});await L.onboard(p,{biome:3,lineage:'lucero'});
  await p.waitForSelector('body[data-offline^="starlitgrove|"]',{timeout:90000}).catch(()=>{});const saved=await p.evaluate(async()=>(await(await caches.open('nido-1')).keys()).map(r=>new URL(r.url).pathname.split('/').pop()));
  ok(saved.includes('lot_starlitgrove.glb.gz')&&saved.includes('egg.glb.gz'),'guarda su hogar y el huevo');ok(saved.filter(x=>/^lot_/.test(x)).length===1,'no descarga los otros hogares');

@@ -178,16 +178,24 @@ export class Effects {
 
   /** Puntos y piezas sueltas de la parcela recién cargada. */
   setWorld(root, info, solid) {
-    this.messes.clear(); this.messes.floor = solid.filter(node => !/zone_2\d/.test(node.name) && !/^(mover|site)_/.test(node.name));
-    this.anchor = {}; this.movers = {};
+    this.messes.clear(); this.lawn = solid.filter(node => !/zone_2\d/.test(node.name) && !/^(mover|site|fill)_/.test(node.name));
+    this.yardAnchor = this.anchor = {}; this.yardMovers = this.movers = {};
     root.traverse(node => {
       if (node.name.startsWith('anchor_')) this.anchor[node.name.slice(7)] = node.getWorldPosition(new THREE.Vector3());
       if (node.name.startsWith('mover_')) { this.movers[node.name.slice(6)] = node; node.home = node.position.clone(); node.size = node.scale.x; }
     });
+    this.reset();
+  }
+  /** La casa: sus sitios, lo que se mueve en ella y el suelo de toda la parcela. */
+  setHouse(house, anchors, ground) {
+    const at = Object.fromEntries(Object.entries(anchors).map(([name, p]) => [name, new THREE.Vector3(...p)]));
+    this.anchor = { ...this.yardAnchor, ...at, plate: at.food_plate, shower: at.bath_shower, chimney: new THREE.Vector3(...house.chimney) };
+    for (const node of Object.values(house.movers)) { node.home = node.position.clone(); node.size = node.scale.x; }
+    this.movers = { ...this.yardMovers, ...house.movers };
+    this.messes.floor = [...this.lawn, ...house.floor];
     const { shower, bath } = this.anchor;
     if (shower && bath) { this.shower.material.uniforms.uFrom.value.copy(shower); this.shower.material.uniforms.uTo.value.set(bath.x, .47, bath.z); }
-    this.physics.setWorld(info.ground, this.movers); this.held = null;
-    this.reset();
+    this.physics.setWorld(ground, this.movers); this.held = null; this.reset();
   }
   reset() { this.flags.bath = this.flags.ball = false; for (const k in this.level) this.level[k] = 0; }
 
@@ -293,6 +301,8 @@ export class Effects {
     for (const b of this.physics.bodies) shade.push([b.p.x, b.rest - b.kind.r, b.p.z, b.kind.r * .95, b.p.y - b.rest]);
     for (const m of this.messes.discs()) shade.push([m.x, m.y - .028, m.z, m.r, 0]);
     this.contacts.draw(shade);
+    const flame = this.movers.flame; if (flame) { const c = this.clock; flame.scale.set(flame.size * (1 + .05 * Math.sin(c * 7.3)), flame.size * (1 + .12 * Math.sin(c * 9.1) * Math.sin(c * 3.7) + .04 * Math.sin(c * 17)), flame.size); for (let i = this.often('ember', 1.1 * calm, dt); i--;) this.sprites.add('puff', flame.home.x + rand(-.12, .12), flame.home.y + .35, flame.home.z + .05, { vx: rand(-.04, .04), vy: rand(.35, .6), size: rand(.03, .05), life: rand(.5, .9), color: '#ffb347', alpha: .9, fade: .5 }); }
+    if (flame && anchor.chimney) for (let i = this.often('smoke', 1.3 * calm, dt); i--;) this.sprites.add('puff', anchor.chimney.x, anchor.chimney.y, anchor.chimney.z, { vx: rand(.05, .2), vy: rand(.35, .55), size: rand(.25, .4), grow: 2.6, life: rand(2.6, 3.8), alpha: .3, sway: .15, color: '#fff6ea', pop: .4, fade: .9 });
     const duck = this.movers.duck;
     if (duck) { const s = .3 + level.shower; duck.position.set(duck.home.x + .05 * Math.sin(this.clock * .7) + .1 * level.shower * Math.sin(this.clock * 1.9), duck.home.y + .012 * Math.sin(this.clock * 2.2) * (1 + level.shower * 2), duck.home.z + .03 * Math.cos(this.clock * .9)); duck.rotation.set(.07 * s * Math.sin(this.clock * 2.6), .8 * Math.sin(this.clock * .45), .09 * s * Math.sin(this.clock * 2.1)); }
 

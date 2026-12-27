@@ -7,7 +7,7 @@ module.exports.open=async(opt={})=>{
  if(opt.init)await c.addInitScript(opt.init);
  // Pasar mucho tiempo sin que muera por desatención: cada seis horas se le cubre todo.
  await c.addInitScript(()=>{window.vive=seconds=>{for(let left=seconds;left>0;left-=6*3600){nido.travel(Math.min(left,6*3600));for(const need of Object.keys(nido.state.save.pet?.needs||{}))nido.command('debugSetNeed',{need,value:90})}}});
- await p.goto('http://localhost:8123/Web/'+(opt.q??'?debug=1'));
+ await p.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/'+(opt.q??'?debug=1'));
  await Promise.race([p.waitForSelector('body[data-ready]',{timeout:90000}),p.waitForEvent('console',{timeout:90000,predicate:m=>m.type()==='error'&&/badContent|badRequest/.test(m.text())}).then(m=>{throw new Error('no arranca: '+m.text().slice(0,300))},()=>new Promise(()=>{}))]);
  // Sin dibujar la escena, las comprobaciones de lógica van mucho más deprisa (aquí no hay GPU).
  if(opt.quick){await module.exports.quick(p);const reload=p.reload.bind(p);p.reload=async o=>{await reload(o);await p.waitForSelector('body[data-ready]',{timeout:60000});await module.exports.quick(p)}}

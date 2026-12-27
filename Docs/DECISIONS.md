@@ -135,3 +135,11 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Las necesidades se leen por color y por palabras («Aguanta 3 h»); el porcentaje solo sale al tocar una.
 - Cada habilidad tiene su página: con qué mejora, cuánto da cada cosa, el tope de práctica de hoy y sus dos talentos.
 - El carácter y los gustos se enseñan con lo que el motor ya guardaba; la ficha no añade valores nuevos a la partida.
+
+## La casa se decora y crece (27-12-2026)
+- Jaime: «La casa tiene que tener un modo edición», «un sistema de niveles para que cada vez te deje hacer la casa más grande», «posibilidad de poner paredes».
+- La casa deja de ser un modelo cerrado: es un plano (`HomePlan`) de piezas, suelos, papeles y tramos de pared. La criatura camina, se sienta y duerme según ese plano, sin sitios escritos a mano.
+- **Todo se comprueba en Swift** (`HomeCheck`, `HomeSpace`): nada se pisa, nada atraviesa una pared, y a la cama, la comida, el agua, la bañera y el retrete siempre se llega. Si algo falla, la casa no se guarda y se dice por qué.
+- Subir de nivel cuesta encanto, estrellas en las estancias, materiales, semillas doradas y un rato de obra. La casa va de 13×11 a 19×17 baldosas.
+- Una estancia bien puesta (dormitorio, baño, cocina…) tiene de una a tres estrellas y un efecto pequeño: por ejemplo, dormir descansa algo más.
+- Lo que se quita va al trastero; vender devuelve solo una parte.

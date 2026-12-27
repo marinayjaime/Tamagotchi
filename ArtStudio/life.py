@@ -24,7 +24,7 @@ class Works:
             done, spin = getattr(s, 'w_'+name)(); w = max(r or .4, .26)
             s.yard[name] = {1: s.started(name, w), 2: s.halfway(done, w, name), 3: done}
             if spin: s.yard[name]['spin'] = spin
-        s.anchor('easel', -2.2, 0, 6.42); s.anchor('easel_look', -1.5, 0, 6.62); s.anchor('blocks', -.98, 0, -.3); s.anchor('blocks_look', -.4, 0, -.3); s.anchor('play_side', .35, 0, -.4); s.anchor('play_side_look', .35, 0, .3)
+        s.anchor('easel', -2.2, 0, 6.42); s.anchor('easel_look', -1.5, 0, 6.62);
     # ---------- Fases ----------
     def pile(s, r):
         """Tablones, piedras y un cubo: lo que ha ido juntando."""

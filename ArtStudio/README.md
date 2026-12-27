@@ -4,6 +4,7 @@ Genera todo el arte 3D de `Art/`. Necesita Python 3 con `numpy`, `Pillow` y `tri
 
     python3 creatures.py    # 33 criaturas
     python3 world.py        # 8 parcelas (con luz de rincón calculada: tarda alrededor de un minuto)
+    python3 homekit.py      # muebles, suelos, papeles y paredes sueltas de los 8 hogares, y su catálogo
     python3 egg.py          # huevo y manifest.json: siempre el último
     python3 solapes.py      # nada puede atravesar nada: tiene que dar 0 en los ocho hogares
     python3 comprobar.py    # huellas, clips y anclas; no necesita instalar nada
@@ -14,6 +15,8 @@ Comida y objetos se esculpen aparte (hace falta además `scipy`, `scikit-image`,
     node ../scripts/navegador/iconos.js            # fotografía las 13 obras del jardín (con el servidor encendido)
     python3 iconos.py [nombre…]                    # dibujos de los menús: Art/icons/atlas.webp
     python3 egg.py                                 # otra vez, para apuntar la huella
+
+`furniture.py` tiene los 140 muebles y `homes.json` los colores con los que cada hogar los pinta. `homekit.py` los adelgaza con `ligero.py`, que necesita `meshoptimizer`.
 
 `sculpt.py` es el taller: formas que se funden, relieve, color por punto, y de ahí un dibujo (`render`) o triángulos (`mesh`). `foods.py` tiene los 40 alimentos, `things.py` las herramientas, los materiales y los dibujos de los botones, y `deco.py` lo que hay suelto por la casa y el jardín, con los colores de cada hogar.
 

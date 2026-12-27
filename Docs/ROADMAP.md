@@ -39,6 +39,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Vida propia: 26 actividades, huerto, obras, cocina, cuadros y 8 oficios, también con la app cerrada | hecho (Swift y navegador). **Sin probar en un iPhone real** |
 | Huerto con el dedo (cavar, sembrar, regar, quitar hierbas, cosechar) y materiales, sobres y simiente que cuestan | hecho (Swift y navegador, `faenas.js`). **Sin probar en un iPhone real** |
 | Ficha del nombre: cómo está (y cuánto aguanta), qué sabe y cómo es | hecho (Swift y navegador, `ficha.js`). **Sin probar en un iPhone real** |
+| Editor de la casa: 140 muebles, suelos y papeles por habitación, paredes, puertas y ventanas; 14 niveles de casa y 7 estancias con estrellas y efecto | hecho (Swift y navegador, `decorar.js`). **Sin probar en un iPhone real** |
 | Etapas con lista de tareas y medallas largas | hecho (Swift y simulación) |
 | Notificaciones con la app cerrada | fuera sin servidor |
 
@@ -56,7 +57,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | 2 minijuegos más | pendiente |
 
 ## Fases 4 a 6 — pendientes
-Editor de casa, armario, escuela, mundo explorable, vecinos, clima, generaciones y ampliación de contenido.
+Armario, escuela, mundo explorable, vecinos (en marcha), clima, generaciones y ampliación de contenido.
 
 ## Fase 7: integraciones de Apple — fuera
 ## Fase 8: distribución — sustituida por GitHub Pages

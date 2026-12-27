@@ -58,11 +58,27 @@ public enum GameCommand: Equatable, Sendable {
     case wantProject(String)
     /// Qué debe buscar cuando salga; nada para que decida.
     case askFor(String?)
+    /// La casa: guardar un plano, comprar y vender piezas o estilos, y empezar la obra del siguiente nivel.
+    case arrangeHome(HomePlan)
+    case buyFurniture(String)
+    case sellFurniture(String)
+    case growHome
     /// El cuidador ha abierto la app: cuenta como presencia.
     case checkIn
     case debugSetNeed(NeedKind, Double)
     case debugGrantXP(Int)
     case debugGrantSeeds(Int)
+    case debugHomeLevel(Int)
+    /// Con el vecino que esté delante: saludar, invitar, jugar, regalar una pieza del trastero o regarle el huerto.
+    case visitAct(VisitAct, String?)
+    case openParcel(Int)
+    case deliver(who: String, chapter: Bool)
+    case dropErrand(who: String)
+    case goVisit(who: String)
+    case comeHome
+    case searchHome(item: Int)
+    case debugGuest(String)
+    case debugFriend(String, points: Int)
 }
 
 public struct GameAction: Equatable, Sendable {
@@ -106,6 +122,13 @@ public enum GameError: Error, Equatable, Sendable {
     case unknownMoment
     case unknownEntry
     case invalidValue
+    /// La casa no puede quedar así, y nivel que haría falta para comprar algo.
+    case homeProblem(String)
+    case homeLevel(Int)
+    /// Corazones que hacen falta para ir a su casa; hoy ya se ha ido; no está para salir.
+    case friendHeart(Int)
+    case friendToday
+    case friendUnwell
     case debugOnly
 }
 
@@ -172,6 +195,22 @@ public enum GameEvent: Equatable, Sendable {
     case projectDone(id: String)
     case projectWanted(id: String)
     case craftLevel(craft: Craft, level: Int)
+    case homeArranged(cost: Int)
+    /// Una estancia llega por primera vez a estas estrellas.
+    case roomStar(room: String, stars: Int)
+    case sold(itemID: String, gain: Int)
+    case homeGrowing(level: Int)
+    case homeGrown(level: Int)
+    case guestArrived(who: String, first: Bool)
+    case guestLeft(who: String)
+    case friendAct(who: String, act: VisitAct, what: String, mood: String, points: Int)
+    case heart(who: String, level: Int)
+    case parcelOpened(who: String, gift: Reward)
+    case errandPosted(who: String)
+    case errandDone(who: String, chapter: Int, seeds: Int)
+    case tripStarted(who: String, changed: Bool)
+    case tripEnded(who: String)
+    case searched(item: Int, heat: Int, left: Int, gift: Reward?)
     case questCompleted(id: String)
     case questClaimed(id: String, seeds: Int, xp: Int)
     case medalEarned(id: String, tier: Int)

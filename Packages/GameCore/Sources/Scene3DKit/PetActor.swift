@@ -127,9 +127,11 @@ public struct SceneLayout: Equatable, Sendable {
     public var places: [String: V3] = [:]
     public func place(_ name: String) -> V3? { places[name] }
 
-    /// `nil` si al modelo le falta alguna de las anclas del contrato (`Docs/CONTRATO_ARTE.md`).
-    public static func lot(_ model: Model3D) -> SceneLayout? {
-        func at(_ name: String) -> V3? { model.restPosition(of: "anchor_" + name) }
+    /// El jardín pone sus anclas en el modelo; las de la casa salen de su plano. `nil` si falta alguna de las imprescindibles (`Docs/CONTRATO_ARTE.md`).
+    public static func lot(_ model: Model3D, home: HomeSpace) -> SceneLayout? {
+        func at(_ name: String) -> V3? { home.anchors[name].map { V3(Float($0.x), Float($0.y), Float($0.z)) } ?? model.restPosition(of: "anchor_" + name) }
+        /// `sofa~2` mira a `sofa_look~2`.
+        func of(_ name: String, _ part: String) -> V3? { let bits = name.split(separator: "~", maxSplits: 1); return at(bits[0] + part + (bits.count > 1 ? "~" + bits[1] : "")) }
         guard let spawn = at("spawn"), let bed = at("bed"), let bedApproach = at("bed_approach"), let food = at("food"), let foodLook = at("food_look"),
               let water = at("water"), let waterLook = at("water_look"), let play = at("play"), let playLook = at("play_look"),
               let bath = at("bath"), let bathApproach = at("bath_approach"), let toilet = at("toilet"), let toiletApproach = at("toilet_approach"),
@@ -144,12 +146,15 @@ public struct SceneLayout: Equatable, Sendable {
         let world = model.worldMatrices(for: model.restPose)
         var places: [String: V3] = [:]
         for name in model.markers(prefix: "anchor_") { if let index = model.jointIndex(named: name) { places[String(name.dropFirst(7))] = world[index].translation } }
+        for (name, p) in home.anchors { places[name] = V3(Float(p.x), Float(p.y), Float(p.z)) }
+        // Los muebles repetidos también son sitios: el segundo sofá, la otra ventana.
+        let all = pastimes.flatMap { item in [item] + (2...6).map { (item.0 + "~\($0)", item.1, item.2) }.filter { home.anchors[$0.0] != nil } }
         return SceneLayout(
             spawn: spawn, bed: bed, bedApproach: bedApproach, food: food, foodLook: foodLook, water: water, waterLook: waterLook,
             play: play, playLook: playLook, bath: bath, bathApproach: bathApproach, toilet: toilet, toiletApproach: toiletApproach,
             care: care, kitchen: kitchen,
-            spots: pastimes.compactMap { name, zone, deed in
-                at(name).map { Spot(id: name, zone: zone, stand: $0, look: at(name + "_look"), seat: at(name + "_seat"), deed: deed) }
+            spots: all.compactMap { name, zone, deed in
+                at(name).map { Spot(id: name, zone: zone, stand: $0, look: of(name, "_look"), seat: of(name, "_seat"), deed: deed) }
             },
             places: places
         )
@@ -192,6 +197,8 @@ public struct PetActor: Sendable {
     public var wanders = true
     /// Sitio de lo que ahora le hace falta: de vez en cuando se acerca y mira a quien la cuida.
     public var plea: V3?
+    /// Donde está o adonde va la otra: ese sitio no lo elige.
+    public var taken: V3?
     /// Últimos entretenimientos, para no repetirse.
     public private(set) var recent: [String] = []
     /// Orientación a la que vuelve cuando descansa (hacia la cámara).
@@ -314,12 +321,18 @@ public struct PetActor: Sendable {
 
     /// Elige qué le apetece: nada de lo último que ha hecho y, entre dos ideas, la que le pilla más cerca.
     private mutating func pastime() -> Spot? {
-        let fresh = layout.spots.filter { !recent.contains($0.id) }
+        let fresh = layout.spots.filter { spot in !recent.contains(spot.id) && taken.map { $0.groundDistance(to: spot.stand) > 1.1 && $0.groundDistance(to: spot.seat ?? spot.stand) > 1.1 } ?? true }
         guard !fresh.isEmpty else { return nil }
         let first = fresh[rng.nextInt(in: 0...(fresh.count - 1))], second = fresh[rng.nextInt(in: 0...(fresh.count - 1))]
         let chosen = first.stand.groundDistance(to: position) <= second.stand.groundDistance(to: position) ? first : second
         recent = Array((recent + [chosen.id]).suffix(max(1, layout.spots.count / 2)))
         return chosen
+    }
+
+    /// Adónde va o, si no va a ninguna parte, dónde está.
+    public var destination: V3 {
+        for step in steps.reversed() { switch step { case let .move(to, _): return to; case let .hop(to): return to; default: continue } }
+        return position
     }
 
     /// Punto donde cabe la criatura, lo más cerca posible del pedido.

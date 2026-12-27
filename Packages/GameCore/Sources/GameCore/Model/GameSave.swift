@@ -262,6 +262,8 @@ public struct HomeState: Codable, Equatable, Sendable {
     public var toiletFull: Bool?
     /// Cacas recogidas: sirven de abono.
     public var compost: Int?
+    /// Plano, nivel y trastero. Sin él, la casa de salida.
+    public var dwelling: Dwelling?
 
     public init() {
         lampOn = true
@@ -315,6 +317,8 @@ public struct GameSave: Codable, Equatable, Sendable {
     public var memorials: [Memorial]?
     /// Huerto, obras, cocina y cuadros: son de la casa, no de una criatura.
     public var yard: YardState?
+    /// Vecinos, visitas y encargos.
+    public var village: VillageState?
     /// Última vez que había alguien mirando la pantalla.
     public var watchedAt: Date?
 }

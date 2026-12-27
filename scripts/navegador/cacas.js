@@ -7,7 +7,7 @@ const items=()=>p.evaluate(()=>[...nido.stage.fx.messes.items.values()].filter(i
 // Limpia lo que hubiera de cuando era bebé
 await p.evaluate(()=>{for(const m of nido.state.save.home.messes||[])nido.command('cleanMess',{id:m.id})});await p.waitForTimeout(500);
 ok('empieza limpio',(await saved()).length===0);
-for(let i=0;i<4;i++){await p.evaluate(()=>{for(const [need,value] of [['satiety',30],['hydration',60],['energy',85],['health',95]])nido.command('debugSetNeed',{need,value});nido.command('feed',{foodID:'papilla_valle'});nido.travel(1500)});await p.waitForTimeout(500);await L.clear(p)}
+for(let i=0;i<12&&(i<2||await p.evaluate(()=>(nido.state.save.pet.gut?.bowel||0)<45));i++){await p.evaluate(()=>{for(const [need,value] of [['satiety',30],['hydration',60],['energy',85],['health',95]])nido.command('debugSetNeed',{need,value});nido.command('feed',{foodID:'papilla_valle'});nido.travel(1500)});await p.waitForTimeout(500);await L.clear(p)}
 await p.evaluate(()=>{for(const m of nido.state.save.home.messes||[])nido.command('cleanMess',{id:m.id});nido.command('debugSetNeed',{need:'bathroom',value:4})});
 await p.waitForFunction(()=>nido.stage.fx.messes.items.size>0,null,{timeout:40000}).catch(()=>{});
 let list=await items(),save=await saved();ok('hace caca en el suelo y se dibuja',list.some(m=>m.kind==='poop'),JSON.stringify(list));
@@ -17,7 +17,7 @@ ok('se aparta y no la pisa',await p.evaluate(()=>{const f=nido.stage.engine.fram
 await p.reload();await p.waitForFunction(()=>window.nido&&nido.stage&&nido.stage.fx.messes&&nido.stage.fx.messes.items.size>0,null,{timeout:60000}).catch(()=>{});await p.waitForTimeout(1500);await L.clear(p);
 const again=await items();ok('sigue ahí al volver a abrir',again.length===list.length&&Math.hypot(again[0].x-list[0].x,again[0].z-list[0].z)<.01);
 // Con el dedo
-const look=m=>p.evaluate(m=>{const s=nido.stage;s.careUntil=0;s.zoom=5;s.lookAt(m.x,m.z,30)},m);
+const look=m=>p.evaluate(m=>{const s=nido.stage;s.careUntil=0;s.zoom=5;s.lookAt(m.x,m.z,30);const f=s.engine.frame(0);for(let i=0;i<60;i++)s.frame(.1,f)},m);
 let poop=again.find(m=>m.kind==='poop');await look(poop);await p.waitForTimeout(3000);let at=await where(poop);const compost=await p.evaluate(()=>nido.state.save.home.compost||0);
 for(let i=0;i<25&&(await p.evaluate(a=>nido.stage.pick(a.x,a.y),at))!=='mess:'+poop.id;i++){await p.waitForTimeout(800);at=await where(poop)}
 ok('se puede señalar',(await p.evaluate(a=>nido.stage.pick(a.x,a.y),at))==='mess:'+poop.id,JSON.stringify(at));await p.mouse.click(at.x,at.y);await p.waitForTimeout(1500);
@@ -25,13 +25,13 @@ ok('un toque la recoge',!(await saved()).some(m=>m.id===poop.id));ok('y sirve de
 // Pis: hay que frotar
 await p.evaluate(()=>{nido.command('debugSetNeed',{need:'hydration',value:80});nido.command('debugSetNeed',{need:'bathroom',value:4})});await p.waitForFunction(()=>[...nido.stage.fx.messes.items.values()].some(i=>i.kind==='puddle'),null,{timeout:40000}).catch(()=>{});await p.waitForTimeout(7000);
 const pee=(await items()).find(m=>m.kind==='puddle');ok('hace pis',!!pee);if(pee){await look(pee);await p.waitForTimeout(3000);const reach=async()=>{for(let i=0;i<25;i++){at=await where(pee);if((await p.evaluate(a=>document.elementFromPoint(a.x,a.y)?.id==='scene'&&nido.stage.pick(a.x,a.y),at))==='mess:'+pee.id)return true;await look(pee);await p.waitForTimeout(800)}return false};
- ok('el charco se puede señalar',await reach());for(let turn=0;turn<4&&(await saved()).some(m=>m.id===pee.id);turn++){if(!await reach())continue;await p.mouse.move(at.x,at.y);await p.mouse.down();for(let i=0;i<70;i++){await p.mouse.move(at.x+18*Math.sin(i*.6),at.y+5*Math.cos(i*.6));await p.waitForTimeout(12)}await p.mouse.up();await p.waitForTimeout(1500)}
+ ok('el charco se puede señalar',await reach(),JSON.stringify([pee,at,await p.evaluate(a=>[document.elementFromPoint(a.x,a.y)?.id,nido.stage.pick(a.x,a.y)],at)]));for(let turn=0;turn<4&&(await saved()).some(m=>m.id===pee.id);turn++){if(!await reach())continue;await p.mouse.move(at.x,at.y);await p.mouse.down();for(let i=0;i<70;i++){await p.mouse.move(at.x+18*Math.sin(i*.6),at.y+5*Math.cos(i*.6));await p.waitForTimeout(12)}await p.mouse.up();await p.waitForTimeout(1500)}
  ok('frotando se quita',!(await saved()).some(m=>m.id===pee.id),await p.evaluate(id=>JSON.stringify([nido.stage.fx.messes.items.get(id)?.rub,nido.stage.fx.messes.items.get(id)?.busy]),pee.id))}
 // Botón de limpiar
 for(let i=0;i<3;i++){await p.evaluate(()=>{for(const [need,value] of [['satiety',30],['hydration',60]])nido.command('debugSetNeed',{need,value});nido.command('feed',{foodID:'papilla_valle'});nido.command('debugSetNeed',{need:'bathroom',value:3});nido.travel(1500)});await p.waitForTimeout(800);await L.clear(p)}
 const many=(await saved()).length;await p.waitForTimeout(3000);await L.clear(p);await p.click('#dock-care');await p.waitForTimeout(500);await p.click('#do-clean');await p.waitForFunction(()=>!(nido.state.save.home.messes||[]).length,null,{timeout:30000}).catch(()=>{});ok('el botón lo limpia todo',many>0&&(await saved()).length===0,many);
 // Juguetes
-const toys=await p.evaluate(()=>nido.stage.fx.physics.bodies.map(b=>b.name));ok('juguetes sueltos',['ball','plush','yarn','block_1','block_2','block_3'].every(n=>toys.includes(n)),toys);
+const toys=await p.evaluate(()=>nido.stage.fx.physics.bodies.map(b=>b.name));ok('juguetes sueltos',['ball','plush','yarn','block_1','block_2'].every(n=>toys.includes(n)),toys);
 await p.waitForTimeout(6000);
 const throwIt=await p.evaluate(async()=>{const ph=nido.stage.fx.physics,out=[];const free=b=>{const g=ph.grid,c=Math.floor((b.p.x-g.x0)/g.cell),r=Math.floor((b.p.z-g.z0)/g.cell);return g.free[r*g.cols+c]==='1'};
  const far={x:-9,z:-9,y:0,visible:false,girth:.3,height:1};

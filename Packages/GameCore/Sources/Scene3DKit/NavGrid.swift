@@ -5,6 +5,7 @@ import WASILibc
 #else
 import Foundation
 #endif
+import GameCore
 
 /// Suelo transitable de un escenario: una cuadrícula con lo que está libre y a qué distancia queda el obstáculo más cercano.
 /// Se calcula a partir de la geometría real del escenario, así que un escenario nuevo no necesita datos aparte.
@@ -18,18 +19,11 @@ public struct NavGrid: Sendable {
     public init?(x0: Float, z0: Float, cell: Float, cols: Int, rows: Int, free: [Bool]) {
         guard cell > 0.01, cols > 1, rows > 1, cols * rows <= 200_000, free.count == cols * rows, free.contains(true) else { return nil }
         self.x0 = x0; self.z0 = z0; self.cell = cell; self.cols = cols; self.rows = rows
-        // Transformada de distancia en dos pasadas (vecinos rectos y diagonales).
-        let far: Float = 1e6, diagonal = cell * 1.41421356
-        var d = free.map { $0 ? far : 0 }
-        func at(_ c: Int, _ r: Int) -> Float { c < 0 || r < 0 || c >= cols || r >= rows ? 0 : d[r * cols + c] }
-        for r in 0..<rows { for c in 0..<cols where d[r * cols + c] > 0 {
-            d[r * cols + c] = min(at(c - 1, r) + cell, at(c, r - 1) + cell, at(c - 1, r - 1) + diagonal, at(c + 1, r - 1) + diagonal)
-        } }
-        for r in stride(from: rows - 1, through: 0, by: -1) { for c in stride(from: cols - 1, through: 0, by: -1) where d[r * cols + c] > 0 {
-            d[r * cols + c] = min(d[r * cols + c], at(c + 1, r) + cell, at(c, r + 1) + cell, at(c + 1, r + 1) + diagonal, at(c - 1, r + 1) + diagonal)
-        } }
-        clearance = d
+        clearance = Clearance.field(free: free, cols: cols, rows: rows, cell: cell)
     }
+
+    /// Una cifra por celda: `1` se puede pisar.
+    public var map: String { String(decoding: clearance.map { $0 > 0 ? UInt8(ascii: "1") : UInt8(ascii: "0") }, as: UTF8.self) }
 
     /// El mismo suelo con obstáculos sueltos encima (lo que hay que limpiar).
     public func blocking(_ discs: [(at: V3, radius: Float)]) -> NavGrid {

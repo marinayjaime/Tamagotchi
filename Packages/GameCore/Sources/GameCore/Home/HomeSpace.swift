@@ -1,0 +1,193 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
+import Foundation
+#endif
+
+/// Distancia de cada celda libre al obstáculo o borde más cercano: transformada en dos pasadas (vecinos rectos y diagonales).
+public enum Clearance {
+    public static func field(free: [Bool], cols: Int, rows: Int, cell: Float) -> [Float] {
+        let far: Float = 1e6, diagonal = cell * 1.41421356
+        var d = free.map { $0 ? far : 0 }
+        func at(_ c: Int, _ r: Int) -> Float { c < 0 || r < 0 || c >= cols || r >= rows ? 0 : d[r * cols + c] }
+        for r in 0..<rows { for c in 0..<cols where d[r * cols + c] > 0 {
+            d[r * cols + c] = min(at(c - 1, r) + cell, at(c, r - 1) + cell, at(c - 1, r - 1) + diagonal, at(c + 1, r - 1) + diagonal)
+        } }
+        for r in stride(from: rows - 1, through: 0, by: -1) { for c in stride(from: cols - 1, through: 0, by: -1) where d[r * cols + c] > 0 {
+            d[r * cols + c] = min(d[r * cols + c], at(c + 1, r) + cell, at(c, r + 1) + cell, at(c + 1, r + 1) + diagonal, at(c - 1, r + 1) + diagonal)
+        } }
+        return d
+    }
+}
+
+/// Lo que se deduce de un plano: dónde se pisa, desde dónde se usa cada pieza y dónde queda sitio para jugar.
+public struct HomeSpace: Sendable {
+    public struct Point: Equatable, Sendable, Codable {
+        public var x: Double, y: Double, z: Double
+        public init(_ x: Double, _ y: Double, _ z: Double) { self.x = x; self.y = y; self.z = z }
+        func distance(_ o: Point) -> Double { ((x - o.x) * (x - o.x) + (z - o.z) * (z - o.z)).squareRoot() }
+    }
+    /// Cuadrícula de 10 cm que cubre la casa más grande y el umbral del jardín.
+    public static let cell = 0.1, x0 = -6.0, z0 = -9.3, cols = 120, rows = 114
+    /// Lo que ocupa la criatura más ancha.
+    public static let body: Float = 0.4
+
+    public let plan: HomePlan
+    public let free: [Bool]
+    /// Se llega desde el jardín.
+    public let reached: [Bool]
+    /// Sitios por nombre, como las anclas del escenario: `sofa`, `sofa_look`, `sofa_seat`; los repetidos, `sofa~2`.
+    public private(set) var anchors: [String: Point] = [:]
+    /// Pieza y uso a los que no se llega.
+    public private(set) var blocked: [(item: Int, role: String)] = []
+    private let clearance: [Float]
+
+    static func center(_ i: Int) -> Point { Point(x0 + (Double(i % cols) + 0.5) * cell, 0, z0 + (Double(i / cols) + 0.5) * cell) }
+    public static func index(_ x: Double, _ z: Double) -> Int? {
+        let c = Int(((x - x0) / cell).rounded(.down)), r = Int(((z - z0) / cell).rounded(.down))
+        return c >= 0 && r >= 0 && c < cols && r < rows ? r * cols + c : nil
+    }
+
+    /// Con `spots` a falso no busca los huecos para estar y jugar, que es lo que más tarda: basta para saber si se llega a todo.
+    public init(_ plan: HomePlan, _ catalog: HomeCatalog, spots: Bool = true) {
+        self.plan = plan
+        let n = HomeSpace.cols * HomeSpace.rows, walls = HomeWalls(plan), area = plan.area
+        var free = [Bool](repeating: false, count: n)
+        /// Marca un rectángulo en metros.
+        func fill(_ x: Double, _ z: Double, _ w: Double, _ d: Double, _ value: Bool) {
+            let c0 = max(0, Int(((x - HomeSpace.x0) / HomeSpace.cell).rounded())), c1 = min(HomeSpace.cols, Int(((x + w - HomeSpace.x0) / HomeSpace.cell).rounded()))
+            let r0 = max(0, Int(((z - HomeSpace.z0) / HomeSpace.cell).rounded())), r1 = min(HomeSpace.rows, Int(((z + d - HomeSpace.z0) / HomeSpace.cell).rounded()))
+            guard c0 < c1, r0 < r1 else { return }
+            for r in r0..<r1 { for c in c0..<c1 { free[r * HomeSpace.cols + c] = value } }
+        }
+        let u = HomePlan.unit
+        fill(Double(area.x) * u, Double(area.z) * u, Double(area.w) * u, Double(area.d) * u, true)
+        // Barandilla del jardín, con su paso.
+        fill(Double(area.x) * u, 1.1, Double(area.w) * u, 0.1, false)
+        fill(-0.8, 1.1, 1.6, 1.0, true)
+        // Las paredes medianeras quitan 10 cm por cada lado y otros tantos en los extremos.
+        for r in 0..<plan.rows { for c in plan.colRange {
+            if c + 1 < plan.colRange.upperBound { let k = walls.side(c, r); if k != HomeWalls.none, k != HomeWalls.door { fill(Double(2 * c - 17) * u - 0.1, Double(2 - 2 * r) * u - 0.1, 0.2, 2 * u + 0.2, false) } }
+            if r + 1 < plan.rows { let k = walls.back(c, r); if k != HomeWalls.none, k != HomeWalls.door { fill(Double(2 * c - 19) * u - 0.1, Double(2 - 2 * r) * u - 0.1, 2 * u + 0.2, 0.2, false) } }
+        } }
+        for item in plan.items { if let info = catalog.item(item.kind), info.slot == .floor { let q = plan.rect(item, info); fill(Double(q.x) * u, Double(q.z) * u, Double(q.w) * u, Double(q.d) * u, false) } }
+        self.free = free
+        clearance = Clearance.field(free: free, cols: HomeSpace.cols, rows: HomeSpace.rows, cell: Float(HomeSpace.cell))
+        // Se entra por el jardín.
+        var seen = [Bool](repeating: false, count: n), queue: [Int] = []
+        if let start = HomeSpace.index(0.05, 1.35), clearance[start] >= HomeSpace.body { seen[start] = true; queue = [start] }
+        var head = 0
+        while head < queue.count {
+            let i = queue[head]; head += 1
+            let c = i % HomeSpace.cols
+            for (dc, dn) in [(1, 1), (-1, -1), (0, HomeSpace.cols), (0, -HomeSpace.cols)] where c + dc >= 0 && c + dc < HomeSpace.cols {
+                let j = i + dn
+                if j >= 0, j < n, !seen[j], clearance[j] >= HomeSpace.body { seen[j] = true; queue.append(j) }
+            }
+        }
+        reached = seen
+        place(catalog)
+        if spots { openSpots(catalog) }
+    }
+
+    /// Punto al que se llega más cercano al pedido, si no queda lejos.
+    private func stand(near p: Point, within reach: Double) -> Point? {
+        var best: Point?, least = reach
+        let span = Int(reach / HomeSpace.cell) + 1
+        for dr in -span...span { for dc in -span...span {
+            guard let i = HomeSpace.index(p.x + Double(dc) * HomeSpace.cell, p.z + Double(dr) * HomeSpace.cell), reached[i] else { continue }
+            let q = HomeSpace.center(i), d = q.distance(p)
+            if d < least { least = d; best = q }
+        } }
+        return best
+    }
+
+    /// Desde dónde se usa una pieza.
+    private func approach(_ item: HomeItem, _ info: HomeCatalog.Item, _ side: HomeCatalog.Side) -> Point? {
+        let q = plan.rect(item, info), at = q.center, out = 0.46
+        let w = Double(info.w) * HomePlan.unit / 2, d = Double(info.d) * HomePlan.unit / 2
+        func local(_ x: Double, _ z: Double) -> Point { let (a, b) = HomePlan.turned(x, z, item.turn); return Point(at.x + a, 0, at.z + b) }
+        var tries: [Point]
+        switch side {
+        case .front: tries = [local(0, d + out), local(-w * 0.5, d + out), local(w * 0.5, d + out)]
+        case .left: tries = [local(-w - out, 0), local(w + out, 0), local(-w * 0.5, d + out), local(w * 0.5, -d - out), local(0, d + out)]
+        case .around:
+            let hw = Double(q.w) * HomePlan.unit / 2, hd = Double(q.d) * HomePlan.unit / 2
+            // De frente a quien mira la casa si se puede; si no, por un lado.
+            tries = [Point(at.x + hw + out, 0, at.z + hd * 0.4), Point(at.x - hw - out, 0, at.z + hd * 0.4), Point(at.x, 0, at.z - hd - out), Point(at.x, 0, at.z + hd + out),
+                     Point(at.x + hw + out, 0, at.z - hd * 0.5), Point(at.x - hw - out, 0, at.z - hd * 0.5)]
+        }
+        for p in tries { if let found = stand(near: p, within: 0.26) { return found } }
+        return nil
+    }
+
+    private mutating func place(_ catalog: HomeCatalog) {
+        var count: [String: Int] = [:]
+        func p(_ v: (x: Double, y: Double, z: Double)) -> Point { Point(v.x, v.y, v.z) }
+        for item in plan.items {
+            guard let info = catalog.item(item.kind) else { continue }
+            for use in info.uses {
+                guard let at = approach(item, info, use.side) else { blocked.append((item.id, use.role)); continue }
+                let n = (count[use.role] ?? 0) + 1
+                count[use.role] = n
+                let name = n == 1 ? use.role : "\(use.role)~\(n)", middle = plan.rect(item, info).center
+                func put(_ suffix: String, _ q: Point) { anchors[n == 1 ? use.role + suffix : "\(use.role)\(suffix)~\(n)"] = q }
+                switch use.role {
+                case "bed", "bath", "toilet":
+                    anchors[name] = p(plan.point(use.seat ?? [0, 0, 0], of: item, info))
+                    put("_approach", at)
+                    if use.role == "bath", let shower = info.shower { put("_shower", p(plan.point(shower, of: item, info))) }
+                case "food":
+                    anchors[name] = at
+                    put("_look", Point(middle.x, 0, middle.z))
+                    if let seat = use.seat { put("_plate", p(plan.point(seat, of: item, info))) }
+                default:
+                    anchors[name] = at
+                    put("_look", Point(middle.x, 0, middle.z))
+                    if let seat = use.seat { put("_seat", p(plan.point(seat, of: item, info))) }
+                    if use.role == "fire" { put("_flame", p(plan.point([0, 0.12, Double(info.d) * 0.15 - 0.1], of: item, info))) }
+                    if use.role == "stove" { put("_pot", p(plan.point([0.15, 1.15, -0.06], of: item, info))) }
+                }
+            }
+        }
+        if let bath = anchors["bath_approach"] {
+            let mat = plan.items.first { $0.kind == "bath_mat" }.flatMap { m in catalog.item(m.kind).map { plan.rect(m, $0).center } }
+            anchors["mat"] = mat.flatMap { stand(near: Point($0.x, 0, $0.z), within: 0.5) } ?? bath
+            anchors["mat_look"] = anchors["bath"].map { Point($0.x, 0, $0.z) }
+        }
+    }
+
+    /// Huecos amplios para estar, jugar y recibir caricias, lejos unos de otros.
+    private mutating func openSpots(_ catalog: HomeCatalog) {
+        let cells = reached.indices.filter { reached[$0] && $0 / HomeSpace.cols < 103 && ($0 % 3 == 0) }
+        guard !cells.isEmpty else { return }
+        let rugs = plan.items.compactMap { item in catalog.item(item.kind).flatMap { $0.slot == .rug && $0.w * $0.d >= 24 ? plan.rect(item, $0) : nil } }
+        func onRug(_ p: Point) -> Bool { rugs.contains { let q = $0; return p.x > Double(q.x) * 0.3 && p.x < Double(q.x + q.w) * 0.3 && p.z > Double(q.z) * 0.3 && p.z < Double(q.z + q.d) * 0.3 } }
+        var taken: [Point] = []
+        func pick(_ score: (Point) -> Double) -> Point {
+            var best = HomeSpace.center(cells[0]), top = -Double.infinity
+            for i in cells {
+                let p = HomeSpace.center(i), away = taken.map { p.distance($0) }.min() ?? 9
+                let s = Double(min(clearance[i], 1.0)) * 2 + min(away, 1.8) * 1.1 + score(p)
+                if s > top { top = s; best = p }
+            }
+            taken.append(best)
+            return best
+        }
+        let spawn = pick { (onRug($0) ? 1.4 : 0) - abs($0.x) * 0.12 - abs($0.z + 0.2) * 0.4 }
+        anchors["spawn"] = spawn; anchors["spawn_look"] = Point(spawn.x, 0, spawn.z + 2.2); anchors["petting"] = spawn
+        let play = pick { -abs($0.z + 0.2) * 0.35 - abs($0.x) * 0.1 }
+        anchors["play"] = play; anchors["play_look"] = Point(play.x + (play.x > 0 ? -0.6 : 0.6), 0, play.z + 0.2)
+        let toys = plan.items.compactMap { item in catalog.item(item.kind).flatMap { $0.slot == .toy ? plan.rect(item, $0).center : nil } }
+        let blocks = pick { p in toys.map { max(0, 1 - Point($0.x, 0, $0.z).distance(p) * 0.6) }.max() ?? 0 }
+        anchors["blocks"] = blocks; anchors["blocks_look"] = Point(blocks.x + 0.58, 0, blocks.z)
+        let side = pick { -abs($0.z + 0.6) * 0.2 }
+        anchors["play_side"] = side; anchors["play_side_look"] = Point(side.x, 0, side.z + 0.7)
+        anchors["kitchen"] = anchors["food"] ?? spawn
+    }
+
+    /// Qué se puede hacer en esta casa: los nombres de sitio que tienen dueño.
+    public var roles: Set<String> { Set(anchors.keys.filter { !$0.contains("_") && !$0.contains("~") }).union(anchors["play_side"] == nil ? [] : ["play_side"]) }
+}

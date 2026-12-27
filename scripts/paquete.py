@@ -38,7 +38,7 @@ def rewrite(path, pairs):
 game = ROOT / "Packages/GameCore/Sources/GameCore/Resources"
 talk = ROOT / "DialogueSystem/Sources/NidoDialogue/Resources"
 (OUT / "data/juego").mkdir()
-for source in [game / "balance.json", game / "catalog.json", game / "forms.json", talk / "catalog.es.json", talk / "worlds.es.json"]:
+for source in [game / "balance.json", game / "catalog.json", game / "forms.json", game / "home.json", talk / "catalog.es.json", talk / "worlds.es.json"]:
     name = "dialogos.es.json" if source.name == "catalog.es.json" else source.name
     shutil.copy(source, OUT / "data/juego" / name)
 (OUT / "engine/nido.wasm").write_bytes(gzip.decompress((ROOT / "Web/engine/nido.wasm.gz").read_bytes()))

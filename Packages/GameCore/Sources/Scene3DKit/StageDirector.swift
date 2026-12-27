@@ -26,7 +26,7 @@ public struct StageDirector: Sendable {
     public private(set) var world: Model3D?
     public private(set) var worldPlayer: ClipPlayer?
     public private(set) var layout: SceneLayout?
-    public private(set) var actor: PetActor?
+    public internal(set) var actor: PetActor?
     /// Forma cuyo modelo se está mostrando.
     public private(set) var shownForm: String?
     /// Evolución en curso: el modelo cambia cuando termina el clip `Evolve`.
@@ -51,6 +51,12 @@ public struct StageDirector: Sendable {
     private var focus: V3?
     /// Lo que hace por su cuenta, según el motor.
     public private(set) var job: StageJob?
+    /// La visita, o quien recibe en su casa.
+    public internal(set) var companion: Companion?
+    var guestModel: (form: String, model: Model3D, radius: Float)?
+    /// Centro de cada pieza que se puede registrar.
+    func searchPoint(_ item: HomeItem) -> V3? { sizes?.item(item.kind).flatMap { info in home.map { let c = $0.plan.rect(item, info).center; return V3(Float(c.x), 0, Float(c.z)) } } }
+    private var sizes: HomeCatalog?
     /// Obras del jardín que ya ocupan sitio.
     private var works: [String] = []
 
@@ -62,9 +68,9 @@ public struct StageDirector: Sendable {
     public var shownModel: Model3D? { shownForm.flatMap { models[$0] } }
 
     /// Cambia de escenario. La criatura se recoloca en el punto de descanso del nuevo lugar.
-    private var nav: NavGrid?
+    var nav: NavGrid? { didSet { companion?.actor?.nav = nav; companion?.actor?.open = ground } }
     /// Suelo del escenario sin contar lo que haya que limpiar.
-    private var ground: NavGrid?
+    public private(set) var ground: NavGrid?
     public private(set) var messes: [MessMark] = []
     public private(set) var toiletFull = false
     /// Ganas de ir al baño, de 0 a 1.
@@ -73,12 +79,56 @@ public struct StageDirector: Sendable {
     private var wantedBase: PetBase?
     private var radii: [String: Float] = [:]
 
+    /// La casa que se ve: de su plano salen los sitios y el suelo de dentro.
+    public private(set) var home: HomeSpace?
+    /// Suelo del jardín, tal como viene con el escenario.
+    private var yard: NavGrid?
+
+    /// Pone o cambia la casa. Quien esté dentro se recoloca si le ha caído un mueble encima.
+    public mutating func setHome(_ plan: HomePlan, _ catalog: HomeCatalog) {
+        guard home?.plan != plan else { return }
+        home = HomeSpace(plan, catalog)
+        sizes = catalog
+        defer { if companion?.actor != nil { let kept = companion!.leaving; if kept { companion = nil } else { companion?.fresh = false; seatCompanion() } } }
+        joinGround()
+        guard let world, let home, let fresh = SceneLayout.lot(world, home: home) else { return }
+        layout = fresh
+        refreshNav()
+        guard var current = actor else { return }
+        current.layout = fresh
+        current.nav = nav; current.open = ground
+        current.restPoint = fresh.rest(for: room)
+        current.perform([], replacing: true)
+        if current.base == .sleeping { current.setBase(.sleeping, immediate: true) } else { current.position = current.stand(V3(current.position.x, 0, current.position.z)) }
+        actor = current
+        messes = messes.map { var mark = $0; mark.at = settled(mark.at); return mark }
+    }
+
+    /// Junta el suelo de la casa con el del jardín en una sola cuadrícula.
+    private mutating func joinGround() {
+        guard let yard, let home else { return }
+        let cell = Float(HomeSpace.cell), x0 = min(yard.x0, Float(HomeSpace.x0)), z0 = min(yard.z0, Float(HomeSpace.z0))
+        let cols = Int(((yard.x0 + Float(yard.cols) * cell - x0) / cell).rounded()), rows = Int(((yard.z0 + Float(yard.rows) * cell - z0) / cell).rounded())
+        let half = Float(home.plan.cols) * Float(HomePlan.unit) + 0.3
+        var free = [Bool](repeating: false, count: cols * rows)
+        for r in 0..<rows { for c in 0..<cols {
+            let x = x0 + (Float(c) + 0.5) * cell, z = z0 + (Float(r) + 0.5) * cell
+            // Delante de la casa, las jardineras y el escalón: solo se pasa por en medio.
+            if z < 1.75, abs(x) < half || z < 1.2 {
+                free[r * cols + c] = z < 1.2 ? HomeSpace.index(Double(x), Double(z)).map { home.free[$0] } ?? false : abs(x) < 0.8
+            } else { free[r * cols + c] = yard.isFree(V3(x, 0, z), radius: 0.01) }
+        } }
+        ground = NavGrid(x0: x0, z0: z0, cell: cell, cols: cols, rows: rows, free: free)
+    }
+
+    private func settled(_ p: V3) -> V3 { ground.map { let q = $0.settle(p, radius: 0.24); return V3(q.x, p.y, q.z) } ?? p }
+
     public mutating func setWorld(_ model: Model3D) {
         world = model
         var player = ClipPlayer(model: model)
         player.play("AmbientLoop", loop: true, fade: 0)
         worldPlayer = player
-        layout = SceneLayout.lot(model)
+        layout = home.flatMap { SceneLayout.lot(model, home: $0) }
         if var current = actor, let layout {
             current.layout = layout
             current.nav = nil
@@ -88,9 +138,12 @@ public struct StageDirector: Sendable {
             current.setBase(current.base, immediate: true)
             actor = current
         }
+        // En otra parcela, quien acompaña se vuelve a colocar cuando haya suelo.
+        companion?.actor = nil
         focus = nil
         nav = nil
         ground = nil
+        yard = nil
         messes = []
         // Al vaciar la cola se pierde el aviso de cambio de modelo: la evolución pendiente se completa aquí.
         if let next = pendingForm {
@@ -100,8 +153,10 @@ public struct StageDirector: Sendable {
 
     /// Mapa de suelo libre del escenario actual. Recoloca a la criatura si estaba encima de un mueble.
     public mutating func setGround(_ grid: NavGrid) {
-        ground = grid
+        yard = grid
+        joinGround()
         refreshNav()
+        if companion?.actor == nil { seatCompanion() }
         guard var current = actor else { return }
         current.nav = nav; current.open = ground
         if current.steps.isEmpty, current.base != .sleeping, layout?.spawn.y ?? 0 > current.position.y - 0.3 {
@@ -236,9 +291,15 @@ public struct StageDirector: Sendable {
     }
 
     private func stageJob(_ doing: Doing, _ activity: Balance.LifeRules.Activity?) -> StageJob? {
-        guard let layout, let activity, let stand = layout.place(doing.place) else { return nil }
-        return StageJob(id: doing.id, startedAt: doing.startedAt, stand: stand, look: layout.place(doing.place + "_look"),
-                        seat: layout.place(doing.place + "_seat"), beats: activity.beats, hold: activity.hold, set: activity.set)
+        guard let layout, let activity else { return nil }
+        // Si en la casa hay varios (dos sofás, tres ventanas), cada vez va a uno.
+        let same = layout.places.keys.filter { $0 == doing.place || $0.hasPrefix(doing.place + "~") }.sorted()
+        guard !same.isEmpty else { return nil }
+        let name = same[Int(abs(doing.startedAt.timeIntervalSince1970).truncatingRemainder(dividingBy: 9973)) % same.count], bits = name.split(separator: "~", maxSplits: 1)
+        func part(_ suffix: String) -> V3? { layout.place(bits[0] + suffix + (bits.count > 1 ? "~" + bits[1] : "")) }
+        guard let stand = layout.place(name) else { return nil }
+        return StageJob(id: doing.id, startedAt: doing.startedAt, stand: stand, look: part("_look"),
+                        seat: part("_seat"), beats: activity.beats, hold: activity.hold, set: activity.set)
     }
 
     /// Las obras empezadas ocupan su sitio: nadie las atraviesa.
@@ -274,7 +335,7 @@ public struct StageDirector: Sendable {
         var marks: [MessMark] = [], placed: [(id: UUID, at: V3)] = []
         for mess in list {
             if let old = messes.first(where: { $0.mess.id == mess.id }) { marks.append(MessMark(mess: mess, at: old.at, hidden: old.hidden)); continue }
-            if let x = mess.x, let z = mess.z { marks.append(MessMark(mess: mess, at: floor(V3(Float(x), 0, Float(z)), layout), hidden: false)); continue }
+            if let x = mess.x, let z = mess.z { marks.append(MessMark(mess: mess, at: floor(settled(V3(Float(x), 0, Float(z))), layout), hidden: false)); continue }
             // Si acaba de pasar y está despierta, se la ve hacerlo donde está; si no, se encuentra en cualquier rincón.
             let live = now.timeIntervalSince(mess.at) < 30 && actor.map { $0.base != .sleeping && $0.position.y < 0.3 } ?? false && pendingForm == nil
             let bytes = mess.id.uuid
@@ -324,6 +385,8 @@ public struct StageDirector: Sendable {
         for event in events {
             switch event {
             case .evolved, .hatched, .fellAsleep, .wokeUp: continue
+            case let .friendAct(_, act, _, mood, _): actor = current; together(act, mood); current = actor ?? current
+            case let .searched(item, heat, _, _): actor = current; search(item, found: heat == 3); current = actor ?? current
             // Dormida no se levanta a reaccionar: sigue durmiendo.
             default:
                 if current.base == .sleeping { continue }
@@ -374,6 +437,7 @@ public struct StageDirector: Sendable {
             }
             actor = current
         }
+        signals += updateCompanion(dt)
         // Lo que esperaba a que terminara en cuclillas aparece con su aviso, o ya mismo si algo la interrumpió.
         if messes.contains(where: \.hidden) {
             let waiting = actor?.steps ?? []

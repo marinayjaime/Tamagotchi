@@ -53,6 +53,8 @@ export function lifeToast(event, away) {
     case 'painted': return t('art.painted', t('subject.' + event.subject).toLowerCase());
     case 'projectDone': return t('works.finished', t('project.' + event.id));
     case 'projectWanted': return t('works.wanted', t('project.' + event.id));
+    case 'homeGrown': return t('house.grown', event.level);
+    case 'roomStar': return t('house.star', t('room.' + event.room), event.stars);
     case 'craftLevel': return t('craft.up', t('craft.' + event.craft).toLowerCase(), event.level);
     default: return null;
   }
@@ -61,6 +63,7 @@ export function lifeToast(event, away) {
 export const LIFE_JOURNAL = {
   firstHarvest: p => [t('journal.firstHarvest', t('crop.' + p.crop)), 'food_' + foodOf[p.crop]], project: p => [t('journal.project', t('project.' + p.project)), 'project_' + p.project],
   firstDish: p => [t('journal.firstDish', t('food.' + p.food)), 'food_' + p.food], craft: p => [t('journal.craft', t('craft.' + p.craft).toLowerCase(), p.level), CRAFT_ART[p.craft]],
+  homeLevel: p => [t('house.grown', p.level), 'mat_wood'],
 };
 
 // ---------- La hoja ----------

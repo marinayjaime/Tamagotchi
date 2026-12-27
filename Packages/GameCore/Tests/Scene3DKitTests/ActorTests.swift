@@ -20,7 +20,7 @@ private func drive(_ actor: inout PetActor, seconds: Float, untilIdle: Bool = tr
 }
 
 private func makeActor(seed: UInt64 = 7, form: String = "brumin") throws -> PetActor {
-    let layout = try XCTUnwrap(SceneLayout.lot(try Pack.lot()))
+    let layout = try XCTUnwrap(SceneLayout.lot(try Pack.lot(), home: Pack.home))
     var actor = PetActor(model: try Pack.creature(form), layout: layout, seed: seed)
     actor.wanders = false
     return actor
@@ -100,7 +100,8 @@ final class ActorTests: XCTestCase {
             if !actor.isBusy { break }
         }
         XCTAssertTrue(reachedTable)
-        XCTAssertEqual(clips, [.walk, .eat, .happy, .idle], "va andando y se queda donde está: no vuelve a ningún sitio fijo")
+        XCTAssertTrue([.walk, .run].contains(clips.first))
+        XCTAssertEqual(Array(clips.dropFirst()), [.eat, .happy, .idle], "va andando y se queda donde está: no vuelve a ningún sitio fijo")
         XCTAssertLessThan(actor.position.groundDistance(to: layout.food), 0.05)
         XCTAssertEqual(actor.position.y, layout.spawn.y, accuracy: 0.001, "los pies siguen en el suelo")
     }
@@ -186,7 +187,7 @@ final class ActorTests: XCTestCase {
         XCTAssertLessThanOrEqual(actor.steps.count, PetActor.maxQueue)
         actor.perform([], replacing: true)
         actor.wanders = true
-        actor.nav = try Pack.ground("mistwood")
+        actor.nav = try Pack.stage().nav
         for _ in 0..<(60 * 180) {
             _ = actor.update(frame)
             XCTAssertTrue((-5.9...5.9).contains(actor.position.x) && (-5.4...8.5).contains(actor.position.z), "\(actor.position)")

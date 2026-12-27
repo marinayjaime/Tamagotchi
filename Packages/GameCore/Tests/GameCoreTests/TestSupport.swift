@@ -14,11 +14,12 @@ struct Harness {
 
     init(seed: UInt64 = 42, mode: CareMode = .standard, lineage: Lineage = .brumal, start: Date = baseDate,
          tz: TimeZone = madrid, debug: Bool = true,
-         life: Bool = false, growth: Bool = false) throws {
+         life: Bool = false, growth: Bool = false, village: Bool = false) throws {
         // Las pruebas de reglas sueltas miden una sola cosa: sin actividades propias ni tareas de etapa salvo que se pidan.
         var balance = try Balance.load()
         if !life { balance.life.activities = [] }
         if !growth { balance.goals.growth = [] }
+        if !village { balance.village.neighbours = [] }
         engine = GameEngine(balance: balance, catalog: try Catalog.load(), allowsDebugCommands: debug)
         self.tz = tz
         now = start

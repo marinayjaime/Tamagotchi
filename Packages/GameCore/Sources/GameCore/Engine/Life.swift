@@ -333,10 +333,10 @@ extension GameEngine {
 
     /// Lo que se puede hacer ahora, con cuánto le tira cada cosa.
     private func ideas(_ save: GameSave, _ pet: Pet, _ state: LifeState, _ yard: YardState, at t: Date, tz: TimeZone, _ rng: inout SeededRNG) -> [Idea] {
-        let phase = dayPhase(at: t, timeZone: tz)
+        let phase = dayPhase(at: t, timeZone: tz), home = dwelling(of: save)
         var out: [Idea] = []
         for item in life.activities {
-            guard pet.stage >= item.minStage, item.phases?.contains(phase) ?? true else { continue }
+            guard pet.stage >= item.minStage, item.phases?.contains(phase) ?? true, !available(item.at, in: home).isEmpty else { continue }
             if let last = state.lastAt[item.id], t < last.addingTimeInterval(item.cooldownHours * 3600) { continue }
             var idea = Idea(activity: item, weight: item.weight, plot: nil, what: nil), urgent = false
             func plot(_ fits: (Plot) -> Bool) -> Bool {
@@ -434,7 +434,7 @@ extension GameEngine {
             return true
         }
         for idea in list { roll -= idea.weight; if roll < 0 { chosen = idea; break } }
-        let item = chosen.activity, name = state.rng.pick(item.at) ?? item.at[0]
+        let item = chosen.activity, name = state.rng.pick(available(item.at, in: dwelling(of: save))) ?? item.at[0]
         let place = name == "plot" ? "garden_bed_\((chosen.plot ?? 0) + 1)" : name == "site" ? "site_" + (chosen.what ?? "") : name
         let minutes = state.rng.nextDouble(in: seen ? life.presentMin...life.presentMax : life.awayMin...life.awayMax)
         state.doing = Doing(id: item.id, place: place, plot: chosen.plot, what: chosen.what, startedAt: t, endsAt: t.addingTimeInterval(minutes * 60))
@@ -455,7 +455,7 @@ extension GameEngine {
         state.doing = nil
         state.nextAt = t.addingTimeInterval(state.rng.nextDouble(in: seen ? life.presentRestMin...life.presentRestMax : life.awayRestMin...life.awayRestMax) * 60)
         state.lastAt[item.id] = t
-        state.minutes[craft.rawValue, default: 0] += spent / 60
+        state.minutes[craft.rawValue, default: 0] += spent / 60 * roomBoost("study", save)
         state.times[item.id, default: 0] += 1
         for (name, perHour) in item.needs { if let kind = NeedKind(rawValue: name) { pet.needs[kind] = settled(pet.needs[kind], perHour * spent / 3600) } }
         for trait in item.traits { pet.traits.nudge(trait, by: 0.01) }
@@ -557,7 +557,7 @@ extension GameEngine {
     public func watch(_ save: inout GameSave, at now: Date) {
         let new = !watched(save, at: now)
         save.watchedAt = now
-        if new { arrive(&save, at: now) }
+        if new { arrive(&save, at: now); hurry(&save, at: now) }
     }
     func arrive(_ save: inout GameSave, at now: Date) {
         guard var state = save.pet?.life else { return }

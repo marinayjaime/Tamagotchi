@@ -99,7 +99,11 @@ export class Menus {
     const first = life?.plots.filter(plot => plot.crop && plot.secondsLeft != null && plot.stage !== 'ripe').sort((a, b) => a.secondsLeft - b.secondsLeft)[0], work = life?.projects.find(item => item.current), cooked = life?.recipes.filter(item => item.times).length ?? 0;
     const garden = ripe ? t('home.ripe', ripe) : waiting ? t('home.waiting', waiting) : first ? t('home.next', t('crop.' + first.crop), duration(first.secondsLeft)) : t('home.empty');
     const site = !work ? t('home.works.all') : work.phase ? t('home.works.now', t('project.' + work.id), work.done, work.sessions) : t('home.works.want', t('project.' + work.id));
-    return { title: t('home.title'), key: JSON.stringify([garden, site, cooked, doing?.id, doing?.what]), body: () => [
+    const house = this.state.home, building = house?.workLevel;
+    return { title: t('home.title'), key: JSON.stringify([garden, site, cooked, doing?.id, doing?.what, house && [house.level, house.charm, house.stars, building, house.next?.ready, building && duration(house.workLeft)]]), body: () => [
+      house && h('section', { class: 'dwell' }, h('button', { class: 'dwell-level', id: 'tile-house', onclick: () => { this.app.tapSound(); this.app.open('house'); } }, h('span', { class: 'lv big' }, String(house.level)),
+        h('span', { class: 'grow' }, h('b', {}, t('house.level', house.level)), h('small', {}, building ? t('house.building.left', duration(house.workLeft)) : house.next?.ready ? t('house.ready') : t('house.summary', house.charm, house.stars)), building ? bar(1 - house.workLeft / house.workTotal, 'gold') : house.next && bar(house.charm / house.next.charm)), icon('right')),
+        h('button', { class: 'primary', id: 'decorate', onclick: () => this.app.decorate() }, t('house.decorate'))),
       doing && h('div', { class: 'now' }, h('span', {}, pic(this.app.doingArt(doing.id), 52, 'leaf')), h('div', {}, h('small', {}, t('life.now')), h('b', {}, doingText(doing)))),
       life && h('div', { class: 'hub' }, this.tile('garden', pic(ripe ? 'ui_harvest' : 'ui_garden', 80), t('life.tab.garden'), garden, () => this.app.life('garden'), ripe || waiting),
         this.tile('works', pic('tool_hammer', 74), t('life.tab.works'), site, () => this.app.life('works')),
@@ -108,6 +112,28 @@ export class Menus {
       h('h3', {}, t('home.look')), h('div', { class: 'zones' }, ZONES.map(([id, art]) => h('button', { id: 'go-' + id, onclick: () => this.app.look(id) }, drawing(art, 38), h('span', {}, t('place.' + id))))),
     ] };
   }
+
+  /** Niveles de la casa: qué falta para la siguiente obra, qué trae y qué tal está cada estancia. */
+  house() {
+    const house = this.state.home, next = house.next, wallet = this.state.save.wallet.seeds, stuff = this.state.life?.materials ?? {}, building = house.workLevel, back = () => { this.app.tapSound(); this.app.open('home'); };
+    const need = (id, art, label, have, want) => h('div', { class: 'ask-row' + (have >= want ? ' met' : ''), id: 'house-need-' + id }, art, h('span', { class: 'grow' }, h('span', { class: 'line' }, h('b', {}, label), h('span', {}, have >= want ? '✓' : `${Math.min(have, want)}/${want}`)), bar(have / want, have >= want ? '' : 'gold')));
+    const star = n => h('span', { class: 'stars5', 'aria-label': t('house.stars', n) }, ...Array.from({ length: 5 }, (_, i) => h('i', { class: i < n ? 'on' : '' }, '★')));
+    return { title: t('house.title'), back, key: JSON.stringify([house.level, house.charm, house.rooms, wallet, stuff, building, building && duration(house.workLeft), document.documentElement.lang]), body: () => [
+      h('div', { class: 'house-top' }, h('span', { class: 'lv big' }, String(house.level)), h('div', { class: 'grow' }, h('b', {}, t('house.level.of', house.level, house.levels)), h('small', {}, t('house.size', house.plan.cols, house.plan.rows, house.pieces, house.maxPieces))), h('button', { class: 'primary', id: 'decorate', onclick: () => this.app.decorate() }, t('house.decorate'))),
+      building && h('section', { class: 'block work now' }, pic('tool_hammer', 56), h('div', { class: 'grow' }, h('b', {}, t('house.building', building)), h('small', {}, t('house.building.left', duration(house.workLeft))), bar(1 - house.workLeft / house.workTotal, 'gold'))),
+      next && !building && h('section', { class: 'block' }, h('h3', {}, t('house.next', next.level)), h('p', { class: 'note' }, t('house.next.how')),
+        need('charm', drawing('flower', 36), t('house.charm'), house.charm, next.charm), need('stars', h('span', { class: 'bigstar' }, '★'), t('house.roomStars'), house.stars, next.stars), need('seeds', drawing('goldSeed', 36), t('house.seeds'), wallet, next.seeds),
+        ...Object.entries(next.materials).map(([id, n]) => need(id, pic('mat_' + id, 36), t('material.' + id), stuff[id] ?? 0, n)),
+        h('button', { class: 'primary wide', id: 'house-grow', disabled: !next.ready, onclick: () => { this.app.command('growHome'); } }, t('house.grow', duration(next.hours * 3600)))),
+      next && h('section', { class: 'block' }, h('h3', {}, t('house.brings')), h('p', { class: 'note' }, next.cols * next.rows > house.plan.cols * house.plan.rows ? t('house.brings.size', next.cols, next.rows, next.pieces) : t('house.brings.pieces', next.pieces)),
+        next.unlocks.length > 0 && h('div', { class: 'gifts' }, next.unlocks.map(id => h('figure', {}, this.thing(id.replace(/^(floor|paper)\./, '$1_')), h('figcaption', {}, t(/^(floor|paper)\./.test(id) ? id : 'thing.' + id)))))),
+      !next && h('p', { class: 'note' }, t('house.top')),
+      h('section', { class: 'block' }, h('h3', {}, t('house.rooms')), h('p', { class: 'note' }, t('house.rooms.how')), ...house.rooms.map(room => h('div', { class: 'row room', id: 'room-' + room.id }, h('span', { class: 'grow' }, h('span', { class: 'line' }, h('b', {}, t('room.' + room.id)), star(room.stars)),
+        room.charm > 0 && room.next && bar(room.charm / room.next), h('small', {}, room.charm ? (room.next ? t('house.room.next', Math.round(room.charm), Math.round(room.next)) : t('house.room.max')) + (room.shared ? ' ' + t('house.room.shared') : '') : t('room.' + room.id + '.need')), room.stars > 0 && h('small', { class: 'gives' }, t('room.' + room.id + '.gives', Math.round(room.stars * house.perStar * 100))))))),
+    ] };
+  }
+  /** Foto de una pieza de la casa. */
+  thing(name) { const canvas = h('canvas', { class: 'thing' }); (this.queue ??= []).push([name, canvas]); if (this.queue.length === 1) setTimeout(() => this.app.snap(this.queue.splice(0)), 30); return canvas; }
 
   tile(id, art, title, detail, open, news = false) { return h('button', { class: 'tile-card' + (news ? ' news' : ''), id: 'tile-' + id, onclick: () => { this.app.tapSound(); open(); } }, art, h('b', {}, title), h('small', {}, detail)); }
 

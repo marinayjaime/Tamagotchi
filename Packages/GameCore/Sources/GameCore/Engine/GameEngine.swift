@@ -15,11 +15,14 @@ public struct GameEngine: Sendable {
     public var allowsDebugCommands: Bool
     /// Solo para pruebas: se crece por edad aunque falten tareas de la etapa.
     public var growsFreely = false
+    /// La casa de quien aún no la ha tocado.
+    let startHome: Dwelling
 
     public init(balance: Balance, catalog: Catalog, allowsDebugCommands: Bool = false) {
         self.balance = balance
         self.catalog = catalog
         self.allowsDebugCommands = allowsDebugCommands
+        startHome = GameEngine.freshDwelling(balance, catalog)
     }
 
     #if !os(WASI)
@@ -123,7 +126,7 @@ public struct GameEngine: Sendable {
         }
     }
 
-    static let milestoneKinds: Set<String> = ["born", "evolved", "stage", "bondTier", "favoriteFood", "project", "firstDish", "firstHarvest", "shelterOut", "died", "survived"]
+    static let milestoneKinds: Set<String> = ["born", "evolved", "stage", "bondTier", "favoriteFood", "project", "firstDish", "firstHarvest", "homeLevel", "friend", "heart", "chapter", "shelterOut", "died", "survived"]
 
     func moment(_ save: inout GameSave, at: Date, _ kind: String, _ params: [String: String] = [:]) {
         // Las subidas de nivel se funden en un único momento pendiente.

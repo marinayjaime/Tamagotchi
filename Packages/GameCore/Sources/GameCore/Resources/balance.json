@@ -2960,5 +2960,324 @@
         "level": 8
       }
     ]
+  },
+  "home": {
+    "levels": [
+      {
+        "cols": 13,
+        "rows": 11,
+        "pieces": 48,
+        "charm": 0,
+        "stars": 0,
+        "seeds": 0,
+        "materials": {},
+        "hours": 0
+      },
+      {
+        "cols": 13,
+        "rows": 12,
+        "pieces": 54,
+        "charm": 215,
+        "stars": 6,
+        "seeds": 120,
+        "materials": {
+          "wood": 8,
+          "clay": 4
+        },
+        "hours": 2
+      },
+      {
+        "cols": 15,
+        "rows": 12,
+        "pieces": 62,
+        "charm": 255,
+        "stars": 7,
+        "seeds": 200,
+        "materials": {
+          "wood": 14,
+          "stone": 6
+        },
+        "hours": 4
+      },
+      {
+        "cols": 15,
+        "rows": 12,
+        "pieces": 68,
+        "charm": 300,
+        "stars": 9,
+        "seeds": 300,
+        "materials": {
+          "clay": 14,
+          "fibre": 10
+        },
+        "hours": 6
+      },
+      {
+        "cols": 15,
+        "rows": 13,
+        "pieces": 76,
+        "charm": 350,
+        "stars": 11,
+        "seeds": 420,
+        "materials": {
+          "wood": 20,
+          "stone": 12
+        },
+        "hours": 9
+      },
+      {
+        "cols": 15,
+        "rows": 13,
+        "pieces": 82,
+        "charm": 410,
+        "stars": 13,
+        "seeds": 560,
+        "materials": {
+          "clay": 20,
+          "fibre": 16
+        },
+        "hours": 12
+      },
+      {
+        "cols": 17,
+        "rows": 13,
+        "pieces": 92,
+        "charm": 480,
+        "stars": 15,
+        "seeds": 720,
+        "materials": {
+          "wood": 28,
+          "stone": 18
+        },
+        "hours": 16
+      },
+      {
+        "cols": 17,
+        "rows": 14,
+        "pieces": 100,
+        "charm": 560,
+        "stars": 17,
+        "seeds": 900,
+        "materials": {
+          "wood": 26,
+          "clay": 22
+        },
+        "hours": 20
+      },
+      {
+        "cols": 17,
+        "rows": 14,
+        "pieces": 106,
+        "charm": 640,
+        "stars": 19,
+        "seeds": 1100,
+        "materials": {
+          "fibre": 28,
+          "stone": 22
+        },
+        "hours": 24
+      },
+      {
+        "cols": 17,
+        "rows": 15,
+        "pieces": 114,
+        "charm": 720,
+        "stars": 21,
+        "seeds": 1350,
+        "materials": {
+          "wood": 34,
+          "stone": 28
+        },
+        "hours": 30
+      },
+      {
+        "cols": 19,
+        "rows": 15,
+        "pieces": 126,
+        "charm": 800,
+        "stars": 23,
+        "seeds": 1650,
+        "materials": {
+          "wood": 38,
+          "clay": 30
+        },
+        "hours": 36
+      },
+      {
+        "cols": 19,
+        "rows": 15,
+        "pieces": 132,
+        "charm": 880,
+        "stars": 25,
+        "seeds": 2000,
+        "materials": {
+          "fibre": 38,
+          "clay": 34
+        },
+        "hours": 42
+      },
+      {
+        "cols": 19,
+        "rows": 16,
+        "pieces": 140,
+        "charm": 950,
+        "stars": 27,
+        "seeds": 2400,
+        "materials": {
+          "wood": 40,
+          "stone": 38
+        },
+        "hours": 48
+      },
+      {
+        "cols": 19,
+        "rows": 17,
+        "pieces": 150,
+        "charm": 1020,
+        "stars": 30,
+        "seeds": 3000,
+        "materials": {
+          "wood": 40,
+          "stone": 40,
+          "clay": 40,
+          "fibre": 40
+        },
+        "hours": 72
+      }
+    ],
+    "rooms": [
+      {
+        "id": "bedroom",
+        "roles": [
+          "bed"
+        ],
+        "cat": "sleep",
+        "least": 2
+      },
+      {
+        "id": "bathroom",
+        "roles": [
+          "bath"
+        ],
+        "cat": "bath",
+        "least": 2
+      },
+      {
+        "id": "kitchen",
+        "roles": [
+          "stove",
+          "fridge",
+          "food"
+        ],
+        "cat": "kitchen",
+        "least": 3
+      },
+      {
+        "id": "living",
+        "roles": [
+          "sofa",
+          "fire",
+          "radio"
+        ],
+        "cat": "living",
+        "least": 3
+      },
+      {
+        "id": "study",
+        "roles": [],
+        "cat": "study",
+        "least": 2
+      },
+      {
+        "id": "playroom",
+        "roles": [],
+        "cat": "play",
+        "least": 3
+      },
+      {
+        "id": "greenhouse",
+        "roles": [],
+        "cat": "plants",
+        "least": 4
+      }
+    ],
+    "starCharm": [
+      14,
+      30,
+      55,
+      90,
+      140
+    ],
+    "guestShare": 0.35,
+    "sharedLoss": 0.14,
+    "wallPrice": 6,
+    "sellShare": 0.4,
+    "perStar": 0.03
+  },
+  "village": {
+    "firstHours": 0.7,
+    "gapMinHours": 6,
+    "gapMaxHours": 14,
+    "soonHours": 5,
+    "visitMinutes": 35,
+    "openHour": 9,
+    "closeHour": 21,
+    "parcelChance": 0.7,
+    "parcelsMax": 9,
+    "hearts": [
+      0,
+      8,
+      22,
+      45,
+      80,
+      125,
+      180,
+      250,
+      330,
+      420,
+      520
+    ],
+    "dailyPoints": 9,
+    "points": {
+      "greet": 1,
+      "loved": 4,
+      "liked": 2,
+      "fine": 1,
+      "play": 2,
+      "gift": 2,
+      "help": 2,
+      "found": 3,
+      "visit": 1,
+      "errand": 6,
+      "chapter": 20
+    },
+    "tripHeart": 2,
+    "tripMinutes": 12,
+    "tripEnergy": 20,
+    "searches": 7,
+    "errands": 3,
+    "errandMinHours": 5,
+    "errandMaxHours": 14,
+    "errandShare": 1.6,
+    "chapterHearts": [
+      3,
+      4,
+      6,
+      8
+    ],
+    "chapterSeeds": [
+      40,
+      80,
+      150,
+      300
+    ],
+    "needs": {
+      "happiness": 5,
+      "stimulation": 6,
+      "comfort": 2
+    },
+    "levelDays": 4,
+    "levelMax": 14,
+    "neighbours": []
   }
 }
