@@ -19,5 +19,5 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 
 ## Pendientes de Jaime
 - Activar GitHub Pages.
-- Borrar o conservar la app nativa congelada y su comprobación en macOS, que falla en GitHub.
+- Borrar o conservar la app nativa congelada. Sus pruebas en macOS pasan, pero ya no se desarrolla y cada subida las repite.
 - Nombre definitivo.
