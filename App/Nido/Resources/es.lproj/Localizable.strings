@@ -222,6 +222,7 @@
 "settings.data" = "Datos";
 "settings.dialogue.es" = "Los diálogos solo están en español.";
 "settings.export" = "Exportar copia";
+"settings.export.copied" = "Copia guardada en el portapapeles";
 "settings.export.done" = "Copia exportada";
 "settings.game" = "Partida";
 "settings.haptics" = "Vibración";

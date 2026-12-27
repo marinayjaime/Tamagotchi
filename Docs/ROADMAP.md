@@ -1,0 +1,57 @@
+# Hoja de ruta
+
+Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**, **pendiente**, **fuera** (imposible en web).
+«Navegador» significa Chromium con tamaño de móvil. **Nada se ha probado aún en un iPhone real.**
+
+## Fase 0: base — hecho
+| Tarea | Estado | Prueba ejecutada |
+| --- | --- | --- |
+| Motor puro con reloj y azar inyectables | hecho | Suite de Swift |
+| Motor en WebAssembly y app web instalable | hecho | Navegador, sin conexión |
+| Reglas y catálogo en JSON | hecho | Suite de Swift |
+
+## Fase 1: mascota viva — hecho salvo prueba en iPhone
+| Tarea | Estado | Prueba ejecutada |
+| --- | --- | --- |
+| Prólogo, hogar, linaje y nombres | hecho | Swift y navegador |
+| Huevo, calor y nacimiento | hecho | Swift y navegador. El huevo es una luz hasta tener su modelo |
+| Comer, beber, caricias, jugar, baño, aseo, dormir, limpiar | hecho | Swift y recorrido completo en navegador |
+| 10 necesidades, ausencias, refugio, cambio de reloj | hecho | Swift |
+| Guardado con recuperación, copia, dos pestañas | hecho | Swift y navegador |
+| Minijuego Rocío veloz | hecho | Swift y navegador |
+| Caminar sin atravesar muebles | hecho | 33 formas en casa y jardín |
+| Prueba en iPhone real | **pendiente** | |
+
+## Fase 2: profundidad — parcial
+| Tarea | Estado |
+| --- | --- |
+| Modos de cuidado, horarios, rasgos, gustos, vínculo, diario | hecho |
+| 33 formas y evolución ramificada según el cuidado | hecho |
+| Diálogos ligados a sucesos, recuerdos y personalidad | hecho |
+| Clínica ficticia, malestares y tratamientos | pendiente |
+| Hábitos y escenas emergentes | pendiente (solo juego en solitario) |
+| Notificaciones con la app cerrada | fuera sin servidor |
+
+## Fase 3: juegos y progresión — parcial
+| Tarea | Estado |
+| --- | --- |
+| XP 1–100, monedas y registro sin duplicados | hecho |
+| Tienda e inventario | parcial: comida |
+| 5 minijuegos más, misiones, logros, habilidades | pendiente |
+
+## Fases 4 a 6 — pendientes
+Editor de casa, armario, cocina, huerto, escuela, oficios, mundo explorable, vecinos, clima, generaciones y ampliación de contenido.
+
+## Fase 7: integraciones de Apple — fuera
+## Fase 8: distribución — sustituida por GitHub Pages
+
+## Arte
+| Tarea | Estado |
+| --- | --- |
+| Kawaii 3D v1: 33 criaturas, casa y jardín | integrado y probado en navegador |
+| Cozy V2 | en producción en `art/nido-cozy-production-v2`; sin `READY.json` a 27-12-2026 |
+| Entornos propios de los 8 hogares | pendiente de arte; la app ya los carga si aparecen |
+
+## Siguiente tarea
+**F2-01, clínica ficticia**: malestares leves con causa visible, diagnóstico jugando y tratamiento, sin muerte ni culpa (§6 del prompt).
+Antes, si es posible: probar en un iPhone la fluidez, el sonido y el teclado.

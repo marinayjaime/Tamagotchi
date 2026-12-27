@@ -149,6 +149,7 @@ T = {
     "settings.export": ("Exportar copia", "Export backup"), "settings.import": ("Importar copia", "Import backup"),
     "settings.export.done": ("Copia exportada", "Backup exported"), "settings.import.done": ("Copia importada", "Backup imported"),
     "settings.import.failed": ("No se pudo importar la copia", "The backup could not be imported"),
+    "settings.export.copied": ("Copia guardada en el portapapeles", "Backup copied to the clipboard"),
     "settings.reset": ("Empezar de nuevo", "Start over"),
     "settings.reset.confirm": ("Se archivará la partida actual y empezará una nueva.",
                                "The current game will be archived and a new one will start."),

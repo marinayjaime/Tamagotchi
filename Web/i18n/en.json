@@ -222,6 +222,7 @@
  "settings.data": "Data",
  "settings.dialogue.es": "Dialogue is only available in Spanish.",
  "settings.export": "Export backup",
+ "settings.export.copied": "Backup copied to the clipboard",
  "settings.export.done": "Backup exported",
  "settings.game": "Game",
  "settings.haptics": "Haptics",

@@ -3,6 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { RoomEnvironment } from '../vendor/RoomEnvironment.js';
+import { fetchModel } from './models.js';
 
 const CAMERA_OFFSET = new THREE.Vector3(2.6, 3.0, 5.6);
 // Luz cálida de tarde, como en la referencia Cozy V2.
@@ -127,12 +128,6 @@ export class Stage {
     this.camera.updateProjectionMatrix();
   }
 
-  async fetchGLB(entry) {
-    const response = await fetch(entry.url);
-    if (!response.ok) throw new Error('falta ' + entry.file);
-    return response.arrayBuffer();
-  }
-
   /**
    * Acabado táctil. A los materiales lisos sin textura se les quita el brillo de plástico y se les da un borde
    * suave de fieltro; los que ya traen texturas (Cozy V2) se respetan tal cual vienen del GLB.
@@ -172,7 +167,7 @@ export class Stage {
     if (!entry) throw new Error('no hay escenario para ' + place);
     if (this.worldKey === entry.id && this.place === place) return this.engine.call('state');
     const started = performance.now();
-    const buffer = await this.fetchGLB(entry);
+    const buffer = await fetchModel(entry);
     const reply = this.engine.call('world', { place }, buffer);
     if (!reply.ok) throw new Error('escenario no válido: ' + (reply.error?.args?.[0] || reply.error?.code));
     const gltf = await this.loader.parseAsync(buffer, '');
@@ -257,7 +252,7 @@ export class Stage {
     const task = (async () => {
       const entry = this.art.creature(form);
       if (!entry) throw new Error('no hay modelo para ' + form);
-      const buffer = await this.fetchGLB(entry);
+      const buffer = await fetchModel(entry);
       const record = await this.buildCreature(buffer, form);
       this.creatures.set(form, record);
       const reply = this.engine.call('creature', { form, immediate, radius: record.radius }, buffer);
@@ -352,7 +347,7 @@ export class Stage {
     const entry = on && this.art.prop('egg');
     if (!entry) { if (this.egg) { this.scene.remove(this.egg); dispose(this.egg); this.egg = null; } return; }
     try {
-      const gltf = await this.loader.parseAsync(await this.fetchGLB(entry), '');
+      const gltf = await this.loader.parseAsync(await fetchModel(entry), '');
       if (!this.eggOn) return dispose(gltf.scene);
       this.prepare(gltf.scene);
       this.egg = gltf.scene;
@@ -541,7 +536,7 @@ export class Stage {
     if (!this.preview || this.preview.form !== form) {
       const entry = this.art.creature(form);
       const started = performance.now();
-      const record = await this.buildCreature(await this.fetchGLB(entry), form);
+      const record = await this.buildCreature(await fetchModel(entry), form);
       this.hidePreview();
       record.loadMs = performance.now() - started;
       record.target = new THREE.Vector3(this.focus.x, this.focus.y, this.focus.z);
@@ -585,8 +580,7 @@ export async function portraits(art, forms, size = 420) {
   const out = {};
   try {
     for (const form of forms) {
-      const response = await fetch(art.creature(form).url);
-      const gltf = await new GLTFLoader().parseAsync(await response.arrayBuffer(), '');
+      const gltf = await new GLTFLoader().parseAsync(await fetchModel(art.creature(form)), '');
       const mixer = new THREE.AnimationMixer(gltf.scene), idle = gltf.animations.find(clip => clip.name === 'Idle');
       if (idle) { mixer.clipAction(idle).play(); mixer.update(.01); }
       gltf.scene.rotation.y = .28;

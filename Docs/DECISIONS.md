@@ -1,0 +1,23 @@
+# Decisiones
+
+La más reciente manda. «Jaime» indica que la tomó la persona dueña del proyecto.
+
+| # | Decisión | Motivo |
+| --- | --- | --- |
+| 1 | App web en Safari, no nativa (Jaime) | Se trabaja y se juega solo desde el teléfono, sin Mac ni instaladores |
+| 2 | Codex hace el arte; aquí no se modelan criaturas ni escenarios (Jaime) | Una única dirección artística |
+| 3 | Los diálogos vienen de `DialogueSystem` (Jaime) | Los lleva Codex |
+| 4 | Cozy V2 no se integra hasta `READY.json` con `status: ready` (Jaime) | Evitar mezclar arte a medias |
+| 5 | Conservar el motor en Swift y compilarlo a WebAssembly | Ya tenía sus pruebas; reescribirlo en JavaScript habría costado fallos nuevos. Coste: 3,9 MB de descarga inicial |
+| 6 | El navegador no decide valores | Una sola fuente de reglas y pruebas sin navegador |
+| 7 | Paquetes de arte por prioridad | Cozy V2 puede llegar por partes sin romper lo que ya funciona |
+| 8 | Medir el suelo sobre la geometría | Un escenario nuevo funciona sin preparar una malla de colisión |
+| 9 | Ilustrar el prólogo y los hogares | Petición de Jaime: no solo texto. Son ilustraciones de presentación, no habitaciones fingidas |
+| 10 | Avisar en cada hogar sin escena propia | No prometer un entorno que aún no existe |
+| 11 | Sin notificaciones con la app cerrada | Exigen servidor; no se simulan |
+| 12 | `scripts/paquete.py` convierte los GLB a glTF en JSON | Hay alojamientos que no sirven archivos `.glb` |
+
+## Pendientes de Jaime
+- Activar GitHub Pages.
+- Borrar o conservar la app nativa congelada y su comprobación en macOS, que falla en GitHub.
+- Nombre definitivo.

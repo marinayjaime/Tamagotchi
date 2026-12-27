@@ -228,6 +228,7 @@ function render() {
   if (state.save.settings.language !== language && texts[state.save.settings.language]) {
     language = state.save.settings.language;
     setTexts(texts[language]);
+    hideBubble();
     document.documentElement.lang = language;
     for (const id of ['hud', 'dock', 'egg']) $(id).dataset.key = '';
   }
@@ -436,6 +437,13 @@ async function exportBackup() {
   try {
     if (navigator.canShare?.({ files: [file] })) { await navigator.share({ files: [file] }); return; }
   } catch (error) { if (error.name === 'AbortError') return; }
+  if (window.top !== window) {
+    // Dentro de un marco las descargas directas están prohibidas: se pide permiso al visor y, si no lo da, va al portapapeles.
+    const downloads = await Promise.race([Promise.resolve(window.claude?.use?.('downloads')).catch(() => null), new Promise(done => setTimeout(done, 2500, null))]);
+    if (downloads) { try { await downloads.save({ filename: file.name, data: file }); return; } catch (error) { if (error.code === 'declined') return; } }
+    try { await navigator.clipboard.writeText(reply.extra.text); toast(t('settings.export.copied')); } catch { toast(t('error.generic')); }
+    return;
+  }
   const link = h('a', { href: URL.createObjectURL(file), download: file.name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 10000);
@@ -696,7 +704,12 @@ function claim(steal = false) {
     navigator.locks.request('nido' + (DEBUG ? '-debug' : ''), steal ? { steal: true } : { ifAvailable: true }, lock => {
       resolve(!!lock);
       return lock ? new Promise(() => {}) : null;
-    }).catch(() => { halted = true; stopped(t('app.elsewhere'), '', t('app.useHere'), () => { location.hash = 'aqui'; location.reload(); }); });
+    }).catch(error => {
+      // Solo «AbortError» significa que otra pestaña ha tomado la partida; en un marco aislado el bloqueo no existe y se sigue sin él.
+      if (error.name !== 'AbortError') return resolve(true);
+      halted = true;
+      stopped(t('app.elsewhere'), '', t('app.useHere'), () => { location.hash = 'aqui'; location.reload(); });
+    });
   });
 }
 let halted = false;
@@ -765,7 +778,7 @@ async function main() {
   });
   addEventListener('pagehide', () => { if (!halted && !engine.crashed) engine.call('persist'); });
   navigator.storage?.persist?.().catch(() => {});
-  if ('serviceWorker' in navigator && !DEBUG) {
+  if ('serviceWorker' in navigator && !DEBUG && window.top === window) {
     await navigator.serviceWorker.register('sw.js').catch(error => console.warn(error));
     navigator.serviceWorker.ready.then(() => setTimeout(warmCache, 6000));
   }
