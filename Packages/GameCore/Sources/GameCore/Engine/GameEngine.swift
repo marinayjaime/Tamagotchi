@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Motor de reglas puro: no conoce SwiftUI, SpriteKit, red ni relojes del sistema.
 /// La interfaz envía comandos; el motor valida, aplica y devuelve eventos.
@@ -14,9 +20,11 @@ public struct GameEngine: Sendable {
         self.allowsDebugCommands = allowsDebugCommands
     }
 
+    #if !os(WASI)
     public static func standard(allowsDebugCommands: Bool = false) throws -> GameEngine {
         GameEngine(balance: try Balance.load(), catalog: try Catalog.load(), allowsDebugCommands: allowsDebugCommands)
     }
+    #endif
 
     public func newGame(now: Date, seed: UInt64, timeZoneID: String, language: String = "es") -> GameSave {
         var rng = SeededRNG(seed: seed)
@@ -221,7 +229,12 @@ public enum NameRules {
 
     /// Normaliza un nombre (NFC, sin caracteres de control, espacios colapsados). `nil` si no es válido.
     public static func normalize(_ raw: String) -> String? {
+        #if os(WASI)
+        // En la web, el navegador normaliza a NFC antes de enviar el nombre.
+        let composed = raw
+        #else
         let composed = raw.precomposedStringWithCanonicalMapping
+        #endif
         // Reconstruir desde escalares conserva emoji compuestos al volver a formar grafemas.
         var rebuilt = String.UnicodeScalarView()
         for scalar in composed.unicodeScalars {

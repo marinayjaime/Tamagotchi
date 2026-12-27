@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Vector de tres componentes. Ejes como en glTF: X derecha, Y arriba, +Z hacia delante.
 public struct V3: Equatable, Sendable {

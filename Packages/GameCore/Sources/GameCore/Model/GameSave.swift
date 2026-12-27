@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 public struct PlayerSettings: Codable, Equatable, Sendable {
     public var language: String

@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Evolución ramificada: puntúa las formas candidatas con el perfil de desarrollo de la criatura.
 /// Ninguna forma es un castigo; cada cuidado activa fortalezas distintas.

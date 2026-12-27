@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Reconciliación temporal por tramos. Entre dos fronteras consecutivas todas las tasas son constantes,
 /// así que el resultado no depende de en cuántos bloques se calcule la ausencia.

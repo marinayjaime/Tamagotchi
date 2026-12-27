@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 public enum SaveError: Error, Equatable, Sendable {
     case notFound
@@ -72,11 +78,18 @@ public enum SaveCodec {
 
 /// Migraciones versionadas del JSON de la partida. Cada paso transforma la versión N en N+1.
 public enum SaveMigrator {
+    #if !os(WASI)
     typealias Step = (inout [String: Any]) -> Void
     static let steps: [Int: Step] = [:]
+    #endif
 
     public static func migrate(_ payload: Data, from version: Int) throws -> Data {
         guard version < GameSave.currentSchemaVersion else { return payload }
+        #if os(WASI)
+        // Aún no existe ninguna migración. Cuando exista, deberá escribirse también para la web,
+        // que no dispone de JSONSerialization.
+        throw SaveError.unsupportedVersion(version)
+        #else
         guard var object = (try? JSONSerialization.jsonObject(with: payload)) as? [String: Any] else {
             throw SaveError.corrupted("JSON inválido")
         }
@@ -88,6 +101,7 @@ public enum SaveMigrator {
             object["schemaVersion"] = current
         }
         return try JSONSerialization.data(withJSONObject: object)
+        #endif
     }
 }
 
@@ -102,7 +116,9 @@ public enum SaveValidator {
         if !GameEngine.isValidSchedule(bedtime: save.settings.bedtimeMinutes, wake: save.settings.wakeMinutes) {
             problems.append("horario de sueño inválido")
         }
+        #if !os(WASI)
         if TimeZone(identifier: save.timeZoneID) == nil { problems.append("zona horaria desconocida") }
+        #endif
         let dates = [save.createdAt, save.lastSimulatedAt, save.maxObservedTime, save.lastInteractionAt]
         if dates.contains(where: { !$0.timeIntervalSince1970.isFinite }) { problems.append("fechas no finitas") }
         if let pet = save.pet {
@@ -148,12 +164,19 @@ public protocol SaveStoring: AnyObject {
     var hasAnyFile: Bool { get }
 }
 
+/// Nombres de la partida principal y de sus copias, comunes a todos los almacenes.
+public enum SaveSlots {
+    public static let main = "partida.nido"
+    public static let backups = ["partida.copia1.nido", "partida.copia2.nido"]
+}
+
+#if !os(WASI)
 public final class SaveFileStore: SaveStoring, @unchecked Sendable {
     public let directory: URL
-    private let lock = NSLock()
+    private let lock = GameLock()
     private let fileManager = FileManager.default
-    public static let mainName = "partida.nido"
-    public static let backupNames = ["partida.copia1.nido", "partida.copia2.nido"]
+    public static let mainName = SaveSlots.main
+    public static let backupNames = SaveSlots.backups
 
     public init(directory: URL) {
         self.directory = directory
@@ -228,11 +251,12 @@ public final class SaveFileStore: SaveStoring, @unchecked Sendable {
         }
     }
 }
+#endif
 
 /// Almacén en memoria con la misma rotación de copias que los archivos. El anfitrión (el navegador)
 /// lee `slots` tras cada cambio de `revision` y lo conserva; al arrancar, se lo devuelve.
 public final class SaveMemoryStore: SaveStoring, @unchecked Sendable {
-    private let lock = NSLock()
+    private let lock = GameLock()
     public private(set) var slots: [String: Data]
     /// Sube con cada escritura o archivado.
     public private(set) var revision = 0
@@ -243,18 +267,18 @@ public final class SaveMemoryStore: SaveStoring, @unchecked Sendable {
 
     public var hasAnyFile: Bool {
         lock.lock(); defer { lock.unlock() }
-        return ([SaveFileStore.mainName] + SaveFileStore.backupNames).contains { slots[$0] != nil }
+        return ([SaveSlots.main] + SaveSlots.backups).contains { slots[$0] != nil }
     }
 
     public func write(_ save: GameSave) throws {
         lock.lock(); defer { lock.unlock() }
         let data = try SaveCodec.encode(save)
         _ = try SaveCodec.decode(data)
-        if let current = slots[SaveFileStore.mainName], (try? SaveCodec.decode(current)) != nil {
-            if let first = slots[SaveFileStore.backupNames[0]] { slots[SaveFileStore.backupNames[1]] = first }
-            slots[SaveFileStore.backupNames[0]] = current
+        if let current = slots[SaveSlots.main], (try? SaveCodec.decode(current)) != nil {
+            if let first = slots[SaveSlots.backups[0]] { slots[SaveSlots.backups[1]] = first }
+            slots[SaveSlots.backups[0]] = current
         }
-        slots[SaveFileStore.mainName] = data
+        slots[SaveSlots.main] = data
         revision += 1
     }
 
@@ -262,8 +286,8 @@ public final class SaveMemoryStore: SaveStoring, @unchecked Sendable {
         lock.lock(); defer { lock.unlock() }
         var sawFile = false
         var lastProblem = "sin datos"
-        for (name, label) in [(SaveFileStore.mainName, nil), (SaveFileStore.backupNames[0], SaveFileStore.backupNames[0]),
-                              (SaveFileStore.backupNames[1], SaveFileStore.backupNames[1])] as [(String, String?)] {
+        for (name, label) in [(SaveSlots.main, nil), (SaveSlots.backups[0], SaveSlots.backups[0]),
+                              (SaveSlots.backups[1], SaveSlots.backups[1])] as [(String, String?)] {
             guard let data = slots[name] else { continue }
             sawFile = true
             do {
@@ -279,7 +303,7 @@ public final class SaveMemoryStore: SaveStoring, @unchecked Sendable {
     /// Aparta la partida actual bajo el prefijo `archivo.`; solo se conserva el último archivado.
     public func archiveAll() throws {
         lock.lock(); defer { lock.unlock() }
-        for name in [SaveFileStore.mainName] + SaveFileStore.backupNames {
+        for name in [SaveSlots.main] + SaveSlots.backups {
             slots["archivo." + name] = slots[name]
             slots[name] = nil
         }

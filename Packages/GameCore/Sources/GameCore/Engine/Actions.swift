@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 extension GameEngine {
     /// Aplica un comando de forma atómica e idempotente: o cambia todo el estado o no cambia nada.

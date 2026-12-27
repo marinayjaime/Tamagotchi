@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 import GameCore
 
 /// Índice de los recursos 3D (`ArtDirection/manifest.json`).
@@ -103,9 +109,8 @@ public struct GeneticTint: Equatable, Sendable {
     }
 
     public static func linear(hex: String) -> [Float] {
-        var value: UInt64 = 0
         let digits = hex.hasPrefix("#") ? String(hex.dropFirst()) : hex
-        Scanner(string: digits).scanHexInt64(&value)
+        let value = UInt64(digits, radix: 16) ?? 0
         func channel(_ shift: UInt64) -> Float {
             let c = Float((value >> shift) & 0xFF) / 255
             return c <= 0.04045 ? c / 12.92 : pow((c + 0.055) / 1.055, 2.4)

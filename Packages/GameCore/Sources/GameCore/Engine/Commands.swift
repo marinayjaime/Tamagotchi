@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 public enum GameCommand: Equatable, Sendable {
     case createEgg(lineage: Lineage, name: String, pronouns: String, caretakerName: String,

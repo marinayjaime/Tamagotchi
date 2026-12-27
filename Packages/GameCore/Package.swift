@@ -1,5 +1,10 @@
 // swift-tools-version: 5.9
 import PackageDescription
+import Foundation
+
+// La compilación para el navegador (NIDO_WEB=1) no empaqueta recursos: el accesor que genera SwiftPM
+// obliga a enlazar Foundation completa. La web descarga los JSON y se los pasa al motor.
+let forWeb = ProcessInfo.processInfo.environment["NIDO_WEB"] == "1"
 
 // Funciones que el navegador llama en el módulo WebAssembly.
 let webExports = ["nido_alloc", "nido_free", "nido_call", "nido_reply_json", "nido_reply_binary",
@@ -19,7 +24,8 @@ let package = Package(
     targets: [
         .target(
             name: "GameCore",
-            resources: [.process("Resources")]
+            exclude: forWeb ? ["Resources"] : [],
+            resources: forWeb ? [] : [.process("Resources")]
         ),
         // Lectura de los modelos GLB de ArtDirection, animación y coreografía. Swift puro, sin SceneKit.
         .target(name: "Scene3DKit", dependencies: ["GameCore"]),
@@ -29,7 +35,7 @@ let package = Package(
         .target(name: "WebBridge", dependencies: ["GameCore", "Scene3DKit"]),
         .executableTarget(
             name: "nido-web", dependencies: ["WebBridge"],
-            linkerSettings: [.unsafeFlags(["-Xclang-linker", "-mexec-model=reactor"]
+            linkerSettings: [.unsafeFlags(["-Xclang-linker", "-mexec-model=reactor", "-Xlinker", "--strip-all"]
                                           + webExports.flatMap { ["-Xlinker", "--export=\($0)"] }, .when(platforms: [.wasi]))]
         ),
         .testTarget(name: "WebBridgeTests", dependencies: ["WebBridge"]),

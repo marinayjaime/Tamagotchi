@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// «Rocío veloz»: mueve el cuenco para recoger gotas de rocío. Lógica pura y determinista.
 /// El campo va de 0 a 1 en ambos ejes; y crece hacia abajo.

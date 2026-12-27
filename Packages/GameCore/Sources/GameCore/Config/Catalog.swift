@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Parámetros visuales de una forma. El renderizador construye el personaje a partir de ellos.
 public struct CreatureLook: Codable, Equatable, Sendable {
@@ -145,6 +151,7 @@ public struct Catalog: Sendable {
         gameIndex = Dictionary(miniGames.map { ($0.id, $0) }, uniquingKeysWith: { a, _ in a })
     }
 
+    #if !os(WASI)
     public static func load() throws -> Catalog {
         let formsFile = try ResourceLoader.decode(FormsFile.self, named: "forms")
         let content = try ResourceLoader.decode(ContentFile.self, named: "catalog")
@@ -152,6 +159,7 @@ public struct Catalog: Sendable {
                        miniGames: content.miniGames, starterInventory: content.starterInventory,
                        version: formsFile.version * 1000 + content.version)
     }
+    #endif
 
     /// Catálogo a partir de los JSON ya leídos (la web los descarga en lugar de leerlos del paquete).
     public static func load(forms: Data, content: Data) throws -> Catalog {

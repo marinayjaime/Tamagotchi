@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Reglas de balance versionadas. Viven en `Resources/balance.json`, no dispersas por las vistas.
 public struct Balance: Codable, Sendable {
@@ -281,6 +287,7 @@ public struct Balance: Codable, Sendable {
     }
 }
 
+#if !os(WASI)
 public enum ResourceLoader {
     public static func data(named name: String) throws -> Data {
         guard let url = Bundle.module.url(forResource: name, withExtension: "json") else {
@@ -299,3 +306,4 @@ extension Balance {
         try ResourceLoader.decode(Balance.self, named: "balance")
     }
 }
+#endif

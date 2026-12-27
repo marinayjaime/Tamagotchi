@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 public enum SessionState: Equatable, Sendable {
     case ready
@@ -23,7 +29,7 @@ public final class GameSession {
     private var lastPersistAt: Date?
 
     public init(engine: GameEngine, store: any SaveStoring, clock: GameClock, seed: UInt64? = nil,
-                timeZone: @escaping () -> TimeZone = { TimeZone.current }) {
+                timeZone: @escaping () -> TimeZone = { GameSession.systemTimeZone }) {
         self.engine = engine
         self.store = store
         self.clock = clock
@@ -43,6 +49,14 @@ public final class GameSession {
             save = fresh()
             state = .corrupted(String(describing: error))
         }
+    }
+
+    public static var systemTimeZone: TimeZone {
+        #if os(WASI)
+        return TimeZone(secondsFromGMT: 0)!
+        #else
+        return TimeZone.current
+        #endif
     }
 
     static func randomSeed() -> UInt64 {

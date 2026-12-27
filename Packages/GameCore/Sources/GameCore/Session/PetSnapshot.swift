@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 public enum PetMood: String, CaseIterable, Sendable {
     case asleep, sick, hungry, thirsty, exhausted, dirty, needsToilet, sad, lonely, bored, uncomfortable

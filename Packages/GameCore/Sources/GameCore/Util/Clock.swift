@@ -1,4 +1,10 @@
+#if os(WASI)
+// En WebAssembly se usa solo la parte esencial de Foundation: la completa arrastra 37 MB de datos de ICU.
+import FoundationEssentials
+import WASILibc
+#else
 import Foundation
+#endif
 
 /// Fuente de tiempo inyectable. Las reglas nunca llaman a `Date()` directamente.
 public protocol GameClock: Sendable {
@@ -12,7 +18,7 @@ public struct SystemClock: GameClock {
 
 /// Reloj real más un desfase ajustable. Lo usa el panel de depuración para viajar en el tiempo.
 public final class OffsetClock: GameClock, @unchecked Sendable {
-    private let lock = NSLock()
+    private let lock = GameLock()
     private var offset: TimeInterval
 
     public init(offset: TimeInterval = 0) { self.offset = offset }
@@ -34,7 +40,7 @@ public final class OffsetClock: GameClock, @unchecked Sendable {
 
 /// Reloj totalmente manual para pruebas.
 public final class FakeClock: GameClock, @unchecked Sendable {
-    private let lock = NSLock()
+    private let lock = GameLock()
     private var current: Date
 
     public init(_ start: Date) { self.current = start }
