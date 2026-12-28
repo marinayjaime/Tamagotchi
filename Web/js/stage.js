@@ -169,8 +169,8 @@ export class Stage {
     this.renderer.shadowMap.needsUpdate = true;
     return true;
   }
-  /** Enseña un hogar con la casa con la que se empezaría en él, sin que haya partida. */
-  async premiere(biome) { if (this.trial === biome) return; this.trial = biome; try { if (await this.setHome(biome) === null) this.raiseHouse(true); } catch (error) { this.trial = null; throw error; } }
+  /** Enseña un hogar con la casa con la que se empezaría en él, sin que haya partida. Con partida no hace nada: el hogar ya es el suyo. */
+  async premiere(biome) { if (this.trial === biome || !this.engine.call('premiere', { biome }).ok) return; this.trial = biome; try { if (await this.setHome(biome) === null) this.raiseHouse(true); } catch (error) { this.trial = null; throw error; } }
   /** Un modelo de criatura suelto, fuera de la familia. */
   async raise(form) { return raiseCreature(this.loader, await fetchModel(this.art.creature(form)), form); }
   discard(root) { dispose(root); }

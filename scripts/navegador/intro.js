@@ -24,7 +24,7 @@ try{
  if(part!=='casa'){await until(()=>nido.stage.cine.shot==='dusk'&&nido.stage.cine.mixing>=1);await p.waitForTimeout(900);await shot('8-anochecer');await clean('repaso');
  await p.click('#intro-next');await p.waitForTimeout(1500);await shot('9-luz');await p.waitForTimeout(3600);await shot('9-huevo');ok(await st(()=>!!nido.stage.egg&&nido.stage.cine.set==='lot'&&!nido.stage.cine.failed),'el huevo está en su cama');
  await p.click('#intro-next');await p.waitForTimeout(1200);await st(()=>{const c=nido.stage.cine,S=nido.stage,end=c.finish.bind(c);c.finish=()=>{const a=S.camera.position.clone();end();S.frame(.001,S.engine.frame(0));window.salto=a.distanceTo(S.camera.position)}});await p.click('#intro-next');await p.waitForSelector('#warm');await p.waitForTimeout(2500);await shot('10-juego');{const jump=await st(()=>window.salto);ok(jump<.15,'la cámara no da un salto al empezar '+jump?.toFixed(3))}
- ok(await st(()=>!nido.stage.cine&&nido.state.save.pet.name==='Miga'&&nido.stage.house.root.visible!==false),'empieza el juego')}}
+ ok(await st(()=>!nido.stage.cine&&nido.state.save.pet.name==='Miga'&&nido.stage.house.root.visible!==false),'empieza el juego');ok(await st(()=>nido.stage.trial===null&&nido.stage.raiseHouse(true)),'la casa ya es la de su partida')}}
  ok(!errors.length,'sin errores '+errors.slice(0,3));
 }catch(e){if(e!==0){bad++;console.log('ROTO',e.message.slice(0,400));await shot('roto').catch(()=>{});console.log(JSON.stringify(await cine().catch(()=>null)),errors.slice(0,5))}}
 console.log('FALLOS',bad);await b.close();process.exit(bad?1:0)})();
