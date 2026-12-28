@@ -1,0 +1,169 @@
+{
+  "file": "assets/full/surfaces/surfaces.webp",
+  "width": 1280,
+  "height": 1024,
+  "bytes": 150732,
+  "sha256": "af0ed87a6710f80dc4def987b7af617fcd248f8d46bcff25f1fb544d160ff62d",
+  "items": {
+    "floor:planks": {
+      "rect": [
+        0,
+        0,
+        256,
+        256
+      ]
+    },
+    "floor:checks": {
+      "rect": [
+        256,
+        0,
+        256,
+        256
+      ]
+    },
+    "floor:tiles": {
+      "rect": [
+        512,
+        0,
+        256,
+        256
+      ]
+    },
+    "floor:boards": {
+      "rect": [
+        768,
+        0,
+        256,
+        256
+      ]
+    },
+    "floor:hex": {
+      "rect": [
+        1024,
+        0,
+        256,
+        256
+      ]
+    },
+    "floor:parquet": {
+      "rect": [
+        0,
+        256,
+        256,
+        256
+      ]
+    },
+    "floor:carpet": {
+      "rect": [
+        256,
+        256,
+        256,
+        256
+      ]
+    },
+    "floor:stone": {
+      "rect": [
+        512,
+        256,
+        256,
+        256
+      ]
+    },
+    "floor:petals": {
+      "rect": [
+        768,
+        256,
+        256,
+        256
+      ]
+    },
+    "floor:cloud": {
+      "rect": [
+        1024,
+        256,
+        256,
+        256
+      ]
+    },
+    "paper:motif": {
+      "rect": [
+        0,
+        512,
+        256,
+        256
+      ]
+    },
+    "paper:bath": {
+      "rect": [
+        256,
+        512,
+        256,
+        256
+      ]
+    },
+    "paper:stripes": {
+      "rect": [
+        512,
+        512,
+        256,
+        256
+      ]
+    },
+    "paper:plain": {
+      "rect": [
+        768,
+        512,
+        256,
+        256
+      ]
+    },
+    "paper:gingham": {
+      "rect": [
+        1024,
+        512,
+        256,
+        256
+      ]
+    },
+    "paper:panel": {
+      "rect": [
+        0,
+        768,
+        256,
+        256
+      ]
+    },
+    "paper:dots": {
+      "rect": [
+        256,
+        768,
+        256,
+        256
+      ]
+    },
+    "paper:brick": {
+      "rect": [
+        512,
+        768,
+        256,
+        256
+      ]
+    },
+    "paper:scallop": {
+      "rect": [
+        768,
+        768,
+        256,
+        256
+      ]
+    },
+    "paper:night": {
+      "rect": [
+        1024,
+        768,
+        256,
+        256
+      ]
+    }
+  }
+}

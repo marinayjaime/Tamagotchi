@@ -1,6 +1,6 @@
 {
-  "version": "4.0.0",
-  "status": "opt_in_pilot",
+  "version": "5.0.0",
+  "status": "art_package_ready_for_integration",
   "productionIntegrated": false,
   "originalAssets": {
     "homeIllustrations": 3,
@@ -14,9 +14,19 @@
     "nativeCanvasRender": "passed",
     "safariIOS": "not_run",
     "pilotBridge": "passed",
-    "fullWasmBrowser": "not_run"
+    "fullWasmBrowser": "not_run",
+    "fullArt": "passed",
+    "count": 12
   },
-  "changesOutsideArtDirectionV4": true,
-  "scope": "art package plus opt-in native-app presentation pilot; default remains unchanged",
-  "pilotIntegratedInSeparateBranch": true
+  "changesOutsideArtDirectionV4": false,
+  "scope": "V5 extends V4 pilot only under ArtDirectionV4; no changes to Claude branch or game state",
+  "pilotIntegratedInSeparateBranch": true,
+  "fullArt": {
+    "completeHomes": 3,
+    "gardens": 3,
+    "catalogueObjects": 150,
+    "surfaces": 20,
+    "sourceCommit": "757e14591937ee63d24f5b47b16f29ec79925dc0",
+    "productionCatalogueIntegrated": false
+  }
 }

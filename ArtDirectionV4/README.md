@@ -41,3 +41,6 @@ Las dependencias son solo para pruebas y empaquetado de assets; la demo no las n
 Consultar [INTEGRATION.md](INTEGRATION.md) antes de migrar el motor.
 
 En la rama piloto adicional, consultar [PILOT.md](PILOT.md) para probar la integración voluntaria con la partida real mediante `?paperwood=1`.
+
+## Ampliación Paperwood V5
+Abrir [complete.html](complete.html) para ver los tres interiores con cocina, baño, dormitorio y salón, los jardines, las tres muestras editables y el catálogo de 150 objetos originales. Incluye 20 superficies, un lector de planos nativos y pruebas independientes de renderizado. Sigue siendo un paquete artístico y un piloto; leer [FULL_ART.md](FULL_ART.md) para integrar el catálogo completo en la aplicación.
