@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { fetchModel } from './models.js';
-import { dressCreature, trimMaterial } from './creature.js';
+import { raisePet, raiseEgg } from './pet.js';
 import { dressWorld, worldUniforms } from './world.js';
 import { Effects } from './fx.js';
 import { Yard } from './yard.js';
@@ -12,10 +12,10 @@ import { Sky } from './sky.js';
 import { Drawing } from './drawing.js';
 import { paint, washed, FOV, HALF } from './paint.js';
 import { edgeTone, tall } from './screen.js';
+import { Paper, YAW, PITCH, shadeFloor } from './paper.js';
 
 /** Vista de esquina: la casa se ve girada 45 grados, como una maqueta isométrica. */
-const YAW = Math.PI / 4, PITCH = .60;
-const NEAR = 2.8, FAR = 9.4, HOME_SPAN = 10.4, CLOSE = 6.4, WIDE = .8, CHORE = 2.02;
+const NEAR = 3.4, FAR = 12.4, HOME_SPAN = 11.6, CLOSE = 7.4, WIDE = .8, CHORE = 2.8;
 // La criatura es la protagonista: se dibuja algo más grande que los muebles, y más aún de pequeña.
 // Tamaño en el mundo: lo manda lo que ocupa a lo ancho, que crece con la edad y siempre cabe por los pasos de la casa.
 const PRESENCE = (height, girth) => Math.min(1.45, (.4 + .08 * Math.max(0, Math.min(1, (height - .7) / .65))) / girth);
@@ -43,21 +43,7 @@ function dispose(root) {
 }
 const hue = ([r, g, b]) => { const hsl = {}; new THREE.Color(r, g, b).getHSL(hsl); return hsl; };
 
-/** Prepara un modelo de criatura: pelo, cara, animaciones y las piezas que se mueven por inercia. */
-async function raiseCreature(loader, buffer, form) {
-  const gltf = await loader.parseAsync(buffer, ''), dress = dressCreature(gltf);
-  if (!dress) throw new Error('modelo sin pelo: ' + form);
-  const mixer = new THREE.AnimationMixer(gltf.scene), actions = new Map(), bones = {};
-  for (const clip of gltf.animations) { const action = mixer.clipAction(clip); action.timeScale = 0; actions.set(clip.name, action); }
-  for (const name of ['head', 'earL', 'earR', 'tail', 'tail2']) { const bone = gltf.scene.getObjectByName(name); if (bone) bones[name] = { bone, rest: bone.quaternion.clone() }; }
-  gltf.scene.updateMatrixWorld(true);
-  // Alto real: del suelo a la punta de lo que lleve en la cabeza.
-  const body = gltf.scene.getObjectByName('fur'), trim = gltf.scene.getObjectByName('trim'), height = Math.max(...[body, trim].map(mesh => { mesh.geometry.computeBoundingBox(); return mesh.geometry.boundingBox.max.y; })) * gltf.scene.children[0].scale.y;
-  // Lo que ocupa a lo ancho a la altura de la barriga: con esto no atraviesa muebles.
-  const p = body.geometry.attributes.position, wide = []; for (let i = 0; i < p.count; i++) if (p.getY(i) < body.geometry.boundingBox.max.y * .45) wide.push(Math.abs(p.getX(i)));
-  const girth = wide.sort((a, b) => a - b)[Math.floor(wide.length * .97)] * gltf.scene.children[0].scale.x;
-  return { form, root: gltf.scene, dress, mixer, actions, bones, clips: gltf.animations, height, crown: gltf.scene.getObjectByName('socket_head'), hand: gltf.scene.getObjectByName('socket_hand_R'), girth, radius: girth * PRESENCE(height, girth), current: null, tintRevision: -1 };
-}
+const raiseCreature = async (buffer, form) => { const record = await raisePet(buffer, form); record.radius = record.girth * PRESENCE(record.height, record.girth); return record; };
 
 export class Stage {
   constructor(canvas, engine, art, clipNames) {
@@ -88,13 +74,13 @@ export class Stage {
     this.fx.onCue = name => this.onCue?.(name);
     this.yard = new Yard(this.scene, this.uniforms, this.fx);
     this.sky = new Sky(this.scene, this.uniforms, this.fx);
-    this.house = new House(this.uniforms); this.scene.add(this.house.root);
+    this.house = new House(this.uniforms); this.scene.add(this.house.root); this.paper = new Paper(this.scene, this.uniforms); this.shadow = shadeFloor(this.house.uniforms.uNook.value); this.scene.add(this.shadow);
     this.loader = new GLTFLoader();
     this.creatures = new Map();
     this.loading = new Map();
     Object.assign(this, { shown: null, world: null, worldKey: null, looking: null, preview: null, egg: null, mood: null, moteKinds: null, tint: [1, 1, 1], accent: '#ffcf6b' });
     // Encuadre: a qué distancia se mira, desde dónde y cuánto lo ha movido el dedo.
-    Object.assign(this, { span: FAR, far: FAR, zoom: HOME_SPAN, orbit: 0, turn: 0, corner: 1, facing: YAW, tilt: PITCH, close: null, pan: new THREE.Vector3(), focus: new THREE.Vector3(-1.5, .35, -1), near: 0, sink: 0, sinkGoal: 0, touched: -1e9 });
+    Object.assign(this, { span: FAR, far: FAR, zoom: HOME_SPAN, orbit: 0, corner: 1, facing: YAW, close: null, pan: new THREE.Vector3(), focus: new THREE.Vector3(-1.5, .35, -1), near: 0, sink: 0, sinkGoal: 0, touched: -1e9 });
     // Hacia dónde mira la cabeza y qué inercia llevan orejas y cola.
     Object.assign(this, { gaze: { yaw: 0, pitch: 0, at: null, until: 0 }, spring: { x: 0, vx: 0, z: 0, vz: 0, lastY: 0, lastYaw: 0, lastV: 0 } });
     Object.assign(this, { paused: false, covered: false, away: false, onSignals: null, onMissing: null, onCue: null, signalCount: 0, revision: -1, last: null, clock: 0, careUntil: 0 });
@@ -149,6 +135,7 @@ export class Stage {
     this.fx.setWorld(world.root, world.info, world.solid);
     this.yard.setWorld(world.root); this.loadKit();
     this.house.setKit(await this.loader.parseAsync(kit, ''), biome);
+    await this.paper.setHome(biome || 'mistwood'); this.corner = this.paper.side; this.facing = this.corner * YAW; this.bare(world.root);
     this.worldKey = entry.id;
     const ready = this.engine.call('ground', this.walkable());
     this.raiseHouse(true);
@@ -160,6 +147,9 @@ export class Stage {
     this.renderer.shadowMap.needsUpdate = true;
     return ready.ok ? ready : reply;
   }
+
+  /** El prado, la valla y los árboles ya vienen pintados en la lámina: de la parcela solo quedan las cosas que se usan. */
+  bare(root) { root.traverse(node => { if (/^(zone_2\d|fill_|scatter_)/.test(node.name)) node.visible = false; }); }
 
   /** Levanta la casa sobre el plano que tenga el motor. Si no ha cambiado, no hace nada. */
   raiseHouse(force = false, wanted = null) {
@@ -174,14 +164,14 @@ export class Stage {
   /** Enseña un hogar con la casa con la que se empezaría en él, sin que haya partida. Con partida no hace nada: el hogar ya es el suyo. */
   async premiere(biome) { if (this.trial === biome || !this.engine.call('premiere', { biome }).ok) return; this.trial = biome; try { if (await this.setHome(biome) === null) this.raiseHouse(true); } catch (error) { this.trial = null; throw error; } }
   /** Un modelo de criatura suelto, fuera de la familia. */
-  async raise(form) { return raiseCreature(this.loader, await fetchModel(this.art.creature(form)), form); }
+  async raise(form) { return raiseCreature(await fetchModel(this.art.creature(form)), form); }
   discard(root) { dispose(root); }
   presence(record) { return PRESENCE(record.height, record.girth); }
   /** Modo decorar: los muebles sueltos, vista desde más arriba y nadie dentro. Sin plano, vuelve a la casa de siempre. */
   decorate(plan) {
     if (plan) {
       const { width, back } = this.house;
-      this.decor ??= { at: new THREE.Vector3(0, .3, (back + 1.2) / 2 + .2), span: Math.max(width * 2 + 1.1, 7) }; this.looking = null; this.orbit = 0;
+      this.decor ??= { at: new THREE.Vector3(0, .3, (back + 1.2) / 2 + .2), span: Math.max(width * 2 + 1.1, 7) }; this.looking = null;
       this.house.build(plan, null, true); this.fx.physics.setWorld(this.houseGround, this.fx.yardMovers); this.fx.movers = this.fx.yardMovers;
     } else if (this.decor) { this.decor = null; this.sinkGoal = 0; this.house.editing = false; this.raiseHouse(true); }
     this.fx.messes.hide(!!plan); this.renderer.shadowMap.needsUpdate = true;
@@ -193,15 +183,10 @@ export class Stage {
   fitHouse() {
     const { width, back } = this.house, lamps = [...this.world.info.lamps.filter(l => l[3] > 0), ...this.house.lamps].slice(0, 16);
     paint.uLamps.value.forEach((lamp, i) => lamp.set(...(lamps[i] || [0, -50, 0, 0])));
-    const inside = (x, z, r) => Math.abs(x) < width + r + .75 && z > back - r - .5 && z < 1.2 + r;
-    this.world.root.traverse(node => {
-      if (node.name.startsWith('fill_')) node.visible = !inside(node.position.x, node.position.z, node.userData.r || .3);
-      if (node.isInstancedMesh) { const all = node.userData.all ??= node.instanceMatrix.array.slice(), m = node.instanceMatrix.array; let n = 0; for (let i = 0; i < all.length; i += 16) if (!inside(all[i + 12], all[i + 14], 0)) { m.set(all.subarray(i, i + 16), n * 16); if (node.instanceColor) { const c = node.userData.tones ??= node.instanceColor.array.slice(); node.instanceColor.array.set(c.subarray(i / 16 * 3, i / 16 * 3 + 3), n * 3); } n++; } node.count = n; node.instanceMatrix.needsUpdate = true; if (node.instanceColor) node.instanceColor.needsUpdate = true; }
-    });
-    this.sky.setHouse(width, back);
+    this.sky.setHouse(width, back); this.paper.fit(width, back);
     const grown = Math.max(0, -5.4 - back), cam = this.key.shadow.camera, reach = 9 + Math.max(grown * .8, width - 3.9);
     Object.assign(cam, { left: -reach, right: reach, top: 10 + grown, bottom: -10 }); cam.updateProjectionMatrix();
-    this.far = Math.max(FAR, width * 2 + 1.8); CENTER.z = .1 - grown * .42;
+    this.far = FAR * (width * 2 + 1.2 - back) / 14.4; CENTER.z = -2.3 - grown * .42; this.shadow.material.userData.house.value.set(width, back);
   }
 
   /** Herramientas y cultivos. Si no llegan, la criatura sigue con sus gestos y se vuelve a intentar al cambiar de hogar. */
@@ -221,7 +206,7 @@ export class Stage {
     const task = (async () => {
       const entry = this.art.creature(form);
       if (!entry) throw new Error('no hay modelo para ' + form);
-      const buffer = await fetchModel(entry), record = await raiseCreature(this.loader, buffer, form);
+      const buffer = await fetchModel(entry), record = await raiseCreature(buffer, form);
       this.creatures.set(form, record);
       const reply = this.engine.call('creature', { form, immediate, radius: record.radius }, buffer);
       if (!reply.ok) { this.creatures.delete(form); throw new Error('modelo no válido (' + form + '): ' + (reply.error?.args?.[0] || reply.error?.code)); }
@@ -236,7 +221,7 @@ export class Stage {
     const guest = this.guest; if (guest.loading === form || guest.record?.form === form) return;
     guest.loading = form;
     try {
-      const buffer = await fetchModel(this.art.creature(form)), record = await raiseCreature(this.loader, buffer, form);
+      const buffer = await fetchModel(this.art.creature(form)), record = await raiseCreature(buffer, form);
       if (guest.loading !== form) { record.dress.dispose(); dispose(record.root); return; }
       this.dropGuest(); guest.record = record; guest.grown = 0; guest.petHolder.add(record.root);
       const reply = this.engine.call('companion', { form, radius: record.radius }, buffer);
@@ -296,32 +281,17 @@ export class Stage {
       return;
     }
     this.dropEgg();
-    if (!this.art.prop('egg')) return;
     try {
       const egg = await this.buildEgg();
       if (!this.eggOn) return dispose(egg.root);
       this.egg = egg; this.scene.add(egg.root); this.placeEgg();
     } catch (error) { console.error(error); }
   }
-  async buildEgg() {
-    const gltf = await this.loader.parseAsync(await fetchModel(this.art.prop('egg')), '');
-    const shared = { uShift: { value: 0 }, uTime: this.uniforms.uTime, uDark: { value: 0 } }, material = trimMaterial(shared);
-    material.emissive.set('#ffb066'); material.emissiveIntensity = 0;
-    gltf.scene.traverse(node => { if (node.isMesh) { node.material = material; node.castShadow = node.receiveShadow = true; node.frustumCulled = false; } });
-    const mixer = new THREE.AnimationMixer(gltf.scene), actions = {};
-    for (const clip of gltf.animations) {
-      actions[clip.name] = mixer.clipAction(clip);
-      if (clip.name !== 'Idle') { actions[clip.name].setLoop(THREE.LoopOnce); actions[clip.name].clampWhenFinished = clip.name === 'Hatch'; }
-    }
-    mixer.addEventListener('finished', ({ action }) => { if (action !== actions.Hatch) actions.Idle?.reset().fadeIn(.2).play(); });
-    actions.Idle?.play();
-    return { root: gltf.scene, mixer, actions, material, until: Infinity, opening: 0, warmth: 0 };
-  }
+  async buildEgg() { const egg = await raiseEgg(); egg.stand(this.facing); return egg; }
   /** `Warm` al darle calor, `Wiggle` cuando falta poco y `Hatch` una sola vez, al nacer. */
   playEgg(name) {
     const egg = this.egg, action = egg?.actions[name];
     if (!action || egg.until < Infinity || action.isRunning()) return;
-    for (const other of Object.values(egg.actions)) if (other !== action) other.fadeOut(.15);
     action.reset().setEffectiveWeight(1).fadeIn(.15).play();
     const p = egg.root.position;
     if (name === 'Warm') { egg.warmth = 1; this.fx.hearts(p.x, p.y + .5, p.z, 5, .2); this.fx.sparkles(p.x, p.y + .3, p.z, 10, .35); }
@@ -329,7 +299,7 @@ export class Stage {
     if (name === 'Hatch') this.onCue?.('crack');
   }
   dropEgg() { if (!this.egg) return; this.scene.remove(this.egg.root); dispose(this.egg.root); this.egg = null; }
-  placeEgg() { const bed = this.fx.anchor.bed; if (this.egg && bed) { this.egg.root.position.copy(bed); this.egg.root.scale.setScalar(1.5); } }
+  placeEgg() { const bed = this.fx.anchor.bed; if (this.egg && bed) { this.egg.root.position.copy(bed); this.egg.root.scale.setScalar(1); } }
 
   // ---------- Luz y ambiente ----------
   setMotes(motes) { this.moteKinds = motes || {}; this.applyMotes(); }
@@ -393,7 +363,7 @@ export class Stage {
       // Sentada en el columpio, va con él.
       const swing = this.fx.swing, seat = this.fx.anchor.bench_seat, on = seat && f[3] > .3 && Math.hypot(f[2] - seat.x, f[4] - seat.z) < .12; if (swing) { swing.busy = !!on; this.sway = (this.sway || 0) + ((on ? 1 : 0) - (this.sway || 0)) * Math.min(1, dt * 5); }
       if (swing && this.sway > .01) { this.petHolder.position.z -= Math.sin(swing.a) * swing.long * this.sway; this.petHolder.position.y += (1 - Math.cos(swing.a)) * swing.long * this.sway; this.petHolder.rotation.x = swing.a * this.sway; } else this.petHolder.rotation.x = 0;
-      const own = this.groom?.posed ? this.groom : null; this.follow(pet, own ? own.clip : clip, own ? own.time : f[8], own ? true : f[15] > 0, this.clipNames[f[10]] === 'Blink', dt);
+      const own = this.groom?.posed ? this.groom : null; pet.face_(Math.sin(f[5] - this.facing)); pet.stand(this.facing, f[5]); this.follow(pet, own ? own.clip : clip, own ? own.time : f[8], own ? true : f[15] > 0, this.clipNames[f[10]] === 'Blink', dt);
       const at = this.fx.pet; Object.assign(at, { x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, height: pet.height * size, girth: pet.girth * size });
       this.petHolder.updateMatrixWorld(true);
       if (pet.crown) pet.crown.getWorldPosition(at.top); else at.top.set(f[2], f[3] + at.height, f[4]);
@@ -425,7 +395,7 @@ export class Stage {
     holder.position.set(f[21], f[22], f[23]); holder.rotation.y = f[24]; holder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
     const pet = this.fx.pet, near = pet.visible && Math.hypot(pet.x - at.x, pet.z - at.z) < 2.6, glance = Math.sin(this.clock * .7) > -.45;
     if (near && glance) { (guest.gaze.at ??= new THREE.Vector3()).copy(pet.top); guest.gaze.until = this.clock + .2; if (this.gaze.until < this.clock + .2) { (this.gaze.at ??= new THREE.Vector3()).copy(at.top); this.gaze.until = this.clock + .2; } }
-    this.follow(record, clip, f[26], f[27] > 0, this.clipNames[f[28]] === 'Blink', dt, guest);
+    record.face_(Math.sin(f[24] - this.facing)); record.stand(this.facing, f[24]); this.follow(record, clip, f[26], f[27] > 0, this.clipNames[f[28]] === 'Blink', dt, guest);
     Object.assign(at, { x: f[21], y: f[22], z: f[23], height: record.height * size, girth: record.girth * size });
     holder.updateMatrixWorld(true);
     if (record.crown) record.crown.getWorldPosition(at.top); else at.top.set(at.x, at.y + at.height, at.z);
@@ -434,7 +404,7 @@ export class Stage {
 
   tickEgg(dt, time) {
     const egg = this.egg;
-    egg.mixer.update(dt);
+    egg.stand(this.facing); egg.mixer.update(dt);
     egg.opening -= dt; egg.until -= dt; egg.warmth = Math.max(0, egg.warmth - dt * .5);
     // Late: la luz de dentro sube y baja, y más al darle calor.
     egg.material.emissiveIntensity = .05 + .05 * Math.sin(time / 620) + egg.warmth * .3;
@@ -448,31 +418,26 @@ export class Stage {
     if (egg || big) this.careUntil = Math.max(this.careUntil, this.clock + 2.5);
     const caring = this.clock < this.careUntil && !this.preview && !this.decor;
     this.near += ((caring ? 1 : 0) - this.near) * k(1.6);
-    const wanted = this.decor ? this.decor.span : this.preview ? 2.3 : this.zoom + (Math.min(this.zoom, egg || big ? 3.1 : CLOSE) - this.zoom) * this.near;
+    const wanted = this.decor ? this.decor.span : this.preview ? 3 : this.zoom + (Math.min(this.zoom, egg || big ? 5.2 : CLOSE) - this.zoom) * this.near;
     const work = this.close && !this.preview, narrow = Math.min(1, this.size.width / this.size.height / WIDE);
-    this.span += ((work ? (this.close.span ?? CHORE) * (narrow < 1 ? 1 : .86) : wanted) - this.span) * k(work || this.tilt > PITCH + .02 ? 4.5 : this.span > wanted + 4 ? 1.5 : 3.2);
-    this.tilt += ((work ? this.close.tilt ?? 1.02 : this.decor ? this.decor.tilt ?? .72 : PITCH) - this.tilt) * k(4.5); if (work) this.orbit *= 1 - k(5);
-    if (performance.now() - this.touched > 9000 || caring) { this.pan.multiplyScalar(1 - k(1.4)); this.orbit *= 1 - k(1.4); }
+    this.span += ((work ? (this.close.span ?? CHORE) * (narrow < 1 ? 1 : .86) : wanted) - this.span) * k(work ? 4.5 : this.span > wanted + 4 ? 1.5 : 3.2);
+    if (performance.now() - this.touched > 9000 || caring) { this.pan.multiplyScalar(1 - k(1.4)); }
     if (this.looking && (caring || performance.now() > this.looking.until)) this.looking = null;
     // Lejos se encuadra la parcela entera; cerca manda la criatura.
-    const pull = this.preview ? 1 : Math.max(this.near, Math.min(1, Math.max(0, (this.far - this.span) / 3))), goal = this.goalFocus ??= new THREE.Vector3();
-    if (this.preview) goal.copy(this.preview.target); else if (this.looking) { const at = this.looking.at || VIEWS[this.looking.zone], p = typeof at === 'string' ? this.fx.anchor[at] : null; p ? goal.set(p.x, .3, p.z + .5) : goal.set(...(Array.isArray(at) ? at : VIEWS.garden)); } else (egg ? goal.copy(egg.root.position) : goal.set(f[16], f[17], f[18])).lerp(CENTER, 1 - pull * .9);
+    const pull = this.preview ? 1 : Math.max(this.near, Math.min(1, Math.max(0, (this.far - this.span) / 4.5))), goal = this.goalFocus ??= new THREE.Vector3();
+    if (this.preview) goal.copy(this.preview.target); else if (this.looking) { const at = this.looking.at || VIEWS[this.looking.zone], p = typeof at === 'string' ? this.fx.anchor[at] : null; p ? goal.set(p.x, .3, p.z + .5) : goal.set(...(Array.isArray(at) ? at : VIEWS.garden)); } else (egg ? goal.copy(egg.root.position) : goal.set(f[16], f[17], f[18])).lerp((this.middle ??= new THREE.Vector3()).set(-this.corner * .5, CENTER.y, CENTER.z), 1 - pull * .9);
     // Con visita, la cámara mira a las dos; si están lejos, a quien ha venido.
     const guest = this.company && this.fx.guest.visible && !this.preview && !this.decor && !this.looking ? this.fx.guest : null;
     if (guest) { const pet = this.fx.pet, w = pet.visible && Math.hypot(pet.x - guest.x, pet.z - guest.z) < 4.2 ? .5 : 0; goal.set(guest.x + (pet.x - guest.x) * w, .3, guest.z + (pet.z - guest.z) * w + 1); }
     goal.y = Math.max(.3, goal.y); goal.add(this.pan);
     const side = Math.max(0, 5.2 - this.span / 2 + this.house.width - 3.9); goal.x = Math.max(-side, Math.min(side, goal.x)); goal.z = Math.max(this.house.back + 1.4, Math.min(6.8, goal.z));
     if (work) goal.copy(this.close); if (this.decor) goal.copy(this.decor.at);
-    this.focus.lerp(goal, k(this.decor ? this.decor.rate ?? 14 : work || this.tilt > PITCH + .02 ? 4.5 : 2.6));
-    this.turn += (this.orbit - this.turn) * k(7);
-    // De cerca y pintando el plano se mira de frente; el resto del tiempo, desde una de las dos esquinas.
-    this.facing += ((work || this.decor?.tilt || this.preview ? 0 : this.corner * YAW) - this.facing) * k(work ? 4.5 : 5);
-    const { width, height } = this.size, yaw = this.facing + this.turn, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(this.tilt) * distance;
-    this.camera.position.set(this.focus.x + Math.sin(yaw) * flat, this.focus.y + Math.sin(this.tilt) * distance, this.focus.z + Math.cos(yaw) * flat);
+    this.focus.lerp(goal, k(this.decor ? this.decor.rate ?? 14 : work ? 4.5 : 2.6));
+    const { width, height } = this.size, yaw = this.facing = this.corner * YAW, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(PITCH) * distance;
+    this.camera.position.set(this.focus.x + Math.sin(yaw) * flat, this.focus.y + Math.sin(PITCH) * distance, this.focus.z + Math.cos(yaw) * flat);
     this.house.open(yaw); this.reach = distance;
     this.camera.fov = FOV; this.camera.lookAt(this.focus);
-    // De muy cerca y casi de frente, lo que quede entre la cámara y ella no se dibuja.
-    this.camera.near = work && this.close.clear ? Math.max(.5, distance - this.close.clear - Math.max(0, this.span - this.close.span) * 2) : Math.max(.5, distance * .4); this.camera.far = distance + 90;
+    this.camera.near = Math.max(.5, distance - 40); this.camera.far = distance + 60;
     this.sink += (this.sinkGoal - this.sink) * k(5);
     this.aside = (this.aside || 0) + ((this.decor?.aside || 0) - (this.aside || 0)) * k(5);
     this.camera.setViewOffset(width, height, this.aside, height * .03 - this.sink, width, height);
@@ -509,12 +474,9 @@ export class Stage {
       record.current = action;
     }
     if (record.current) { const length = record.current.getClip().duration; record.current.time = loops ? time % Math.max(length, 1e-3) : Math.min(time, Math.max(0, length - 1e-3)); }
-    // El mezclador solo reescribe lo que cambia: antes se deja cada hueso como él lo dejó.
-    for (const item of Object.values(record.bones)) item.bone.quaternion.copy(item.rest);
     record.mixer.update(dt);
-    for (const item of Object.values(record.bones)) item.rest.copy(item.bone.quaternion);
     record.dress.face(clip, dt, blink, who.gaze.fond > this.clock && clip !== 'Sleep' ? ['happy', 'smile'] : who.mood);
-    if (dt <= 0) { record.bones.head?.bone.rotateY(who.gaze.yaw).rotateX(who.gaze.pitch); return; }
+    if (dt <= 0) return;
     const p = who.petHolder.position, turn = who.petHolder.rotation.y, s = who.spring, gaze = who.gaze;
     // Mirada: hacia el dedo; si no hay, hacia quien la mira.
     const free = { Idle: 1, Sit: .9, LookAround: .5, Walk: .5, Curious: .5, Talk: .9, Wave: .8, Happy: .7, Dance: .6, Pet: .6, Sad: .4, Eat: 0 }[clip] ?? 0, near = gaze.until > this.clock && gaze.at, eye = near ? gaze.at : this.camera.position;
@@ -524,16 +486,14 @@ export class Stage {
     if (!(who === this && this.groom?.posed)) { gaze.yaw += (Math.max(-.72, Math.min(.72, (yaw + drift) * away)) * free - gaze.yaw) * k; gaze.pitch += (-Math.max(-.35, Math.min(.6, rise)) * free * away - gaze.pitch) * k; }
     // Mientras se la asea, de frente y quieta.
     if (who === this && this.groom?.posed) { gaze.yaw *= Math.exp(-dt * 6); gaze.pitch *= Math.exp(-dt * 6); }
-    record.bones.head?.bone.rotateY(gaze.yaw).rotateX(gaze.pitch);
     // Muelle de orejas y cola: se retrasan al arrancar, frenar, saltar y girar.
     const lift = (p.y - s.lastY) / dt; let spin = turn - s.lastYaw; spin = Math.atan2(Math.sin(spin), Math.cos(spin)) / dt;
     const speed = s.at ? Math.hypot(p.x - s.at.x, p.z - s.at.z) / dt : 0; (s.at ??= new THREE.Vector3()).copy(p); s.lastY = p.y; s.lastYaw = turn;
     const jerk = Math.max(-40, Math.min(40, (lift - s.lastV) / dt)), rush = speed - (s.speed || 0); s.lastV = lift; s.speed = speed;
     s.q = s.q || 0; s.vq = (s.vq || 0) + (-s.q * 210 - (s.vq || 0) * 13 + Math.max(-30, Math.min(30, (lift - (s.liftWas || 0)) / dt)) * .28 - rush * 3) * dt; s.q += s.vq * dt; s.liftWas = lift;
     s.vx += (-s.x * 150 - s.vx * 9 - jerk * .35 - rush * 60) * dt; s.vz += (-s.z * 130 - s.vz * 8 + Math.max(-8, Math.min(8, spin)) * 3.2) * dt; s.x += s.vx * dt; s.z += s.vz * dt;
-    const bend = Math.max(-.6, Math.min(.6, s.x)), side = Math.max(-.6, Math.min(.6, s.z)), b = record.bones;
-    for (const name of ['earL', 'earR']) b[name]?.bone.rotateX(bend).rotateZ(side);
-    b.tail?.bone.rotateX(-bend * .8).rotateY(-side); b.tail2?.bone.rotateX(-bend).rotateY(-side * 1.2);
+    const bend = Math.max(-.6, Math.min(.6, s.x)), side = Math.max(-.6, Math.min(.6, s.z)), way = Math.sin(turn - this.facing + gaze.yaw);
+    record.sway(bend, side, way * record.facing * -1.2, -gaze.pitch * 1.4);
   }
 
   // ---------- Dedos ----------
@@ -618,19 +578,19 @@ export class Stage {
   }
   /** Un dedo arrastra la vista por la parcela. */
   drag(dx, dy) {
-    if (this.decor) { const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, at = this.decor.at, yaw = this.facing + this.turn, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / Math.sin(this.tilt); at.x -= (dx * c + deep * s) * unit; at.z -= (-dx * s + deep * c) * unit; this.leash(); return; }
-    const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, yaw = this.facing + this.turn, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / Math.sin(PITCH);
+    if (this.decor) { const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, at = this.decor.at, yaw = this.facing, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / Math.sin(PITCH); at.x -= (dx * c + deep * s) * unit; at.z -= (-dx * s + deep * c) * unit; this.leash(); return; }
+    const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, yaw = this.facing, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / Math.sin(PITCH);
     this.pan.x -= (dx * c + deep * s) * unit; this.pan.z -= (-dx * s + deep * c) * unit;
     this.pan.clampLength(0, 9);
     this.touched = performance.now();
   }
-  /** Girando con dos dedos se asoma un poco; si se insiste, la casa se da la vuelta y se ve desde la otra esquina. */
+  /** Girando con dos dedos se le da la vuelta a la lámina y se ve la casa desde la otra esquina. */
   setOrbit(delta) {
-    const next = this.orbit + delta; this.touched = performance.now();
-    if (next * this.corner < -.42 && !(this.turned > performance.now() - 700)) { this.flip(); return; } this.orbit = Math.max(-.42, Math.min(.42, next));
+    const now = performance.now(); this.orbit = (now - (this.twisted || 0) > 500 ? 0 : this.orbit) + delta; this.twisted = this.touched = now;
+    if (Math.abs(this.orbit) > .42 && !(this.turned > now - 900)) this.flip();
   }
   /** Se mira desde la otra esquina: aparece el muro que estaba escondido. */
-  flip() { this.corner *= -1; this.orbit = 0; this.turned = this.touched = performance.now(); }
+  flip() { this.corner *= -1; this.orbit = 0; this.turned = this.touched = performance.now(); this.paper.turn(this.corner); this.renderer.shadowMap.needsUpdate = true; this.onFlip?.(); }
   /** Al decorar no se pierde la casa de vista. */
   leash() { const { at } = this.decor, { width, back } = this.house; at.x = Math.max(-width, Math.min(width, at.x)); at.z = Math.max(back, Math.min(1.6, at.z)); }
   setZoom(factor) {
@@ -640,7 +600,7 @@ export class Stage {
   // ---------- Galería de depuración ----------
   async showPreview(form, clip) {
     if (!this.preview || this.preview.form !== form) {
-      const started = performance.now(), record = await raiseCreature(this.loader, await fetchModel(this.art.creature(form)), form);
+      const started = performance.now(), record = await raiseCreature(await fetchModel(this.art.creature(form)), form);
       this.hidePreview();
       record.loadMs = performance.now() - started;
       const spot = this.fx.anchor.photo || new THREE.Vector3(1.3, 0, 1.7);
@@ -665,7 +625,7 @@ let posing = Promise.resolve();
 /** De uno en uno: cada tanda abre un lienzo 3D y Safari solo permite unos pocos a la vez. */
 export function portraits(...args) { const turn = posing.then(() => pose(...args)); posing = turn.catch(() => {}); return turn; }
 async function pose(art, forms, size = 420, eyes = ['sparkle', 'open']) {
-  const canvas = document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true }), loader = new GLTFLoader();
+  const canvas = document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(size, size, false);
   renderer.toneMapping = THREE.NoToneMapping;
   const scene = new THREE.Scene(), camera = new THREE.PerspectiveCamera(20, 1, .1, 40), key = new THREE.DirectionalLight(0xffedd0, 2.5);
@@ -674,7 +634,7 @@ async function pose(art, forms, size = 420, eyes = ['sparkle', 'open']) {
   const out = {};
   try {
     for (const form of forms) {
-      const pet = await raiseCreature(loader, await fetchModel(art.creature(form)), form);
+      const pet = await raiseCreature(await fetchModel(art.creature(form)), form);
       const idle = pet.actions.get('Idle'); idle.play(); idle.time = .5; pet.mixer.update(0); pet.dress.face('Idle', .01, false, eyes);
       pet.root.rotation.y = .3;
       scene.add(pet.root); pet.root.updateMatrixWorld(true);

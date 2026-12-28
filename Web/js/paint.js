@@ -8,11 +8,11 @@ export const paint = { uLight: { value: new THREE.Color(1, 1, 1) }, uShade: { va
   uLamps: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uLampOn: { value: 0 } };
 
 /** Ángulo de la cámara en toda la app. Muy cerrado y desde lejos: casi no hay perspectiva, como en una ilustración, y las cosas dejan de inflarse. */
-export const FOV = 13, HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
+export const FOV = 1.2, HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
 /** Tinta de acuarela: baja el color, levanta los oscuros y lo acerca todo a un mismo papel crema. */
-export const GRADE = `vec3 grade(vec3 c) { vec3 s = pow(max(c, 0.), vec3(1. / 2.2)); float l = dot(s, vec3(.32, .56, .12)); s = mix(vec3(l), s, .98); s = .055 + s * .90; s *= vec3(1.01, .985, .93); return pow(clamp(s, 0., 1.), vec3(2.2)); }`;
+export const GRADE = `vec3 grade(vec3 c) { vec3 s = pow(max(c, 0.), vec3(1. / 2.2)); float l = dot(s, vec3(.32, .56, .12)); s = mix(vec3(l), s, .90); s = .045 + s * .885; s *= vec3(1.015, .975, .885); return pow(clamp(s, 0., 1.), vec3(2.2)); }`;
 /** Lo mismo que hace la lámina con un color bajo la luz del momento: para que el fondo sea el mismo prado que se pisa. */
-export function washed(tone, light) { const s = [tone.r * light.r, tone.g * light.g, tone.b * light.b].map(v => Math.pow(Math.max(0, v), 1 / 2.2)), l = s[0] * .32 + s[1] * .56 + s[2] * .12, k = [1.01, .985, .93]; return tone.setRGB(...s.map((v, i) => Math.pow(Math.min(1, (.055 + (l + (v - l) * .98) * .9) * k[i]), 2.2))); }
+export function washed(tone, light) { const s = [tone.r * light.r, tone.g * light.g, tone.b * light.b].map(v => Math.pow(Math.max(0, v), 1 / 2.2)), l = s[0] * .32 + s[1] * .56 + s[2] * .12, k = [1.015, .975, .885]; return tone.setRGB(...s.map((v, i) => Math.pow(Math.min(1, (.045 + (l + (v - l) * .9) * .885) * k[i]), 2.2))); }
 /** Sombra de contacto: el mismo tono que la sombra de rincón grabada en la parcela. */
 export const CORNER = [.74, .64, .68];
 const LAMPLIGHT = `uniform vec4 uLamps[16]; varying float vLampLit;
@@ -79,10 +79,10 @@ export function outline(thickness, { skinned = false, tone = 'vColor.rgb', head 
     Object.assign(shader.uniforms, paint, uniforms, { uThick: { value: thickness } });
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nuniform float uThick; varying float vFar;${skinned ? '' : ' attribute vec3 inkway;'}`)
       .replace('#include <project_vertex>', `#include <project_vertex>
-        { vec3 out_ = ${skinned ? 'objectNormal' : 'dot(inkway, inkway) > .01 ? inkway : normal'}; vec3 n = normalize(normalMatrix * out_); float w = uThick * ${skinned ? '1.' : '(dot(inkway, inkway) > .01 ? length(inkway) : 1.)'} * clamp(-mvPosition.z * ${(HALF / Math.tan(Math.PI / 9) / 14).toFixed(5)}, .7, 1.6) * 1.35; mvPosition.xyz += n * w; gl_Position = projectionMatrix * mvPosition; vFar = -mvPosition.z; }`);
+        { vec3 out_ = ${skinned ? 'objectNormal' : 'dot(inkway, inkway) > .01 ? inkway : normal'}; vec3 n = normalize(normalMatrix * out_); float w = uThick * ${skinned ? '1.' : '(dot(inkway, inkway) > .01 ? length(inkway) : 1.)'} * clamp(-mvPosition.z * ${(HALF / Math.tan(Math.PI / 9) / 14).toFixed(5)}, .7, 1.6) * 1.05; mvPosition.xyz += n * w; gl_Position = projectionMatrix * mvPosition; vFar = -mvPosition.z; }`);
     if (grow) shader.vertexShader = shader.vertexShader.replace('uniform float uThick;', 'uniform float uThick; uniform float uLength;').replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${grow}`);
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uShade; varying float vFar; ${GRADE} ${head}`)
-      .replace('#include <color_fragment>', `vec3 ink = pow(${tone}, vec3(2.2)); diffuseColor.a = 1.; diffuseColor.rgb = mix(vec3(.028, .018, .015), ink * .06, .3) * uShade;`);
+      .replace('#include <color_fragment>', `vec3 ink = pow(${tone}, vec3(2.2)); diffuseColor.a = 1.; diffuseColor.rgb = mix(vec3(.066, .036, .022), ink * .16, .35) * uShade;`);
   };
   material.customProgramCacheKey = () => 'ink' + skinned + tone.length + '.' + grow.length;
   return material;

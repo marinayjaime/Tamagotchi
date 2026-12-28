@@ -2,33 +2,14 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { flat, outline, smoothInk } from './paint.js';
 
-// ---------- Texturas de detalle, generadas en el dispositivo ----------
+// ---------- Pinceladas ----------
+/** Trazos sacados de las láminas (ArtStudio/paper/pinceles.py). A: madera, lana y pintura. B: tierra, piedra y losa. Hasta que llegan, gris liso. */
 let detail = null;
 function detailMaps() {
   if (detail) return detail;
-  const S = 256, seed = 97, hash = (x, y) => { let n = (x * 374761393 + y * 668265263 + seed * 1274126177) | 0; n = (n ^ (n >>> 13)) * 1274126177; return ((n ^ (n >>> 16)) >>> 0) / 4294967295; };
-  const noise = (x, y, px, py) => {      // ruido suave que se repite cada (px, py)
-    const xi = Math.floor(x), yi = Math.floor(y), fx = x - xi, fy = y - yi, u = fx * fx * (3 - 2 * fx), v = fy * fy * (3 - 2 * fy), m = (a, n) => ((a % n) + n) % n;
-    const a = hash(m(xi, px), m(yi, py)), b = hash(m(xi + 1, px), m(yi, py)), c = hash(m(xi, px), m(yi + 1, py)), d = hash(m(xi + 1, px), m(yi + 1, py));
-    return a + (b - a) * u + (c - a) * v + (a - b - c + d) * u * v;
-  };
-  const fbm = (u, v, px, py) => noise(u * px, v * py, px, py) * .55 + noise(u * px * 2, v * py * 2, px * 2, py * 2) * .3 + noise(u * px * 4, v * py * 4, px * 4, py * 4) * .15;
-  const step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const make = f => { const data = new Uint8Array(S * S * 4); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = f(x / S, y / S); data.set([c[0] * 255, c[1] * 255, c[2] * 255, (c[3] ?? 1) * 255].map(q => Math.max(0, Math.min(255, q))), (y * S + x) * 4); }
-    const t = new THREE.DataTexture(data, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
-  const a = make((u, v) => {
-    const ring = Math.sin((v * 9 + fbm(u, v, 2, 6) * 1.6) * Math.PI * 2), wood = .5 + ring * .16 + (fbm(u, v, 3, 40) - .5) * .5;
-    // Vetas a tinta: pocas, largas y con cortes, como trazadas a mano.
-    const vein = Math.abs((v * 4 + fbm(u, v, 2, 3) * 1.5) % 1 - .5), stroke = 1 - step(.055, .03, vein) * step(.44, .54, fbm(u, (v * 4 | 0) / 4 + .1, 5, 2));
-    const kx = u * 14, ky = v * 14, fx = kx % 1 - .5, knit = .28 + .85 * (1 - Math.min(1, Math.abs(((ky + Math.abs(fx) * 1.1) % 1) - .5) * 2)) * (1 - Math.abs(Math.abs(fx) - .25) * 2.2) + (hash(Math.floor(kx), Math.floor(ky)) - .5) * .1;
-    return [wood, knit, .5 + (fbm(u, v, 5, 5) - .5) * .75 + (fbm(u, v, 24, 6) - .5) * .3, stroke];
-  });
-  const b = make((u, v) => {
-    const soil = .5 + (fbm(u, v, 7, 7) - .5) * .9 + (hash(u * S | 0, v * S | 0) - .5) * .16, stone = .5 + (fbm(u, v, 4, 4) - .5) * .8 - .3 * step(.04, 0, Math.abs(fbm(u, v, 3, 3) - .5));
-    const tx = Math.abs((u * 4) % 1 - .5), ty = Math.abs((v * 4) % 1 - .5), edge = Math.max(tx, ty), tile = .56 - .42 * step(.455, .485, edge) + .12 * step(.40, .45, edge) + (hash(Math.floor(u * 4), Math.floor(v * 4)) - .5) * .14;
-    return [soil, stone, tile];
-  });
-  return detail = { a, b };
+  const make = name => { const t = new THREE.DataTexture(new Uint8Array([128, 128, 128, 255]), 1, 1); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.needsUpdate = true; const u = { value: t };
+    new THREE.TextureLoader().load(`../Art/paper/pincel_${name}.webp`, map => { map.wrapS = map.wrapT = THREE.RepeatWrapping; map.minFilter = THREE.LinearMipmapLinearFilter; map.anisotropy = 4; u.value = map; }); return u; };
+  return detail = { a: make('a'), b: make('b') };
 }
 
 const HAZE = `{ float out_ = outdoors(vPlace); if (uMist > .02) { float drift = texture2D(uFineA, vPlace.xz * .05 + vec2(uTime * .006, 0.)).b, low = 1. - smoothstep(0., 1.9, vPlace.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, clamp(uMist * out_ * (.16 + low * (.18 + .55 * smoothstep(.35, .7, drift))) * smoothstep(1., 5., length(vPlace.xz - vec2(0., 1.))), 0., .85)); }
@@ -85,7 +66,7 @@ function patch(material, key, shared, vertexHead, vertexBody, fragmentHead, colo
 
 export function worldUniforms() {
   const { a, b } = detailMaps();
-  return { uSky: { value: new THREE.Color() }, uTime: { value: 0 }, uLamp: { value: 0 }, uGlow: { value: .3 }, uPane: { value: new THREE.Color('#cfe9f5') }, uPaneLow: { value: new THREE.Color('#fff3d6') }, uWind: { value: 1 }, uPress: { value: new THREE.Vector4(0, 0, .6, 0) }, uGust: { value: new THREE.Vector4(0, 0, 1.5, 0) }, uFineA: { value: a }, uFineB: { value: b },
+  return { uSky: { value: new THREE.Color() }, uTime: { value: 0 }, uLamp: { value: 0 }, uGlow: { value: .3 }, uPane: { value: new THREE.Color('#cfe9f5') }, uPaneLow: { value: new THREE.Color('#fff3d6') }, uWind: { value: 1 }, uPress: { value: new THREE.Vector4(0, 0, .6, 0) }, uGust: { value: new THREE.Vector4(0, 0, 1.5, 0) }, uFineA: a, uFineB: b,
     // El tiempo: nieve, suelo mojado, lluvia, nubes y niebla de 0 a 1; la casa (medio ancho, fondo, frente, alto) y cuánto pesa cada estación.
     uSnow: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uCloud: { value: 0 }, uMist: { value: 0 }, uHome: { value: new THREE.Vector4(3.9, -5.4, 1.2, 2.44) }, uTurn: { value: new THREE.Vector4() } };
 }
@@ -101,14 +82,15 @@ function toyMaterial(shared, loose = false, nook = false, wild = false, clear = 
     `vec3 tone = pow(vColor.rgb, vec3(2.2)); int code = int(vDetail.x * 32. + .5), kind = code / 3, axis = code - kind * 3; float fine = .5, force = 0.;
      vec3 face = abs(vFace); vec2 q = face.y > .62 ? vFine.xz : face.x > face.z ? vFine.zy : vFine.xy;
      if (kind == 1) q = axis == 0 ? vec2(vFine.x, vFine.y + vFine.z) : axis == 1 ? vec2(vFine.y, vFine.x + vFine.z) : vec2(vFine.z, vFine.x + vFine.y);
-     if (kind == 1) { vec4 grain = texture2D(uFineA, q * vec2(.42, .9)); fine = grain.r; force = .12; tone *= mix(vec3(.50, .42, .40), vec3(1.), grain.a); }
-     else if (kind == 2) { fine = texture2D(uFineA, q * 2.1).g; force = .22; }
-     else if (kind == 3) { fine = texture2D(uFineA, q * .55).b; force = .10; }
-     else if (kind == 4) { fine = texture2D(uFineB, q * .42).r; force = .16; }
-     else if (kind == 5) { fine = texture2D(uFineB, q * .8).g; force = .14; }
-     else if (kind == 6) { fine = texture2D(uFineB, q * 1.25).b; force = .22; }
+     if (kind == 1) { fine = texture2D(uFineA, q * vec2(.62, .62)).r; force = .62; }
+     else if (kind == 2) { fine = texture2D(uFineA, q * .95).g; force = .50; }
+     else if (kind == 3) { fine = texture2D(uFineA, q * .75).b; force = .46; }
+     else if (kind == 4) { fine = texture2D(uFineB, q * .62).r; force = .62; }
+     else if (kind == 5) { fine = texture2D(uFineB, q * .9).g; force = .52; }
+     else if (kind == 6) { fine = texture2D(uFineB, q * .62).b; force = .46; }
+     else { fine = texture2D(uFineA, q * .85 + .3).b; force = .34; }
      float pane = kind == 7 ? 1. : 0.;
-     tone *= 1. + (fine - .5) * force * .45;${wild ? ' tone = season(tone, vPlace, smoothstep(.01, .06, vDetail.y));' : ''}
+     tone *= 1. + (fine - .5) * force * vec3(1.25, 1.42, 1.5);${wild ? ' tone = season(tone, vPlace, smoothstep(.01, .06, vDetail.y));' : ''}
      ${clear ? 'if (false)' : 'if (pane < .5)'} tone = weather(tone, vPlace, vFace.y, vAO, kind == 4 ? .40 : (kind == 1 || kind == 5 || kind == 6) && vPlace.y < .2 ? .33 : 1.);
      diffuseColor.rgb = tone * (1. - pane); diffuseColor.a = 1.;`,
     `totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .34) * vDetail.w * uLamp;

@@ -17,3 +17,14 @@ T = {
  'crystaloasis': dict(ground=['#ffcf98', '#ffdbab', '#f5be82'], path='#fff4d4', edge='#c67a4c', tree='cactus', leaf=['#6cc48a', '#8ad69d', '#54b078'], bush='#86cf96', rock='#eba27a', moss='#ffc28e', water='#38cbc4', flowers=['#ff7796', '#ffd45a', '#c792f7'],
    wall='#ffbd8b', wall2='#ffc99d', print=['#ff7d62', '#fff3d6', '#ffd75e'], wains='#46b7af', trim='#cf7648', floor=['#f5bd84', '#fbca95', '#ebae72'], check=['#fff3da', '#4bbdb5'], motif='sun', tile=['#5cc8c0', '#fff8e6'], tileW='#93ddd5', bathWall='#ffe0b4', kitchen='#37aaa4', kitchenTop='#fff4dc', fabric=['#f2694f', '#fff5e0', '#3fb3ab', '#ffbe45'], sofa='#f27a5c', curtain='#3fb3ab', wood='#dd9a62', dark='#a9663e', roof='#ee7a57', sky='#ffe3c0', far='dune'),
 }
+
+# ---------- Paperwood ----------
+# Los mismos ocho hogares con los pigmentos de las láminas: maderas cálidas en todos y colores terrosos, sin nada que chille.
+_WOODS = {'starlitgrove': ('#8f5836', '#b87d4f', '#6d432c'), 'cloudisles': ('#a96f45', '#d19a68', '#8a5a38'), 'dewmeadow': ('#a3683f', '#c98f5c', '#81522f'), 'crystaloasis': ('#a7643f', '#cb8f5f', '#84502f')}
+def _pigment(c):
+    import colorsys
+    r, g, b = (int(c[i:i+2], 16)/255 for i in (1, 3, 5)); h, l, s = colorsys.rgb_to_hls(r, g, b); cold = .45 < h < .92; rgb = colorsys.hls_to_rgb(h, min(l, .93)*.965, s*(.52 if cold else .74)); k = .15 if cold else .09
+    return '#%02x%02x%02x' % tuple(round(255*(v*(1-k)+w*k)) for v, w in zip(rgb, (.86, .66, .44)))
+for _name, _t in T.items():
+    for _key, _v in _t.items(): _t[_key] = [_pigment(c) for c in _v] if isinstance(_v, list) else _pigment(_v) if isinstance(_v, str) and _v.startswith('#') else _v
+    if _name in _WOODS: _t['trim'], _t['wood'], _t['dark'] = _WOODS[_name]

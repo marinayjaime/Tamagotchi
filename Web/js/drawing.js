@@ -8,7 +8,7 @@ const SHEET = `uniform sampler2D uSheet; uniform vec2 uStep; uniform vec2 uEdge;
   float turn(vec2 d) { float a = texture2D(uSheet, min(vAt + d * uStep, uEdge)).a, b = texture2D(uSheet, min(vAt - d * uStep, uEdge)).a; return abs(a - b); }
   void main() {
     vec4 c = texture2D(uSheet, vAt); float e = max(max(turn(vec2(1., 0.)), turn(vec2(0., 1.))), max(turn(vec2(.7)), turn(vec2(.7, -.7))));
-    gl_FragColor = vec4(mix(c.rgb, c.rgb * .22 + vec3(.12, .085, .07) * uShade, smoothstep(.12, .22, e) * .94), 1.);
+    gl_FragColor = vec4(mix(c.rgb, c.rgb * .34 + vec3(.13, .085, .06) * uShade, smoothstep(.12, .24, e) * .80), 1.);
   }`;
 
 export class Drawing {

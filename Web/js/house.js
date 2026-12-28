@@ -6,6 +6,8 @@ import { outline, paint, smoothInk } from './paint.js';
 
 const SPAN = 24, U = .3, COLS = 19, ROWS = 17, TALL = 2.5, LOW = .92, LEAN = 0, HEDGE = .5, STEP = .1, OX = -7, OZ = -10.4, GW = 140, GH = 128;
 const A = 'a'.charCodeAt(0);
+/** Lo que ya trae pintado la lámina de cada hogar, y lo alto que sube el papel que se elige. */
+const OWN_FLOOR = 'planks', OWN_PAPER = new Set(['motif', 'bath']), FRIEZE = 1.05, BLANK = new THREE.MeshBasicMaterial({ visible: false });
 const letter = (text, c, r) => text.charCodeAt(r * COLS + c) - A;
 /** Alto de los muros laterales a cada profundidad; la misma curva que usa el motor. */
 export const sideHeight = () => TALL;
@@ -131,56 +133,38 @@ export class House {
   }
   clear(group) { if (!group) return; this.root.remove(group); group.traverse(node => { if (node.isMesh && node.userData.own) node.geometry.dispose(); }); }
 
+  /** De la casa solo se levanta lo que Jaime cambia: suelos y papeles distintos de los de la lámina, y las medianeras. Muros, tejado y suelo de siempre ya están pintados. */
   raise(group) {
     const { plan } = this, W = plan.cols * U, back = 1.2 - plan.rows * .6, first = (COLS - plan.cols) / 2, last = first + plan.cols - 1, floor = new Bag(), wall = new Bag(), trim = new Bag();
     this.width = W; this.back = back;
-    const trimCode = Math.round(3 / 32 * 255), tone = name => { const p = this.piece(name); return [p.c[0], p.c[1], p.c[2], 255]; }, wood = tone('trim_rail'), plain = tone('trim_core'), hash = (c, r) => (c * 7 + r * 13 + (c * r) % 5) & 1023;
+    const trimCode = Math.round(3 / 32 * 255), tone = name => { const p = this.piece(name); return [p.c[0], p.c[1], p.c[2], 255]; }, wood = tone('trim_rail'), hash = (c, r) => (c * 7 + r * 13 + (c * r) % 5) & 1023;
     const across = (c, r) => c < first || c >= last || r < 0 || r >= plan.rows ? '.' : plan.across[r * (COLS - 1) + c], along = (c, r) => c < first || c > last || r < 0 || r + 1 >= plan.rows ? '.' : plan.along[r * COLS + c];
-    const paper = (c, r, k) => { const id = 'paper_' + this.papers[letter(plan.paper, c, r)]; return this.piece(`${id}_${k % this.variants(id)}`); };
-    for (let r = 0; r < plan.rows; r++) for (let c = first; c <= last; c++) { const id = 'floor_' + this.floors[letter(plan.floor, c, r)], x = (2 * c - 18) * U, z = (3 - 2 * r) * U; floor.add(this.piece(`${id}_${hash(c, r) % this.variants(id)}`), 0, (a, b, d) => [a + x, b, d + z]); }
-    // Fondo: el papel sigue hasta donde se abren los muros laterales.
-    for (let c = first - 2; c <= last + 2; c++) {
-      const x = (2 * c - 19) * U, near = Math.max(first, Math.min(last, c)), cut = c < first ? [-1, -LEAN, W + x] : c > last ? [1, -LEAN, W - x] : null;
-      wall.add(paper(near, plan.rows - 1, c + 40), 0, (a, b, d) => [a + x, b, d + back], cut);
+    const floorAt = (c, r) => c < first || c > last || r < 0 || r >= plan.rows ? OWN_FLOOR : this.floors[letter(plan.floor, c, r)], paperAt = (c, r) => this.papers[letter(plan.paper, c, r)], paper = (c, r, k) => { const id = 'paper_' + paperAt(c, r); return this.piece(`${id}_${k % this.variants(id)}`); };
+    for (let r = 0; r < plan.rows; r++) for (let c = first; c <= last; c++) {
+      const kind = floorAt(c, r); if (kind === OWN_FLOOR) continue; const id = 'floor_' + kind, x = (2 * c - 18) * U, z = (3 - 2 * r) * U; floor.add(this.piece(`${id}_${hash(c, r) % this.variants(id)}`), 0, (a, b, d) => [a + x, b, d + z]);
+      // Un listón fino donde el suelo cambia, para que el parche se lea como una habitación.
+      for (const [dc, dr, x0, z0, x1, z1] of [[-1, 0, -.3, .3, -.3, -.3], [1, 0, .3, .3, .3, -.3], [0, -1, -.3, .3, .3, .3], [0, 1, -.3, -.3, .3, -.3]]) if (floorAt(c + dc, r + dr) !== kind) trim.quad(x0 === x1 ? [[x + x0 - .035, .016, z + z0], [x + x0 + .035, .016, z + z0], [x + x1 + .035, .016, z + z1], [x + x1 - .035, .016, z + z1]] : [[x + x0, .016, z + z0 + .035], [x + x1, .016, z + z1 + .035], [x + x1, .016, z + z1 - .035], [x + x0, .016, z + z0 - .035]], [0, 1, 0], wood, trimCode);
     }
-    const wide = W + LEAN * TALL + .2; wall.quad([[wide, 0, back - .2], [-wide, 0, back - .2], [-wide, TALL, back - .2], [wide, TALL, back - .2]], [0, 0, -1], plain);
-    // Cada muro lateral va aparte: se esconde el que quede entre la cámara y la casa.
-    const flank = { [-1]: [new Bag(), new Bag()], 1: [new Bag(), new Bag()] };
-    for (const side of [-1, 1]) {
-      const [wall, trim] = flank[side], turn = side > 0 ? 3 : 1, lean = (x, y, z) => [x + side * LEAN * y, y, z];
-      for (let r = 0; r < plan.rows; r++) {
-        const z0 = (2 - 2 * r) * U, z1 = z0 + .6, h0 = sideHeight(z0), h1 = sideHeight(z1), [ha, hb] = side > 0 ? [h0, h1] : [h1, h0];
-        // De un lado a otro del paño el alto cambia en línea recta.
-        wall.add(paper(side > 0 ? last : first, r, r), turn, (a, b, d) => { const [x, z] = spin(a, d, turn); return lean(side * W + x, b, (side > 0 ? z0 : z1) + z); }, [-(hb - ha) / .6, 1, ha]);
-        const o = side * (W + .2), f = [[o, 0, z0], [o, 0, z1], [o, h1, z1], [o, h0, z0]].map(q => lean(...q)); wall.quad(side > 0 ? f.slice().reverse() : f, [side, 0, 0], plain);
-      }
-      const line = Array.from({ length: 41 }, (_, i) => back + (1.2 - back) * i / 40); trim.tube(line.map(z => lean(side * (W + .1), sideHeight(z) + .02, z)), .12, wood, trimCode);
-      this.post(trim, side * (W + .1), 1.2, TALL - .06, 1.1, side); this.skin(wall, side, W, plain);
+    // Papel elegido: un friso a media altura con su remate; el de la lámina no se toca.
+    const flank = { [-1]: new Bag(), 1: new Bag() };
+    for (let c = first; c <= last; c++) { if (OWN_PAPER.has(paperAt(c, plan.rows - 1))) continue; const x = (2 * c - 19) * U; wall.add(paper(c, plan.rows - 1, c + 40), 0, (a, b, d) => [a + x, b, d + back], [0, 1, FRIEZE]); trim.add(this.piece('trim_cap'), 0, (a, b, d) => [a + x + .3, b + FRIEZE - .01, d + back]); }
+    for (const side of [-1, 1]) for (let r = 0; r < plan.rows; r++) {
+      const c = side > 0 ? last : first; if (OWN_PAPER.has(paperAt(c, r))) continue; const turn = side > 0 ? 3 : 1, z0 = (2 - 2 * r) * U, z1 = z0 + .6, put = (a, d) => { const [x, z] = spin(a, d, turn); return [side * W + x, (side > 0 ? z0 : z1) + z]; };
+      flank[side].add(paper(c, r, r), turn, (a, b, d) => { const [x, z] = put(a, d); return [x, b, z]; }, [0, 1, FRIEZE]); flank[side].add(this.piece('trim_cap'), turn, (a, b, d) => { const [x, z] = put(a + .3, d); return [x, b + FRIEZE - .01, z]; });
     }
-    // Remate de madera sobre el muro del fondo y zócalo bajo alrededor: la casa está cortada, como una maqueta.
-    trim.tube([[-W - .1, TALL + .02, back - .1], [W + .1, TALL + .02, back - .1]], .12, wood, trimCode); this.chimney = null;
-    for (const side of [-1, 1]) trim.tube([[side * (W + .1), .02, back - .1], [side * (W + .1), .02, 1.2]], .1, wood, trimCode);
-    // Delante: umbral y felpudo
-    for (const side of [-1, 1]) {
-      const from = .85, to = W + .1, m = Math.max(1, Math.round((to - from) / .6)); for (let i = 0; i < m; i++) { const x = side * (from + (i + .5) * (to - from) / m); trim.add(this.piece('trim_sill'), 0, (a, b, d) => [a * (to - from) / m / .6 + x, b, d + 1.25]); }
-    }
-    trim.add(this.piece('trim_mat'), 0, (a, b, d) => [a, b, d + 1.62]);
-    this.inner(wall, trim, { across, along, paper, first, last, back, wood, trimCode, plain });
-    const deck = floor.mesh(this.solid), walls = wall.mesh(this.solid), trims = trim.mesh(this.solid, this.ink);
-    for (const [name, mesh] of [['deck', deck], ['walls', walls], ['trims', trims]]) { mesh.name = name; mesh.userData.own = true; mesh.castShadow = name !== 'deck'; group.add(mesh); }
-    this.flanks = {}; for (const side of [-1, 1]) { const one = this.flanks[side] = new THREE.Group(); for (const [bag, ink] of [[flank[side][0], null], [flank[side][1], this.ink]]) { const mesh = bag.mesh(this.solid, ink); if (mesh) { mesh.userData.own = true; one.add(mesh); } } group.add(one); }
-    this.deck = deck;
+    this.inner(wall, trim, { across, along, paper, first, last, back, wood, trimCode });
+    for (const [name, mesh] of [['deck', floor.mesh(this.solid)], ['walls', wall.mesh(this.solid)], ['trims', trim.mesh(this.solid, this.ink)]]) { if (!mesh) continue; mesh.name = name; mesh.userData.own = true; mesh.castShadow = name !== 'deck'; group.add(mesh); }
+    this.flanks = {}; for (const side of [-1, 1]) { const one = this.flanks[side] = new THREE.Group(), mesh = flank[side].mesh(this.solid, this.ink); if (mesh) { mesh.userData.own = true; one.add(mesh); } group.add(one); }
+    // El suelo entero, sin dibujar: sirve para saber qué se toca.
+    const deck = this.deck = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, 1.2 - back).rotateX(-Math.PI / 2), BLANK); deck.position.set(0, 0, (1.2 + back) / 2); deck.userData.own = true; deck.name = 'ground'; group.add(deck);
   }
   post(bag, x, z, tall, thick = 1, side = 0) {
     const l = (a, b) => a + side * LEAN * b, post = this.piece('trim_post');
     bag.add(post, 0, (a, b, d) => [l(a * thick + x, b * tall), b * tall, d * thick + z]);
   }
-  /** Canto de delante de cada muro lateral, que si no se vería hueco. */
-  skin(bag, side, W, color) { const h = sideHeight(1.2), l = (x, y) => [x + side * LEAN * y, y, 1.2], q = [l(side * W, 0), l(side * (W + .2), 0), l(side * (W + .2), h), l(side * W, h)]; bag.quad(side > 0 ? q : q.reverse(), [0, 0, 1], color); }
-
-  /** Medianeras. Las que van hacia el fondo son altas atrás y bajan enseguida; las que cruzan son siempre bajas, para que se vea lo de detrás. */
-  inner(wall, trim, { across, along, paper, first, last, back, wood, trimCode, plain }) {
-    const { plan } = this, prof = [[0, TALL - .02], [.7, TALL - .12], [1.3, TALL - .55], [1.75, 1.1], [2.4, HEDGE], [99, HEDGE]], tallAt = d => { let i = 1; while (d > prof[i][0]) i++; const [a, ha] = prof[i - 1], [b, hb] = prof[i]; return ha + (hb - ha) * (d - a) / (b - a); };
+  /** Medianeras: muretes bajos con su papel y su remate, para que se vea lo de detrás. */
+  inner(wall, trim, { across, along, paper, first, last, back, wood, trimCode }) {
+    const { plan } = this, tallAt = () => HEDGE;
     const X = c => (2 * c - 17) * U, Z = r => (2 - 2 * r) * U, joints = new Map(), touch = (x, z, h, way) => { const k = Math.round(x / U) + ',' + Math.round(z / U), j = joints.get(k) || { x, z, h: 0, ways: '' }; j.h = Math.max(j.h, h); j.ways += way; joints.set(k, j); };
     // Hacia el fondo
     for (let c = first; c < last; c++) {
