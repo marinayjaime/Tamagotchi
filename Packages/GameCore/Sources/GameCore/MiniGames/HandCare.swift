@@ -43,9 +43,9 @@ public struct HandCare: Equatable, Sendable {
     /// `amount`: lo que ha recorrido el dedo por ese sitio, en alturas de criatura.
     public mutating func rub(_ cell: Int, _ amount: Double) -> [Event] {
         guard phase == .rub, dirt.indices.contains(cell), amount.isFinite, amount > 0 else { return [] }
-        let done = min(budget, amount / rules.rub)
+        // Lo que ya está limpio no gasta: si no, cuanto menos queda, más cuesta.
+        let was = dirt[cell], done = min(budget, amount / rules.rub, was)
         budget -= done
-        let was = dirt[cell]
         dirt[cell] = HandCare.trim(was - done)
         foam[cell] = min(1, foam[cell] + done * 1.5)
         var out: [Event] = []

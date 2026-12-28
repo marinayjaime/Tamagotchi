@@ -251,4 +251,12 @@ final class ActiveGameTests: XCTestCase {
             XCTAssertEqual(care.phase, .done, "semilla \(seed)")
         }
     }
+
+    /// Pasar por sitios ya limpios no frena: el último cuesta lo mismo que el primero.
+    func testCleanSpotsDoNotSlowTheRest() {
+        var care = HandCare(kind: .bath, rules: rules.bath, grime: 1, seed: 7), seconds = 0.0
+        while care.phase == .rub, seconds < 60 { care.step(1.0 / 30); seconds += 1.0 / 30; for cell in care.dirt.indices { _ = care.rub(cell, 0.05) } }
+        XCTAssertEqual(care.phase, .rinse)
+        XCTAssertLessThan(seconds, 8)
+    }
 }
