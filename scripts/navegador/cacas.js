@@ -17,7 +17,7 @@ ok('se aparta y no la pisa',await p.evaluate(()=>{const f=nido.stage.engine.fram
 await p.reload();await p.waitForFunction(()=>window.nido&&nido.stage&&nido.stage.fx.messes&&nido.stage.fx.messes.items.size>0,null,{timeout:60000}).catch(()=>{});await p.waitForTimeout(1500);await L.clear(p);
 const again=await items();ok('sigue ahí al volver a abrir',again.length===list.length&&Math.hypot(again[0].x-list[0].x,again[0].z-list[0].z)<.01);
 // Con el dedo
-const look=m=>p.evaluate(m=>{const s=nido.stage;Object.defineProperty(s,'careUntil',{configurable:true,get:()=>0,set(){}});s.zoom=5;s.visit(s.placeOf(m.z));s.lookAt(m.x,m.z,90);const f=s.engine.frame(0);for(let i=0;i<60;i++)s.frame(.1,f)},m);
+const look=m=>p.evaluate(m=>{const s=nido.stage;Object.defineProperty(s,'careUntil',{configurable:true,get:()=>0,set(){}});s.zoom=5;s.visit(s.placeOf(m.z));s.lookAt(m.x,m.z,90);const f=s.engine.frame(0),old=Object.getOwnPropertyDescriptor(s,'covered');Object.defineProperty(s,'covered',{configurable:true,writable:true,value:false});for(let i=0;i<40;i++)s.frame(.1,f);if(old)Object.defineProperty(s,'covered',old)},m);
 let poop=again.find(m=>m.kind==='poop');await look(poop);await p.waitForTimeout(3000);let at=await where(poop);const compost=await p.evaluate(()=>nido.state.save.home.compost||0);
 for(let i=0;i<45&&(await p.evaluate(a=>nido.stage.pick(a.x,a.y),at))!=='mess:'+poop.id;i++){await L.clear(p);await look(poop);await p.waitForTimeout(800);at=await where(poop)}
 ok('se puede señalar',(await p.evaluate(a=>nido.stage.pick(a.x,a.y),at))==='mess:'+poop.id,JSON.stringify(at));await p.mouse.click(at.x,at.y);await p.waitForTimeout(1500);
