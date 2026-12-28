@@ -1,0 +1,421 @@
+{
+  "version": 4,
+  "kind": "paperwood2d",
+  "rooms": {
+    "mistwood": {
+      "file": "assets/mistwood.webp",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 542332,
+      "alpha": false,
+      "sha256": "6f77d357d6285e665d885e0948d0e7ed7b3dbf99645d02e230a0d15548711dca"
+    },
+    "pearlcove": {
+      "file": "assets/pearlcove.webp",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 471972,
+      "alpha": false,
+      "sha256": "f30dc0838d1ccf77865d5599dabb15080dc42beb6934bb3bdf64b907a9d607f4"
+    },
+    "starlitgrove": {
+      "file": "assets/starlitgrove.webp",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 445344,
+      "alpha": false,
+      "sha256": "0a69ca1eb256dedc2e92a4077537bc3ff81301700702a3761705d9ac1c044135"
+    }
+  },
+  "creatures": {
+    "brumin": {
+      "file": "assets/creatures/brumin.webp",
+      "width": 187,
+      "height": 206,
+      "bytes": 19014,
+      "alpha": true,
+      "sha256": "8a51d817f374e7c2278ada9d86013c3fc618d7f840fbc975eb5f786a27f77c1b",
+      "atlasRect": [
+        68,
+        121,
+        187,
+        206
+      ],
+      "lineage": "brumal",
+      "stage": 0
+    },
+    "hojuelo": {
+      "file": "assets/creatures/hojuelo.webp",
+      "width": 296,
+      "height": 272,
+      "bytes": 32650,
+      "alpha": true,
+      "sha256": "5fff1495c6efbf387fe4997094b95a7ee49c974415fe9ad5f1cc8be7f66aac99",
+      "atlasRect": [
+        335,
+        53,
+        296,
+        272
+      ],
+      "lineage": "brumal",
+      "stage": 1
+    },
+    "helechin": {
+      "file": "assets/creatures/helechin.webp",
+      "width": 316,
+      "height": 312,
+      "bytes": 46060,
+      "alpha": true,
+      "sha256": "fe3261a99ee1065d546de0971eb596ead746d96679e589ce3501c4033796746d",
+      "atlasRect": [
+        689,
+        14,
+        316,
+        312
+      ],
+      "lineage": "brumal",
+      "stage": 2
+    },
+    "brumel": {
+      "file": "assets/creatures/brumel.webp",
+      "width": 364,
+      "height": 324,
+      "bytes": 52974,
+      "alpha": true,
+      "sha256": "1a2d84b8ae792beb30ee35f252f578f4b5e90a85788d12786b6a3fa10925e74d",
+      "atlasRect": [
+        1059,
+        3,
+        364,
+        324
+      ],
+      "lineage": "brumal",
+      "stage": 3
+    },
+    "nacarin": {
+      "file": "assets/creatures/nacarin.webp",
+      "width": 215,
+      "height": 167,
+      "bytes": 17438,
+      "alpha": true,
+      "sha256": "e350bb609b74c456e01ddda7d44acb78d70a676fc17a59c5c01322f0de2e6e0c",
+      "atlasRect": [
+        31,
+        482,
+        215,
+        167
+      ],
+      "lineage": "nacar",
+      "stage": 0
+    },
+    "burbujel": {
+      "file": "assets/creatures/burbujel.webp",
+      "width": 319,
+      "height": 240,
+      "bytes": 33112,
+      "alpha": true,
+      "sha256": "e34d8776399173f7c6d46e55530ffab180ac4d8b9e6040a6f310de7813845b10",
+      "atlasRect": [
+        310,
+        409,
+        319,
+        240
+      ],
+      "lineage": "nacar",
+      "stage": 1
+    },
+    "espumela": {
+      "file": "assets/creatures/espumela.webp",
+      "width": 376,
+      "height": 276,
+      "bytes": 48316,
+      "alpha": true,
+      "sha256": "572a93090d6d95a3e5bb1a41dedcf6d25b6454f02f4df909ae5116c263daba17",
+      "atlasRect": [
+        654,
+        379,
+        376,
+        276
+      ],
+      "lineage": "nacar",
+      "stage": 2
+    },
+    "nacaro": {
+      "file": "assets/creatures/nacaro.webp",
+      "width": 402,
+      "height": 310,
+      "bytes": 61368,
+      "alpha": true,
+      "sha256": "7faa24aa009cfb08e9735f08621f3cfd650a4b80d9dc84f0f3ea7208275d52de",
+      "atlasRect": [
+        1038,
+        345,
+        402,
+        310
+      ],
+      "lineage": "nacar",
+      "stage": 3
+    },
+    "lucin": {
+      "file": "assets/creatures/lucin.webp",
+      "width": 198,
+      "height": 185,
+      "bytes": 16420,
+      "alpha": true,
+      "sha256": "0b578ad22e96ab35f3727b03a277562617950eba8cc20e18a2dd65c0488dd23e",
+      "atlasRect": [
+        50,
+        817,
+        198,
+        185
+      ],
+      "lineage": "lucero",
+      "stage": 0
+    },
+    "chispin": {
+      "file": "assets/creatures/chispin.webp",
+      "width": 269,
+      "height": 307,
+      "bytes": 35740,
+      "alpha": true,
+      "sha256": "a1bead0958cf0ec2b42166c2b47e444c478bff33b0f950b65e09ea8fc1c88290",
+      "atlasRect": [
+        312,
+        742,
+        269,
+        307
+      ],
+      "lineage": "lucero",
+      "stage": 1
+    },
+    "cometin": {
+      "file": "assets/creatures/cometin.webp",
+      "width": 349,
+      "height": 350,
+      "bytes": 50220,
+      "alpha": true,
+      "sha256": "02e325e8b866b963895fdc4fa9e42328c93f7b20aaa917382af9177c414f4163",
+      "atlasRect": [
+        622,
+        711,
+        349,
+        350
+      ],
+      "lineage": "lucero",
+      "stage": 2
+    },
+    "luminza": {
+      "file": "assets/creatures/luminza.webp",
+      "width": 428,
+      "height": 399,
+      "bytes": 72120,
+      "alpha": true,
+      "sha256": "2f1aad90a7219a896fbdc7dbfae563ee40e0959002e2b69c2eeb98731bff7291",
+      "atlasRect": [
+        1000,
+        676,
+        428,
+        399
+      ],
+      "lineage": "lucero",
+      "stage": 3
+    }
+  },
+  "source": "Original generated 2D artwork; technical atlas extraction/encoding only. No assets from the reference game.",
+  "emptyRooms": {
+    "mistwood": {
+      "file": "assets/mistwood-empty.webp",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 427070,
+      "alpha": false,
+      "sha256": "9360fef465676d294a19a25c5d43c60215cd915fe748e74647cbd6f59c92ba8d"
+    },
+    "pearlcove": {
+      "file": "assets/pearlcove-empty.webp",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 343780,
+      "alpha": false,
+      "sha256": "bcbfe48a89946cbe9ef756bd2500f7d8badd9d5936d6c531b6625c58ed552cfa"
+    },
+    "starlitgrove": {
+      "file": "assets/starlitgrove-empty.webp",
+      "width": 1122,
+      "height": 1402,
+      "bytes": 338334,
+      "alpha": false,
+      "sha256": "78d75ce2edc875c6bd26b28c0946bc4e0d056c0645c1e8024984fab015de23ce"
+    }
+  },
+  "furniture": {
+    "bed": {
+      "file": "assets/furniture/bed.webp",
+      "width": 339,
+      "height": 354,
+      "bytes": 36898,
+      "alpha": true,
+      "sha256": "737881b2252b46d9a7420afe2302361065637bfc5eef0a23f29ab75452df20f7",
+      "atlasRect": [
+        28,
+        4,
+        339,
+        354
+      ]
+    },
+    "sideboard": {
+      "file": "assets/furniture/sideboard.webp",
+      "width": 293,
+      "height": 291,
+      "bytes": 31494,
+      "alpha": true,
+      "sha256": "624a7fd06e707cb6c178673a53203ee7caac0c48e78da1bd303065609457db27",
+      "atlasRect": [
+        407,
+        33,
+        293,
+        291
+      ]
+    },
+    "chair": {
+      "file": "assets/furniture/chair.webp",
+      "width": 278,
+      "height": 337,
+      "bytes": 32352,
+      "alpha": true,
+      "sha256": "c21d81730bfc69e0ea3fe70edd827da1ab03d60aed449fb0cc158c75f1bbabf7",
+      "atlasRect": [
+        781,
+        8,
+        278,
+        337
+      ]
+    },
+    "rug": {
+      "file": "assets/furniture/rug.webp",
+      "width": 320,
+      "height": 241,
+      "bytes": 33608,
+      "alpha": true,
+      "sha256": "2cb698f9fd3d63cf9ec6df2dbcb725faedf74e2a28f489096ed7a65072015564",
+      "atlasRect": [
+        1108,
+        77,
+        320,
+        241
+      ]
+    },
+    "bookcase": {
+      "file": "assets/furniture/bookcase.webp",
+      "width": 257,
+      "height": 346,
+      "bytes": 42230,
+      "alpha": true,
+      "sha256": "747d3c57d3a6b0f67a10e7eea064767ac28ebf8d80878a7e519939a017d0abcc",
+      "atlasRect": [
+        61,
+        371,
+        257,
+        346
+      ]
+    },
+    "table": {
+      "file": "assets/furniture/table.webp",
+      "width": 295,
+      "height": 283,
+      "bytes": 37262,
+      "alpha": true,
+      "sha256": "b25d949ec001f8d6e099a8e2e6703aa26b60bf70cf464683c58ccaee97299053",
+      "atlasRect": [
+        405,
+        396,
+        295,
+        283
+      ]
+    },
+    "trunk": {
+      "file": "assets/furniture/trunk.webp",
+      "width": 281,
+      "height": 260,
+      "bytes": 35038,
+      "alpha": true,
+      "sha256": "a0939f86fe408de36fe2f1da9012190f7cc47d75f1eca1792b59dad9ed12fd10",
+      "atlasRect": [
+        768,
+        409,
+        281,
+        260
+      ]
+    },
+    "plant": {
+      "file": "assets/furniture/plant.webp",
+      "width": 300,
+      "height": 305,
+      "bytes": 38552,
+      "alpha": true,
+      "sha256": "ba6ecec4987cb7ca923669862b1686e794bf1daceb877330535ab2d3d8c7a202",
+      "atlasRect": [
+        1111,
+        376,
+        300,
+        305
+      ]
+    },
+    "stove": {
+      "file": "assets/furniture/stove.webp",
+      "width": 240,
+      "height": 370,
+      "bytes": 30784,
+      "alpha": true,
+      "sha256": "fd2935457d841041f51ce825dde9a944b294356381f0689e2293251a5bbbded9",
+      "atlasRect": [
+        60,
+        711,
+        240,
+        370
+      ]
+    },
+    "basin": {
+      "file": "assets/furniture/basin.webp",
+      "width": 298,
+      "height": 347,
+      "bytes": 41460,
+      "alpha": true,
+      "sha256": "e036301ba910d5f4bb06a9ee6b28fbab83e97bdfba2d4d9439c77b2e3b89e2f4",
+      "atlasRect": [
+        392,
+        727,
+        298,
+        347
+      ]
+    },
+    "lamp": {
+      "file": "assets/furniture/lamp.webp",
+      "width": 201,
+      "height": 351,
+      "bytes": 24362,
+      "alpha": true,
+      "sha256": "6eb9eda8c26088b27e313a51157c12035939fa83ccc6db1ee8dc3e1105ea28f6",
+      "atlasRect": [
+        803,
+        717,
+        201,
+        351
+      ]
+    },
+    "telescope": {
+      "file": "assets/furniture/telescope.webp",
+      "width": 263,
+      "height": 370,
+      "bytes": 29118,
+      "alpha": true,
+      "sha256": "f365c7af5aca09b99b8309cbfbb1a5695c4d3303fc5c2bcc582996b64a69f617",
+      "atlasRect": [
+        1132,
+        711,
+        263,
+        370
+      ]
+    }
+  }
+}
