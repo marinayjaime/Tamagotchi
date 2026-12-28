@@ -195,6 +195,19 @@ final class ActorTests: XCTestCase {
         }
     }
 
+    func testItIsFoundAtHomeAndStaysWhileSettlingIn() throws {
+        for seed in 1...40 as ClosedRange<UInt64> {
+            var actor = try makeActor(seed: seed)
+            actor.wanders = true
+            actor.nav = try Pack.stage().nav
+            actor.setBase(.idle, immediate: true)
+            XCTAssertLessThan(actor.position.z, 1.62, "Al entrar en casa se la encuentra dentro")
+            guard seed <= 4 else { continue }
+            actor.homely = true
+            for _ in 0..<(60 * 120) { _ = actor.update(frame); XCTAssertLessThan(actor.position.z, 1.62) }
+        }
+    }
+
     // MARK: Suelo transitable
 
     /// Sala de 4 × 4 m con un mueble en medio que deja un paso a la derecha.

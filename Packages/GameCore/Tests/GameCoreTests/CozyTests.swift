@@ -281,7 +281,10 @@ final class CozyTests: XCTestCase {
             _ = engine.reconcile(&new, to: h.now, timeZone: madrid)
             XCTAssertEqual(new.cozy?.intro, .done)
             XCTAssertEqual(new.pet?.id, old.pet?.id); XCTAssertEqual(new.pet?.name, old.pet?.name); XCTAssertEqual(new.pet?.stage, old.pet?.stage); XCTAssertEqual(new.pet?.genome, old.pet?.genome)
-            XCTAssertEqual(engine.dwelling(of: new).plan, h.engine.dwelling(of: old).plan)
+            let mine = engine.dwelling(of: new).plan, before = h.engine.dwelling(of: old).plan
+            XCTAssertEqual(mine.items, before.items); XCTAssertEqual(mine.across, before.across); XCTAssertEqual(mine.along, before.along); XCTAssertEqual(mine.cols, before.cols)
+            // Los suelos con los que venía siguen siendo suyos.
+            XCTAssertTrue(GameEngine.coversUsed(before, engine.catalog.home).allSatisfy { (new.home.dwelling?.styles ?? []).contains($0) || new.home.dwelling?.level == 3 })
             XCTAssertGreaterThanOrEqual(new.wallet.seeds, old.wallet.seeds)
             XCTAssertEqual(new.village?.friends.keys.sorted(), old.village?.friends.keys.sorted())
             XCTAssertEqual(new.finds?.got.count, old.finds?.got.count)

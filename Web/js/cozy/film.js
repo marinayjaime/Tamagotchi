@@ -32,7 +32,7 @@ export class Film {
   }
   /** Si hay una criatura de antes, puede venirse. La otra partida no se toca. */
   async resting(old) {
-    if (!old) return; const { app } = this; let name = ''; try { name = JSON.parse(old.slots.main ?? Object.values(old.slots)[0])?.save?.pet?.name ?? ''; } catch { name = ''; }
+    if (!old) return; const { app } = this; let name = ''; for (const text of Object.values(old.slots)) { const found = /"petName"\s*:\s*("(?:[^"\\]|\\.)*")/.exec(text); if (found) { try { name = JSON.parse(found[1]); } catch { name = ''; } break; } }
     this.old = { ...old, name };
     void app;
   }

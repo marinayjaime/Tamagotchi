@@ -37,6 +37,12 @@ extension GameEngine {
         return ids(plan.floor, home.floors, "floor.") + ids(plan.paper, home.papers, "paper.")
     }
 
+    /// El suelo y la pared de la propia casa, sin nada encima.
+    static func bareCovers(_ home: HomeCatalog) -> (floor: String, paper: String) {
+        func letter(_ covers: [HomeCatalog.Cover], _ id: String) -> String { String(UnicodeScalar(UInt8(ascii: "a") + UInt8(covers.firstIndex { $0.id == id } ?? 0))) }
+        return (letter(home.floors, "planks"), letter(home.papers, "motif"))
+    }
+
     /// Una partida de antes conserva criatura, casa, amistades, hallazgos y diario. Lo que ya no existe se cambia por semillas.
     func adopt(_ save: inout GameSave, at t: Date) {
         guard let rules = cozy else { return }
@@ -80,6 +86,10 @@ extension GameEngine {
             let i = homeRules.levels.firstIndex { $0.cols >= home.plan.cols && $0.rows >= home.plan.rows } ?? homeRules.levels.count - 1
             home.level = i + 1; home.work = nil
             home.styles = Array(Set(home.styles + GameEngine.coversUsed(home.plan, catalog.home))).sorted()
+            // Quien no había pintado ve la casa tal como es ahora. Lo que venía puesto sigue siendo suyo, por si lo quiere.
+            let born = HomePlan.start(in: save.biome ?? "", catalog.home), bare = GameEngine.bareCovers(catalog.home)
+            if home.plan.floor == born.floor { home.plan.floor = String(repeating: bare.floor, count: born.floor.utf8.count) }
+            if home.plan.paper == born.paper { home.plan.paper = String(repeating: bare.paper, count: born.paper.utf8.count) }
             save.home.dwelling = home
         } else { save.home.dwelling = startHome; save.home.dwelling!.level = 3 }
         state.places = rules.shops.list.map { "shop." + $0.id } + CozyRules.outdoors + (save.village?.friends.keys.sorted().map { "home." + $0 } ?? [])
@@ -457,6 +467,11 @@ extension GameEngine {
         state.intro = .done
         state.startedAt = now
         state.wildSince = now
+        // Lo primero que hace en su casa es quedarse un rato en ella.
+        if var pet = save.pet {
+            var own = pet.life ?? LifeState(rng: SeededRNG(seed: pet.genome.seed).derived("life"))
+            own.doing = nil; own.nextAt = now.addingTimeInterval(5 * 60); pet.life = own; save.pet = pet
+        }
         save.village?.guest = nil
         save.village?.nextVisitAt = now.addingTimeInterval(20 * 3600)
         journal(&save, at: now, "arrived", ["name": save.pet?.name ?? "", "biome": save.biome ?? ""])

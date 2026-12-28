@@ -195,6 +195,8 @@ public struct PetActor: Sendable {
     public var restPoint: V3
     /// Vive a su aire: elige sola qué hacer. Nadie le dice adónde ir.
     public var wanders = true
+    /// Se queda entre sus paredes: acaba de llegar o de estrenar casa.
+    public var homely = false
     /// Sitio de lo que ahora le hace falta: de vez en cuando se acerca y mira a quien la cuida.
     public var plea: V3?
     /// Donde está o adonde va la otra: ese sitio no lo elige.
@@ -266,8 +268,8 @@ public struct PetActor: Sendable {
         if immediate {
             steps.removeAll()
             stepStarted = false
-            // Al abrir la app no está esperando en la alfombra: se la encuentra en cualquiera de sus sitios.
-            position = newBase == .sleeping ? layout.bed : stand(wanders ? pastime()?.stand ?? restPoint : restPoint)
+            // Al abrir la app no está esperando en la alfombra: se la encuentra en cualquiera de sus sitios de dentro. Al jardín sale andando.
+            position = newBase == .sleeping ? layout.bed : stand(wanders ? pastime(inside: true)?.stand ?? restPoint : restPoint)
             yaw = restYaw
             apply(baseClip, loop: true, fade: 0)
             return
@@ -320,8 +322,8 @@ public struct PetActor: Sendable {
     private var pendingOff: String?
 
     /// Elige qué le apetece: nada de lo último que ha hecho y, entre dos ideas, la que le pilla más cerca.
-    private mutating func pastime() -> Spot? {
-        let fresh = layout.spots.filter { spot in !recent.contains(spot.id) && taken.map { $0.groundDistance(to: spot.stand) > 1.1 && $0.groundDistance(to: spot.seat ?? spot.stand) > 1.1 } ?? true }
+    private mutating func pastime(inside: Bool = false) -> Spot? {
+        let fresh = layout.spots.filter { spot in !(inside && spot.zone == .garden) && !recent.contains(spot.id) && taken.map { $0.groundDistance(to: spot.stand) > 1.1 && $0.groundDistance(to: spot.seat ?? spot.stand) > 1.1 } ?? true }
         guard !fresh.isEmpty else { return nil }
         let first = fresh[rng.nextInt(in: 0...(fresh.count - 1))], second = fresh[rng.nextInt(in: 0...(fresh.count - 1))]
         let chosen = first.stand.groundDistance(to: position) <= second.stand.groundDistance(to: position) ? first : second
@@ -476,7 +478,7 @@ public struct PetActor: Sendable {
                         startJob()
                     } else if let plea, roll < 0.45 {
                         perform([.move(to: plea, run: false), .faceCamera, .play(.curious, seconds: nil), .play(.wave, seconds: nil)], leisure: true)
-                    } else if roll < 0.84, let next = pastime() {
+                    } else if roll < 0.84, let next = pastime(inside: homely) {
                         perform(next.steps, leisure: true)
                     } else {
                         perform([.faceCamera, .play(roll < 0.92 ? .wave : .lookAround, seconds: nil)], leisure: true)

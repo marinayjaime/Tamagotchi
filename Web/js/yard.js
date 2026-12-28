@@ -18,6 +18,9 @@ export const GRIP = { brush: 1.8, quill: 1.8, needles: 1.7, spoon: 1.7, wand: 1.
 /** Cuadros de la galería (mismas medidas que en ArtStudio/life.py). */
 const FRAMES = [[0, .6, .27, .36], [-.285, .59, .22, .3], [.285, .59, .22, .3]];
 
+/** Sitios libres del prado para lo que se saca del baúl, contados desde el arco. */
+const SPOTS = [[1.25, 1.45], [-3.6, 5.75], [-1.0, 7.35], [-4.45, 2.35], [1.3, 7.05], [3.9, 3.35], [-3.4, -.6], [3.5, 7.1]];
+
 /** Un bancal pintado: cuatro esquinas en el suelo. Dentro se mide como siempre, con x entre -.56 y .56 y z entre -.34 y .34. */
 class Bed {
   constructor(quad, index) {
@@ -40,7 +43,7 @@ export class Yard {
   constructor(scene, uniforms, fx) {
     this.scene = scene; this.fx = fx; this.uniforms = uniforms; this.group = new THREE.Group(); scene.add(this.group); this.plots = new THREE.Group(); this.meadow = new THREE.Group(); this.group.add(this.plots, this.meadow);
     this.kit = null; this.beds = []; this.sites = {}; this.decorations = []; this.life = null; this.job = null; this.held = null; this.prop = null; this.balls = [];
-    this.clock = 0; this.owed = {}; this.last = 0; this.skin = null; this.showing = {};
+    this.out = {}; this.clock = 0; this.owed = {}; this.last = 0; this.skin = null; this.showing = {};
   }
   /** Herramientas, cultivos, obras y platos: las hojas de dibujos, las mismas para todos los hogares. */
   async load() {
@@ -53,9 +56,9 @@ export class Yard {
   show(place) { this.plots.visible = place === 'garden'; this.meadow.visible = place === 'meadow'; }
 
   setWorld(root) {
-    const info = root.getObjectByName('world').userData; this.info = info; this.clearBeds(); this.clearSites(); this.keys = {}; this.setJob(null);
+    const info = root.getObjectByName('world').userData; this.info = info; this.clearBeds(); this.clearSites(); this.clearOut(); this.keys = {}; this.setJob(null);
     this.beds = info.garden.beds.map((quad, i) => { const bed = new Bed(quad, i); bed.damp = bed.patch('#2c150d'); bed.wild = bed.patch(info.lawn, .0); this.plots.add(bed.damp, bed.wild); return bed; });
-    this.furnish(); this.refresh();
+    this.furnish(); this.refresh(); this.arrange();
   }
   /** Hacia dónde mirar para ver los bancales que ya son suyos. */
   get middle() { const own = this.beds.slice(0, Math.max(1, this.life?.plots.length ?? 1)); return own.length ? own.reduce((sum, bed) => sum + bed.at.x, 0) / own.length : 0; }
@@ -74,6 +77,21 @@ export class Yard {
     // Lo que el prado trae puesto: la tienda, la tumbona y el carrito de flores de Codex.
     const lot = this.lot = {}; for (const [kind, x, z] of set) picture(kind, { tent: 1.5, deck_chair: .95, flower_cart: 1.1 }[kind] ?? 1).then(mesh => { if (!mesh || this.lot !== lot) return mesh?.drop(); mesh.position.set(x, 0, z); this.meadow.add(mesh); mesh.foot = this.ground?.anchor(mesh, { blob: [{ tent: .74, deck_chair: .4, flower_cart: .5 }[kind] ?? .5, undefined, .30] }); this.decorations.push(mesh); }).catch(error => console.error(error));
   }
+
+  /** Lo que se ha sacado del baúl: cada pieza en su sitio del prado. `pieces`: sitio → pieza. */
+  putOut(pieces, info) { this.outside = pieces; this.sizes = info; this.arrange(); }
+  arrange() {
+    const { outside, out } = this, from = this.fx.anchor.site_arch_look; if (!outside || !from || !this.info) return;
+    SPOTS.forEach(([dx, dz], n) => {
+      const kind = outside[n] ?? null, now = out[n]; if ((now?.kind ?? null) === kind) return; const fresh = !!this.settled;
+      if (now) { this.ground?.release(now.mesh?.foot); now.mesh?.removeFromParent(); now.mesh?.drop(); delete out[n]; } this.changed = true; if (!kind) return;
+      const one = out[n] = { kind, mesh: null, x: from.x + dx, z: from.z + dz }, size = this.sizes[kind]; picture(kind, size ? .155 * (size.w + size.d) : 1).then(mesh => {
+        if (!mesh || out[n] !== one) return mesh?.drop(); one.mesh = mesh; mesh.position.set(one.x, 0, one.z); this.meadow.add(mesh); mesh.foot = this.ground?.anchor(mesh, { blob: [mesh.userData.frame.wide * .4, undefined, .3] });
+        if (fresh) { this.fx.dust(one.x, .1, one.z, 8, '#f0e2c8'); this.fx.sparkles(one.x, .6, one.z, 12, .6); } this.changed = true;
+      }).catch(error => console.error(error));
+    }); this.settled = true;
+  }
+  clearOut() { for (const one of Object.values(this.out)) { this.ground?.release(one.mesh?.foot); one.mesh?.removeFromParent(); one.mesh?.drop(); } this.out = {}; this.settled = false; }
 
   // ---------- Lo que manda el motor ----------
   /** Al cambiar de parcela sin cambiar de bioma, nada de lo que aparece es nuevo: ni polvo ni destellos. */

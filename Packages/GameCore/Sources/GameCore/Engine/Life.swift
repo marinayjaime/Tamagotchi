@@ -444,6 +444,8 @@ extension GameEngine {
         guard !life.activities.isEmpty, var pet = save.pet, pet.hasHatched else { return false }
         var state = pet.life ?? LifeState(rng: SeededRNG(seed: pet.genome.seed).derived("life"))
         if save.yard == nil { save.yard = cozy != nil ? YardState() : freshYard(at: t, &state.rng); pet.life = state; save.pet = pet; return true }
+        // Mientras llega a su casa no se va por ahí: está en lo que se cuenta.
+        if let cozy = save.cozy, cozy.intro != .done { return false }
         // Una casa mayor abre más huerto. Las partidas de antes lo reciben igual.
         let room = cozy != nil ? 0 : life.plots(at: dwelling(of: save).level)
         while let count = save.yard?.plots.count, count < room { save.yard!.plots.append(Plot(since: t)) }

@@ -27,6 +27,7 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
   #endif
   float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
   float cloud(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hash(i), hash(i + vec2(1., 0.)), f.x), mix(hash(i + vec2(0., 1.)), hash(i + 1.), f.x), f.y); }
+  float veil(vec2 p) { vec2 q = vec2(.8 * p.x - .6 * p.y, .6 * p.x + .8 * p.y); return cloud(q) * .55 + cloud(vec2(q.y, -q.x) * 1.9 + 7.3) * .29 + cloud(q * 4.1 + 2.7) * .16; }
   float leafy(vec3 s) { return smoothstep(.0, .10, s.g - max(s.r * .93, s.b * 1.05)); }
   float bluish(vec3 s) { return smoothstep(.02, .12, s.b - s.r); }
   void main() {
@@ -50,7 +51,7 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
     cover *= 1. - .6 * (1. - moss) * smoothstep(.16, .36, max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b)));
 #endif
     s = mix(s, mix(mix(vec3(.70, .77, .87), vec3(.80, .81, .82), flat_), vec3(.995, .985, .96), smoothstep(.10, .62, l + (fine - .5) * .16)), cover * mix(.86, .82, flat_) * step(.01, uSnow));
-    s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * .13 * (1. - uInside) * smoothstep(.45, .65, cloud(px * .0024 + vec2(uTime * .012, uTime * .004)));
+    s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * .13 * (1. - uInside) * smoothstep(.40, .72, veil(px * .0024 + vec2(uTime * .012, uTime * .004)));
     vec2 mid = (vAt - vec2(.5, .47)) * vec2(1.5, 1.35); vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.86, uLampOn * .62) * uInside * smoothstep(1.02, .30, length(mid)));
     vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * uVeil * (1. - uInside) * (.05 + .27 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));
     // Por arriba la lámina acaba en hojas sueltas, no en un corte recto.

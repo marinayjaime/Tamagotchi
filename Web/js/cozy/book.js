@@ -101,7 +101,7 @@ export class Trunk {
   sell(item) { const { app } = this, seeds = Math.floor(item.price * app.state().home.sellShare); app.ask(t('decor.sell.title', t('thing.' + item.id)), t('decor.sell.detail', seeds), t('decor.sell'), () => { if (app.command('sellFurniture', { id: item.id }).ok) app.sound.play('coin'); }); }
   garden() {
     const { app } = this, { cozy } = app.state(), spots = Array.from({ length: cozy.spots }, (_, i) => cozy.garden[i] ?? null), list = this.kept.filter(item => item.outdoor), at = this.spot ?? Math.max(0, spots.indexOf(null));
-    const put = (n, piece) => { const reply = app.cozyDo('putOut', piece ? { n, piece } : { n }); if (reply.ok) { app.sound.play('soft'); if (piece) this.spot = null; } };
+    const put = (n, piece) => { const reply = app.cozyDo('putOut', piece ? { n, piece } : { n }); if (reply.ok) { app.sound.play('soft'); if (piece) { this.spot = null; app.close(); app.go('meadow'); } } };
     return [h('p', { class: 'small lead' }, t('c.trunk.garden.how')), h('div', { class: 'plots' }, spots.map((kind, n) => h('button', { class: 'place' + (n === at ? ' on' : ''), id: 'spot-' + n, 'aria-pressed': String(n === at), 'aria-label': kind ? t('thing.' + kind) : t('c.trunk.free'), onclick: () => { app.sound.play('tap'); this.spot = n; app.refresh(); } }, kind ? app.piece(kind) : h('i', {}, String(n + 1))))),
       spots[at] && h('button', { class: 'quiet wide', id: 'bring-in', onclick: () => put(at, null) }, t('c.trunk.in', t('thing.' + spots[at]))),
       list.length ? h('div', { class: 'wares' }, list.map(item => h('button', { class: 'ware', id: 'out-' + item.id, onclick: () => put(at, item.id) }, app.piece(item.id), h('b', {}, t('thing.' + item.id))))) : h('p', { class: 'small lead' }, t('c.trunk.garden.none'))];

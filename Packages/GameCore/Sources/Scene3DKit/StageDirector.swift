@@ -189,7 +189,7 @@ public struct StageDirector: Sendable {
 
     /// Ajusta la escena a la partida. Con `immediate` coloca todo sin transiciones (al abrir o restaurar).
     public mutating func sync(pet: Pet?, snapshot: PetSnapshot?, catalog: Catalog, immediate: Bool,
-                              doing: Doing? = nil, activity: Balance.LifeRules.Activity? = nil) {
+                              doing: Doing? = nil, activity: Balance.LifeRules.Activity? = nil, homely: Bool = false) {
         job = doing.flatMap { stageJob($0, activity) }
         guard let pet, pet.hasHatched, let formID = pet.formID, let form = catalog.form(formID) else {
             actor = nil
@@ -206,6 +206,7 @@ public struct StageDirector: Sendable {
             return
         }
         room = pet.room
+        actor?.homely = homely
         genome = pet.genome
         looks[formID] = form.look
         let base = PetChoreography.base(for: snapshot?.mood ?? .content)
@@ -229,6 +230,7 @@ public struct StageDirector: Sendable {
             showsEgg = false
             if shownForm != formID || actor == nil { install(formID) }
             if var current = actor, let layout {
+                current.homely = homely
                 current.restPoint = layout.rest(for: room)
                 if hatching {
                     current.position = layout.bed

@@ -52,11 +52,11 @@ export class Shop {
     const { app } = this, { home } = app.state(), { next } = home; if (home.workLeft != null) return [h('h3', {}, t('c.grow')), h('p', { class: 'pinned' }, pic('tool_hammer', 28), t('c.grow.left', duration(home.workLeft)))];
     if (!next) return null; const poor = app.seeds() < next.seeds;
     return [h('h3', {}, t('c.grow')), h('div', { class: 'row' }, pic('ui_home', 46), h('span', { class: 'grow' }, h('b', {}, t('c.grow.next')), h('small', {}, t('c.grow.how', next.cols, next.rows, next.pieces, duration(next.hours * 3600)))),
-      h('button', { class: 'pay' + (poor ? ' off' : ''), id: 'grow-home', onclick: () => app.ask(t('c.grow.next'), t('c.grow.sure', next.seeds, duration(next.hours * 3600)), t('c.grow.yes'), () => { if (app.command('growHome').ok) app.toast(t('c.grow.on')); }) }, price(next.seeds, poor)))];
+      h('button', { class: 'pay' + (poor ? ' off' : ''), id: 'grow-home', onclick: () => poor ? app.toast(t('c.shop.short', next.seeds - app.seeds())) : app.ask(t('c.grow.next'), t('c.grow.sure', next.seeds, duration(next.hours * 3600)), t('c.grow.yes'), () => { if (app.command('growHome').ok) app.toast(t('c.grow.on')); }) }, price(next.seeds, poor)))];
   }
   work(work) {
     const { app } = this, poor = app.seeds() < work.price, name = t('project.' + work.id), text = has('c.work.' + work.id) ? t('c.work.' + work.id) : t('c.work.time', duration(work.hours * 3600));
     return h('div', { class: 'row' + (work.state === 'done' ? ' done' : '') }, pic('project_' + work.id, 46), h('span', { class: 'grow' }, h('b', {}, name), h('small', {}, work.state === 'building' ? t('c.work.left', duration(work.left)) : work.state === 'done' ? t('c.work.done') : text)),
-      work.state === 'open' && h('button', { class: 'pay' + (poor ? ' off' : ''), id: 'work-' + work.id, onclick: () => app.ask(name, t('c.work.sure', work.price, duration(work.hours * 3600)), t('c.work.yes'), () => { if (app.cozyDo('work', { id: work.id }).ok) app.toast(t('c.work.on')); }) }, price(work.price, poor)));
+      work.state === 'open' && h('button', { class: 'pay' + (poor ? ' off' : ''), id: 'work-' + work.id, onclick: () => poor ? app.toast(t('c.shop.short', work.price - app.seeds())) : app.ask(name, t('c.work.sure', work.price, duration(work.hours * 3600)), t('c.work.yes'), () => { if (app.cozyDo('work', { id: work.id }).ok) app.toast(t('c.work.on')); }) }, price(work.price, poor)));
   }
 }

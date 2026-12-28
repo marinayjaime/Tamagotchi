@@ -387,7 +387,8 @@ public final class WebApp {
         director.setCompanion(meet?.who, form: meet.flatMap { m in session.engine.balance.village.neighbours.first { $0.id == m.who }?.form }, host: away, fresh: meet.map { session.now.timeIntervalSince($0.from) < 40 } ?? false)
         }
         director.sync(pet: save.pet, snapshot: session.engine.snapshot(of: save, at: session.now, timeZone: timeZone),
-                      catalog: session.engine.catalog, immediate: immediate, doing: doing, activity: activity(doing))
+                      catalog: session.engine.catalog, immediate: immediate, doing: doing, activity: activity(doing),
+                      homely: save.cozy.map { $0.intro != .done || session.now.timeIntervalSince($0.startedAt) < 300 } ?? false)
     }
 
     /// Lo que hay por el suelo se coloca una vez y la partida recuerda el sitio.
