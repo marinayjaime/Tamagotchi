@@ -5,7 +5,7 @@ final class FindsTests: XCTestCase {
     func testRulesAreValid() throws {
         let balance = try Balance.load(), catalog = try Catalog.load()
         XCTAssertEqual(balance.finds.validate(catalog, balance.life), [])
-        XCTAssertEqual(balance.finds.groups.flatMap(\.items).count, 48)
+        XCTAssertEqual(balance.finds.groups.flatMap(\.items).count, 72)
     }
 
     /// Miles de paseos: el reparto se parece al escrito y nunca pasan más de `pity` hallazgos sin algo raro.
@@ -15,7 +15,7 @@ final class FindsTests: XCTestCase {
         var counts = [0, 0, 0, 0], dry = 0, worst = 0
         for i in 0..<30_000 {
             var events: [GameEvent] = []
-            h.engine.lookAround(["fish", "birds", "gather", "stars"][i % 4], &h.save, at: h.now, &events)
+            h.engine.lookAround(["fish", "birds", "gather", "stars"][i % 4], &h.save, at: h.now, tz: h.tz, &events)
             for case let .found(_, rarity, _, _) in events { counts[rarity] += 1; dry = rarity >= 2 ? 0 : dry + 1; worst = max(worst, dry) }
         }
         let total = Double(counts.reduce(0, +))
@@ -29,21 +29,21 @@ final class FindsTests: XCTestCase {
     func testCompletingAGroupGivesItsPieceOnceAndTeaches() throws {
         var h = try Harness()
         h.hatch()
-        let group = h.engine.finds.groups.first { $0.id == "forest" }!
+        let group = h.engine.finds.groups.first { $0.id == "shore" }!
         let before = h.engine.dwelling(of: h.save).owned(group.prize)
         XCTAssertEqual(h.engine.findBoost(group.craft, h.save), 1)
         var done = 0
         for _ in 0..<60_000 {
             var events: [GameEvent] = []
-            h.engine.lookAround("gather", &h.save, at: h.now, &events)
+            h.engine.lookAround("fish", &h.save, at: h.now, tz: h.tz, &events)
             for case .findGroupDone in events { done += 1 }
         }
         XCTAssertEqual(done, 1)
         XCTAssertEqual(h.engine.dwelling(of: h.save).owned(group.prize), before + 1)
         XCTAssertGreaterThan(h.engine.findBoost(group.craft, h.save), 1)
-        let report = h.engine.findsReport(of: h.save)!
+        let report = h.engine.findsReport(of: h.save, at: h.now, timeZone: h.tz)!
         XCTAssertEqual(report.got, 6)
-        XCTAssertTrue(report.groups.first { $0.id == "forest" }!.done)
+        XCTAssertTrue(report.groups.first { $0.id == "shore" }!.done)
         XCTAssertNil(report.groups.first { $0.id == "sky" }!.items[0].id, "lo que no se ha visto no se dice")
         XCTAssertEqual(h.save.finds?.got.count, 6)
         h.advance(60)

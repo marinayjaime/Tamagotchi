@@ -23,6 +23,8 @@ public struct PlayerSettings: Codable, Equatable, Sendable {
     public var notificationsDiscoveries: Bool
     /// Consentimiento explícito de pérdida irreversible en modo reto. Desactivado por defecto.
     public var irreversibleLossConsent: Bool
+    /// Cómo pasan las estaciones. Vacío: calendario del norte.
+    public var seasons: SeasonMode?
 
     public init(
         language: String = "es", careMode: CareMode = .serene,
@@ -323,4 +325,8 @@ public struct GameSave: Codable, Equatable, Sendable {
     public var finds: FindsState?
     /// Última vez que había alguien mirando la pantalla.
     public var watchedAt: Date?
+    /// Bioma donde vive: de él depende el tiempo. Las partidas anteriores lo reciben al abrirse.
+    public var biome: String?
+    /// Solo en pruebas.
+    public var skyForced: SkyForce?
 }

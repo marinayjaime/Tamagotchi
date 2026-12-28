@@ -12,7 +12,7 @@ final class VillageTests: XCTestCase {
     func testRulesAreValid() throws {
         let catalog = try Catalog.load(), balance = try Balance.load()
         XCTAssertEqual(balance.village.validate(catalog), [])
-        XCTAssertEqual(balance.village.neighbours.count, 12)
+        XCTAssertEqual(balance.village.neighbours.count, 16)
     }
 
     /// Cada casa de vecino se puede vivir en todos sus niveles, crece de verdad y sale siempre igual.

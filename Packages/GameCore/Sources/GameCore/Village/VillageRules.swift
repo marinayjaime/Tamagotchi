@@ -28,6 +28,8 @@ extension Balance {
             /// Su proyecto: cada capítulo que se le ayuda a cerrar deja una pieza en su casa.
             public var dream: [String]
             public var chapters: [Task]
+            /// Viajero: solo está en esta estación, y vuelve cada año.
+            public var season: Season?
         }
         public struct Points: Codable, Sendable {
             public var greet, loved, liked, fine, play, gift, help, found, visit, errand, chapter: Int

@@ -19,7 +19,7 @@ export class Finds {
       ...all.groups.map(group => this.group(group))];
   }
   group(group) {
-    return h('section', { class: 'block finds' + (group.done ? ' done' : ''), id: 'finds-' + group.id }, h('div', { class: 'line' }, h('h3', {}, t('finds.' + group.id)), h('span', { class: 'tally' }, `${group.got}/${group.items.length}`)),
+    return h('section', { class: 'block finds' + (group.done ? ' done' : '') + (group.season && !group.open ? ' away' : ''), id: 'finds-' + group.id }, h('div', { class: 'line' }, group.season && pic('season_' + group.season, 30), h('h3', { class: 'grow' }, t('finds.' + group.id)), group.season && !group.done && h('small', { class: 'when' }, group.open ? t('finds.season.open') : t('finds.season.closed', t('season.in.' + group.season))), h('span', { class: 'tally' }, `${group.got}/${group.items.length}`)),
       h('div', { class: 'cases' }, group.items.map(item => this.item(group, item))),
       h('div', { class: 'where' }, group.from.map(id => pic(ART[id] ?? DOING_ART[id], 26)), h('small', { class: 'grow' }, t(`finds.${group.id}.from`))),
       h('div', { class: 'where goal' }, this.app.thing(group.prize), h('small', { class: 'grow' }, group.done ? t('finds.done', t('craft.' + group.craft).toLowerCase(), Math.round(this.finds.masteryBonus * 100)) : t('finds.prize', t('thing.' + group.prize), t('craft.' + group.craft).toLowerCase(), Math.round(this.finds.masteryBonus * 100)))));

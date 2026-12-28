@@ -12,7 +12,7 @@ def group(q, scale=1., at=(0, 0, 0), turns=()):
     return Many([m]).big(scale).at(*at)
 def held():
     """Cada herramienta como se agarra: la mano está en el origen y el brazo la levanta `a` radianes."""
-    from things import THING, Many, curve, ball, egg, mix, ss, REDC
+    from seasons import THING, Many, curve, ball, egg, mix, ss, REDC
     from kit import Part
     T = lambda id: list(__import__('sculpt').flat(THING['tool_'+id]())) if False else list(THING['tool_'+id]()); q = {}
     q['can'] = (group(T('can')[:5], .62, (0, -.225, .06), [dict(y=pi/2)]), 1.1)
@@ -38,11 +38,11 @@ def held():
     q['flowers'] = (group(T('flowers'), .6, (0, .1, .02)), 1.)
     return q
 def jobs():
-    from things import THING, FOOD
+    from seasons import THING, FOOD
     out = [('food_'+k, None, 3600) for k in FOOD]+[('tool_'+k, None, 1500) for k in ('can', 'shovel', 'hoe', 'hammer', 'spoon', 'broom', 'duster', 'brush', 'basket', 'pouch', 'book', 'lute', 'rod', 'needles', 'quill', 'wand', 'net', 'cup', 'spyglass', 'flowers')]
-    return out+[('set_blocks', .85, 2400), ('set_easel', 1.18, 2400), ('bit_ball', .25, 500), ('bit_weed', .5, 900), ('kit_trowel', .62, 1100), ('kit_can', .62, 1800), ('kit_basket', .9, 1500), ('kit_mound', 1, 260), ('kit_crust', 1, 320), ('kit_chunk', .9, 90), ('kit_clod', .8, 90), ('kit_seed', .8, 220), ('kit_sack', .8, 700)]
+    return out+[('set_blocks', .85, 2400), ('set_easel', 1.18, 2400), ('set_snowman', .92, 3000), ('kit_snack', .95, 3000), ('bit_ball', .25, 500), ('bit_weed', .5, 900), ('kit_trowel', .62, 1100), ('kit_can', .62, 1800), ('kit_basket', .9, 1500), ('kit_mound', 1, 260), ('kit_crust', 1, 320), ('kit_chunk', .9, 90), ('kit_clod', .8, 90), ('kit_seed', .8, 220), ('kit_sack', .8, 700)]
 def one(job):
-    from things import THING, FOOD
+    from seasons import THING, FOOD
     from sculpt import mesh, Many, flat
     id, scale, tris = job
     if id.startswith('food_'):

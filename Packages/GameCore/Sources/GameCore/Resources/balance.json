@@ -1515,7 +1515,8 @@
           2,
           5,
           8,
-          12
+          12,
+          16
         ],
         "secret": false
       },
@@ -1605,7 +1606,9 @@
           12,
           24,
           36,
-          48
+          48,
+          60,
+          72
         ],
         "secret": false
       },
@@ -1616,7 +1619,8 @@
           1,
           3,
           5,
-          8
+          8,
+          12
         ],
         "secret": false
       },
@@ -1697,7 +1701,8 @@
           3,
           6,
           9,
-          12
+          12,
+          16
         ],
         "secret": false
       },
@@ -1718,7 +1723,8 @@
         "tiers": [
           3,
           7,
-          12
+          12,
+          16
         ],
         "secret": false
       },
@@ -2859,6 +2865,249 @@
           "Jump",
           "Happy"
         ]
+      },
+      {
+        "id": "puddles",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "meadow",
+          "photo"
+        ],
+        "weight": 5,
+        "minStage": "newborn",
+        "traits": [
+          "humor",
+          "vigor"
+        ],
+        "cooldownHours": 1.5,
+        "needs": {
+          "stimulation": 9,
+          "happiness": 9,
+          "energy": -3,
+          "hygiene": -7
+        },
+        "clip": "Jump",
+        "set": "puddle",
+        "beats": [
+          "cam",
+          "Jump",
+          "Happy",
+          "side",
+          "Jump",
+          "Jump",
+          "LookAround"
+        ],
+        "wet": 0.3
+      },
+      {
+        "id": "snowman",
+        "craft": "build",
+        "job": "none",
+        "at": [
+          "photo"
+        ],
+        "weight": 7,
+        "minStage": "baby",
+        "traits": [
+          "creativity",
+          "perseverance"
+        ],
+        "cooldownHours": 20,
+        "needs": {
+          "stimulation": 10,
+          "happiness": 10,
+          "energy": -3,
+          "hygiene": -2
+        },
+        "clip": "Pick",
+        "set": "snowman",
+        "beats": [
+          "Pick:2.6",
+          "side",
+          "Pick:2.6",
+          "Hammer:2.2",
+          "cam",
+          "Happy"
+        ],
+        "snow": 0.45
+      },
+      {
+        "id": "flakes",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "meadow",
+          "bridge"
+        ],
+        "weight": 3.5,
+        "minStage": "newborn",
+        "traits": [
+          "curiosity",
+          "sensitivity"
+        ],
+        "cooldownHours": 1.5,
+        "needs": {
+          "stimulation": 7,
+          "happiness": 7
+        },
+        "clip": "Gaze",
+        "beats": [
+          "cam",
+          "Gaze:4",
+          "Jump",
+          "LookAround",
+          "cam",
+          "Gaze:3.4",
+          "Happy"
+        ],
+        "sky": [
+          "snow"
+        ]
+      },
+      {
+        "id": "kite",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "meadow"
+        ],
+        "weight": 4,
+        "minStage": "baby",
+        "traits": [
+          "vigor",
+          "exploration"
+        ],
+        "cooldownHours": 2,
+        "needs": {
+          "stimulation": 10,
+          "happiness": 8,
+          "energy": -2
+        },
+        "clip": "Fish",
+        "hold": "kite",
+        "beats": [
+          "Fish:6",
+          "Jump",
+          "Fish:5",
+          "cam",
+          "Happy"
+        ],
+        "sky": [
+          "wind"
+        ]
+      },
+      {
+        "id": "leafpile",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "photo",
+          "meadow"
+        ],
+        "weight": 3.4,
+        "minStage": "newborn",
+        "traits": [
+          "humor",
+          "vigor"
+        ],
+        "cooldownHours": 2.5,
+        "needs": {
+          "stimulation": 9,
+          "happiness": 9,
+          "energy": -2,
+          "hygiene": -4
+        },
+        "clip": "Jump",
+        "set": "leaves",
+        "beats": [
+          "Jump",
+          "Happy",
+          "side",
+          "Pick:2.4",
+          "Jump",
+          "cam",
+          "LookAround"
+        ],
+        "seasons": [
+          "autumn"
+        ],
+        "sky": [
+          "sunny",
+          "cloudy",
+          "wind",
+          "fog"
+        ]
+      },
+      {
+        "id": "picnic",
+        "craft": "home",
+        "job": "none",
+        "at": [
+          "photo"
+        ],
+        "weight": 2.6,
+        "minStage": "baby",
+        "traits": [
+          "sociability",
+          "patience"
+        ],
+        "cooldownHours": 4,
+        "needs": {
+          "stimulation": 6,
+          "happiness": 7,
+          "comfort": 5
+        },
+        "clip": "Sip",
+        "hold": "cup",
+        "set": "picnic",
+        "beats": [
+          "cam",
+          "Sip:3",
+          "LookAround",
+          "Sip:3",
+          "Happy"
+        ],
+        "seasons": [
+          "spring",
+          "summer"
+        ],
+        "sky": [
+          "sunny",
+          "rainbow"
+        ]
+      },
+      {
+        "id": "rainbow",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "meadow",
+          "bridge",
+          "window"
+        ],
+        "weight": 8,
+        "minStage": "newborn",
+        "traits": [
+          "sensitivity",
+          "curiosity"
+        ],
+        "cooldownHours": 3,
+        "needs": {
+          "stimulation": 8,
+          "happiness": 12
+        },
+        "clip": "Gaze",
+        "beats": [
+          "Gaze:4",
+          "Happy",
+          "cam",
+          "Jump",
+          "Gaze:4"
+        ],
+        "sky": [
+          "rainbow"
+        ]
       }
     ],
     "crops": [
@@ -2869,7 +3118,10 @@
         "yieldMin": 3,
         "yieldMax": 5,
         "level": 0,
-        "price": 9
+        "price": 9,
+        "likes": [
+          "spring"
+        ]
       },
       {
         "id": "lettuce",
@@ -2878,7 +3130,10 @@
         "yieldMin": 2,
         "yieldMax": 4,
         "level": 0,
-        "price": 11
+        "price": 11,
+        "likes": [
+          "spring"
+        ]
       },
       {
         "id": "carrot",
@@ -2887,7 +3142,11 @@
         "yieldMin": 3,
         "yieldMax": 5,
         "level": 0,
-        "price": 14
+        "price": 14,
+        "likes": [
+          "autumn",
+          "winter"
+        ]
       },
       {
         "id": "strawberry",
@@ -2896,7 +3155,10 @@
         "yieldMin": 3,
         "yieldMax": 6,
         "level": 1,
-        "price": 24
+        "price": 24,
+        "likes": [
+          "spring"
+        ]
       },
       {
         "id": "pea",
@@ -2905,7 +3167,11 @@
         "yieldMin": 4,
         "yieldMax": 7,
         "level": 2,
-        "price": 26
+        "price": 26,
+        "likes": [
+          "spring",
+          "winter"
+        ]
       },
       {
         "id": "tomato",
@@ -2914,7 +3180,10 @@
         "yieldMin": 3,
         "yieldMax": 6,
         "level": 3,
-        "price": 34
+        "price": 34,
+        "likes": [
+          "summer"
+        ]
       },
       {
         "id": "sunflower",
@@ -2923,7 +3192,10 @@
         "yieldMin": 2,
         "yieldMax": 4,
         "level": 4,
-        "price": 40
+        "price": 40,
+        "likes": [
+          "summer"
+        ]
       },
       {
         "id": "corn",
@@ -2932,7 +3204,11 @@
         "yieldMin": 2,
         "yieldMax": 4,
         "level": 5,
-        "price": 48
+        "price": 48,
+        "likes": [
+          "summer",
+          "autumn"
+        ]
       },
       {
         "id": "blueberry",
@@ -2941,7 +3217,10 @@
         "yieldMin": 4,
         "yieldMax": 8,
         "level": 6,
-        "price": 56
+        "price": 56,
+        "likes": [
+          "autumn"
+        ]
       },
       {
         "id": "pumpkin",
@@ -2950,7 +3229,10 @@
         "yieldMin": 1,
         "yieldMax": 2,
         "level": 7,
-        "price": 78
+        "price": 78,
+        "likes": [
+          "autumn"
+        ]
       },
       {
         "id": "melon",
@@ -2959,7 +3241,10 @@
         "yieldMin": 1,
         "yieldMax": 2,
         "level": 8,
-        "price": 90
+        "price": 90,
+        "likes": [
+          "summer"
+        ]
       },
       {
         "id": "starfruit",
@@ -2968,7 +3253,62 @@
         "yieldMin": 2,
         "yieldMax": 3,
         "level": 9,
-        "price": 140
+        "price": 140,
+        "likes": [
+          "winter"
+        ]
+      },
+      {
+        "id": "artichoke",
+        "food": "huerto_alcachofa",
+        "hours": 28,
+        "yieldMin": 2,
+        "yieldMax": 4,
+        "level": 1,
+        "price": 38,
+        "likes": [
+          "spring"
+        ],
+        "season": "spring"
+      },
+      {
+        "id": "pepper",
+        "food": "huerto_pimiento",
+        "hours": 24,
+        "yieldMin": 3,
+        "yieldMax": 5,
+        "level": 1,
+        "price": 38,
+        "likes": [
+          "summer"
+        ],
+        "season": "summer"
+      },
+      {
+        "id": "mushroom",
+        "food": "huerto_seta",
+        "hours": 22,
+        "yieldMin": 3,
+        "yieldMax": 6,
+        "level": 1,
+        "price": 38,
+        "likes": [
+          "autumn"
+        ],
+        "season": "autumn"
+      },
+      {
+        "id": "romanesco",
+        "food": "huerto_romanesco",
+        "hours": 32,
+        "yieldMin": 1,
+        "yieldMax": 3,
+        "level": 1,
+        "price": 38,
+        "likes": [
+          "winter"
+        ],
+        "season": "winter"
       }
     ],
     "recipes": [
@@ -3062,6 +3402,36 @@
           "corn": 1
         },
         "level": 7
+      },
+      {
+        "food": "casero_alcachofas_doradas",
+        "uses": {
+          "artichoke": 2
+        },
+        "level": 1
+      },
+      {
+        "food": "casero_pimientos_rellenos",
+        "uses": {
+          "pepper": 2,
+          "corn": 1
+        },
+        "level": 3
+      },
+      {
+        "food": "casero_crema_setas",
+        "uses": {
+          "mushroom": 3
+        },
+        "level": 1
+      },
+      {
+        "food": "casero_estofado_invierno",
+        "uses": {
+          "romanesco": 1,
+          "carrot": 2
+        },
+        "level": 2
       }
     ],
     "projects": [
@@ -4196,6 +4566,242 @@
             "amount": 3
           }
         ]
+      },
+      {
+        "id": "brote",
+        "name": "Brote",
+        "form": "helechin",
+        "biome": "dewmeadow",
+        "day": 2,
+        "seed": 1444,
+        "loves": [
+          "casero_alcachofas_doradas",
+          "ensalada_trebol",
+          "huerto_lechuga"
+        ],
+        "hates": [
+          "casero_palomitas"
+        ],
+        "cats": [
+          "plants",
+          "small"
+        ],
+        "floors": [
+          "petals",
+          "checks"
+        ],
+        "papers": [
+          "motif",
+          "scallop"
+        ],
+        "material": "fibre",
+        "crop": "artichoke",
+        "dream": [
+          "plant_bloom",
+          "plant_stand",
+          "blossom_tree",
+          "fountain"
+        ],
+        "chapters": [
+          {
+            "kind": "crop",
+            "what": "artichoke",
+            "amount": 3
+          },
+          {
+            "kind": "dish",
+            "what": "casero_alcachofas_doradas",
+            "amount": 2
+          },
+          {
+            "kind": "art",
+            "what": "flower",
+            "amount": 2
+          },
+          {
+            "kind": "crop",
+            "what": "artichoke",
+            "amount": 12
+          }
+        ],
+        "season": "spring"
+      },
+      {
+        "id": "ola",
+        "name": "Ola",
+        "form": "ondel",
+        "biome": "pearlcove",
+        "day": 2,
+        "seed": 1481,
+        "loves": [
+          "casero_pimientos_rellenos",
+          "casero_sorbete_melon",
+          "huerto_melon"
+        ],
+        "hates": [
+          "sopa_nube"
+        ],
+        "cats": [
+          "living",
+          "bath"
+        ],
+        "floors": [
+          "tiles",
+          "planks"
+        ],
+        "papers": [
+          "stripes",
+          "bath"
+        ],
+        "material": "clay",
+        "crop": "pepper",
+        "dream": [
+          "hammock",
+          "aquarium",
+          "deck_chair",
+          "ball_pit"
+        ],
+        "chapters": [
+          {
+            "kind": "crop",
+            "what": "pepper",
+            "amount": 4
+          },
+          {
+            "kind": "dish",
+            "what": "casero_sorbete_melon",
+            "amount": 2
+          },
+          {
+            "kind": "dish",
+            "what": "casero_pimientos_rellenos",
+            "amount": 3
+          },
+          {
+            "kind": "crop",
+            "what": "pepper",
+            "amount": 16
+          }
+        ],
+        "season": "summer"
+      },
+      {
+        "id": "hojarasca",
+        "name": "Hojarasca",
+        "form": "cortezo",
+        "biome": "amberwood",
+        "day": 2,
+        "seed": 1518,
+        "loves": [
+          "casero_crema_setas",
+          "galletas_hojarasca",
+          "huerto_calabaza"
+        ],
+        "hates": [
+          "nectar_flor_papel"
+        ],
+        "cats": [
+          "kitchen",
+          "study"
+        ],
+        "floors": [
+          "planks",
+          "stone"
+        ],
+        "papers": [
+          "gingham",
+          "brick"
+        ],
+        "material": "wood",
+        "crop": "mushroom",
+        "dream": [
+          "rocker",
+          "oven_clay",
+          "harvest_cart",
+          "bookcase"
+        ],
+        "chapters": [
+          {
+            "kind": "crop",
+            "what": "mushroom",
+            "amount": 5
+          },
+          {
+            "kind": "dish",
+            "what": "casero_crema_setas",
+            "amount": 2
+          },
+          {
+            "kind": "material",
+            "what": "wood",
+            "amount": 20
+          },
+          {
+            "kind": "crop",
+            "what": "mushroom",
+            "amount": 18
+          }
+        ],
+        "season": "autumn"
+      },
+      {
+        "id": "escarcha",
+        "name": "Escarcha",
+        "form": "nocturel",
+        "biome": "snowlantern",
+        "day": 2,
+        "seed": 1555,
+        "loves": [
+          "casero_estofado_invierno",
+          "crema_calabaza",
+          "infusion_petalo"
+        ],
+        "hates": [
+          "casero_sorbete_melon"
+        ],
+        "cats": [
+          "sleep",
+          "living"
+        ],
+        "floors": [
+          "carpet",
+          "parquet"
+        ],
+        "papers": [
+          "panel",
+          "dots"
+        ],
+        "material": "stone",
+        "crop": "romanesco",
+        "dream": [
+          "lamp_crystal",
+          "rug_bear",
+          "winter_fir",
+          "fireplace"
+        ],
+        "chapters": [
+          {
+            "kind": "crop",
+            "what": "romanesco",
+            "amount": 2
+          },
+          {
+            "kind": "dish",
+            "what": "casero_estofado_invierno",
+            "amount": 2
+          },
+          {
+            "kind": "art",
+            "what": "star",
+            "amount": 2
+          },
+          {
+            "kind": "crop",
+            "what": "romanesco",
+            "amount": 10
+          }
+        ],
+        "season": "winter"
       }
     ]
   },
@@ -4509,6 +5115,162 @@
             "rarity": 3
           }
         ]
+      },
+      {
+        "id": "spring",
+        "craft": "nature",
+        "from": [
+          "gather",
+          "flowers",
+          "puddles",
+          "picnic",
+          "sow"
+        ],
+        "prize": "blossom_tree",
+        "items": [
+          {
+            "id": "blossom_twig",
+            "rarity": 0
+          },
+          {
+            "id": "snail",
+            "rarity": 0
+          },
+          {
+            "id": "tadpole",
+            "rarity": 0
+          },
+          {
+            "id": "nest",
+            "rarity": 1
+          },
+          {
+            "id": "tulip_bell",
+            "rarity": 2
+          },
+          {
+            "id": "rainbow_drop",
+            "rarity": 3
+          }
+        ],
+        "season": "spring"
+      },
+      {
+        "id": "summer",
+        "craft": "nature",
+        "from": [
+          "gather",
+          "butterflies",
+          "picnic",
+          "fish",
+          "harvest"
+        ],
+        "prize": "deck_chair",
+        "items": [
+          {
+            "id": "cicada",
+            "rarity": 0
+          },
+          {
+            "id": "sand_bottle",
+            "rarity": 0
+          },
+          {
+            "id": "straw_hat",
+            "rarity": 0
+          },
+          {
+            "id": "lemonade",
+            "rarity": 1
+          },
+          {
+            "id": "sundial",
+            "rarity": 2
+          },
+          {
+            "id": "sun_piece",
+            "rarity": 3
+          }
+        ],
+        "season": "summer"
+      },
+      {
+        "id": "autumn",
+        "craft": "nature",
+        "from": [
+          "gather",
+          "leafpile",
+          "kite",
+          "harvest",
+          "sweep"
+        ],
+        "prize": "harvest_cart",
+        "items": [
+          {
+            "id": "chestnut",
+            "rarity": 0
+          },
+          {
+            "id": "maple_key",
+            "rarity": 0
+          },
+          {
+            "id": "corn_doll",
+            "rarity": 0
+          },
+          {
+            "id": "mini_pumpkin",
+            "rarity": 1
+          },
+          {
+            "id": "fox_scarf",
+            "rarity": 2
+          },
+          {
+            "id": "harvest_moon",
+            "rarity": 3
+          }
+        ],
+        "season": "autumn"
+      },
+      {
+        "id": "winter",
+        "craft": "nature",
+        "from": [
+          "gather",
+          "snowman",
+          "flakes",
+          "birds",
+          "stars"
+        ],
+        "prize": "winter_fir",
+        "items": [
+          {
+            "id": "snowflake",
+            "rarity": 0
+          },
+          {
+            "id": "icicle",
+            "rarity": 0
+          },
+          {
+            "id": "mitten",
+            "rarity": 0
+          },
+          {
+            "id": "snow_globe",
+            "rarity": 1
+          },
+          {
+            "id": "ice_flower",
+            "rarity": 2
+          },
+          {
+            "id": "aurora_jar",
+            "rarity": 3
+          }
+        ],
+        "season": "winter"
       }
     ]
   },
@@ -4518,5 +5280,110 @@
     "packetEvery": 2,
     "pieceEvery": 5,
     "pieceBudget": 22
+  },
+  "sky": {
+    "blockHours": 4,
+    "persist": 0.35,
+    "weights": {
+      "spring": {
+        "sunny": 34,
+        "cloudy": 20,
+        "rain": 24,
+        "fog": 6,
+        "wind": 16
+      },
+      "summer": {
+        "sunny": 58,
+        "cloudy": 14,
+        "rain": 12,
+        "fog": 2,
+        "wind": 14
+      },
+      "autumn": {
+        "sunny": 26,
+        "cloudy": 22,
+        "rain": 24,
+        "fog": 12,
+        "wind": 16
+      },
+      "winter": {
+        "sunny": 24,
+        "cloudy": 20,
+        "rain": 8,
+        "fog": 10,
+        "wind": 8,
+        "snow": 30
+      }
+    },
+    "biomes": {
+      "mistwood": {
+        "fog": 2.4,
+        "rain": 1.2
+      },
+      "dewmeadow": {
+        "rain": 1.2,
+        "sunny": 1.1
+      },
+      "pearlcove": {
+        "wind": 1.5,
+        "snow": 0.6
+      },
+      "starlitgrove": {
+        "fog": 1.3,
+        "sunny": 1.1
+      },
+      "cloudisles": {
+        "wind": 1.7,
+        "cloudy": 0.7,
+        "fog": 0.5
+      },
+      "amberwood": {
+        "wind": 1.2,
+        "rain": 1.1
+      },
+      "snowlantern": {
+        "snow": 1.8,
+        "rain": 0.6
+      },
+      "crystaloasis": {
+        "rain": 0.45,
+        "snow": 0.4,
+        "sunny": 1.4,
+        "fog": 0.4
+      }
+    },
+    "fogDawn": 2.5,
+    "fogDay": 0.35,
+    "rainbow": 0.6,
+    "rainbowMinutes": 50,
+    "soakMinutes": 12,
+    "snowHours": 3,
+    "meltHours": {
+      "spring": 8,
+      "summer": 3,
+      "autumn": 8,
+      "winter": 34
+    },
+    "rainMeltHours": 4,
+    "puddleHours": 3,
+    "inSeason": 1.25,
+    "outside": {
+      "rain": 0.22,
+      "snow": 0.6,
+      "fog": 0.8
+    },
+    "outdoors": [
+      "plot",
+      "site",
+      "meadow",
+      "bridge",
+      "photo",
+      "fountain",
+      "chest",
+      "cottage",
+      "garden_bed_2",
+      "bench"
+    ],
+    "seasonSeed": 0.45
   }
 }

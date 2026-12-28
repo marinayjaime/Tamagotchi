@@ -41,6 +41,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Ficha del nombre: cómo está (y cuánto aguanta), qué sabe y cómo es | hecho (Swift y navegador, `ficha.js`). **Sin probar en un iPhone real** |
 | Editor de la casa: 140 muebles, suelos y papeles por habitación, paredes, puertas y ventanas; 14 niveles de casa y 7 estancias con estrellas y efecto | hecho (Swift y navegador, `decorar.js`). **Sin probar en un iPhone real** |
 | Etapas con lista de tareas y medallas largas | hecho (Swift y simulación) |
+| Estaciones y tiempo: lluvia que riega, nieve que cuaja, niebla, viento y arcoíris; cultivos, actividades, hallazgos, muebles y vecinos de época | hecho (Swift y navegador, `tiempo.js`). El sonido de lluvia y viento no se ha escuchado. **Sin probar en un iPhone real** |
 | Notificaciones con la app cerrada | fuera sin servidor |
 
 ## Fase 3: juegos y progresión — parcial
@@ -57,7 +58,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | 2 minijuegos más | pendiente |
 
 ## Fases 4 a 6 — pendientes
-Armario, escuela, mundo explorable, clima, generaciones y ampliación de contenido.
+Armario, escuela, mundo explorable, generaciones y ampliación de contenido.
 
 ## Fase 7: integraciones de Apple — fuera
 ## Fase 8: distribución — sustituida por GitHub Pages
@@ -72,7 +73,7 @@ Armario, escuela, mundo explorable, clima, generaciones y ampliación de conteni
 | Menús con nombre, tarjeta «qué hacer ahora», Camino con dos barras, sonidos de sembrar y andar | hecho; probado en Chromium (390, 360, 320 y horizontal). Los sonidos se han medido, no escuchado |
 | Casa editable con 14 niveles, estancias con estrellas y paredes | hecho; probado en Swift y en Chromium (390×844 y 320×568) |
 | Vecinos: 12, con visitas, meriendas, regalos, paquetes, favores, planes y casas que se visitan y cambian | hecho; probado en Swift y en Chromium (`vecinos.js`). **Sin probar en un iPhone real** |
-| Colección: 48 hallazgos en 8 series, y lo que trae cada nivel | hecho; probado en Swift y en Chromium (`hallazgos.js`, 390×844 y 320×568). **Sin probar en un iPhone real** |
+| Colección: 72 hallazgos en 12 series (4 de estación), y lo que trae cada nivel | hecho; probado en Swift y en Chromium (`hallazgos.js`, 390×844 y 320×568). **Sin probar en un iPhone real** |
 | Vuelta de diseño: casita, valla, puente, camino, rincones, horizonte, muebles y plano de salida propios en los 8 hogares | hecho; 0 solapes, planos probados en Swift y rodado en Chromium. **Sin probar en un iPhone real**: fluidez y memoria |
 | Retirada única de las partidas anteriores a esta versión | hecho; probado en Chromium (`estreno.js`) |
 

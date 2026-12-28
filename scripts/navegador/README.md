@@ -16,6 +16,7 @@ Necesitan Node y Playwright con Chromium. Simulan un iPhone por tamaño y tacto,
     node scripts/navegador/ficha.js <carpeta> [ANCHOxALTO]   # la ficha de su nombre: cómo está, qué sabe y cómo es
     HOGAR=n node scripts/navegador/decorar.js <carpeta> [ANCHOxALTO]   # el editor de la casa y la subida de nivel (tarda 3 o 4 minutos)
     HOGAR=n CALIDAD=n node scripts/navegador/vecinos.js <carpeta> [ANCHOxALTO]   # una visita entera, paquete, favores y viaje a su casa (tarda 4 o 5 minutos)
+    node scripts/navegador/tiempo.js [carpeta] [ANCHOxALTO]   # estaciones, tiempo, huerto, colección de temporada y su ajuste
     node scripts/navegador/hallazgos.js [carpeta] [ANCHOxALTO]   # encontrar algo, el álbum de la colección, completar una serie y los regalos de nivel
     node scripts/navegador/guia.js                # tarjeta «qué hacer ahora» y Camino
     node scripts/navegador/misiones.js            # misiones, medallas y cobro único

@@ -19,6 +19,8 @@ public struct Plot: Codable, Equatable, Sendable {
     public var fed = false
     /// Segundos que ha pasado seca o con malas hierbas: de eso depende la cosecha.
     public var strain: Double?
+    /// Lo que corre de más por sembrarse en su estación.
+    public var pace: Double?
 }
 
 public struct Artwork: Codable, Equatable, Sendable {
@@ -45,6 +47,8 @@ public struct YardState: Codable, Equatable, Sendable {
     public var cooked: [String: Int] = [:]
     public var artworks: [Artwork] = []
     public var painted = 0
+    /// Cuándo hizo el muñeco de nieve que hay en el jardín.
+    public var snowman: Date?
 }
 
 /// Lo que está haciendo ahora mismo.
@@ -88,6 +92,8 @@ public struct PlotReport: Codable, Equatable, Sendable {
     public var yieldMax: Int
     /// Lo que pide y se puede hacer ya.
     public var chore: String?
+    /// Lo sembraron en su estación.
+    public var brisk: Bool = false
 }
 
 public struct CraftReport: Codable, Equatable, Sendable {
@@ -105,6 +111,11 @@ public struct CropReport: Codable, Equatable, Sendable {
     public var hours: Double
     public var stock: Int
     public var known: Bool
+    /// Estaciones que le van; si es de temporada, la única en la que se siembra; y cómo está hoy.
+    public var likes: [String]
+    public var season: String?
+    public var open: Bool
+    public var brisk: Bool
 }
 
 public struct ProjectReport: Codable, Equatable, Sendable {
@@ -196,7 +207,7 @@ extension GameEngine {
         var total = plot.grown, from = plot.since
         for edge in [dry, weeds, t].sorted() where edge > from {
             let to = min(edge, t)
-            let rate = (from < dry ? 1 : life.dryGrowth) * (from >= weeds ? life.weedGrowth : 1) * (plot.fed ? life.compostGrowth : 1)
+            let rate = (from < dry ? 1 : life.dryGrowth) * (from >= weeds ? life.weedGrowth : 1) * (plot.fed ? life.compostGrowth : 1) * (plot.pace ?? 1)
             total += to.timeIntervalSince(from) * rate
             from = to
             if from >= t { break }
@@ -246,12 +257,19 @@ extension GameEngine {
         guard let crop = crop(plot.crop) else { return nil }
         let need = crop.hours * 3600 - growth(plot, at: t)
         guard need > 0 else { return 0 }
-        let base = (weedy(plot, at: t) ? life.weedGrowth : 1) * (plot.fed ? life.compostGrowth : 1), wet = moisture(plot, at: t) * life.dryHours * 3600
+        let base = (weedy(plot, at: t) ? life.weedGrowth : 1) * (plot.fed ? life.compostGrowth : 1) * (plot.pace ?? 1), wet = moisture(plot, at: t) * life.dryHours * 3600
         return need <= wet * base ? need / base : wet + (need - wet * base) / (base * life.dryGrowth)
     }
 
-    private func sow(_ id: String, _ plot: inout Plot, at t: Date, _ rng: inout SeededRNG) {
+    /// Los de temporada solo se siembran en la suya.
+    func open(_ crop: Balance.LifeRules.Crop, _ today: Season) -> Bool { crop.season == nil || crop.season == today }
+
+    /// La lluvia hace lo mismo que la regadera.
+    func soak(_ plot: inout Plot, at t: Date) { advance(&plot, to: t); plot.wateredAt = t }
+
+    private func sow(_ id: String, _ plot: inout Plot, at t: Date, _ today: Season?, _ rng: inout SeededRNG) {
         plot = Plot(tilled: true, crop: id, grown: 0, since: t, wateredAt: plot.wateredAt, weedsAt: t.addingTimeInterval(rng.nextDouble(in: life.weedMinHours...life.weedMaxHours) * 3600), fed: plot.fed)
+        if let today, crop(id)?.likes?.contains(today) == true { plot.pace = skyRules.inSeason }
     }
 
     private func harvest(_ index: Int, keepSeed: Bool = false, _ save: inout GameSave, at t: Date, _ rng: inout SeededRNG) -> (crop: String, amount: Int, seeds: Int)? {
@@ -278,7 +296,7 @@ extension GameEngine {
             var plot = Plot(since: t)
             if index < 2, life.wildCrops.count > index {
                 let id = life.wildCrops[life.wildCrops.count - 1 - index]
-                sow(id, &plot, at: t, &rng)
+                sow(id, &plot, at: t, nil, &rng)
                 plot.wateredAt = t.addingTimeInterval(-life.dryHours * 3600 * (index == 0 ? 0.3 : 0.85))
                 plot.grown = (crop(id)?.hours ?? 1) * 3600 * (index == 0 ? 0.62 : 0.3)
             }
@@ -333,12 +351,16 @@ extension GameEngine {
 
     /// Lo que se puede hacer ahora, con cuánto le tira cada cosa.
     private func ideas(_ save: GameSave, _ pet: Pet, _ state: LifeState, _ yard: YardState, at t: Date, tz: TimeZone, _ rng: inout SeededRNG) -> [Idea] {
-        let phase = dayPhase(at: t, timeZone: tz), home = dwelling(of: save)
+        let phase = dayPhase(at: t, timeZone: tz), home = dwelling(of: save), today = season(at: t, save, tz)
+        let air = save.biome.map { spell(at: t, biome: $0, save, tz).kind } ?? .sunny, floor = save.biome.map { ground(at: t, biome: $0, save, tz) } ?? (snow: 0, wet: 0)
         var out: [Idea] = []
         for item in life.activities {
             guard pet.stage >= item.minStage, item.phases?.contains(phase) ?? true, !available(item.at, in: home).isEmpty else { continue }
             if let last = state.lastAt[item.id], t < last.addingTimeInterval(item.cooldownHours * 3600) { continue }
+            // Hay cosas que solo pide un tiempo o una estación, y con lluvia apetece menos salir.
+            guard item.sky?.contains(air) ?? true, item.seasons?.contains(today) ?? true, floor.snow >= item.snow ?? 0, floor.wet >= item.wet ?? 0, item.id != "snowman" || yard.snowman == nil else { continue }
             var idea = Idea(activity: item, weight: item.weight, plot: nil, what: nil), urgent = false
+            if item.sky == nil, item.snow == nil, item.wet == nil, !available(item.at, in: home).contains(where: { !skyRules.outdoors.contains($0) }) { idea.weight *= skyRules.outside[air.rawValue] ?? 1 }
             func plot(_ fits: (Plot) -> Bool) -> Bool {
                 idea.plot = yard.plots.indices.first { fits(yard.plots[$0]) }
                 return idea.plot != nil
@@ -347,16 +369,16 @@ extension GameEngine {
             case .none, .paint: break
             case .sweep: guard save.home.roomDirt.values.contains(where: { $0 > 8 }) else { continue }
             // Lo que cuesta conseguir no lo gasta sin más: cava si sobra material y hay algo que plantar, y siempre deja un sobre de cada.
-            case .till: guard canTill(yard, times: 2), yard.stock.values.contains(where: { $0 > 1 }), plot({ $0.crop == nil && !$0.tilled }) else { continue }; urgent = true
+            case .till: guard canTill(yard, times: 2), life.crops.contains(where: { open($0, today) && (yard.stock[$0.id] ?? 0) > 1 }), plot({ $0.crop == nil && !$0.tilled }) else { continue }; urgent = true
             case .sow:
                 guard plot({ $0.crop == nil && $0.tilled }) else { continue }
                 urgent = true
                 let level = craftLevel(.garden, pet), growing = Set(yard.plots.compactMap(\.crop))
-                let kept = life.crops.filter { $0.level <= level && (yard.stock[$0.id] ?? 0) > 1 }.map(\.id)
+                let kept = life.crops.filter { $0.level <= level && open($0, today) && (yard.stock[$0.id] ?? 0) > 1 }.map(\.id)
                 guard !kept.isEmpty else { continue }
                 let varied = kept.filter { !growing.contains($0) }
                 idea.what = rng.pick(varied.isEmpty ? kept : varied)
-            case .water: guard plot({ $0.crop != nil && moisture($0, at: t) < 0.3 && !ripe($0, at: t) }) else { continue }; urgent = true
+            case .water: guard air != .rain, plot({ $0.crop != nil && moisture($0, at: t) < 0.3 && !ripe($0, at: t) }) else { continue }; urgent = true
             case .weed: guard plot({ weedy($0, at: t) && !ripe($0, at: t) }) else { continue }; urgent = true
             case .harvest:
                 guard plot({ ripe($0, at: t) && growth($0, at: t) - (crop($0.crop)?.hours ?? 0) * 3600 >= life.ripeWaitHours * 3600 * life.dryGrowth }) else { continue }
@@ -434,7 +456,10 @@ extension GameEngine {
             return true
         }
         for idea in list { roll -= idea.weight; if roll < 0 { chosen = idea; break } }
-        let item = chosen.activity, name = state.rng.pick(available(item.at, in: dwelling(of: save))) ?? item.at[0]
+        // Si llueve o nieva y puede hacerlo dentro, lo hace dentro.
+        let item = chosen.activity, spots = available(item.at, in: dwelling(of: save)), inside = spots.filter { !skyRules.outdoors.contains($0) }
+        let shelter = !inside.isEmpty && item.sky == nil && save.biome.map { [.rain, .snow].contains(spell(at: t, biome: $0, save, ctx.tz).kind) } ?? false
+        let name = state.rng.pick(shelter ? inside : spots) ?? item.at[0]
         let place = name == "plot" ? "garden_bed_\((chosen.plot ?? 0) + 1)" : name == "site" ? "site_" + (chosen.what ?? "") : name
         let minutes = state.rng.nextDouble(in: seen ? life.presentMin...life.presentMax : life.awayMin...life.awayMax)
         state.doing = Doing(id: item.id, place: place, plot: chosen.plot, what: chosen.what, startedAt: t, endsAt: t.addingTimeInterval(minutes * 60))
@@ -466,7 +491,7 @@ extension GameEngine {
             change(&yard.plots[i])
         }
         switch item.job {
-        case .none: break
+        case .none: if item.id == "snowman" { yard.snowman = t }
         case .sweep: for key in save.home.roomDirt.keys { save.home.roomDirt[key] = max(0, (save.home.roomDirt[key] ?? 0) - 14) }
         case .till:
             if canTill(yard), let i = doing.plot, yard.plots.indices.contains(i), yard.plots[i].crop == nil, !yard.plots[i].tilled { payTill(&yard); yard.plots[i].tilled = true }
@@ -478,7 +503,7 @@ extension GameEngine {
             if (save.home.compost ?? 0) > 0 { save.home.compost! -= 1; plot { $0.fed = true } }
         case .sow:
             if let i = doing.plot, yard.plots.indices.contains(i), yard.plots[i].crop == nil, yard.plots[i].tilled, crop(what) != nil {
-                if let left = yard.stock[what], left > 0 { yard.stock[what] = left - 1; sow(what, &yard.plots[i], at: t, &state.rng) }
+                if let left = yard.stock[what], left > 0 { yard.stock[what] = left - 1; sow(what, &yard.plots[i], at: t, season(at: t, save, ctx.tz), &state.rng) }
             }
         case .harvest:
             save.pet = pet
@@ -490,8 +515,10 @@ extension GameEngine {
         case .gather:
             let seeking = what == "seed"
             if state.rng.chance(seeking ? life.askedSeedChance : life.gatherSeedChance) {
-                let level = craftLevel(.nature, pet), pool = life.crops.filter { life.wildCrops.contains($0.id) || ($0.level > 0 && $0.level <= level / 2) }.map(\.id)
-                what = "seed." + (state.rng.pick(pool) ?? life.wildCrops[0])
+                let level = craftLevel(.nature, pet), pool = life.crops.filter { $0.season == nil && (life.wildCrops.contains($0.id) || ($0.level > 0 && $0.level <= level / 2)) }.map(\.id), today = season(at: t, save, ctx.tz)
+                // Los de temporada casi siempre salen así: buscando en su estación.
+                let special = life.crops.first { $0.season == today }.flatMap { level >= $0.level && state.rng.chance(skyRules.seasonSeed) ? $0.id : nil }
+                what = "seed." + (special ?? state.rng.pick(pool) ?? life.wildCrops[0])
                 yard.stock[String(what.dropFirst(5)), default: 0] += 1
                 amount = 1
                 ctx.events.append(.seedsFound(crop: String(what.dropFirst(5)), quantity: 1))
@@ -540,7 +567,7 @@ extension GameEngine {
         ctx.note(t, "life." + item.id, ["what": what, "amount": String(amount), "minutes": String(Int(spent / 60))])
         ctx.events.append(.activityDone(id: item.id, what: what, amount: amount))
         let before = ctx.events.count
-        lookAround(item.id, &save, at: t, &ctx.events)
+        lookAround(item.id, &save, at: t, tz: ctx.tz, &ctx.events)
         for case let .found(id, _, first, _) in ctx.events.dropFirst(before) where first { ctx.note(t, "find", ["find": id]) }
         let now = craftLevel(craft, pet)
         if now > was {
@@ -622,13 +649,15 @@ extension GameEngine {
         case let .sowPlot(index, id):
             guard yard.plots.indices.contains(index), yard.plots[index].crop == nil, yard.plots[index].tilled else { throw GameError.invalidValue }
             guard let crop = crop(id), crop.level <= craftLevel(.garden, pet) else { throw GameError.unknownItem(id) }
+            guard open(crop, season(at: now, save, tz)) else { throw GameError.outOfSeason(crop.season!.rawValue) }
             guard let left = yard.stock[id], left > 0 else { throw GameError.notInInventory(id) }
             yard.stock[id] = left - 1
-            sow(id, &yard.plots[index], at: now, &state.rng)
+            sow(id, &yard.plots[index], at: now, season(at: now, save, tz), &state.rng)
             free(index)
             events.append(.sown(crop: id))
         case let .buySeeds(id, quantity):
             guard let crop = crop(id), crop.level <= craftLevel(.garden, pet) else { throw GameError.unknownItem(id) }
+            guard open(crop, season(at: now, save, tz)) else { throw GameError.outOfSeason(crop.season!.rawValue) }
             guard quantity > 0, quantity <= 20 else { throw GameError.invalidQuantity }
             let cost = crop.price * quantity
             guard save.wallet.seeds >= cost else { throw GameError.insufficientSeeds(needed: cost, available: save.wallet.seeds) }
@@ -654,9 +683,9 @@ extension GameEngine {
 
     // MARK: Lectura
 
-    public func lifeReport(of save: GameSave, at now: Date) -> LifeReport? {
+    public func lifeReport(of save: GameSave, at now: Date, timeZone tz: TimeZone) -> LifeReport? {
         guard let pet = save.pet, pet.hasHatched, let yard = save.yard, let state = pet.life else { return nil }
-        let garden = craftLevel(.garden, pet), building = craftLevel(.build, pet), kitchen = craftLevel(.cook, pet), current = currentProject(yard, pet)?.id
+        let garden = craftLevel(.garden, pet), building = craftLevel(.build, pet), kitchen = craftLevel(.cook, pet), current = currentProject(yard, pet)?.id, today = season(at: now, save, tz)
         return LifeReport(
             doing: state.doing, secondsLeft: state.doing.map { max(0, $0.endsAt.timeIntervalSince(now)) },
             plots: yard.plots.enumerated().map { index, plot in
@@ -664,13 +693,14 @@ extension GameEngine {
                 return PlotReport(index: index, crop: plot.crop, food: crop?.food,
                                   stage: crop == nil ? (plot.tilled ? "tilled" : "bare") : ripe(plot, at: now) ? "ripe" : k < 0.18 ? "sprout" : k < 0.55 ? "young" : "grown",
                                   progress: k.clamped(0, 1), secondsLeft: secondsLeft(plot, at: now), moisture: moisture(plot, at: now), weeds: weedy(plot, at: now), fed: plot.fed,
-                                  stars: stars(plot, at: now), yieldMin: crop.map { yields(plot, $0, pet, at: now).lowerBound } ?? 0, yieldMax: crop.map { yields(plot, $0, pet, at: now).upperBound } ?? 0, chore: chore(plot, save, pet, at: now))
+                                  stars: stars(plot, at: now), yieldMin: crop.map { yields(plot, $0, pet, at: now).lowerBound } ?? 0, yieldMax: crop.map { yields(plot, $0, pet, at: now).upperBound } ?? 0, chore: chore(plot, save, pet, today, at: now), brisk: plot.pace != nil)
             },
             crafts: Craft.allCases.map { craft in
                 let level = craftLevel(craft, pet), minutes = state.minutes[craft.rawValue] ?? 0, from = life.craftMinutes * Double(level * level), to = life.craftMinutes * Double((level + 1) * (level + 1))
                 return CraftReport(id: craft.rawValue, level: level, into: level >= life.craftMax ? 0 : minutes - from, needed: level >= life.craftMax ? 0 : to - from)
             },
-            crops: life.crops.map { CropReport(id: $0.id, food: $0.food, level: $0.level, price: $0.price, hours: $0.hours, stock: yard.stock[$0.id] ?? 0, known: $0.level <= garden) },
+            crops: life.crops.map { CropReport(id: $0.id, food: $0.food, level: $0.level, price: $0.price, hours: $0.hours, stock: yard.stock[$0.id] ?? 0, known: $0.level <= garden,
+                                                  likes: ($0.likes ?? []).map(\.rawValue), season: $0.season?.rawValue, open: open($0, today), brisk: $0.likes?.contains(today) ?? false) },
             projects: life.projects.map { ProjectReport(id: $0.id, level: $0.level, done: yard.works[$0.id] ?? 0, sessions: $0.sessions, phase: phaseDone($0, yard), materials: $0.materials, known: $0.level <= building, current: $0.id == current) },
             recipes: life.recipes.map { RecipeReport(food: $0.food, uses: $0.uses, level: $0.level, times: yard.cooked[$0.food] ?? 0, known: $0.level <= kitchen) },
             materials: yard.materials, materialMax: life.materialMax, tillCost: life.tillCost, asked: yard.asked, compost: save.home.compost ?? 0, artworks: yard.artworks,

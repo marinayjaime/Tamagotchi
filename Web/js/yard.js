@@ -2,23 +2,23 @@
 // Qué hay plantado, qué fase tiene cada obra y qué está haciendo lo decide el motor; aquí solo se pone en escena.
 import * as THREE from '../vendor/three.module.min.js';
 import { outline } from './paint.js';
-import { looseMaterial } from './world.js';
+import { looseMaterial, heldMaterial } from './world.js';
 import { paintArt } from './atelier.js';
 
 const SPAN = 24, rand = (a, b) => a + Math.random() * (b - a), any = list => list[Math.floor(Math.random() * list.length)];
 const seeded = n => { const v = Math.sin(n * 127.1 + 311.7) * 43758.5453; return v - Math.floor(v); };
 const ROWS = { 1: [.02], 2: [-.3, .32], 3: [-.3, .02, .34] };
 /** Lo que se ve al soltar cada golpe: [instante del ciclo de 0 a 1, qué]. */
-const BEATS = { Dig: [.56, 'dirt'], Hammer: [.6, 'knock'], Pick: [.25, 'rustle'], Sweep: [.5, 'brush'], Swing: [.4, 'swish'] };
+const BEATS = { Dig: [.56, 'dirt'], Hammer: [.6, 'knock'], Pick: [.25, 'rustle'], Sweep: [.5, 'brush'], Swing: [.4, 'swish'], Jump: [.7, 'land'] };
 /** Tamaño en la mano: tienen manitas cortas y lo que llevan debe leerse de lejos. */
-const GRIP = { brush: 1.8, quill: 1.8, needles: 1.7, spoon: 1.7, wand: 1.6, cup: 1.7, pouch: 1.6, broom: 1.3, rod: 1.15, lute: 1.05 };
+const GRIP = { brush: 1.8, quill: 1.8, needles: 1.7, spoon: 1.7, wand: 1.6, cup: 1.7, pouch: 1.6, broom: 1.3, rod: 1.15, lute: 1.05, kite: 2 };
 /** Cuadros de la galería (mismas medidas que en ArtStudio/life.py). */
 const FRAMES = [[0, .6, .27, .36], [-.285, .59, .22, .3], [.285, .59, .22, .3]];
 
 export class Yard {
   constructor(scene, uniforms, fx) {
     this.scene = scene; this.fx = fx; this.group = new THREE.Group(); scene.add(this.group);
-    this.material = looseMaterial(uniforms); this.ink = outline(.009);
+    this.material = looseMaterial(uniforms); this.dry = heldMaterial(uniforms); this.ink = outline(.009);
     this.kit = null; this.beds = []; this.sites = {}; this.life = null; this.job = null; this.held = null; this.prop = null; this.balls = [];
     this.soil = new THREE.MeshBasicMaterial({ color: '#3c1f14', transparent: true, opacity: .4, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -40 });
     this.clock = 0; this.owed = {}; this.last = 0; this.skin = null; this.showing = {};
@@ -35,7 +35,7 @@ export class Yard {
   }
   piece(name, thick = true) {
     const item = this.kit?.[name]; if (!item) return null;
-    const mesh = new THREE.Mesh(item.geometry, this.material); mesh.scale.setScalar(SPAN); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
+    const mesh = new THREE.Mesh(item.geometry, this.dry); mesh.scale.setScalar(SPAN * (name === 'set_snowman' ? 1.18 : 1)); mesh.castShadow = mesh.receiveShadow = true; mesh.frustumCulled = false;
     if (thick) mesh.add(new THREE.Mesh(item.geometry, this.ink));
     const holder = new THREE.Group(); holder.add(mesh); return holder;
   }
@@ -137,6 +137,15 @@ export class Yard {
 
   // ---------- Lo que tiene entre manos ----------
   setJob(job) { if (job?.id !== this.job?.id || job?.what !== this.job?.what || job?.plot !== this.job?.plot) { this.begun = this.clock; this.heard = 0; if (this.canvasArt) this.canvasArt.done = -1; } this.job = job || null; }
+  /** El muñeco de nieve que ha hecho: se queda donde lo levantó hasta que se derrite. */
+  setSnowman(on) { this.snowy = on; }
+  keepSnowman(dt) {
+    const photo = this.fx.anchor.photo, at = photo && { x: photo.x - .74, z: photo.z + .44 }, doing = this.job?.id === 'snowman' && this.showing.name === 'snowman', want = this.snowy && !doing && !!at && !!this.kit;
+    if (want && !this.snowman) { this.snowman = this.piece('set_snowman'); if (this.snowman) { this.snowman.position.set(at.x, 0, at.z); this.snowman.rotation.y = .25; this.snowman.k = 0; this.group.add(this.snowman); } }
+    if (!this.snowman) return;
+    this.snowman.k = Math.max(0, Math.min(1, this.snowman.k + dt * (want ? 4 : -.6))); this.snowman.scale.set(1, Math.max(.01, this.snowman.k), 1).multiplyScalar(.6 + .4 * this.snowman.k);
+    if (!want && (this.snowman.k <= 0 || doing)) { this.group.remove(this.snowman); this.snowman = null; }
+  }
   drop() { if (this.held) { this.held.parent?.remove(this.held); this.held = null; this.holding = null; } }
   /** Pone la herramienta en la mano derecha; los malabares van por el aire. */
   hold(name, hand) {
@@ -152,7 +161,9 @@ export class Yard {
     this.clock += dt; const { fx, job } = this, busy = working && job && pet.visible, calm = still ? .4 : 1;
     this.hold(busy ? job.hold : null, hand);
     if (this.held) { const s = this.held.scale.x; this.held.scale.setScalar(s + ((GRIP[this.holding] || 1.4) - s) * Math.min(1, dt * 9)); }
-    this.stand(dt, busy);
+    // La cometa tira del hilo: cabecea y se ladea con la racha.
+    if (this.held && this.holding === 'kite') this.held.rotation.set(-.5 + .14 * Math.sin(this.clock * 1.3) * calm, .3 * Math.sin(this.clock * .7) * calm, .2 * Math.sin(this.clock * 1.9 + 1) * calm);
+    this.stand(dt, busy); this.keepSnowman(dt);
     if (busy && this.kit) this.toil(dt, clip, time, length, pet, calm, night);
     this.juggle(busy && job.hold === 'balls' && clip === 'Strum', pet);
     // Huerto: la tierra se oscurece al regar, las matas nacen con un pequeño bote y lo maduro brilla de vez en cuando.
@@ -206,11 +217,16 @@ export class Yard {
     if (clip === 'Stir') { for (let i = this.often('steam', 3.4 * calm, dt); i--;) fx.steam(look.x + rand(-.1, .1), 1.02, look.z + rand(-.05, .05), .3); if (this.often('bubbling', .8, dt)) this.murmur('simmer'); if (this.often('scent', .7 * calm, dt)) fx.sprites.add(any(['heart', 'sparkle']), look.x, 1.1, look.z, { vy: .4, size: .12, life: 1.4, sway: .2, color: '#ffc08a' }); }
     if (clip === 'Paint' && this.prop) for (let i = this.often('dab', 2.2, dt); i--;) fx.sprites.add('glow', look.x + rand(-.18, .18), rand(.5, .75), look.z + .05, { vy: -.05, size: rand(.05, .09), life: .7, color: any(['#ff7a6b', '#ffc94d', '#5bb7e8', '#7cc46a']) });
     if (clip === 'Strum' && job.hold === 'lute') { for (let i = this.often('tune', 2.1, dt); i--;) fx.notes(pet.top.x, pet.top.y, pet.top.z); if (this.often('pluck', 2.5, dt)) fx.cue('pluck' + Math.floor(rand(0, 5))); }
-    if (clip === 'Fish' && this.held) { this.held.localToWorld(tip.set(0, -.5, .8)); for (let i = this.often('float', 1.3, dt); i--;) fx.rings.add(tip.x, Math.max(.05, Math.min(.14, tip.y)), tip.z, rand(.12, .2), 1.2); if (phase > .62 && phase < .7 && this.often('bite', 14, dt)) fx.drops(tip.x, .14, tip.z, 4, 1.3, .1); }
+    if (clip === 'Fish' && this.held && job.hold === 'rod') { this.held.localToWorld(tip.set(0, -.5, .8)); for (let i = this.often('float', 1.3, dt); i--;) fx.rings.add(tip.x, Math.max(.05, Math.min(.14, tip.y)), tip.z, rand(.12, .2), 1.2); if (phase > .62 && phase < .7 && this.often('bite', 14, dt)) fx.drops(tip.x, .14, tip.z, 4, 1.3, .1); }
     if (clip === 'Tinker' && job.id === 'write') for (let i = this.often('words', 1.1, dt); i--;) fx.sprites.add(any(['star', 'heart', 'swirl']), fx_, pet.y + pet.height * .5, fz_, { vy: .35, size: .09, life: 1.3, sway: .25, color: any(['#8fb7f0', '#ffd65c', '#ff9aa8']) });
     if (clip === 'Sip' && job.hold === 'wand' && phase > .3 && phase < .62) for (let i = this.often('blow', 9, dt); i--;) { fx.bubble(fx_ + rand(-.05, .05), pet.y + pet.height * .72, fz_, 1.1); if (Math.random() < .2) fx.cue('pop'); }
     if (clip === 'Sip' && job.hold === 'cup') { if (this.held) this.held.getWorldPosition(tip); for (let i = this.often('tea', 2.2 * calm, dt); i--;) fx.sprites.add('puff', tip.x, tip.y + .12, tip.z, { vy: .22, size: .12, grow: 1.9, life: 1.2, alpha: .35, sway: .08, pop: .3, fade: .7 }); }
-    if (clip === 'Gaze') for (let i = this.often('stars', night ? 1.6 : .6, dt); i--;) fx.sprites.add('star', pet.x + rand(-1.4, 1.4), pet.height + rand(.8, 2), pet.z + rand(-.6, 1.2), { size: rand(.07, .15), life: 1.6, spin: .6, color: any(['#fff2b8', '#cfe0ff']), pop: .4, fade: .6 });
+    if (clip === 'Gaze' && !['flakes', 'rainbow'].includes(job.id)) for (let i = this.often('stars', night ? 1.6 : .6, dt); i--;) fx.sprites.add('star', pet.x + rand(-1.4, 1.4), pet.height + rand(.8, 2), pet.z + rand(-.6, 1.2), { size: rand(.07, .15), life: 1.6, spin: .6, color: any(['#fff2b8', '#cfe0ff']), pop: .4, fade: .6 });
+    // Jugar con el tiempo: cada salto cae en el charco o en el montón de hojas.
+    if (hit && beat[1] === 'land') { if (job.id === 'puddles') { fx.drops(pet.x, .06, pet.z, 26, 2.3, .02); for (let i = 0; i < 4; i++) fx.rings.add(pet.x + rand(-.15, .15), .035, pet.z + rand(-.1, .1), rand(.2, .45), rand(.6, 1)); fx.cue('splash', .5); }
+      else if (job.id === 'leafpile') { for (let i = 0; i < 22; i++) fx.sprites.add('leaf', pet.x + rand(-.35, .35), rand(.1, .3), pet.z + rand(-.25, .25), { vx: rand(-1.1, 1.1), vz: rand(-.9, .9), vy: rand(1, 2.4), gravity: 2.3, drag: 1.3, size: rand(.08, .14), life: rand(1.4, 2.2), spin: rand(-5, 5), sway: .3, floor: .04, color: any(['#d98a3d', '#c9542f', '#e6b04c', '#a8502c']) }); this.murmur('rustle', 1.4); } }
+    if (job.id === 'flakes' && clip === 'Jump' && this.often('catch', 3, dt)) fx.sprites.add('flake', pet.x + rand(-.4, .4), pet.height + rand(.1, .5), pet.z + .2, { vy: -.15, size: rand(.1, .16), life: 1.4, spin: 1, sway: .2, color: '#ffffff' });
+    if (job.id === 'rainbow' && this.often('hue', 1.6 * calm, dt)) fx.sprites.add('glow', pet.x + rand(-1, 1), pet.height + rand(.3, 1.2), pet.z + rand(-.4, .8), { vy: .08, size: rand(.05, .1), life: 1.8, sway: .15, color: any(['#ff9aa8', '#ffd65c', '#9fd8b4', '#9cc9f0', '#c9b0ec']), pop: .4, fade: .6 });
     if (clip === 'Read' && this.often('page', .24, dt)) this.murmur('page');
   }
   /** Aspas, patos, abejas y luces de lo ya construido. */

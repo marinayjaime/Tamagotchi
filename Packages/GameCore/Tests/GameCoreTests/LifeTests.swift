@@ -16,7 +16,7 @@ final class LifeTests: XCTestCase {
         var left = days * day
         while left > 0 { let dt = min(left, step); h.advance(dt); h.fillNeeds(); left -= dt }
     }
-    private func report(_ h: Harness) -> LifeReport { h.engine.lifeReport(of: h.save, at: h.now)! }
+    private func report(_ h: Harness) -> LifeReport { h.engine.lifeReport(of: h.save, at: h.now, timeZone: h.tz)! }
 
     func testRulesAreConsistent() throws {
         let balance = try Balance.load(), catalog = try Catalog.load()
@@ -81,7 +81,7 @@ final class LifeTests: XCTestCase {
     func testPlayerWorksThePlot() throws {
         var h = try home()
         let engine = h.engine
-        func plot(_ i: Int) -> PlotReport { engine.lifeReport(of: h.save, at: h.now)!.plots[i] }
+        func plot(_ i: Int) -> PlotReport { engine.lifeReport(of: h.save, at: h.now, timeZone: h.tz)!.plots[i] }
         XCTAssertEqual(plot(0).crop, "carrot")
         XCTAssertEqual(plot(2).stage, "bare")
         XCTAssertEqual(h.attempt(.sowPlot(0, crop: "radish")), .failure(.invalidValue), "ocupado")

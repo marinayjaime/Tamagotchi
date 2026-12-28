@@ -179,3 +179,14 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 
 - Jaime: «cuando hayas acabado de aplicar todos los cambios elimina la partida que tengo en curso». La partida vive en su móvil, así que la retira la propia app al abrirse (`vault.premiere`): borra las tres copias y el historial de lo empezado antes del 28-12-2026 a las 03:20 UTC.
 - Ocurre una sola vez por navegador, y nunca toca una partida posterior.
+
+## Estaciones y tiempo (28-12-2026)
+
+- Jaime eligió que el tiempo cambie lo que ya existe, sin menú nuevo. Se ve en la escena y en un círculo junto al nombre, que abre el Huerto.
+- El tiempo lo inventa el juego a partir de la partida (`GameCore/Sky`): no usa ubicación ni internet y sale igual al volver a abrir.
+- En Ajustes se elige hemisferio norte, sur o una estación por semana. Por defecto, norte.
+- La lluvia riega el huerto; la nieve cuaja, cubre tejado y jardín y se derrite. Dentro de la casa no entra nada.
+- Cada estación tiene un cultivo, una receta, actividades, seis hallazgos y un mueble. Todo vuelve al año siguiente: nada se pierde por no entrar. Quien quiera ir más deprisa tiene la opción semanal.
+- Los hogares mágicos conservan su color y cambian poco: flores en primavera, hojas en otoño y nieve en invierno. El Bosque Ámbar es siempre naranja.
+- Medido en el simulador (75 días, cuidado diario): 42 de 72 hallazgos.
+- El guardado no cambia de versión: los campos nuevos son opcionales.

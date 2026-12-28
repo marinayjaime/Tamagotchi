@@ -96,6 +96,12 @@ export class Sound {
     }
     const source = context.createBufferSource(), body = context.createBiquadFilter(); source.buffer = rain; source.loop = true; body.type = 'lowpass'; body.frequency.value = 3800; body.Q.value = .2;
     this.tap = gain(0, this.master); source.connect(body).connect(this.tap); this.tap.connect(this.send); source.start();
+    // Lluvia: gotas pequeñas y espaciadas sobre hojas, con alguna más redonda en el canalón. Viento: ruido muy filtrado que sube y baja despacio.
+    const patter = context.createBuffer(2, rate * 11, rate);
+    for (let c = 0; c < 2; c++) { const out = patter.getChannelData(c); for (let i = 0; i < 11 * 46; i++) drop(out, Math.random() * 11, between(900, 2300), .022 * Math.random() ** 1.5, rate); for (let i = 0; i < 11 * 3; i++) drop(out, Math.random() * 11, between(380, 720), .036 * (.3 + .7 * Math.random()), rate); }
+    const wet = context.createBufferSource(), roof = context.createBiquadFilter(); wet.buffer = patter; wet.loop = true; roof.type = 'lowpass'; roof.frequency.value = 2300; roof.Q.value = .1; this.patter = gain(0, this.master); wet.connect(roof).connect(this.patter); this.patter.connect(this.send); wet.start();
+    const air = context.createBufferSource(), pipe = context.createBiquadFilter(), sway = context.createOscillator(), depth = context.createGain(), swell = context.createGain(), slow = context.createOscillator(), much = context.createGain(); air.buffer = noise; air.loop = true; pipe.type = 'lowpass'; pipe.frequency.value = 330; pipe.Q.value = .4;
+    sway.frequency.value = .07; depth.gain.value = 130; sway.connect(depth).connect(pipe.frequency); swell.gain.value = .55; slow.frequency.value = .11; much.gain.value = .4; slow.connect(much).connect(swell.gain); this.breeze = gain(0, this.master); air.connect(pipe).connect(swell).connect(this.breeze); for (const node of [air, sway, slow]) node.start();
     this.next = context.currentTime + .6; this.bar = 0;
     this.apply(this.settings);
   }
@@ -143,6 +149,14 @@ export class Sound {
 
   /** Ducha: 1 abre el grifo, 0 lo cierra y quedan unas gotas. */
   water(on) { if (!this.tap) return; if (!on && this.raining) this.play('drip'); this.raining = !!on; this.tap.gain.setTargetAtTime(on * this.settings.effectsVolume * 1.4, this.context.currentTime, on ? .5 : .25); }
+
+  /** Lluvia en el tejado o viento en las ramas: muy bajo, detrás de la música, y con el mando del ambiente. */
+  setSky(sky) {
+    const kind = sky?.kind || '', force = sky ? .5 + .5 * sky.strength : 0, key = kind + force.toFixed(1) + this.settings.ambienceVolume + !!this.patter; if (this.skyKey === key) return; this.skyKey = key;
+    if (!this.patter) return;
+    const now = this.context.currentTime, loud = this.settings.ambienceVolume;
+    this.patter.gain.setTargetAtTime(kind === 'rain' ? .62 * force * loud : 0, now, 1.6); this.breeze.gain.setTargetAtTime((kind === 'wind' ? .085 : kind === 'rain' ? .016 : kind === 'snow' ? .018 : 0) * force * loud, now, 2);
+  }
 
   setBiome(look, night, id) {
     if (this.biome === look && this.night === night) return;

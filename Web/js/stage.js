@@ -8,6 +8,7 @@ import { dressWorld, worldUniforms } from './world.js';
 import { Effects } from './fx.js';
 import { Yard } from './yard.js';
 import { House } from './house.js';
+import { Sky } from './sky.js';
 import { paint } from './paint.js';
 import { edgeTone, tall } from './screen.js';
 
@@ -84,6 +85,7 @@ export class Stage {
     this.fx = new Effects(this.scene, this.uniforms);
     this.fx.onCue = name => this.onCue?.(name);
     this.yard = new Yard(this.scene, this.uniforms, this.fx);
+    this.sky = new Sky(this.scene, this.uniforms, this.fx);
     this.house = new House(this.uniforms); this.scene.add(this.house.root);
     this.loader = new GLTFLoader();
     this.creatures = new Map();
@@ -109,7 +111,7 @@ export class Stage {
 
   /** Tres calidades: si el teléfono no llega, primero baja la resolución y luego el pelo y las sombras. */
   setQuality(level) {
-    this.quality = level;
+    this.quality = level; if (this.sky) this.sky.quality = level;
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, [2, 1.6, 1.25][level]));
     this.resize();
   }
@@ -186,6 +188,7 @@ export class Stage {
       if (node.name.startsWith('fill_')) node.visible = !inside(node.position.x, node.position.z, node.userData.r || .3);
       if (node.isInstancedMesh) { const all = node.userData.all ??= node.instanceMatrix.array.slice(), m = node.instanceMatrix.array; let n = 0; for (let i = 0; i < all.length; i += 16) if (!inside(all[i + 12], all[i + 14], 0)) { m.set(all.subarray(i, i + 16), n * 16); if (node.instanceColor) { const c = node.userData.tones ??= node.instanceColor.array.slice(); node.instanceColor.array.set(c.subarray(i / 16 * 3, i / 16 * 3 + 3), n * 3); } n++; } node.count = n; node.instanceMatrix.needsUpdate = true; if (node.instanceColor) node.instanceColor.needsUpdate = true; }
     });
+    this.sky.setHouse(width, back);
     const grown = Math.max(0, -5.4 - back), cam = this.key.shadow.camera, reach = 9 + Math.max(grown * .8, width - 3.9);
     Object.assign(cam, { left: -reach, right: reach, top: 10 + grown, bottom: -10 }); cam.updateProjectionMatrix();
     this.far = Math.max(FAR, width * 2 + 1.8); CENTER.z = .1 - grown * .42;
@@ -319,11 +322,14 @@ export class Stage {
 
   // ---------- Luz y ambiente ----------
   setMotes(motes) { this.moteKinds = motes || {}; this.applyMotes(); }
-  /** Partículas del bioma (polen, luciérnagas, hojas). No representan el tiempo: el juego no tiene meteorología. */
+  /** El tiempo que hace, tal como lo cuenta el motor. */
+  setSky(report, biome) { this.yard.setSnowman(!!report?.snowman); if (this.sky.set(report, biome)) { this.applyLighting(this.sky.now); this.applyMotes(); } }
+  /** Partículas del aire: las del bioma, las de la estación o ninguna si cae algo del cielo. */
   applyMotes() {
     const still = document.body.classList.contains('still'), dark = this.lighting.phase === 'night' || this.lighting.phase === 'dusk';
-    this.fx.still = still; this.uniforms.uWind.value = still ? 0 : 1;
-    this.fx.setAir(this.moteKinds?.[dark ? 'night' : 'day'], this.world?.info.far === 'snow' ? null : [this.accent, '#fff3c4']);
+    this.fx.still = still;
+    const rough = ['rain', 'snow', 'wind'].includes(this.sky.kind) || this.sky.report?.season === 'winter' || this.uniforms.uSnow.value > .2;
+    this.fx.setAir(this.sky.motes(this.moteKinds?.[dark ? 'night' : 'day']), rough ? null : [this.accent, '#fff3c4']);
   }
   setMood(mood) { this.mood = MOODS[mood] || null; }
   setLighting(phase, lampOn) { if (this.lighting.phase === phase && this.lighting.lampOn === lampOn) return; this.lighting = { phase, lampOn }; this.applyLighting(); this.applyMotes(); }
@@ -335,7 +341,7 @@ export class Stage {
     const { phase, lampOn } = this.lighting, look = LIGHTS[phase] || LIGHTS.day, color = value => new THREE.Color(value), tint = c => { c.r *= this.tint[0]; c.g *= this.tint[1]; c.b *= this.tint[2]; return c; };
     this.goal = { light: tint(color(look.light)), shade: tint(color(look.shade)), back: color(this.world?.info.sky || '#dfe6cf').lerp(color(look.haze[0]), look.haze[1]),
       sun: new THREE.Vector3(...look.sun), lamp: look.lamp * (lampOn ? 1 : .18), glow: look.glow * (lampOn ? 1 : .45), pane: color(look.pane), low: color(look.low) };
-    edgeTone('#' + this.goal.back.getHexString());
+    this.sky.shine(this.goal, phase); edgeTone('#' + this.goal.back.getHexString());
     if (now) this.glide(1);
   }
   glide(k) {
@@ -383,7 +389,7 @@ export class Stage {
     this.onWork?.(dt);
     this.fx.update(dt, visible ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
     if (pet) { const s = pet.dress.shared; s.uWet.value = this.fx.level.wet; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2); }
-    this.uniforms.uTime.value = this.clock;
+    this.uniforms.uTime.value = this.clock; this.sky.update(dt, this.fx.still, this.lighting.phase);
     this.glide(Math.min(1, dt * 1.8));
     if (this.preview) { this.preview.mixer.update(dt); this.preview.dress.face(this.preview.clip, dt, false, null); }
     this.frame(dt, f);

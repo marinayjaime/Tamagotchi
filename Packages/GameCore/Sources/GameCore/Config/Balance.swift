@@ -378,6 +378,7 @@ public struct Balance: Codable, Sendable {
     public var home: HomeRules
     public var village: VillageRules
     public var finds: FindRules
+    public var sky: SkyRules
     public var levelGifts: LevelGifts
     public var stages: StageRules
     public var incubation: IncubationRules
@@ -544,7 +545,7 @@ public struct Balance: Codable, Sendable {
                 previous = t
             }
         }
-        problems += life.validate(nil) + home.validate(nil)
+        problems += life.validate(nil) + home.validate(nil) + sky.validate()
         if xp.maxLevel < 2 { problems.append("xp.maxLevel inválido") }
         let weightSum = evolution.weights.values.reduce(0, +)
         if abs(weightSum - 1) > 0.001 { problems.append("los pesos de evolución no suman 1") }

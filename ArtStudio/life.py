@@ -127,7 +127,7 @@ BL = '#ff9d92'
 def made():
     """Herramientas, caballete, bloques, pelota y mala hierba: esculpidos (`props.py`)."""
     from props import sculpted
-    out = {k: p for k, p in sculpted().items() if not k.startswith('food_')}; w = out['bit_weed']; w.d[:, 1] = np.clip(w.v[:, 1]/.3, 0, 1)*.3; return out
+    out = {k: p for k, p in sculpted().items() if not k.startswith('food_') and k != 'kit_snack'}; w = out['bit_weed']; w.d[:, 1] = np.clip(w.v[:, 1]/.3, 0, 1)*.3; return out
 def dishes():
     """`Art/props/food.glb.gz`: cada comida tal como sale en la mesa."""
     from props import sculpted
@@ -135,8 +135,8 @@ def dishes():
     for k, p in F.items(): put(g, top, k, p)
     out = g.save(OUT+'/props/food.glb.gz'); return {'id': 'food', 'file': 'props/food.glb.gz', **out, 'triangles': sum(len(p.f) for p in F.values()), 'vertices': sum(len(p.v) for p in F.values()), 'meshCount': len(F), 'attachments': [], 'animations': {}}
 
-CROPS = ('radish', 'lettuce', 'carrot', 'strawberry', 'pea', 'tomato', 'sunflower', 'corn', 'blueberry', 'pumpkin', 'melon', 'starfruit')
-GRID = {'radish': (4, 3), 'lettuce': (3, 2), 'carrot': (4, 3), 'strawberry': (4, 2), 'pea': (3, 2), 'tomato': (3, 2), 'sunflower': (3, 2), 'corn': (4, 2), 'blueberry': (3, 2), 'pumpkin': (2, 1), 'melon': (2, 1), 'starfruit': (2, 1)}
+CROPS = ('radish', 'lettuce', 'carrot', 'strawberry', 'pea', 'tomato', 'sunflower', 'corn', 'blueberry', 'pumpkin', 'melon', 'starfruit', 'artichoke', 'pepper', 'mushroom', 'romanesco')
+GRID = {'radish': (4, 3), 'lettuce': (3, 2), 'carrot': (4, 3), 'strawberry': (4, 2), 'pea': (3, 2), 'tomato': (3, 2), 'sunflower': (3, 2), 'corn': (4, 2), 'blueberry': (3, 2), 'pumpkin': (2, 1), 'melon': (2, 1), 'starfruit': (2, 1), 'artichoke': (2, 2), 'pepper': (3, 2), 'mushroom': (3, 2), 'romanesco': (2, 2)}
 def blade(l, w, c, up=.7, bend=.5, n=5):
     """Hoja que sale del suelo: `up` cuánto se levanta, `bend` cuánto cae la punta."""
     y = np.linspace(0, 1, n); a = up*1.5-y*bend*1.6; x, h = np.concatenate([[0], np.cumsum(np.cos(a[:-1])*l/(n-1))]), np.concatenate([[0], np.cumsum(np.sin(a[:-1])*l/(n-1))]); W = w*np.sin(pi*np.clip(y*.9+.06, 0, 1)**.8); P = np.stack([np.stack([x, h-abs(q)*W*.15, q*W], -1) for q in (-1, 0, 1)], 1); cc = np.array([mix(C(c), [1, 1, .7], .3 if j == 1 else 0) for _ in y for j in range(3)]); return sheet(P, cc, 'none', solid=False)
@@ -167,7 +167,35 @@ def crop(id, stage):
         else: m = B(r*.95, r*.86, r*.95, c=a, nu=26, nv=14).at(0, r*.8); m.shade(lambda v, c: np.where((np.sin(np.arctan2(v[:, 0], v[:, 2])*8+np.sin(v[:, 1]*40)*.5) > .25)[:, None], C(b), C(a))); p += [m, tube([(0, r*1.6, 0), (.02, r*1.85, 0)], r*.09, g[2], sides=6, seg=1, layer='none')]
     elif id == 'starfruit':
         H = .5*k; p = [stem(H*.7, .03, '#a57ac9')] + [B(.15*k-.02*i, .11*k, .14*k-.02*i, c=['#8f7be0', '#a892f0', '#7c69cf'][i % 3], nu=13, nv=8, lump=.09, seed=i, solid=False).at((-.1, .11, 0)[i]*k, (.62, .66, .88)[i]*H, (.02, 0, 0)[i]) for i in range(3)] + ([star(.06 if ripe else .035, '#ffe05a' if ripe else '#d9e58a', .4, glow=.55 if ripe else 0).turn(z=i*.4).at(x*k, y*H, .13*k) for i, (x, y) in enumerate(((-.13, .5), (.13, .55), (0, .75), (-.04, .42), (.06, .98)))] if stage != 'young' else [])
+    elif id == 'artichoke':
+        H = .34*k; p = [q for i in range(8) for q in [blade(.34*k, .11*k, ['#8fb87a', '#a9cc92', '#7da468'][i % 3], up=.95, bend=.6, n=6).turn(y=i*pi/4+.1*(i % 2))]]+[stem(H*(1 if stage != 'young' else .3), .022)]
+        if stage != 'young': r = .05 if stage == 'grown' else .095; p += [join([B(r, r*1.1, r, c='#7fae5a', nu=12, nv=9)]+[B(r*.42, r*.62, r*.16, c=mix(C('#8cbf68'), C('#a274b4'), .15+.28*j), nu=8, nv=6).turn(x=.5-.32*j).at(0, r*(-.25+.5*j), r*(.86-.24*j)).turn(y=(i+.5*(j % 2))*2*pi/(7-j)) for j in range(3) for i in range(7-j)]).at(0, H+r*.6)]
+    elif id == 'pepper':
+        H = .42*k; p = [stem(H, .016)]+[B(.095*k, .055*k, .085*k, c=g[i % 3], nu=11, nv=7, lump=.1, seed=i+20, solid=False).at(cos(i*2.4)*.08*k, .14+i*H*.17, sin(i*2.4)*.075*k) for i in range(5)]+[blade(.12*k, .055*k, g[i % 3], up=.4, bend=.5).turn(y=i*1.9).at(0, H*(.4+.12*i)) for i in range(5)]
+        pep = lambda c, x, y, z, q=1.: join([B(.034*q, .052*q, .034*q, c=c, nu=9, nv=8).at(cos(a)*.017*q, 0, sin(a)*.017*q) for a in np.arange(3)*2*pi/3]+[tube([(0, .045*q, 0), (.006, .075*q, 0)], .008*q, g[2], sides=5, seg=1, layer='none')]).at(x, y, z)
+        if stage == 'grown': p += [flower('#ffffff', SUN, .03).turn(x=.6).at(x, y, z) for x, y, z in ((.07, .2, .1), (-.08, .25, .08))]
+        if ripe: p += [pep(c, *q) for c, q in (('#ef3f33', (.095, .15, .085, 1.15)), ('#ffc12e', (-.09, .19, .085, 1.1)), ('#ef3f33', (.0, .1, .12, 1.)), ('#ff8a3a', (.03, .28, .075, .95)))]
+    elif id == 'mushroom':
+        cap = lambda q, x, z, h, a=0.: join([tube([(0, -.02, 0), (0, h, 0)], q*.3, '#fff0d8', sides=8, seg=1, layer='none'), B(q, q*.58, q, c='#d08a50', nu=15, nv=9, half=True).shade(lambda v, c: np.where((v[:, 1] < q*.06)[:, None], C('#ffe9c8'), c)).at(0, h*.92, 0), B(q*.3, q*.1, q*.26, c='#eebf8a', nu=8, nv=5).turn(z=.5, y=.6).at(-q*.4, h*.92+q*.42, q*.35)]).turn(z=a).at(x, 0, z)
+        lay = {'young': ((.035, .0, .0, .04, 0), (.026, .08, .04, .03, .2)), 'grown': ((.075, -.02, .0, .1, .08), (.05, .11, .05, .07, -.15), (.035, -.11, .07, .05, .2)), 'ripe': ((.13, -.03, -.02, .17, .08), (.09, .14, .05, .12, -.18), (.065, -.15, .1, .08, .2), (.045, .03, .15, .06, 0))}[stage]
+        p = [B(.17*k, .035, .14*k, c='#8a5a3a', nu=13, nv=6, lump=.12, seed=3)]+[cap(q, x, z, h, a) for q, x, z, h, a in lay]+whorl(4, .1*k, .03*k, g[1], o=.5, up=.7, bend=.4)
+    elif id == 'romanesco':
+        p = whorl(8, .27*k, .14*k, '#7fb35a', up=.8, bend=.62)+whorl(6, .2*k, .11*k, '#9bcb70', o=.4, up=1.05, bend=.4)
+        if stage != 'young':
+            r, n = (.06, 20) if stage == 'grown' else (.12, 40); h = r*1.7; p += [lathe([(0, 0), (r*.9, .01), (0, h)], '#a6d95a', 12, 'none').at(0, .05)]+[lathe([(q_*.9, 0), (q_*.8, q_*.5), (0, q_*1.5)], mix(C('#a6d95a'), C('#e6f7a8'), i/n), 7, 'none').turn(x=.95*(1-t)).turn(y=pi/2-a).at(cos(a)*q, .05+h*t**.95, sin(a)*q) for i in range(n) for t, a in ((i/n, i*2.39996),) for q, q_ in ((r*(1-t)**.8, r*.34*(1-t*.65)),)]
     o = join(p).soft(); o.d[:, 1] = np.clip(o.v[:, 1]/.6, 0, 1)*.35; return o
+def seasonal():
+    """Lo que se saca a jugar con el tiempo: charco, montón de hojas y cometa (la mano, en el origen; el hilo sube y tira hacia delante)."""
+    a = np.linspace(0, 2*pi, 41); w = 1+.09*np.sin(a*3+.6)+.05*np.sin(a*5); disc = lambda r, y, c: Part(np.concatenate([[[0, y, 0]], np.stack([np.cos(a)*r*w, np.full(41, y), np.sin(a)*r*.72*w], 1)]), np.tile([0, 1, 0], (42, 1)), np.array([[0, i+2, i+1] for i in range(40)]), np.zeros((42, 2)), c, 'none', solid=False, glow=.25)
+    puddle = join([disc(.62, .006, '#5f93b8'), disc(.585, .009, '#86c8ea'), disc(.4, .012, '#a5dcf5')]+[tube([(cos(t)*r+x, .017, sin(t)*r*.7+z) for t in np.linspace(q, q+l, 9)], .008, '#ffffff', sides=5, seg=1, layer='none', glow=.4) for r, x, z, q, l in ((.2, .1, .05, 3.4, 1.5), (.12, -.22, -.1, .2, 1.8), (.42, 0, 0, 3.5, .7))]).soft()
+    r = np.random.default_rng(12); cs = ['#ff8f3f', '#ef5a42', '#ffc94f', '#ffb04a', '#e8713a', '#f6d765']; h = lambda q: .24*np.sqrt(max(0, 1-q*q)); lv = [B(.44, .2, .36, c='#d9752f', nu=20, nv=10, lump=.1, seed=2, half=True)]
+    for i in range(130): q = np.sqrt((i+.5)/130)*1.06; t = i*2.4; lv.append(blade(r.uniform(.12, .19), r.uniform(.09, .13), cs[i % 6], up=.2, bend=r.uniform(-.1, .35)).turn(y=r.uniform(0, 6.3)).turn(x=sin(t)*q*.55, z=-cos(t)*q*.55).at(cos(t)*q*.43, h(min(q, 1))*.86+.02, sin(t)*q*.36))
+    d = [(0, .3), (.21, .06), (0, -.32), (-.21, .06)]; tri = lambda i, c: Part(np.array([(0, .06, 0), (*d[i], 0), (*d[(i+1) % 4], 0)]*2, float), np.repeat([[0, 0, 1], [0, 0, -1]], 3, 0), [[0, 2, 1], [3, 4, 5]], np.zeros((6, 2)), c, 'none', glow=.1); bar = lambda p, q: tube([(*p, .004), (*q, .004)], .009, '#a8703a', sides=5, seg=1)
+    kite = join([tri(0, '#ff8a5a'), tri(1, '#ffd24a'), tri(2, '#5fc3e8'), tri(3, '#fff3dc'), bar(d[0], d[2]), bar(d[1], d[3]), tube([(0, -.32, 0), (.07, -.45, .02), (-.05, -.58, 0), (.05, -.72, -.03), (-.02, -.86, 0)], .008, '#fff3e0', sides=5, seg=3)]+[B(.045, .02, .012, c=c, nu=8, nv=5).turn(z=q*.5).at(x+q*.035, y, 0) for c, x, y in (('#ef5a5f', .06, -.45), ('#7cc653', -.05, -.58), ('#5fc3e8', .045, -.72)) for q in (-1, 1)]).size(.62).turn(x=-.35, z=-.22); at = V(.5, 2.9, .75)
+    string = tube([(0, 0, 0), at*.35-V(0, .2, 0), at*.7-V(0, .16, 0), at], .0055, '#fffaf0', sides=4, seg=4, layer='none'); grip = tube([(-.05, 0, 0), (.05, 0, 0)], .022, '#ef5a5f', sides=8, seg=1); k = join([grip, string, kite.at(*at)]); k.d[:, 1] = np.clip(k.v[:, 1]/2, 0, 1)**1.5*.9
+    from props import sculpted
+    cloth = grid(1.08, .8, .09, lambda a, b: np.array([[C('#fff8ee'), C('#ffa9a0'), C('#ef5a5f')][(int((i+9)/.18) % 2)+(int((j+9)/.18) % 2)] for i, j in zip(a, b)]), 'none', y=.02, crisp=True); cloth.v[:, 1] += .007*np.sin(cloth.v[:, 0]*11)*np.cos(cloth.v[:, 2]*9)
+    return {'set_picnic': join([cloth, sculpted()['kit_snack']]).turn(y=.12).soft(), 'set_puddle': puddle, 'set_leaves': join(lv).soft(), 'tool_kite': k.turn(x=1.15).soft()}
 def common():
     sprout = join([tube([(0, -.01, 0), (0, .05, 0)], .009, '#8fce5e', sides=5, seg=1, layer='none')]+[blade(.07, .035, '#9bd866', up=.45, bend=.2).turn(y=k*pi+.3).at(0, .045) for k in (0, 1)]).soft()
     return {'sprout': sprout, 'bubble': B(.06, c='#dff6ff', nu=14, nv=10).soft()}
@@ -181,6 +209,7 @@ def build():
         nonlocal tri, ver, n; put(g, top, name, p, extras=extras); tri += len(p.f); ver += len(p.v); n += 1
     for name, p in made().items(): add(name, p)
     for name, p in common().items(): add('bit_'+name, p)
+    for name, p in seasonal().items(): add(name, p)
     for id in CROPS:
         for stage in ('young', 'grown', 'ripe'): add(f'crop_{id}_{stage}', crop(id, stage), {'grid': GRID[id]})
     os.makedirs(OUT+'/props', exist_ok=True); out = g.save(OUT+'/props/life.glb.gz'); return {'id': 'life', 'file': 'props/life.glb.gz', **out, 'triangles': tri, 'vertices': ver, 'meshCount': n, 'attachments': [], 'animations': {}}

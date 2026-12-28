@@ -121,7 +121,7 @@ export class Village {
       met.length > 0 && h('section', { class: 'block' }, h('h3', {}, t('village.favours')), h('p', { class: 'note' }, t('village.favours.how')), ...favours.map(job => this.job(job)), !favours.length && h('p', { class: 'note' }, t('village.favours.none'))),
       plans.length > 0 && h('section', { class: 'block' }, h('h3', {}, t('village.plans')), h('p', { class: 'note' }, t('village.plans.how')), ...plans.map(job => this.job(job))),
       h('h3', {}, t('village.friends')), !met.length && h('p', { class: 'note' }, t('village.none')),
-      h('div', { class: 'folk' }, [...met].sort((a, b) => b.hearts - a.hearts || b.part - a.part).map(item => h('button', { id: 'friend-' + item.id, class: item.changed ? 'news' : '', onclick: () => this.openFriend(item.id) }, this.face(item, 'big'), h('b', {}, item.name), h('span', { class: 'count' }, pic('ui_care', 20), String(item.hearts)),
+      h('div', { class: 'folk' }, [...met].sort((a, b) => b.hearts - a.hearts || b.part - a.part).map(item => h('button', { id: 'friend-' + item.id, class: item.changed ? 'news' : '', onclick: () => this.openFriend(item.id) }, this.face(item, 'big'), item.season && h('i', { class: 'season-tag' }, pic('season_' + item.season, 22)), h('b', {}, item.name), h('span', { class: 'count' }, pic('ui_care', 20), String(item.hearts)),
         h('small', {}, item.changed ? t('village.changed') : this.app.biome(item.biome)))), rest > 0 && h('div', { class: 'more' }, h('span', { class: 'face big unknown' }, '+' + rest), h('small', {}, t('village.unknown', rest)))),
     ] };
   }
@@ -139,7 +139,7 @@ export class Village {
     const job = this.info.jobs.find(item => item.who === one.id && item.chapter), tastes = [...one.loves.map(id => [id, 'love']), ...one.hates.map(id => [id, 'hate'])], need = this.info.tripHeart;
     return [
       h('section', { class: 'hero friend' }, this.face(one, 'huge'), h('div', { class: 'grow' }, h('small', {}, this.app.biome(one.biome)), this.hearts(one.hearts, one.part, 22), h('small', {}, t('village.history', one.visits, one.trips)))),
-      h('section', { class: 'block trip' }, drawing('home', 58), h('div', { class: 'grow' }, h('b', {}, t('village.house', one.level)), h('small', {}, one.visit === 'heart' ? t('village.trip.heart', need) : one.visit === 'today' ? t('village.trip.today') : one.changed ? t('village.trip.changed') : t('village.trip.how'))),
+      h('section', { class: 'block trip' }, drawing('home', 58), h('div', { class: 'grow' }, h('b', {}, t('village.house', one.level)), h('small', {}, one.visit === 'season' ? t('village.trip.season', t('season.in.' + one.season)) : one.visit === 'heart' ? t('village.trip.heart', need) : one.visit === 'today' ? t('village.trip.today') : one.changed ? t('village.trip.changed') : t('village.trip.how'))),
         h('button', { class: 'price claim', id: 'go-visit', disabled: one.visit !== 'open' || this.away, onclick: () => { if (this.app.command('goVisit', { who: one.id }).ok) this.app.closeSheet(); } }, t('village.trip'))),
       h('section', { class: 'block' }, h('h3', {}, t('village.tastes')), tastes.length > 0 && h('div', { class: 'tastes' }, tastes.map(([id, kind]) => h('figure', { class: kind }, foodPic({ id }, 50, 'meal'), h('figcaption', {}, t('food.' + id)), h('em', {}, kind === 'love' ? pic('ui_care', 20) : '✕')))),
         h('p', { class: 'note' }, one.secrets ? t('village.tastes.left', one.secrets) : t('village.tastes.all'))),

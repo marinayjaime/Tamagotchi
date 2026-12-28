@@ -4,10 +4,13 @@ import { paintArt } from './atelier.js';
 
 export const CRAFT_ART = { garden: 'ui_garden', build: 'tool_hammer', cook: 'tool_spoon', art: 'set_easel', music: 'tool_lute', letters: 'tool_quill', nature: 'tool_net', home: 'tool_broom' };
 export const DOING_ART = { water: 'ui_pour', till: 'ui_till', sow: 'ui_sow', weed: 'ui_weed', harvest: 'ui_harvest', compost: 'mat_compost', gather: 'tool_basket', build: 'tool_hammer', cook: 'tool_spoon', paint: 'tool_brush', sweep: 'tool_broom', read: 'tool_book', music: 'tool_lute',
-  fish: 'tool_rod', knit: 'tool_needles', write: 'tool_quill', blocks: 'set_blocks', bubbles: 'tool_wand', butterflies: 'tool_net', tea: 'tool_cup', stars: 'tool_spyglass', flowers: 'tool_flowers', dust: 'tool_duster', birds: 'tool_pouch', juggle: 'bit_ball', gym: 'skill_athletics' };
+  fish: 'tool_rod', knit: 'tool_needles', write: 'tool_quill', blocks: 'set_blocks', bubbles: 'tool_wand', butterflies: 'tool_net', tea: 'tool_cup', stars: 'tool_spyglass', flowers: 'tool_flowers', dust: 'tool_duster', birds: 'tool_pouch', juggle: 'bit_ball', puddles: 'sky_rain', snowman: 'set_snowman', flakes: 'sky_snow', kite: 'tool_kite', leafpile: 'set_leaves', picnic: 'set_picnic', rainbow: 'sky_rainbow', gym: 'skill_athletics' };
 const MATERIALS = ['wood', 'stone', 'fibre', 'clay'];
 /** Orden en el resumen de una ausencia: primero lo que deja algo hecho. */
 const FIRST = ['build', 'harvest', 'cook', 'paint', 'gather', 'sow', 'water', 'weed', 'till', 'compost'];
+
+/** Dibujo del tiempo: de noche, sin nubes, no hay sol que enseñar. */
+export const skyArt = (kind, night) => night && kind === 'sunny' ? 'night' : kind;
 
 // ---------- Fotos ----------
 
@@ -85,7 +88,7 @@ export class LifeSheet {
   page() {
     const life = this.life, body = { garden: () => this.garden(), works: () => this.works(), kitchen: () => this.kitchen(), art: () => this.art() }[this.tab], one = this.tab === 'garden' && this.only != null;
     const near = value => Math.round(value * 40), left = value => value == null ? null : duration(value);
-    const key = { garden: () => [life.plots.map(p => [p.crop, p.stage, near(p.progress), near(p.moisture), p.weeds, p.fed, p.stars, p.chore, left(p.secondsLeft)]), life.crops, life.materials, life.asked, life.compost, this.choosing, this.only, this.app.state().save.wallet.seeds],
+    const key = { garden: () => [life.plots.map(p => [p.crop, p.stage, near(p.progress), near(p.moisture), p.weeds, p.fed, p.stars, p.chore, left(p.secondsLeft)]), life.crops, this.skyKey(), life.materials, life.asked, life.compost, this.choosing, this.only, this.app.state().save.wallet.seeds],
       works: () => [life.projects, life.materials, life.asked], kitchen: () => [life.recipes, this.app.state().foods.map(f => f.owned)], art: () => life.artworks.map(a => a.number) }[this.tab]();
     return { title: one ? t('plot.title', this.only + 1) : t('life.tab.' + this.tab), back: () => this.app.back(this.tab === 'art' ? 'album' : 'home'), key: this.tab + JSON.stringify([key, life.doing?.id, life.doing?.what, this.tab === 'art' || one ? 0 : left(life.secondsLeft)]), body };
   }
@@ -98,11 +101,22 @@ export class LifeSheet {
   garden() {
     const life = this.life, wallet = this.app.state().save.wallet.seeds;
     if (this.only != null) return [this.plot(life.plots[this.only]), h('button', { class: 'more-row', id: 'all-plots', onclick: () => { this.only = this.choosing = null; this.app.refresh(); } }, t('garden.all'))];
-    return [...life.plots.map(plot => this.plot(plot)), h('p', { class: 'note' }, t('garden.how')), ...this.errands(),
+    return [this.weather(), ...life.plots.map(plot => this.plot(plot)), h('p', { class: 'note' }, t('garden.how')), ...this.errands(),
       h('div', { class: 'line' }, h('h3', { id: 'packets' }, t('seeds.title')), h('span', { class: 'purse', 'aria-label': t('hud.seeds', wallet) }, drawing('goldSeed', 24), String(wallet))),
-      h('div', { class: 'shelf' }, ...life.crops.map(crop => h('div', { class: 'good' + (crop.known ? '' : ' shut') }, pic('packet_' + crop.id, 70, 'leaf'), h('b', {}, t('crop.' + crop.id)),
-        h('small', {}, crop.known ? t('seeds.stock', crop.stock, duration(crop.hours * 3600)) : t('seeds.locked', crop.level)),
-        crop.known && h('button', { class: 'price' + (crop.price > wallet ? ' poor' : ''), id: 'seed-' + crop.id, 'aria-label': t('seeds.buy', t('crop.' + crop.id), crop.price), onclick: () => this.app.command('buySeeds', { crop: crop.id, quantity: 1 }) }, drawing('goldSeed', 20), String(crop.price)))))];
+      h('div', { class: 'shelf' }, ...[...life.crops].sort((a, b) => (b.season && b.open ? 1 : 0) - (a.season && a.open ? 1 : 0)).map(crop => h('div', { class: 'good' + (crop.known && crop.open ? '' : ' shut') }, crop.brisk && h('i', { class: 'season-tag' }, pic('season_' + this.sky.season, 22)), pic('packet_' + crop.id, 70, 'leaf'), h('b', {}, t('crop.' + crop.id)),
+        h('small', {}, !crop.open ? t('seeds.season', t('season.in.' + crop.season)) : crop.known ? t('seeds.stock', crop.stock, duration(crop.hours * 3600)) : t('seeds.locked', crop.level)),
+        crop.known && crop.open && h('button', { class: 'price' + (crop.price > wallet ? ' poor' : ''), id: 'seed-' + crop.id, 'aria-label': t('seeds.buy', t('crop.' + crop.id), crop.price), onclick: () => this.app.command('buySeeds', { crop: crop.id, quantity: 1 }) }, drawing('goldSeed', 20), String(crop.price)))))];
+  }
+
+  get sky() { return this.app.state().sky; }
+  skyKey() { const sky = this.sky; return sky && [sky.kind, sky.season, sky.daysLeft, this.app.state().phase === 'night', sky.next.map(n => [n.kind, Math.round(n.hours)])]; }
+  /** El tiempo que hace, lo que le hace al huerto y lo que viene. */
+  weather() {
+    const { sky } = this; if (!sky) return null;
+    const night = this.app.state().phase === 'night', look = skyArt(sky.kind, night);
+    return h('section', { class: 'weather ' + sky.season, id: 'weather' }, pic('sky_' + look, 64), h('div', { class: 'grow' }, h('b', {}, t('sky.' + look)), h('small', {}, t('sky.how.' + look))),
+      h('div', { class: 'season' }, pic('season_' + sky.season, 34), h('b', {}, t('season.' + sky.season)), h('small', {}, sky.daysLeft <= 1 ? t('season.left.one') : t('season.left', sky.daysLeft))),
+      sky.next.length > 0 && h('ol', { class: 'ahead', 'aria-label': t('sky.next') }, sky.next.map(one => h('li', { 'aria-label': t('sky.' + one.kind) }, pic('sky_' + one.kind, 32), h('small', {}, Math.max(1, Math.round(one.hours)) + ' h')))));
   }
 
   /** Lo que hay guardado y lo que se le ha encargado buscar: tocar una casilla es pedírsela. */
@@ -113,7 +127,7 @@ export class LifeSheet {
 
   plot(plot) {
     const life = this.life, i = plot.index, tend = (action, main = false) => h('button', { class: 'chip' + (main ? ' main' : ''), id: `tend-${i}-${action}`, onclick: event => this.app.tend(event, i, action) }, pic(action === 'compost' ? 'mat_compost' : action === 'seed' ? 'ui_seeds' : NEED_ART[action], 32), t('tend.' + action));
-    const packets = life.crops.filter(crop => crop.stock > 0), ready = plot.stage === 'ripe', range = plot.yieldMin === plot.yieldMax ? plot.yieldMin : `${plot.yieldMin}-${plot.yieldMax}`;
+    const packets = life.crops.filter(crop => crop.stock > 0 && crop.open), kind = life.crops.find(crop => crop.id === plot.crop), rain = this.sky?.kind === 'rain', ready = plot.stage === 'ripe', range = plot.yieldMin === plot.yieldMax ? plot.yieldMin : `${plot.yieldMin}-${plot.yieldMax}`;
     const state = plot.crop && !ready && plot.secondsLeft != null ? t('plot.left', t('plot.' + plot.stage), duration(plot.secondsLeft)) : t('plot.' + plot.stage);
     const costs = Object.entries(life.tillCost).sort(), short = costs.find(([id, n]) => (life.materials[id] ?? 0) < n)?.[0], view = h('canvas', { class: 'bed', width: 240, height: 200, 'aria-hidden': 'true' });
     this.app.photo(i, view);
@@ -121,7 +135,7 @@ export class LifeSheet {
       h('div', { class: 'grow' }, h('b', {}, plot.crop ? t('crop.' + plot.crop) : t('plot.title', i + 1)), h('small', {}, state),
         plot.crop && !ready && bar(plot.progress), plot.crop && !ready && h('div', { class: 'water' }, pic('ui_pour', 24), bar(plot.moisture, 'blue')),
         plot.crop && h('div', { class: 'care' }, h('span', { class: 'stars', role: 'img', 'aria-label': t('plot.care', plot.stars) }, [1, 2, 3].map(n => h('i', { class: n <= plot.stars ? 'on' : '' }))), h('span', {}, t('plot.yield', range))),
-        plot.crop && h('div', { class: 'marks' }, !ready && plot.moisture <= 0 && h('i', { class: 'bad' }, t('plot.dry')), plot.weeds && h('i', { class: 'bad' }, t('plot.weeds')), plot.fed && h('i', {}, t('plot.fed'))),
+        plot.crop && h('div', { class: 'marks' }, !ready && rain && h('i', { class: 'rain' }, t('plot.rain')), !ready && !rain && plot.moisture <= 0 && h('i', { class: 'bad' }, t('plot.dry')), !ready && kind?.brisk && h('i', { class: 'good' }, t('plot.brisk')), plot.weeds && h('i', { class: 'bad' }, t('plot.weeds')), plot.fed && h('i', {}, t('plot.fed'))),
         plot.stage === 'bare' && h('div', { class: 'costs' }, h('small', {}, t('plot.cost')), ...costs.map(([id, n]) => h('span', { class: (life.materials[id] ?? 0) >= n ? 'have' : '', 'aria-label': `${t('material.' + id)}: ${life.materials[id] ?? 0}/${n}` }, pic('mat_' + id, 26), `${life.materials[id] ?? 0}/${n}`)))),
       h('div', { class: 'chips' }, ready ? [tend('harvest', true), tend('seed')] : plot.stage === 'bare' ? (short ? this.want(short) : tend('till', true)) : !plot.crop
         ? (packets.length ? h('button', { class: 'chip main', id: 'sow-' + i, 'aria-expanded': String(this.choosing === i), onclick: () => { this.choosing = this.choosing === i ? null : i; this.app.refresh(); } }, pic('ui_sow', 32), t('tend.sow')) : [h('p', { class: 'note' }, t('seeds.none')), h('button', { class: 'chip main', id: 'shop-' + i, onclick: () => { this.only = this.choosing = null; this.app.refresh(); document.getElementById('packets')?.scrollIntoView({ block: 'start' }); } }, drawing('goldSeed', 28), t('seeds.shop')), this.want('seed')])

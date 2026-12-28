@@ -35,6 +35,11 @@ extension Balance {
             public var hold: String?
             public var set: String?
             public var beats: [String]
+            /// Solo con este tiempo, en estas estaciones, o con al menos esta nieve o estos charcos.
+            public var sky: [SkyKind]?
+            public var seasons: [Season]?
+            public var snow: Double?
+            public var wet: Double?
         }
         public struct Crop: Codable, Sendable, Identifiable {
             public var id: String
@@ -46,6 +51,9 @@ extension Balance {
             /// Nivel de huerto con el que se aprende.
             public var level: Int
             public var price: Int
+            /// Estaciones en las que crece más deprisa, y la única en la que se puede sembrar, si es de temporada.
+            public var likes: [Season]?
+            public var season: Season?
         }
         public struct Recipe: Codable, Sendable, Identifiable {
             public var id: String { food }

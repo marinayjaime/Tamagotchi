@@ -81,6 +81,10 @@ public enum GameCommand: Equatable, Sendable {
     /// Mira hasta encontrar algo como si acabara de terminar esa actividad.
     case debugFind(from: String)
     case debugFriend(String, points: Int)
+    /// Dónde vive, para partidas que no lo guardaban. Solo una vez.
+    case settleIn(biome: String)
+    case debugSky(SkyForce?)
+    case debugSnowman(Bool)
 }
 
 public struct GameAction: Equatable, Sendable {
@@ -131,6 +135,8 @@ public enum GameError: Error, Equatable, Sendable {
     case friendHeart(Int)
     case friendToday
     case friendUnwell
+    /// De otra estación: hay que esperar a que vuelva.
+    case outOfSeason(String)
     case debugOnly
 }
 

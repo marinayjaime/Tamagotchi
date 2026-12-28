@@ -170,6 +170,7 @@ public final class WebApp {
         var home: HomeReport?
         var village: VillageReport?
         var finds: FindsReport?
+        var sky: SkyReport?
         /// Lo que llega con el siguiente nivel.
         var nextLevelGifts: [Reward]?
         var phase: String
@@ -251,11 +252,11 @@ public final class WebApp {
             guide: session.engine.guide(of: save, at: now, timeZone: timeZone),
             gamePrize: session.engine.gamePrizeFactor(save, at: now),
             skills: session.engine.skillsReport(of: save, at: now, timeZone: timeZone),
-            life: session.engine.lifeReport(of: save, at: now),
+            life: session.engine.lifeReport(of: save, at: now, timeZone: timeZone),
             profile: session.engine.profileReport(of: save, at: now, timeZone: timeZone),
             home: session.engine.homeReport(of: save, at: now),
             village: session.engine.villageReport(of: save, at: now, timeZone: timeZone),
-            finds: session.engine.findsReport(of: save),
+            finds: session.engine.findsReport(of: save, at: now, timeZone: timeZone), sky: session.engine.skyReport(of: save, at: now, timeZone: timeZone),
             nextLevelGifts: save.pet.map { session.engine.levelGifts(session.engine.balance.levelInfo(totalXP: $0.totalXP).level + 1, save) },
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
@@ -334,7 +335,7 @@ public final class WebApp {
         showHome()
         // De visita, el jardín también es el del vecino.
         let state = save.village, away = state?.trip != nil
-        director.setWorks(away ? session.engine.villageReport(of: save, at: session.now, timeZone: timeZone)?.works?.sorted() ?? [] : (save.yard?.works ?? [:]).filter { $0.value > 0 }.keys.sorted())
+        director.setWorks(away ? session.engine.villageReport(of: save, at: session.now, timeZone: timeZone)?.works?.sorted() ?? [] : (save.yard?.works ?? [:]).filter { $0.value > 0 }.keys.sorted() + (save.yard?.snowman != nil && doing?.id != "snowman" ? ["snowman"] : []))
         let meet = state?.trip ?? state?.guest
         director.setCompanion(meet?.who, form: meet.flatMap { m in session.engine.balance.village.neighbours.first { $0.id == m.who }?.form }, host: away, fresh: meet.map { session.now.timeIntervalSince($0.from) < 40 } ?? false)
         director.sync(pet: save.pet, snapshot: session.engine.snapshot(of: save, at: session.now, timeZone: timeZone),
@@ -395,12 +396,17 @@ public final class WebApp {
             dialogueState = nil
         }
         if before.onboarding != onboarding || before.profile != profile { saveAux() }
+        // Las partidas de antes del tiempo no guardaban dónde viven.
+        if save.biome == nil, save.pet != nil, let biome = profile?.biomeID { _ = session.perform(.settleIn(biome: biome)) }
     }
 
     private func dialogueContext() -> DialogueContext? {
         guard let session else { return nil }
         let biome = profile?.biomeID
-        return DialogueBridge.context(session: session, offset: tzOffset, enabledActions: enabledActions, foodNames: foodNames,
+        // Solo se habla del tiempo que de verdad se ve en pantalla.
+        let sky = session.engine.skyReport(of: session.save, at: session.now, timeZone: timeZone)
+        let world = sky.map { Set(["weather:" + $0.kind.rawValue, "season:" + $0.season.rawValue]) } ?? []
+        return DialogueBridge.context(session: session, offset: tzOffset, enabledActions: enabledActions, foodNames: foodNames, worldFacts: world,
                                       activeBiomeID: biome.flatMap { renderedBiomes.contains($0) ? $0 : nil })
     }
 
@@ -1004,6 +1010,10 @@ public final class WebApp {
         case "comeHome": return .comeHome
         case "searchHome": return i("item").map { .searchHome(item: $0) }
         case "debugFind": return s("from").map { .debugFind(from: $0) }
+        case "debugSky":
+            guard let season = s("season").flatMap(Season.init(rawValue:)), let kind = s("kind").flatMap(SkyKind.init(rawValue:)) else { return .debugSky(nil) }
+            return .debugSky(SkyForce(season: season, kind: kind, snow: d("snow") ?? 0, strength: d("strength") ?? 1))
+        case "debugSnowman": return .debugSnowman(a["on"].bool ?? true)
         case "debugGuest": return s("who").map { .debugGuest($0) }
         case "debugFriend": return s("who").map { .debugFriend($0, points: i("points") ?? 0) }
         case "debugHomeLevel": return i("level").map { .debugHomeLevel($0) }

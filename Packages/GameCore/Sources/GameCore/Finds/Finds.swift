@@ -22,6 +22,8 @@ extension Balance {
             /// Pieza para la casa al completarla.
             public var prize: String
             public var items: [Item]
+            /// Solo aparece en esta estación, todos los años.
+            public var season: Season?
         }
 
         /// Reparto por rareza cuando aparece algo.
@@ -95,6 +97,9 @@ public struct FindsReport: Codable, Equatable, Sendable {
         public var got: Int
         public var done: Bool
         public var items: [Item]
+        /// De qué estación es, y si ahora se puede encontrar.
+        public var season: String?
+        public var open: Bool
     }
     public var got: Int
     public var total: Int
@@ -105,12 +110,13 @@ public struct FindsReport: Codable, Equatable, Sendable {
 extension GameEngine {
     var finds: Balance.FindRules { balance.finds }
 
-    public func findsReport(of save: GameSave) -> FindsReport? {
+    public func findsReport(of save: GameSave, at now: Date, timeZone tz: TimeZone) -> FindsReport? {
         guard !finds.groups.isEmpty, save.pet != nil else { return nil }
-        let got = save.finds?.got ?? [:]
+        let got = save.finds?.got ?? [:], today = season(at: now, save, tz)
         let groups = finds.groups.map { group in
             FindsReport.Group(id: group.id, craft: group.craft.rawValue, from: group.from, prize: group.prize, got: group.items.filter { got[$0.id] != nil }.count, done: save.finds?.done[group.id] != nil,
-                              items: group.items.map { item in FindsReport.Item(id: got[item.id] == nil ? nil : item.id, rarity: item.rarity, count: got[item.id]?.count ?? 0, at: got[item.id]?.at) })
+                              items: group.items.map { item in FindsReport.Item(id: got[item.id] == nil ? nil : item.id, rarity: item.rarity, count: got[item.id]?.count ?? 0, at: got[item.id]?.at) },
+                              season: group.season?.rawValue, open: group.season == nil || group.season == today)
         }
         return FindsReport(got: groups.reduce(0) { $0 + $1.got }, total: groups.reduce(0) { $0 + $1.items.count }, masteryBonus: finds.masteryBonus, groups: groups)
     }
@@ -122,9 +128,9 @@ extension GameEngine {
     }
 
     /// Al terminar algo, a veces vuelve con un hallazgo.
-    func lookAround(_ activity: String, _ save: inout GameSave, at t: Date, _ events: inout [GameEvent]) {
+    func lookAround(_ activity: String, _ save: inout GameSave, at t: Date, tz: TimeZone, _ events: inout [GameEvent]) {
         guard let pet = save.pet, pet.hasHatched else { return }
-        let options = finds.groups.filter { $0.from.contains(activity) }
+        let today = season(at: t, save, tz), options = finds.groups.filter { $0.from.contains(activity) && ($0.season == nil || $0.season == today) }
         guard !options.isEmpty else { return }
         var state = save.finds ?? FindsState(rng: SeededRNG(seed: pet.genome.seed).derived("finds"))
         defer { save.finds = state }
@@ -162,7 +168,7 @@ extension GameEngine {
         var out = [Reward(.seeds, "level:\(level)", rules.seeds + Int(rules.perLevel * Double(level)))]
         guard let pet = save.pet else { return out }
         var rng = SeededRNG(seed: pet.genome.seed).derived("level\(level)")
-        if level % rules.packetEvery == 0, let crop = rng.pick(balance.life.crops.filter { $0.level <= max(2, craftLevel(.garden, pet) + 1) }) { out.append(Reward(.packet, crop.id, 2)) }
+        if level % rules.packetEvery == 0, let crop = rng.pick(balance.life.crops.filter { $0.season == nil && $0.level <= max(2, craftLevel(.garden, pet) + 1) }) { out.append(Reward(.packet, crop.id, 2)) }
         if level % rules.pieceEvery == 0, !catalog.home.items.isEmpty {
             let home = dwelling(of: save), budget = rules.pieceBudget * level
             let pool = catalog.home.items.filter { $0.price <= budget && $0.price >= budget / 5 && $0.slot != .window }, new = pool.filter { home.owned($0.id) == 0 }

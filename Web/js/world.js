@@ -29,8 +29,40 @@ function detailMaps() {
   return detail = { a, b };
 }
 
-const HAZE = `gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, smoothstep(11.2, 18.5, length(vPlace.xz - vec2(0., -.8))) * .97);`;
+const HAZE = `{ float out_ = outdoors(vPlace); if (uMist > .02) { float drift = texture2D(uFineA, vPlace.xz * .05 + vec2(uTime * .006, 0.)).b, low = 1. - smoothstep(0., 1.9, vPlace.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, clamp(uMist * out_ * (.16 + low * (.18 + .55 * smoothstep(.35, .7, drift))) * smoothstep(1., 5., length(vPlace.xz - vec2(0., 1.))), 0., .85)); }
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, max(smoothstep(11.2 - 3.4 * uMist, 18.5 - 5.5 * uMist, length(vPlace.xz - vec2(0., -.8))), smoothstep(9.6, 13.6, vPlace.z)) * .97); }`;
 const VARY = 'varying vec3 vPlace;';
+/** El tiempo sobre las cosas: nieve en lo que mira al cielo, tierra mojada, gotas, sombras de nubes y el color de la estación. Dentro de casa no entra nada. */
+const WEATHER = `uniform float uSnow; uniform float uWet; uniform float uRain; uniform float uCloud; uniform float uMist; uniform vec4 uHome; uniform vec4 uTurn; uniform sampler2D uFineA; uniform sampler2D uFineB;
+  float outdoors(vec3 p) { return 1. - step(abs(p.x), uHome.x + .26 * max(0., p.y) - .01) * step(uHome.y, p.z) * step(p.z, uHome.z + .02) * step(p.y, uHome.w); }
+  float ripples(vec2 p, float pace) { vec2 g = floor(p), f = fract(p) - .5; float h = fract(sin(dot(g, vec2(127.1, 311.7))) * 43758.5453), t = fract(uTime * pace + h * 7.), d = length(f - (vec2(h, fract(h * 17.3)) - .5) * .5); return smoothstep(.07, .02, abs(d - t * .4)) * (1. - t) * step(fract(h * 5.1), uRain); }
+  vec2 lot(vec2 g) { return fract(sin(vec2(dot(g, vec2(127.1, 311.7)), dot(g, vec2(269.5, 183.3)))) * 43758.5453); }
+  // Charcos: manchas redondeadas sueltas, siempre en los mismos sitios.
+  float puddles(vec2 p) { vec2 q = p / 1.9 + .18 * vec2(sin(p.y * 2.1), sin(p.x * 1.8 + 1.)), g = floor(q), f = fract(q) - .5; vec2 h = lot(g); float r = (.17 + .17 * h.y) * step(h.x, .42) * uWet, d = length((f - (h.yx - .5) * .3) * vec2(1., 1.25)); return smoothstep(r, r - .05, d) * step(.05, r); }
+  vec3 season(vec3 tone, vec3 p, float leaf) {
+    float green = smoothstep(.0, .07, tone.g - max(tone.r * .92, tone.b)), odd = 1. - green;
+    float bright = dot(tone, vec3(.3, .6, .1)), patch_ = texture2D(uFineA, p.xz * .11 + p.y * .03).b;
+    vec3 cube = floor(p * 5.2), in_ = fract(p * 5.2) - .5; vec2 bud = lot(cube.xy + cube.z * 17.3); float speck = step(bud.x, .34) * smoothstep(.46, .36, length(in_ - vec3(bud.yx - .5, bud.y - .5) * .25));
+    vec3 fall = mix(mix(vec3(.93, .33, .06), vec3(.98, .62, .10), smoothstep(.42, .56, patch_)), vec3(.78, .16, .08), smoothstep(.60, .70, patch_)) * (.35 + bright * 1.9), dry = vec3(.80, .62, .24) * (.25 + bright * 1.9);
+    vec3 autumn = mix(tone, mix(dry, fall, leaf), mix(.34, .86, leaf)), winter = mix(tone, mix(vec3(bright), vec3(.62, .60, .44) * (.3 + bright * 1.6), .5), mix(.5, .55, leaf));
+    vec3 spring = mix(tone * vec3(1.04, 1.08, .92), vec3(1., .66, .74) * (.7 + bright), leaf * smoothstep(1.1, 1.8, p.y) * speck * .9), summer = tone * vec3(1.05, 1.03, .88);
+    // Hojas caídas en la hierba; pétalos donde no la hay verde.
+    float fallen = 0.; if (uTurn.z + uTurn.x * odd > .3 && leaf < .5 && p.y < .3) { vec2 q = p.xz * 3.4, g = floor(q), f = fract(q) - .5, h = lot(g); float a = h.x * 6.28; f -= (h.yx - .5) * .5; f = mat2(cos(a), sin(a), -sin(a), cos(a)) * f; fallen = step(h.x, .30) * smoothstep(.22, .19, length(f * vec2(1., 1.9))) * .9; autumn = mix(autumn, h.y < .5 ? vec3(.86, .36, .08) : vec3(.95, .62, .14), fallen); }
+    return tone + ((spring - tone) * uTurn.x + (summer - tone) * uTurn.y + (autumn - tone) * uTurn.z + (winter - tone) * uTurn.w) * green
+      // Copas moradas, celestes o ya naranjas: conservan su color y les salen flores, hojas de otoño o reflejos de sol.
+      + odd * ((vec3(1., .74, .82) * (.75 + bright * .5) - tone) * uTurn.x * max(fallen * .8, leaf * smoothstep(1.3, 1.9, p.y) * speck * .85)
+        + (fall - tone) * uTurn.z * max(fallen, leaf * smoothstep(1.3, 1.9, p.y) * smoothstep(.40, .52, patch_) * .8)
+        + tone * vec3(.12, .08, -.06) * uTurn.y);
+  }
+  vec3 weather(vec3 tone, vec3 p, float up, float occ, float thin) {
+    float out_ = outdoors(p); if (out_ < .5) return tone;
+    if (uCloud > .01) tone *= 1. - uCloud * .2 * smoothstep(.46, .60, texture2D(uFineA, p.xz * .036 + vec2(uTime * .0052, uTime * .0021)).b);
+    if (uWet > .01) { float flat_ = smoothstep(.4, .95, up), pool = flat_ * step(.6, up) * smoothstep(.12, .05, p.y) * puddles(p.xz) * (1. - uSnow); tone *= 1. - uWet * (.10 + .20 * flat_) * (1. - uSnow * .7);
+      vec3 sheen = mix(tone * .62, uSky * uSky, .5); tone = mix(tone, sheen, pool); if (uRain > .01) tone += (ripples(p.xz * 3.1, .95) * (.035 + .5 * pool) + ripples(p.xz * 2.3 + 7.7, .7) * (.02 + .4 * pool)) * flat_ * uRain; }
+    if (uSnow > .01) { float drift = texture2D(uFineA, p.xz * .09 + .21).b, fine = texture2D(uFineB, p.xz * .55).g, edge = 1.28 - uSnow * 1.02 * thin, cover = smoothstep(edge - .05, edge + .05, up * smoothstep(.02, .42, occ) + (drift - .5) * .55 + (fine - .5) * .12);
+      vec3 white = mix(vec3(.79, .87, .975), vec3(.965, .98, 1.), smoothstep(.30, .56, texture2D(uFineA, p.xz * .21 + p.y * .1).b * .7 + fine * .3)) * mix(.86, 1., smoothstep(edge - .02, edge + .30, up + (drift - .5) * .55)); tone = mix(tone, white, cover * .96); float glint = step(.985, fract(sin(dot(floor(p.xz * 26.), vec2(12.9898, 78.233))) * 43758.5453)); tone += glint * cover * .10 * (.5 + .5 * sin(uTime * 2. + p.x * 40.)); }
+    return tone;
+  }`;
 
 function patch(material, key, shared, vertexHead, vertexBody, fragmentHead, colour, light, look = {}) {
   material.onBeforeCompile = shader => {
@@ -38,7 +70,7 @@ function patch(material, key, shared, vertexHead, vertexBody, fragmentHead, colo
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${VARY}\n${vertexHead}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${vertexBody}`);
     if (!vertexBody.includes('vPlace =')) shader.vertexShader = shader.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvPlace = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSky; uniform float uTime; ${VARY}\n${fragmentHead}`)
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSky; uniform float uTime; ${VARY}\n${WEATHER}\n${fragmentHead}`)
       .replace('#include <color_fragment>', colour).replace('#include <aomap_fragment>', light).replace('#include <fog_fragment>', HAZE);
     flat(shader, look);
   };
@@ -48,17 +80,19 @@ function patch(material, key, shared, vertexHead, vertexBody, fragmentHead, colo
 
 export function worldUniforms() {
   const { a, b } = detailMaps();
-  return { uSky: { value: new THREE.Color() }, uTime: { value: 0 }, uLamp: { value: 0 }, uGlow: { value: .3 }, uPane: { value: new THREE.Color('#cfe9f5') }, uPaneLow: { value: new THREE.Color('#fff3d6') }, uWind: { value: 1 }, uPress: { value: new THREE.Vector4(0, 0, .6, 0) }, uGust: { value: new THREE.Vector4(0, 0, 1.5, 0) }, uFineA: { value: a }, uFineB: { value: b } };
+  return { uSky: { value: new THREE.Color() }, uTime: { value: 0 }, uLamp: { value: 0 }, uGlow: { value: .3 }, uPane: { value: new THREE.Color('#cfe9f5') }, uPaneLow: { value: new THREE.Color('#fff3d6') }, uWind: { value: 1 }, uPress: { value: new THREE.Vector4(0, 0, .6, 0) }, uGust: { value: new THREE.Vector4(0, 0, 1.5, 0) }, uFineA: { value: a }, uFineB: { value: b },
+    // El tiempo: nieve, suelo mojado, lluvia, nubes y niebla de 0 a 1; la casa (medio ancho, fondo, frente, alto) y cuánto pesa cada estación.
+    uSnow: { value: 0 }, uWet: { value: 0 }, uRain: { value: 0 }, uCloud: { value: 0 }, uMist: { value: 0 }, uHome: { value: new THREE.Vector4(3.9, -5.4, 1.2, 2.44) }, uTurn: { value: new THREE.Vector4() } };
 }
 
 /** `loose`: piezas sueltas que se mueven; no llevan luz grabada, así que la calculan al vuelo. */
-function toyMaterial(shared, loose = false, nook = false) {
-  return patch(new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide }), nook ? 'nook' : loose ? 'loose' : 'toy', shared,
+function toyMaterial(shared, loose = false, nook = false, wild = false, clear = false) {
+  return patch(new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide }), (nook ? 'nook' : loose ? 'loose' : 'toy') + wild + clear, shared,
     'attribute vec4 _detail; uniform float uTime; uniform float uWind; uniform vec4 uPress; uniform vec4 uGust; varying vec4 vDetail; varying float vAO; varying vec3 vFine; varying vec3 vFace;',
     `vec3 spot = position * 24.; vDetail = _detail; vAO = color.a; vFine = spot; vFace = normal;
      { float w = _detail.y * uWind; float g = sin(uTime * .9 + spot.x * .6 + spot.z * .5) * .5 + .5; transformed.x += w * (.05 * sin(uTime * 1.9 + spot.x * 2.3 + spot.y * 1.7) + .06 * g) / 24.; transformed.z += w * .045 * sin(uTime * 1.6 + spot.z * 2.1 + spot.y) / 24.;
        if (w > 0.) { vec2 way = spot.xz - uPress.xy; float d = length(way); vec2 push = way / max(d, .04) * (1. - smoothstep(uPress.z * .35, uPress.z, d)) * uPress.w; vec2 off = spot.xz - uGust.xy; float e = length(off); push += off / max(e, .3) * (1. - smoothstep(.2, uGust.z, e)) * uGust.w; transformed.xz += push * w * .55 / 24.; } }`,
-    `${nook ? 'uniform sampler2D uNook;' : ''} uniform float uLamp; uniform float uGlow; uniform vec3 uPane; uniform vec3 uPaneLow; uniform sampler2D uFineA; uniform sampler2D uFineB; varying vec4 vDetail; varying float vAO; varying vec3 vFine; varying vec3 vFace;`,
+    `${nook ? 'uniform sampler2D uNook;' : ''} uniform float uLamp; uniform float uGlow; uniform vec3 uPane; uniform vec3 uPaneLow; varying vec4 vDetail; varying float vAO; varying vec3 vFine; varying vec3 vFace;`,
     `vec3 tone = pow(vColor.rgb, vec3(2.2)); int code = int(vDetail.x * 32. + .5), kind = code / 3, axis = code - kind * 3; float fine = .5, force = 0.;
      vec3 face = abs(vFace); vec2 q = face.y > .62 ? vFine.xz : face.x > face.z ? vFine.zy : vFine.xy;
      if (kind == 1) q = axis == 0 ? vec2(vFine.x, vFine.y + vFine.z) : axis == 1 ? vec2(vFine.y, vFine.x + vFine.z) : vec2(vFine.z, vFine.x + vFine.y);
@@ -69,7 +103,8 @@ function toyMaterial(shared, loose = false, nook = false) {
      else if (kind == 5) { fine = texture2D(uFineB, q * .8).g; force = .14; }
      else if (kind == 6) { fine = texture2D(uFineB, q * 1.25).b; force = .22; }
      float pane = kind == 7 ? 1. : 0.;
-     tone *= 1. + (fine - .5) * force;
+     tone *= 1. + (fine - .5) * force;${wild ? ' tone = season(tone, vPlace, smoothstep(.01, .06, vDetail.y));' : ''}
+     ${clear ? 'if (false)' : 'if (pane < .5)'} tone = weather(tone, vPlace, vFace.y, vAO, kind == 4 ? .40 : (kind == 1 || kind == 5 || kind == 6) && vPlace.y < .2 ? .33 : 1.);
      diffuseColor.rgb = tone * (1. - pane); diffuseColor.a = 1.;`,
     `totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .34) * vDetail.w * uLamp;
      totalEmissiveRadiance += tone * vec3(1., .86, .62) * vDetail.z * uGlow;
@@ -78,13 +113,14 @@ function toyMaterial(shared, loose = false, nook = false) {
 
 /** `nook`: además se oscurece junto a paredes y muebles, según el plano de la casa. */
 export const looseMaterial = (shared, nook = false) => toyMaterial(shared, true, nook);
+/** Lo que lleva en la mano o acaba de sacar: ni le nieva encima ni se moja. */
+export const heldMaterial = shared => toyMaterial(shared, true, false, false, true);
 
 export function waterMaterial(shared) {
   return patch(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true }), 'water', shared,
     'attribute vec4 _detail; uniform float uTime; varying vec4 vDetail; varying vec2 vFlow;',
     `vDetail = _detail; vFlow = uv; if (_detail.y < .9) transformed.y += .012 * sin(uTime * 2.1 + position.x * 5.) + .010 * sin(uTime * 1.7 + position.z * 6.3); else transformed.z += .025 * sin(uTime * 7. + position.y * 9. + position.x * 14.);`,
     `varying vec4 vDetail; varying vec2 vFlow; uniform float uLamp;
-     uniform sampler2D uFineA;
      float ripple(vec2 p) { float a = texture2D(uFineA, p * .34 + vec2(uTime * .018, uTime * .011)).b, b = texture2D(uFineA, p.yx * .41 - vec2(uTime * .015, uTime * .021)).b; return 1. - smoothstep(.0, .055, abs(a - b)); }`,
     `vec3 tone = pow(vColor.rgb, vec3(2.2)); float speed = vDetail.y;
      vec2 q = vFlow; q.y -= uTime * (speed > .9 ? 1.9 : speed * 1.3);
@@ -92,6 +128,7 @@ export function waterMaterial(shared) {
      float wave = sin(vDetail.x * 16. - uTime * 2.4 + sin(vPlace.x * 7.) + sin(vPlace.z * 6.)) * .5 + .5;
      float foam = smoothstep(.55, .62, vDetail.x * (.72 + .5 * wave)) ;
      tone = mix(tone * vec3(.78, .92, 1.02), mix(tone, vec3(1.), .62), lines * (speed > .9 ? .75 : .6)); tone = mix(tone, vec3(.96, 1., 1.), foam * .92);
+     { float out_ = outdoors(vPlace); if (out_ > .5 && speed < .9) { if (uRain > .01) tone += (ripples(vPlace.xz * 4.3, 1.1) + ripples(vPlace.xz * 3.1 + 3.3, .85)) * .34 * uRain; float ice = uSnow * smoothstep(.25, .62, vDetail.x + (texture2D(uFineA, vPlace.xz * .3).b - .5) * .5 + uSnow * .25); tone = mix(tone, vec3(.80, .90, .97), ice * .8); } }
      diffuseColor.rgb = tone; diffuseColor.a = mix(.84, .97, max(foam, step(.9, speed)));`,
     `totalEmissiveRadiance += diffuseColor.rgb * (.10 + .22 * lines) * (1. - uLamp * .55);`);
 }
@@ -120,11 +157,11 @@ function scatterMaterial(shared) {
     `vLevel = level; { vec3 root = instanceMatrix[3].xyz; float g = sin(uTime * .9 + root.x * .6 + root.z * .5) * .5 + .5; transformed.x += position.y * uWind * (.16 * sin(uTime * 2.1 + root.x * 3. + root.z * 2.) + .30 * g); vPlace = root;
        { vec2 way = root.xz - uPress.xy; float d = length(way); vec2 push = way / max(d, .04) * (1. - smoothstep(uPress.z * .35, uPress.z, d)) * uPress.w; vec2 off = root.xz - uGust.xy; float e = length(off); push += off / max(e, .3) * (1. - smoothstep(.2, uGust.z, e)) * uGust.w; transformed.xz += push * position.y * 1.1; transformed.y *= 1. - .35 * min(1., length(push)); } }`,
     'varying float vLevel;',
-    `diffuseColor.rgb = pow(vColor, vec3(2.2)); diffuseColor.rgb = vLevel > 1.5 ? vec3(1., .72, .12) : vLevel < .01 ? diffuseColor.rgb * .55 : mix(diffuseColor.rgb * .72, diffuseColor.rgb * 1.22, vLevel);`, '', { soft: .6 });
+    `diffuseColor.rgb = pow(vColor, vec3(2.2)); diffuseColor.rgb = vLevel > 1.5 ? vec3(1., .72, .12) : vLevel < .01 ? diffuseColor.rgb * .55 : mix(diffuseColor.rgb * .72, diffuseColor.rgb * 1.22, vLevel); if (vLevel <= 1.5) diffuseColor.rgb = season(diffuseColor.rgb, vPlace, .25); diffuseColor.rgb = weather(diffuseColor.rgb, vec3(vPlace.x, .2, vPlace.z), .72 + .3 * vLevel, 1., 1.);`, '', { soft: .6 });
 }
 
 export function dressWorld(gltf, uniforms) {
-  const root = gltf.scene, info = root.getObjectByName('world').userData, toy = toyMaterial(uniforms), loose = toyMaterial(uniforms, true), water = waterMaterial(uniforms), scatter = scatterMaterial(uniforms), solid = [], points = [], inks = [], ink = outline(.011);
+  const root = gltf.scene, info = root.getObjectByName('world').userData, toy = toyMaterial(uniforms, false, false, true), loose = toyMaterial(uniforms, true, false, true), water = waterMaterial(uniforms), scatter = scatterMaterial(uniforms), solid = [], points = [], inks = [], ink = outline(.011);
   root.traverse(node => { if (node.isMesh) points.push(node); });
   for (const node of points) {
     if (node.name.startsWith('scatter_')) {

@@ -161,15 +161,15 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
                 default: break
                 }
             }
-            for (index, plot) in (engine.lifeReport(of: save, at: now)?.plots ?? []).enumerated() {
+            for (index, plot) in (engine.lifeReport(of: save, at: now, timeZone: tz)?.plots ?? []).enumerated() {
                 if plot.stage == "ripe" { _ = run(.tend(plot: index, .harvest)) } else if plot.weeds { _ = run(.tend(plot: index, .weed)) } else if plot.crop != nil, plot.moisture < 0.4 { _ = run(.tend(plot: index, .water)) }
                 else if plot.chore == "till" { _ = run(.tend(plot: index, .till)) }
-                guard let life = engine.lifeReport(of: save, at: now), life.plots[index].stage == "tilled" else { continue }
+                guard let life = engine.lifeReport(of: save, at: now, timeZone: tz), life.plots[index].stage == "tilled" else { continue }
                 let known = life.crops.filter(\.known)
                 if known.allSatisfy({ $0.stock == 0 }), let dear = known.last(where: { $0.price <= save.wallet.seeds }) { _ = run(.buySeeds(crop: dear.id, quantity: 1)); spent += dear.price }
-                if let crop = engine.lifeReport(of: save, at: now)?.crops.last(where: { $0.known && $0.stock > 0 }) { _ = run(.sowPlot(index, crop: crop.id)); sown += 1 }
+                if let crop = engine.lifeReport(of: save, at: now, timeZone: tz)?.crops.last(where: { $0.known && $0.stock > 0 }) { _ = run(.sowPlot(index, crop: crop.id)); sown += 1 }
             }
-            if let life = engine.lifeReport(of: save, at: now) {
+            if let life = engine.lifeReport(of: save, at: now, timeZone: tz) {
                 let short = life.tillCost.filter { (life.materials[$0.key] ?? 0) < $0.value * 2 }.keys.sorted().first
                 if life.asked != short { _ = run(.askFor(short)) }
             }
@@ -228,7 +228,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
     print("          huerto: \(sown) siembras a mano, \(spent) semillas en sobres, cosechado \(save.yard?.harvested.values.reduce(0, +) ?? 0), material \(save.yard?.materials.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: " ") ?? ""), sobres \(save.yard?.stock.values.reduce(0, +) ?? 0), obras \(save.yard?.works.values.reduce(0, +) ?? 0) ratos")
     let folk = engine.villageReport(of: save, at: now, timeZone: tz)?.friends.filter(\.met) ?? [], counts = save.goals?.counts ?? [:]
     print("          vecinos: \(folk.count), corazones \(folk.map { String($0.hearts) }.joined(separator: "/")), planes \(folk.reduce(0) { $0 + $1.chapter }), " + ["friendActs", "errands", "trips", "finds"].map { "\($0) \(counts[$0] ?? 0)" }.joined(separator: ", ") + ", casa \(engine.homeReport(of: save, at: now)?.level ?? 0)")
-    if let found = engine.findsReport(of: save) { print("          hallazgos: \(found.got) de \(found.total) en \(found.groups.flatMap(\.items).reduce(0) { $0 + $1.count }), series \(found.groups.map { "\($0.id) \($0.got)" }.joined(separator: " ")), nivel \(engine.balance.levelInfo(totalXP: pet.totalXP).level)") }
+    if let found = engine.findsReport(of: save, at: now, timeZone: tz) { print("          hallazgos: \(found.got) de \(found.total) en \(found.groups.flatMap(\.items).reduce(0) { $0 + $1.count }), series \(found.groups.map { "\($0.id) \($0.got)" }.joined(separator: " ")), nivel \(engine.balance.levelInfo(totalXP: pet.totalXP).level)") }
     let medals = engine.goalsReport(of: save, at: now, timeZone: tz)?.medals ?? []
     print("          medallas: \(medals.reduce(0) { $0 + $1.tier }) de \(medals.reduce(0) { $0 + $1.tiers }) peldaños")
 }

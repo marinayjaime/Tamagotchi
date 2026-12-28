@@ -66,7 +66,7 @@ extension GameEngine {
             })
         case .purchases: return open(catalog.foods.contains { !$0.basic && $0.homemade != true && pet.stage >= $0.minStage && $0.price <= save.wallet.seeds })
         case .quests: return open(save.goals.map { ($0.starter + $0.daily + $0.weekly).contains { $0.completedAt != nil && $0.claimedAt == nil } } ?? false)
-        case .tending: return open(plots.indices.contains { chore(plots[$0], save, pet, at: now) != nil })
+        case .tending: return open(plots.indices.contains { chore(plots[$0], save, pet, season(at: now, save, tz), at: now) != nil })
         case .harvests, .crops: return open(plots.contains { ripe($0, at: now) })
         case .dishes, .recipes, .artworks, .projects, .craft, .mastery, .gifts, .habits, .collected, .findGroups: return .alone
         case .friendActs, .finds: return open(save.village.map { state in (state.trip ?? state.guest).map { !$0.greeted || !$0.fed || !$0.played || (state.trip != nil && $0.found != true) } ?? false } ?? false)
@@ -80,10 +80,10 @@ extension GameEngine {
     }
 
     /// Lo que pide un bancal, por orden de prisa.
-    func chore(_ plot: Plot, _ save: GameSave, _ pet: Pet, at now: Date) -> String? {
+    func chore(_ plot: Plot, _ save: GameSave, _ pet: Pet, _ today: Season, at now: Date) -> String? {
         if plot.crop == nil {
             guard plot.tilled else { return save.yard.map { canTill($0) } ?? false ? "till" : nil }
-            return balance.life.crops.contains { $0.level <= craftLevel(.garden, pet) && (save.yard?.stock[$0.id] ?? 0) > 0 } ? "sow" : nil
+            return balance.life.crops.contains { $0.level <= craftLevel(.garden, pet) && open($0, today) && (save.yard?.stock[$0.id] ?? 0) > 0 } ? "sow" : nil
         }
         return ripe(plot, at: now) ? "harvest" : weedy(plot, at: now) ? "weed" : moisture(plot, at: now) <= 0 ? "water" : nil
     }
@@ -98,11 +98,11 @@ extension GameEngine {
         let parts = tasks.map { $0.done ? 1 : Double($0.progress) / Double(max(1, $0.target)) }.sorted(by: >).prefix(need)
         let lived = need > 0 ? parts.reduce(0, +) / Double(need) : 1, aged = view.stageProgress ?? 1
 
-        return GuideReport(step: step(save, pet, view, goals, when, at: now), stages: LifeStage.allCases.filter { $0 != .egg }.map(\.rawValue), stage: pet.stage.rawValue,
+        return GuideReport(step: step(save, pet, view, goals, when, season(at: now, save, tz), at: now), stages: LifeStage.allCases.filter { $0 != .egg }.map(\.rawValue), stage: pet.stage.rawValue,
                            lived: lived, aged: aged, whole: (lived + aged) / 2, secondsLeft: view.secondsToNextStage, when: when)
     }
 
-    private func step(_ save: GameSave, _ pet: Pet, _ view: PetSnapshot, _ goals: GoalsReport, _ when: [String: GuideReport.When], at now: Date) -> GuideStep {
+    private func step(_ save: GameSave, _ pet: Pet, _ view: PetSnapshot, _ goals: GoalsReport, _ when: [String: GuideReport.When], _ today: Season, at now: Date) -> GuideStep {
         if pet.sleep.isAsleep { return GuideStep(kind: "asleep") }
         // Primero, el cuerpo y la casa.
         let pressing = view.wish.flatMap { view.bands[$0]?.order }.map { $0 <= NeedBand.low.order } ?? false
@@ -111,7 +111,7 @@ extension GameEngine {
         let quests = goals.starter + goals.daily + goals.weekly
         if let done = quests.first(where: { $0.completed && !$0.claimed }) { return GuideStep(kind: "claim", metric: done.metric, target: done.target, quest: done.id) }
         // El huerto: primero cosechar, luego lo que se estropea.
-        let plots = save.yard?.plots ?? [], jobs = plots.indices.compactMap { i in chore(plots[i], save, pet, at: now).map { (i, $0) } }
+        let plots = save.yard?.plots ?? [], jobs = plots.indices.compactMap { i in chore(plots[i], save, pet, today, at: now).map { (i, $0) } }
         for wanted in ["harvest", "water", "weed"] {
             if let job = jobs.first(where: { $0.1 == wanted }) { return GuideStep(kind: "plot", plot: job.0, chore: wanted, crop: plots[job.0].crop) }
         }

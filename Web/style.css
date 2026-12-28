@@ -519,3 +519,15 @@ body.visiting :is(#guide, #marks) { display: none !important; } body.abroad :is(
 .prize-art:is(.r1, .r2, .r3), .reveal .prize-art { justify-self: center; width: 142px; height: 142px; } .moment .prize-art { margin-inline: auto; }
 .case em { top: 4px; right: 4px; padding: 3px 6px; border-radius: 9px; background: rgb(255 250 238 / .9); color: var(--ink); }
 #toast:has(.pic) { width: max-content; max-width: min(340px, calc(100% - 28px)); } .gifts figcaption { display: block; } .gifts figcaption::first-letter { text-transform: uppercase; }
+
+/* Tiempo y estaciones */
+.sky-badge { position: relative; flex: none; align-self: start; width: 52px; height: 52px; margin-right: auto; padding: 0; border: 0; border-radius: 50%; display: grid; place-items: center; background: rgb(255 248 231 / .9); box-shadow: 0 2px 10px rgb(74 52 38 / .18); }
+.sky-badge:disabled { opacity: 1; } .sky-badge .pic:last-child { position: absolute; right: -4px; bottom: -3px; }
+.weather { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 4px 12px; padding: 12px 14px; margin-bottom: 14px; border-radius: 24px; background: #fff3d6; }
+.weather.spring { background: #ffeef0; } .weather.summer { background: #fff2cc; } .weather.autumn { background: #ffe9d2; } .weather.winter { background: #e9f1fb; }
+.weather b { display: block; font: 600 18px/1.2 var(--story); } .weather small { display: block; font-size: 13.5px; line-height: 1.3; color: var(--bark); }
+.weather .season { display: grid; justify-items: center; text-align: center; } .weather .season b { font-size: 14.5px; } .weather .season small { font-size: 12.5px; white-space: nowrap; }
+.ahead { grid-column: 1 / -1; display: flex; justify-content: space-around; margin: 6px 0 0; padding: 8px 0 0; list-style: none; border-top: 2px dotted rgb(120 90 60 / .22); } .ahead li { display: grid; justify-items: center; gap: 1px; } .ahead small { font-size: 12.5px; }
+.good, .folk > button { position: relative; } .season-tag { position: absolute; top: 5px; left: 5px; line-height: 0; }
+.marks i.rain { background: #d9ebf8; color: #2c5674; } .marks i.good { background: #e3efc6; color: #46611f; }
+.finds .when { font-size: 13px; color: var(--bark); } .finds.away .cases { filter: saturate(.55); opacity: .8; }

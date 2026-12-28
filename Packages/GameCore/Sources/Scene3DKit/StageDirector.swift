@@ -298,8 +298,18 @@ public struct StageDirector: Sendable {
         let name = same[Int(abs(doing.startedAt.timeIntervalSince1970).truncatingRemainder(dividingBy: 9973)) % same.count], bits = name.split(separator: "~", maxSplits: 1)
         func part(_ suffix: String) -> V3? { layout.place(bits[0] + suffix + (bits.count > 1 ? "~" + bits[1] : "")) }
         guard let stand = layout.place(name) else { return nil }
-        return StageJob(id: doing.id, startedAt: doing.startedAt, stand: stand, look: part("_look"),
+        return StageJob(id: doing.id, startedAt: doing.startedAt, stand: stand, look: activity.set.flatMap { StageDirector.ground(for: $0, at: stand) } ?? part("_look"),
                         seat: part("_seat"), beats: activity.beats, hold: activity.hold, set: activity.set)
+    }
+
+    /// Dónde va en el césped lo que saca para jugar: el charco y las hojas, bajo sus pies; el muñeco, a un lado; el mantel, delante.
+    static func ground(for set: String, at stand: V3) -> V3? {
+        switch set {
+        case "puddle", "leaves": return V3(stand.x, stand.y, stand.z + 0.06)
+        case "snowman": return V3(stand.x - 0.74, stand.y, stand.z + 0.44)
+        case "picnic": return V3(stand.x, stand.y, stand.z + 0.62)
+        default: return nil
+        }
     }
 
     /// Las obras empezadas ocupan su sitio: nadie las atraviesa.
@@ -321,6 +331,8 @@ public struct StageDirector: Sendable {
     private mutating func refreshNav() {
         guard let ground else { return }
         let solid: [(V3, Float)] = works.compactMap { id in
+            // El muñeco de nieve se queda donde lo hizo.
+            if id == "snowman" { return layout?.place("photo").flatMap { StageDirector.ground(for: id, at: $0) }.map { ($0, 0.3) } }
             guard let layout, let at = layout.place("site_\(id)_look"), let edge = layout.place("site_\(id)_edge") else { return nil }
             return (at, at.groundDistance(to: edge))
         }

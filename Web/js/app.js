@@ -13,7 +13,7 @@ import { t, h, icon, drawing, pic, usePictures, setTexts, duration, clock, minut
 import { Chores } from './chores.js';
 import { Decor } from './decor.js';
 import { Profile } from './profile.js';
-import { LifeSheet, lifeToast, lifeLines, foodPic, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART } from './life.js';
+import { LifeSheet, lifeToast, lifeLines, foodPic, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART, skyArt } from './life.js';
 import { Menus } from './menus.js';
 import { Village } from './village.js';
 import { Finds, findArt, giftList } from './finds.js';
@@ -45,6 +45,7 @@ function toast(text, art = null) {
 function errorText(error) {
   const [a, b] = error.args || [];
   if (error.code === 'stageTooYoung') return t('error.stageTooYoung', t('stage.' + a));
+  if (error.code === 'outOfSeason') return t('error.outOfSeason', t('season.in.' + a));
   const key = 'error.' + error.code;
   if (texts[language][key + '.' + a]) return t(key + '.' + a);
   return texts[language][key] ? t(key, a, b) : t('error.generic');
@@ -154,8 +155,10 @@ function atmosphere() {
   if (!look) document.documentElement.style.removeProperty('--accent');
   stage.setTint(look?.tint, look?.accent);
   stage.setMood(state.snapshot?.mood);
+  stage.setSky(state.sky, where);
   stage.setMotes(look?.motes);
   stage.setLighting(state.phase, state.save.home.lampOn);
+  sound.setSky(stage.world ? state.sky : null);
   sound.setBiome(look, state.phase === 'night' || state.phase === 'dusk', where);
 }
 
@@ -376,11 +379,17 @@ function side(id, art, news) {
   if (id === 'path' && !(inside && state.guide) || id === 'home' && !inside || id === 'village' && !(inside && state.village?.friends.some(item => item.met))) return null;
   return h('button', { class: alert ? 'news' : '', id: 'open-' + id, 'aria-label': alert ? `${t('menu.' + id)}. ${alert}` : null, onclick: () => { sound.play('tap'); if (id === 'album') menus.album = null; if (id === 'village') village.friend = null; openSheet(id); } }, drawing(art, 30), h('span', {}, t('menu.' + id)));
 }
+/** El tiempo que hace, de un vistazo. Tocarlo lleva al huerto, que es a lo que más le importa. */
+function skyBadge() {
+  const { kind, season } = state.sky, look = skyArt(kind, state.phase === 'night'), open = !sheltered() && !village.away && !!state.life;
+  return h('button', { class: 'sky-badge ' + season, id: 'open-sky', disabled: !open, 'aria-label': t('sky.now', t('sky.' + look), t('season.' + season)), onclick: () => { sound.play('tap'); openLife('garden'); } }, pic('sky_' + look, 38), pic('season_' + season, 20));
+}
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '', ripe = !!state.life?.plots.some(plot => plot.stage === 'ripe');
-  setChildren($('hud'), [language, pet().name, moodText(), worst, hatched(), asleep(), sheltered(), dead(), !!state.goals, !!state.goals?.claimable, skillNews(), !!state.guide, pet().formID, ripe, village.away, state.village?.news > 0, state.village?.here?.who, state.village?.friends.some(item => item.met), !!state.home?.next?.ready].join('|'), () => [
+  setChildren($('hud'), [language, pet().name, moodText(), worst, hatched(), asleep(), sheltered(), dead(), !!state.goals, !!state.goals?.claimable, skillNews(), !!state.guide, pet().formID, ripe, village.away, state.village?.news > 0, state.village?.here?.who, state.village?.friends.some(item => item.met), !!state.home?.next?.ready, state.sky?.kind, state.sky?.season, state.phase === 'night'].join('|'), () => [
     h('button', { class: 'tag' + (skillNews() ? ' news' : ''), id: 'open-needs', 'aria-label': skillNews() ? `${pet().name}, ${moodText()}. ${t('skills.pending')}` : null, onclick: () => { if (hatched()) openProfile(); } },
       state.guide ? h('span', { class: 'ring small', id: 'stage-ring' }, h('span', {}, portrait(pet().formID))) : h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
+    state.sky && hatched() && !dead() && skyBadge(),
     !village.away && h('nav', { class: 'side', 'aria-label': t('hud.menu') }, MENU.map(([id, art, news]) => side(id, art, news)).filter(Boolean)),
   ]);
 }
@@ -676,6 +685,7 @@ function settingsBody() {
     choose(t('onboarding.mode'), s.careMode, ['serene', 'standard', 'challenge'].map(id => [id, t('mode.' + id)]), value => command('setCareMode', { careMode: value })),
     h('p', { class: 'note' }, t('mode.' + s.careMode + '.detail')),
     time(t('intro.bedtime'), 'bedtimeMinutes', 'wakeMinutes'), time(t('intro.wake'), 'wakeMinutes', 'bedtimeMinutes'),
+    choose(t('settings.seasons'), s.seasons || 'north', ['north', 'south', 'brisk'].map(id => [id, t('settings.seasons.' + id)]), value => updateSettings({ seasons: value })), h('p', { class: 'note' }, t('settings.seasons.how')),
     toggle(t('settings.pause'), !!state.save.pause, on => command(on ? 'startPause' : 'endPause')),
     h('div', { class: 'row' }, rename, h('button', { class: 'price', onclick: () => command('renamePet', { petName: rename.value.normalize('NFC') }) }, t('settings.rename'))),
     h('h3', {}, t('settings.sound')),

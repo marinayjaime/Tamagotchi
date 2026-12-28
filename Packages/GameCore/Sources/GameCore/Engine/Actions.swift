@@ -97,6 +97,7 @@ extension GameEngine {
             if save.home.dwelling == nil, HomePlan.starts[biome] != nil { save.home.dwelling = GameEngine.freshDwelling(balance, catalog, biome: biome) }
             save.settings.bedtimeMinutes = bedtime
             save.settings.wakeMinutes = wake
+            if !biome.isEmpty { save.biome = biome }
             save.settings.caretakerName = NameRules.normalize(caretakerName) ?? ""
             var petRNG = save.rng.derived("pet:\(lineage.rawValue)")
             _ = save.rng.nextUInt64()
@@ -561,7 +562,17 @@ extension GameEngine {
             guard allowsDebugCommands else { throw GameError.debugOnly }
             guard finds.groups.contains(where: { $0.from.contains(from) }) else { throw GameError.invalidValue }
             let before = events.count
-            while events.count == before { lookAround(from, &save, at: now, &events) }
+            while events.count == before { lookAround(from, &save, at: now, tz: tz, &events) }
+
+        case let .settleIn(biome):
+            guard save.biome == nil, !biome.isEmpty else { return }
+            save.biome = biome
+        case let .debugSky(force):
+            guard allowsDebugCommands else { throw GameError.debugOnly }
+            save.skyForced = force
+        case let .debugSnowman(on):
+            guard allowsDebugCommands else { throw GameError.debugOnly }
+            save.yard?.snowman = on ? now : nil
 
         case .visitAct, .openParcel, .deliver, .dropErrand, .goVisit, .comeHome, .searchHome, .debugGuest, .debugFriend:
             _ = try carePet(save)

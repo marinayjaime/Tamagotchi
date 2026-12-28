@@ -5,10 +5,10 @@ const L=require('./lib.js'),fs=require('fs');let bad=0;const ok=(c,m)=>{console.
 const st=(f,a)=>p.evaluate(f,a),shot=async x=>{if(dir){await p.waitForTimeout(700);await p.screenshot({path:`${dir}/${String(n++).padStart(2,'0')}-${x}.png`})}},down=y=>st(y=>{document.querySelector('.panel .body').scrollTop=y},y);
 const wide=async x=>{const over=await st(()=>{const b=document.querySelector('.panel .body');return b.scrollWidth-b.clientWidth});ok(over<=0,x+': nada se sale por los lados '+over)},find=from=>st(from=>nido.command('debugFind',{from}),from),album=async()=>{await st(()=>nido.openSheet('album'));await p.click('#tile-finds')};
 await L.onboard(p,{});await st(()=>nido.travel(400));await p.waitForTimeout(1500);await L.clear(p);
-ok(await st(()=>nido.state.finds.total)===48,'cuarenta y ocho por encontrar');const purse=await st(()=>nido.state.save.wallet.seeds);
+ok(await st(()=>nido.state.finds.total)===72,'setenta y dos por encontrar');const purse=await st(()=>nido.state.save.wallet.seeds);
 const one=await find('fish');ok(one.ok&&one.events.some(e=>e.t==='found'&&e.first),'encuentra algo pescando');await p.waitForTimeout(150);ok(await p.locator('#toast.on .pic').count()===1,'se avisa con su dibujo: '+await p.textContent('#toast'));await shot('aviso');
 ok(await st(()=>nido.state.save.wallet.seeds)>purse,'y deja unas semillas');await L.clear(p);
-await album();ok(await p.locator('.case').count()===48,'el álbum tiene todos los huecos');ok(await p.locator('.case.got').count()===await st(()=>Object.keys(nido.state.save.finds.got).length),'solo se ve lo encontrado');await shot('coleccion');await wide('Colección');
+await album();ok(await p.locator('.case').count()===72,'el álbum tiene todos los huecos');ok(await p.locator('.case.got').count()===await st(()=>Object.keys(nido.state.save.finds.got).length),'solo se ve lo encontrado');await shot('coleccion');await wide('Colección');
 await p.click('.case.got');ok(await p.isVisible('.reveal h2'),'al tocarlo se ve grande: '+await p.textContent('.reveal h2'));await shot('grande');await p.click('#ask-no');await st(()=>document.querySelector('.panel .close')?.click());
 // Completar una serie
 let tries=0;while(!await st(()=>nido.state.finds.groups.find(g=>g.id==='forest').done)&&tries++<4000)await st(()=>{for(let i=0;i<40&&!nido.state.finds.groups.find(g=>g.id==='forest').done;i++)nido.command('debugFind',{from:'gather'})});

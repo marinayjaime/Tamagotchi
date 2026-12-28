@@ -725,6 +725,150 @@
       ],
       "basic": false,
       "homemade": true
+    },
+    {
+      "id": "huerto_alcachofa",
+      "category": "vegetable",
+      "satiety": 17,
+      "hydration": 4,
+      "happiness": 3,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 11,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_pimiento",
+      "category": "vegetable",
+      "satiety": 14,
+      "hydration": 8,
+      "happiness": 3,
+      "energy": 1,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 10,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_seta",
+      "category": "vegetable",
+      "satiety": 13,
+      "hydration": 4,
+      "happiness": 3,
+      "energy": 1,
+      "comfort": 1,
+      "portion": 0.5,
+      "price": 9,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "huerto_romanesco",
+      "category": "vegetable",
+      "satiety": 24,
+      "hydration": 4,
+      "happiness": 3,
+      "energy": 2,
+      "comfort": 0,
+      "portion": 0.5,
+      "price": 15,
+      "minStage": "baby",
+      "tags": [
+        "fresh",
+        "green"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_alcachofas_doradas",
+      "category": "cooked",
+      "satiety": 42,
+      "hydration": 2,
+      "happiness": 14,
+      "energy": 3,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 19,
+      "minStage": "baby",
+      "tags": [
+        "warm",
+        "savory"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_pimientos_rellenos",
+      "category": "cooked",
+      "satiety": 48,
+      "hydration": 6,
+      "happiness": 15,
+      "energy": 4,
+      "comfort": 5,
+      "portion": 1.0,
+      "price": 22,
+      "minStage": "baby",
+      "tags": [
+        "warm",
+        "savory"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_crema_setas",
+      "category": "soup",
+      "satiety": 38,
+      "hydration": 16,
+      "happiness": 12,
+      "energy": 2,
+      "comfort": 8,
+      "portion": 1.0,
+      "price": 18,
+      "minStage": "baby",
+      "tags": [
+        "warm",
+        "savory"
+      ],
+      "basic": false,
+      "homemade": true
+    },
+    {
+      "id": "casero_estofado_invierno",
+      "category": "cooked",
+      "satiety": 52,
+      "hydration": 10,
+      "happiness": 15,
+      "energy": 4,
+      "comfort": 9,
+      "portion": 1.0,
+      "price": 21,
+      "minStage": "baby",
+      "tags": [
+        "warm",
+        "savory"
+      ],
+      "basic": false,
+      "homemade": true
     }
   ],
   "starterInventory": {

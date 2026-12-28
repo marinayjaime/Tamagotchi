@@ -152,13 +152,13 @@ extension GameEngine {
         if state.guest == nil, state.trip == nil, t >= state.nextVisitAt {
             let hour = GameEngine.localMinutes(t, ctx.tz) / 60
             guard hour >= Double(village.openHour), hour < Double(village.closeHour) else { state.nextVisitAt = opening(t, ctx.tz, &state.rng); save.village = state; return true }
-            guard sociable(pet), let who = caller(state, pet, at: t, &state.rng) else { state.nextVisitAt = t.addingTimeInterval(2700); save.village = state; return true }
+            guard sociable(pet), let who = caller(state, pet, season(at: t, save, ctx.tz), at: t, &state.rng) else { state.nextVisitAt = t.addingTimeInterval(2700); save.village = state; return true }
             receive(who, &save, &state, at: t, &ctx)
             return true
         }
         if state.errands.count < village.errands, let next = state.nextErrandAt, t >= next {
             state.nextErrandAt = t.addingTimeInterval(state.rng.nextDouble(in: village.errandMinHours...village.errandMaxHours) * 3600)
-            if let errand = errand(save, state, pet, &state.rng) { state.serial += 1; state.errands.append(Errand(id: state.serial, who: errand.who, task: errand.task, seeds: errand.seeds)); ctx.events.append(.errandPosted(who: errand.who)) }
+            if let errand = errand(save, state, pet, season(at: t, save, ctx.tz), &state.rng) { state.serial += 1; state.errands.append(Errand(id: state.serial, who: errand.who, task: errand.task, seeds: errand.seeds)); ctx.events.append(.errandPosted(who: errand.who)) }
             save.village = state
             return true
         }
@@ -173,11 +173,13 @@ extension GameEngine {
     }
 
     /// Quién viene: si toca presentar a alguien nuevo, ese; si no, los amigos, y más los que hace tiempo que no pasan.
-    private func caller(_ state: VillageState, _ pet: Pet, at t: Date, _ rng: inout SeededRNG) -> Balance.VillageRules.Neighbour? {
+    private func caller(_ state: VillageState, _ pet: Pet, _ today: Season, at t: Date, _ rng: inout SeededRNG) -> Balance.VillageRules.Neighbour? {
         let age = pet.bornAt.map { t.timeIntervalSince($0) / 86400 } ?? 0
-        if let new = village.neighbours.first(where: { state.friends[$0.id] == nil }), age >= new.day || state.friends.isEmpty { return new }
-        let known = village.neighbours.filter { state.friends[$0.id] != nil }
-        let weights = known.map { 1 + Double(hearts(state.friends[$0.id]!.points)) * 0.35 }
+        if let new = village.neighbours.first(where: { $0.season == nil && state.friends[$0.id] == nil }), age >= new.day || state.friends.isEmpty { return new }
+        // Quien viaja con las estaciones solo está unas semanas: pasa más a menudo.
+        if let new = village.neighbours.first(where: { $0.season == today && state.friends[$0.id] == nil }), age >= new.day { return new }
+        let known = village.neighbours.filter { state.friends[$0.id] != nil && ($0.season == nil || $0.season == today) }
+        let weights = known.map { (1 + Double(hearts(state.friends[$0.id]!.points)) * 0.35) * ($0.season == nil ? 1 : 2.2) }
         var roll = rng.nextDouble() * weights.reduce(0, +)
         for (i, w) in weights.enumerated() { roll -= w; if roll < 0 { return known[i] } }
         return known.last
@@ -256,15 +258,15 @@ extension GameEngine {
     }
 
     /// Un encargo que se pueda cumplir con lo que ya sabe hacer.
-    private func errand(_ save: GameSave, _ state: VillageState, _ pet: Pet, _ rng: inout SeededRNG) -> Errand? {
-        let busy = Set(state.errands.map(\.who)), free = village.neighbours.filter { state.friends[$0.id] != nil && !busy.contains($0.id) }
+    private func errand(_ save: GameSave, _ state: VillageState, _ pet: Pet, _ today: Season, _ rng: inout SeededRNG) -> Errand? {
+        let busy = Set(state.errands.map(\.who)), free = village.neighbours.filter { state.friends[$0.id] != nil && !busy.contains($0.id) && ($0.season == nil || $0.season == today) }
         guard let who = rng.pick(free), let friend = state.friends[who.id] else { return nil }
         let garden = craftLevel(.garden, pet), cook = craftLevel(.cook, pet), more = hearts(friend.points) / 3
         var options: [Balance.VillageRules.Task] = []
         func add(_ kind: String, _ what: String?, _ amount: Int) { if let what { options.append(.init(kind: kind, what: what, amount: amount)) } }
-        add("crop", rng.pick(balance.life.crops.filter { $0.level <= garden })?.id, rng.nextInt(in: 2...4) + more)
+        add("crop", rng.pick(balance.life.crops.filter { $0.level <= garden && open($0, today) })?.id, rng.nextInt(in: 2...4) + more)
         add("material", rng.pick(balance.life.materials), rng.nextInt(in: 3...6) + more * 2)
-        if pet.stage >= .child { add("dish", rng.pick(balance.life.recipes.filter { $0.level <= cook })?.food, 1 + more / 2) }
+        if pet.stage >= .child { add("dish", rng.pick(balance.life.recipes.filter { $0.level <= cook && $0.uses.keys.allSatisfy { crop($0).map { open($0, today) } ?? false } })?.food, 1 + more / 2) }
         if craftLevel(.art, pet) >= 1 { add("art", rng.pick(balance.life.subjects), 1) }
         if let room = rng.pick(homeRules.rooms.filter { (dwelling(of: save).stars[$0.id] ?? 0) < 4 }), rng.chance(0.4) { add("room", room.id, (dwelling(of: save).stars[room.id] ?? 0) + 1) }
         guard let task = rng.pick(options) else { return nil }
@@ -401,6 +403,7 @@ extension GameEngine {
             save.village = state
         case let .goVisit(who):
             guard state.trip == nil, let one = neighbour(who), var friend = state.friends[who] else { throw GameError.notNeeded }
+            if let when = one.season, when != season(at: now, save, tz) { throw GameError.outOfSeason(when.rawValue) }
             guard hearts(friend.points) >= village.tripHeart else { throw GameError.friendHeart(village.tripHeart) }
             guard friend.tripDay != GameEngine.dayIndex(now, tz) else { throw GameError.friendToday }
             guard !pet.sleep.isAsleep else { throw GameError.asleep }
@@ -445,7 +448,7 @@ extension GameEngine {
             save.village = state
             if let gift { give(gift, &save, at: now, reason: "treasure") }
             events.append(.searched(item: item, heat: found ? 3 : far < 1.5 ? 2 : far < 3 ? 1 : 0, left: tries - 1, gift: gift))
-            if found { lookAround("hunt", &save, at: now, &events) }
+            if found { lookAround("hunt", &save, at: now, tz: tz, &events) }
             if found { _ = warm(trip.who, village.points.found, &save, at: now, tz: tz, &events) }
         case .debugGuest(let who):
             guard allowsDebugCommands, let one = neighbour(who) else { throw GameError.debugOnly }
@@ -498,8 +501,10 @@ public struct VillageReport: Codable, Equatable, Sendable {
         public var chapters: Int
         public var chapterHeart: Int?
         public var dream: [String]
-        /// open, heart, today, away
+        /// open, heart, today, away, season
         public var visit: String
+        /// Estación en la que pasa por el valle, si viaja.
+        public var season: String?
     }
     public struct Job: Codable, Equatable, Sendable {
         public var who: String
@@ -537,17 +542,18 @@ public struct VillageReport: Codable, Equatable, Sendable {
 extension GameEngine {
     public func villageReport(of save: GameSave, at now: Date, timeZone: TimeZone) -> VillageReport? {
         guard let state = save.village else { return nil }
-        let day = GameEngine.dayIndex(now, timeZone)
+        let day = GameEngine.dayIndex(now, timeZone), today = season(at: now, save, timeZone)
+        func gone(_ who: Balance.VillageRules.Neighbour) -> Bool { who.season != nil && who.season != today }
         let ones = village.neighbours.map { who -> VillageReport.One in
             guard let friend = state.friends[who.id] else {
-                return .init(id: who.id, name: "", form: who.form, biome: who.biome, met: false, hearts: 0, part: 0, visits: 0, trips: 0, errands: 0, level: 0, changed: false, loves: [], hates: [], secrets: 0, chapter: 0, chapters: who.chapters.count, chapterHeart: nil, dream: [], visit: "away")
+                return .init(id: who.id, name: "", form: who.form, biome: who.biome, met: false, hearts: 0, part: 0, visits: 0, trips: 0, errands: 0, level: 0, changed: false, loves: [], hates: [], secrets: 0, chapter: 0, chapters: who.chapters.count, chapterHeart: nil, dream: [], visit: "away", season: who.season?.rawValue)
             }
             let heart = hearts(friend.points), level = houseLevel(friend, at: now), next = village.hearts[safe: heart + 1]
             return .init(id: who.id, name: who.name, form: who.form, biome: who.biome, met: true, hearts: heart, part: next.map { Double(friend.points - village.hearts[heart]) / Double($0 - village.hearts[heart]) } ?? 1,
                          visits: friend.visits, trips: friend.trips, errands: friend.errands, level: level, changed: friend.seen > 0 && level > friend.seen,
                          loves: who.loves.filter(friend.tasted.contains), hates: who.hates.filter(friend.tasted.contains), secrets: who.loves.filter { !friend.tasted.contains($0) }.count,
                          chapter: friend.chapter, chapters: who.chapters.count, chapterHeart: village.chapterHearts[safe: friend.chapter], dream: who.dream,
-                         visit: heart < village.tripHeart ? "heart" : friend.tripDay == day ? "today" : "open")
+                         visit: gone(who) ? "season" : heart < village.tripHeart ? "heart" : friend.tripDay == day ? "today" : "open", season: who.season?.rawValue)
         }
         func job(_ e: Errand, _ chapter: Int) -> VillageReport.Job {
             let have = has(e.task, save)
@@ -571,7 +577,7 @@ extension GameEngine {
             out.works = (0..<min(n, level)).map { balance.life.projects[($0 * 5 + who.seed) % n].id }
             var rng = SeededRNG(seed: UInt64(who.seed)).derived("yard\(friend.trips)")
             out.plots = (0..<balance.life.plots).map { i in
-                let id = i == 0 ? who.crop : rng.pick(balance.life.crops.filter { $0.level <= level })?.id ?? who.crop, grown = rng.nextDouble(in: 0.25...1)
+                let id = i == 0 ? who.crop : rng.pick(balance.life.crops.filter { $0.level <= level && $0.season == nil })?.id ?? who.crop, grown = rng.nextDouble(in: 0.25...1)
                 let stage = grown < 0.35 ? "sprout" : grown < 0.65 ? "young" : grown < 0.95 ? "grown" : "ripe"
                 return PlotReport(index: i, crop: id, food: crop(id)?.food, stage: stage, progress: grown, secondsLeft: nil, moisture: trip.helped ? 1 : 0.2, weeds: false, fed: false, stars: 3, yieldMin: 1, yieldMax: 1, chore: nil)
             }

@@ -228,6 +228,7 @@ extension GameEngine {
         for date in clinicBoundaries(pet) { consider(date) }
         for date in routineBoundaries(pet) { consider(date) }
         for date in lifeBoundaries(save) { consider(date) }
+        for date in skyBoundaries(save, at: t, tz) { consider(date) }
         for date in villageBoundaries(save) { consider(date) }
         consider(save.home.dwelling?.work?.endsAt)
         if let last = pet.lastSelfPlayAt {
@@ -340,6 +341,7 @@ extension GameEngine {
             return true
         }
         guard save.pause == nil else { return false }
+        if settleSky(&save, at: t, ctx.tz) { return true }
 
         // Cambio de etapa y posible evolución.
         if let next = balance.nextStage(after: pet.stage), pet.developmentSeconds >= next.threshold - 1e-6, hasGrown(save) {

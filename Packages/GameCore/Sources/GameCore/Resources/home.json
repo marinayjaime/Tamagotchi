@@ -1435,6 +1435,68 @@
    "uses": []
   },
   {
+   "id": "blossom_tree",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 9,
+   "price": 880,
+   "charm": 30,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 2.03,
+   "uses": []
+  },
+  {
+   "id": "winter_fir",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 9,
+   "price": 880,
+   "charm": 30,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 2.09,
+   "uses": []
+  },
+  {
+   "id": "harvest_cart",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 9,
+   "price": 820,
+   "charm": 28,
+   "w": 5,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.54,
+   "uses": []
+  },
+  {
+   "id": "deck_chair",
+   "cat": "living",
+   "slot": "floor",
+   "level": 9,
+   "price": 820,
+   "charm": 28,
+   "w": 5,
+   "d": 5,
+   "y0": 0.0,
+   "y1": 1.98,
+   "uses": [
+    {
+     "role": "sofa",
+     "side": "front",
+     "seat": [
+      0,
+      0.44,
+      0.1
+     ]
+    }
+   ]
+  },
+  {
    "id": "plant_bloom",
    "cat": "plants",
    "slot": "floor",

@@ -5,6 +5,7 @@ from deco import carve
 from house import House, flatpoly, oval, face, WHITE, INK, BLUSH
 from themes import T
 W1 = [1, 1, 1]
+GOLD_ = '#ffd76a'
 def soft(c, k=.2): return mix(C(c), W1, k)
 def B(w, h, d, c, r=.05, l='none', **k): return box(w, h, d, r, c, l, seg=k.pop('seg', 2), **k)
 def O(rx, ry=None, rz=None, c='#ffffff', nu=14, nv=9, **k): return ball(rx, ry, rz, c=c, nu=nu, nv=nv, layer=k.pop('layer', 'none'), **k)
@@ -227,6 +228,49 @@ class Furniture(House):
     def tree_indoor(s):
         t = s.t; p = [B(.72, .4, .72, t['wood'], .07, 'wood').at(0, .22), B(.8, .08, .8, t['trim'], .035, 'wood').at(0, .4), O(.32, .05, .32, c='#8d5a3c').at(0, .43), tb([(0, .4, 0), (.05, .9, 0), (-.03, 1.4, 0)], [.09, .07, .05], t['dark'], 10, 3, layer='wood')]
         return join(p+[O(r, r*.88, r, c=t['leaf'][i % 3], nu=16, nv=10, sway=.15).at(x, y, z) for i, (x, y, z, r) in enumerate(((0, 1.75, 0, .42), (.26, 1.55, .1, .28), (-.27, 1.52, .08, .29), (.0, 1.45, .22, .24)))]+[O(.055, c=s.f[(0, 3)[i % 2]], nu=9, nv=7).at(cos(a)*.36, 1.5+.42*((i*.37) % 1), .16+abs(sin(a))*.26) for i, a in enumerate(np.arange(9)*.7)])
+    # ---------- Los premios de cada estación ----------
+    def blossom_tree(s):
+        """Cerezo en maceta de cerámica, con pétalos caídos y un nido."""
+        t = s.t; f = s.f; pk = ['#ffc2d6', '#ffd9e4', '#ff9fbf', '#fff0f4']; bark = '#8a5a4a'; r = np.random.default_rng(4)
+        p = [L([(.2, 0), (.3, .04), (.36, .2), (.33, .34), (.37, .38), (.37, .44), (.31, .44), (.29, .38), (0, .38)], soft(f[0], .3), 26), ring(.345, .02, f[1], .2, 26), O(.3, .05, .3, c='#7a4d35', nu=18).at(0, .39)]
+        p += [tb([(0, .36, 0), (.07, .72, .02), (-.02, 1.02, 0), (.05, 1.3, 0)], [.085, .07, .055, .04], bark, 10, 4, layer='wood'), tb([(-.01, .98, 0), (-.2, 1.16, .05), (-.36, 1.38, .02)], [.045, .035, .02], bark, 8, 3, layer='wood'), tb([(.05, .84, .01), (.24, 1.04, .08), (.38, 1.2, .05)], [.045, .032, .02], bark, 8, 3, layer='wood'), tb([(.03, 1.2, 0), (.08, 1.44, -.05), (.02, 1.62, -.04)], [.04, .03, .02], bark, 8, 3, layer='wood')]
+        blobs = ((0, 1.72, 0, .36), (-.34, 1.46, .05, .28), (.36, 1.34, .07, .27), (.2, 1.62, .14, .26), (-.16, 1.56, .2, .25), (.05, 1.48, -.16, .27))
+        p += [O(a, a*.82, a, c=pk[i % 2], nu=17, nv=11, sway=.15).at(x, y, z) for i, (x, y, z, a) in enumerate(blobs)]
+        for x, y, z, a in blobs[:5]:
+            for _ in range(7): u = r.uniform(-1.9, 1.9); v = r.uniform(-.2, 1.1); n = V(sin(u)*cos(v), sin(v)*.84, cos(u)*cos(v)); p.append(s.bloom(pk[2 if r.random() < .6 else 3], r.uniform(.055, .08)).turn(x=pi/2-v*.9, y=u).at(*(V(x, y, z)+n*a*.99)))
+        p += [O(.032, .008, .022, c=pk[i % 3], nu=8, nv=5).turn(y=i*1.3).at(cos(i*2.4)*q, .008 if q > .4 else .44, sin(i*2.4)*q) for i, q in enumerate((.42, .2, .4, .16, .43, .24, .41, .1, .42))]
+        return join(p+[tb([(.24+cos(a)*.085, 1.1+.012*sin(a*5), .11+sin(a)*.085) for a in np.linspace(0, 2*pi, 17)], .028, '#a9794a', 6, caps=False), O(.08, .03, .08, c='#8d6238', nu=12).at(.24, 1.085, .11)]+[O(.03, .038, .03, c='#a9dce8', nu=10, nv=7).at(.24+k*.03, 1.12, .11+.02*k) for k in two])
+    def deck_chair(s):
+        """Tumbona de lona a rayas con sombrilla y refresco."""
+        t = s.t; f = s.f; w = soft(t['wood'], .15); u = np.linspace(0, 1, 22); prof = np.stack([np.interp(u, [0, .35, .55, 1], [.36, .33, .42, 1.02])-.0, np.interp(u, [0, .35, .55, 1], [.5, .02, -.2, -.5])], 1)
+        for _ in range(3): prof[1:-1] = (prof[:-2]+prof[1:-1]*2+prof[2:])/4
+        x = np.linspace(-.3, .3, 13); P = np.array([[(a, q[0]-.03*(1-(a/.3)**2), q[1]) for a in x] for q in prof]); cc = np.array([C(f[0]) if int((a+.3)/.0857) % 2 == 0 else C(WHITE) for q in prof for a in x])
+        p = [sheet(P, cc, 'none', solid=True), s.cushion(.46, .15, .2, f[3]).turn(x=-1.0).at(0, .96, -.4)]
+        for k in two: p += [tb([(k*.34, .02, -.42), (k*.34, .36, .1), (k*.34, .4, .52)], .028, w, 8, 3, layer='wood'), tb([(k*.34, .02, .4), (k*.34, .34, .05), (k*.34, 1.04, -.5)], .028, w, 8, 3, layer='wood'), O(.036, c=t['trim'], nu=9, nv=7).at(k*.345, .3, .05), tb([(k*.38, .5, .24), (k*.38, .56, -.12)], .03, w, 8, layer='wood')]
+        p += [tb([(-.34, y, z), (.34, y, z)], .026, w, 8, layer='wood') for y, z in ((.05, -.4), (.05, .38), (.37, .5), (1.03, -.5))]
+        p += [tb([(-.46, 0, -.42), (-.44, 1.86, -.4)], .024, t['trim'], 8, layer='wood'), O(.12, .05, .12, c=t['rock'], nu=14).at(-.46, .04, -.42)]
+        n = 8; a = np.linspace(0, 2*pi, n*4+1); R = np.linspace(0, 1, 5); A_, Q = np.meshgrid(a, R); sc = 1-.045*np.abs(np.sin(A_*n/2))*Q; top = np.stack([np.cos(A_)*Q*.62*sc, .3*(1-Q**1.7)-.03*np.abs(np.sin(A_*n/2))*Q**4, np.sin(A_)*Q*.62*sc], -1); tone = np.array([C(f[0]) if int(q/(2*pi)*n-1e-6) % 2 == 0 else C(WHITE) for q in A_.ravel()])
+        return join(p+[sheet(top, tone, 'none', solid=True).turn(z=-.2, x=.12).at(-.4, 1.62, -.34), O(.035, c=f[3], nu=9, nv=7).at(-.35, 1.95, -.31), B(.2, .03, .2, w, .012, 'wood').at(.5, .4, .1), tb([(.5, .39, .1), (.5, .02, .1)], .03, w, 8, layer='wood'), O(.1, .025, .1, c=w, nu=12).at(.5, .02, .1), L([(.035, 0), (.05, .13), (.042, .125), (0, .12)], '#ffb84d', 14).at(.5, .415, .1), tb([(.51, .5, .1), (.545, .62, .1)], .008, f[2], 5), O(.038, .038, .01, c='#ffd84a', nu=12).at(.455, .55, .11)])
+    def harvest_cart(s):
+        """Carretilla de feria con calabazas, mazorcas y hojas."""
+        t = s.t; f = s.f; w = t['wood']; d = t['trim']; p = [B(.98, .06, .6, w, .02, 'wood').at(0, .4, 0)]+[B(1.02, .14, .05, soft(w, .12), .02, 'wood').at(0, .5, z) for z in (-.29, .29)]+[B(.05, .14, .56, soft(w, .12), .02, 'wood').at(x, .5, 0) for x in (-.49, .49)]
+        def wheel(x, z, r=.24): return [tb([(cos(a)*r, sin(a)*r, 0) for a in np.linspace(0, 2*pi, 25)], .032, d, 8, caps=False, layer='wood').at(x, r+.03, z)]+[tb([(0, 0, 0), (cos(a)*r, sin(a)*r, 0)], .016, w, 6, layer='wood').at(x, r+.03, z) for a in np.arange(6)*pi/3]+[O(.05, .05, .04, c=f[0], nu=11).at(x, r+.03, z)]
+        p += wheel(-.24, .35)+wheel(-.24, -.35)+[tb([(-.24, .27, -.35), (-.24, .27, .35)], .022, d, 7, layer='wood')]+[tb([(.36, .4, k*.24), (.4, .03, k*.24)], .03, d, 8, layer='wood') for k in two]+[tb([(.46, .44, k*.24), (.78, .56, k*.24)], .026, d, 8, layer='wood') for k in two]+[tb([(.78, .56, -.24), (.78, .56, .24)], .028, f[0], 8)]
+        p += poles((-.44, .44), (-.24, .24), 1.36, d, .024); a = np.linspace(-1, 1, 25); P = np.array([[(q*.56, 1.34+.2*(1-(z/.36)**2)-.03*abs(sin(q*pi*3)), z) for q in a] for z in np.linspace(-.36, .36, 9)]); cc = np.array([C(f[0]) if int((q+1)*3.999) % 2 == 0 else C(WHITE) for _ in range(9) for q in a]); p.append(sheet(P, cc, 'none', solid=True))
+        def pump(r, c, x, z, y=.43): return [O(r*.56, r*.74, r*.56, c=[c, soft(c, .14)][i % 2], nu=11, nv=9).at(x+cos(i*pi/4)*r*.5, y+r*.68, z+sin(i*pi/4)*r*.5) for i in range(8)]+[tb([(x, y+r*1.3, z), (x+.02, y+r*1.62, z), (x+r*.24, y+r*1.7, z)], r*.12, '#6c8a3e', 6)]
+        p += pump(.18, '#f28b2e', -.26, .08)+pump(.13, '#ffb347', .04, .15)+pump(.1, '#fff0d0', -.02, -.1)+[q for i, (x, z) in enumerate(((.26, .16), (.36, .1), (.31, 0))) for q in (O(.045, .15, .045, c=['#ffd24a', '#e8693a', '#ffe48a'][i], nu=11, nv=9).turn(x=.5, z=-.2+.2*i).at(x, .6, z), s.leaf(.24, .07, '#c9b46a', .5).turn(y=i*1.8).at(x, .47, z))]
+        p += [O(.055, .05, .055, c=c, nu=11, nv=8).at(x, .48, z) for c, x, z in (('#d9483b', .2, -.12), ('#e3b341', .3, -.15), ('#d9483b', .4, -.12))]+[s.leaf(.17, .1, ['#e8772f', '#d9483b', '#f3b640'][i % 3], .7).turn(y=i*2.1).at(-.42+.14*i, .57, .31) for i in range(7)]+[O(.03, c=GOLD_, nu=8, nv=6, glow=.4).at(q*.5, 1.24-.05*cos(q*pi*2), .37) for q in np.linspace(-.9, .9, 8)]
+        return join(p)
+    def winter_fir(s):
+        """Abeto con nieve en las ramas, luces y un tronco con regalos."""
+        t = s.t; f = s.f; g = ['#3f8a5c', '#4c9b68', '#357a52']; p = [B(.6, .3, .6, f[0], .07).at(0, .17), B(.66, .08, .66, WHITE, .035).at(0, .32), tb([(0, .3, 0), (0, .62, 0)], .075, '#7a5136', 10, layer='wood')]
+        tiers = ((.5, .56, .42), (.43, .84, .4), (.35, 1.1, .38), (.26, 1.34, .36), (.16, 1.56, .32))
+        for i, (r, y, h) in enumerate(tiers):
+            n = 11; a = np.linspace(0, 2*pi, n*4+1); Q = np.linspace(0, 1, 6); A_, U = np.meshgrid(a+i*.4, Q); rr = r*(1-U)**.85*(1-.12*(1-U)**2*np.abs(np.sin((A_-i*.4)*n/2))); y0 = h*U**.9-.05*(1-U)**3*(1-np.abs(np.sin((A_-i*.4)*n/2))); P = np.stack([np.cos(A_)*rr, y0, np.sin(A_)*rr], -1); snow = ((U > .3) & (U < .62+.1*np.sin(A_*3+i))).ravel(); cc = np.where(snow[:, None], C('#fbfdff'), C(g[i % 3])*(.82+.25*U.ravel()[:, None])); p.append(sheet(P[::-1], cc, 'none', solid=True, sway=.05).at(0, y))
+            p += [O(.034, c=[f[0], '#ffd24a', f[2], WHITE][(j+i) % 4], nu=10, nv=8, glow=.45 if (j+i) % 4 == 1 else 0).at(cos(q)*r*.97, y-.02, sin(q)*r*.97) for j, q in enumerate(np.linspace(-.35, pi+.35, max(4, 8-i))+i*.17)]
+        p += [star(.12, '#ffe27a', .4, glow=.8).at(0, 1.96, 0)]
+        for x, z, a, c, r in ((.44, .22, .17, f[2], .3), (-.42, .28, .15, f[3], -.4)): p += [B(a*2*.8, a*1.4, a*2*.8, c, .025).turn(y=r).at(x, a*.7, z), B(a*1.64, a*1.42, .035, WHITE, .008).turn(y=r).at(x, a*.705, z), B(.035, a*1.42, a*1.64, WHITE, .008).turn(y=r).at(x, a*.706, z)]+[O(.05, .03, .025, c=WHITE, nu=9, nv=6).turn(z=k*.5, y=r).at(x+k*.045, a*1.42+.025, z) for k in two]
+        return join(p)
     def sprouts(s): t = s.t; return join([B(1.36, .08, .44, t['trim'], .035, 'wood').at(0, .32)]+poles((-.58, .58), (-.14, .14), .3, t['wood'])+[B(1.3, .16, .4, t['wood'], .05, 'wood').at(0, .42), B(1.2, .05, .3, '#8d5a3c', .02).at(0, .5)]+[q for i in range(6) for q in (tb([(-.5+.2*i, .5, .03*(-1)**i), (-.5+.2*i, .6+.02*(i % 3), .03*(-1)**i)], .014, t['leaf'][1], 5), O(.06, .025, .04, c=t['leaf'][0], nu=9, nv=5).turn(z=.4).at(-.46+.2*i, .63+.02*(i % 3), .03*(-1)**i), O(.06, .025, .04, c=t['leaf'][1], nu=9, nv=5).turn(z=-.4).at(-.54+.2*i, .63+.02*(i % 3), .03*(-1)**i))])
     # ---------- Alfombras ----------
     def disc(s, r, waves, amp, bands, pic=.42):
