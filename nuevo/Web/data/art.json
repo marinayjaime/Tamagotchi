@@ -1,0 +1,7 @@
+{
+  "nota": "Paquetes de arte por orden de prioridad. Para cada criatura o escenario se usa el primer paquete que lo tenga. Contrato: Docs/CONTRATO_ARTE.md",
+  "ui": { "style": "../ArtDirectionV2/ui/cozy.css" },
+  "packs": [
+    { "id": "nido", "base": "../Art/", "manifest": "manifest.json" }
+  ]
+}

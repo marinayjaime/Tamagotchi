@@ -1,0 +1,13 @@
+{
+  "nota": "Ambiente por bioma: tinte de luz (multiplica la iluminación), color de interfaz y partículas decorativas («motes»), que no son meteorología. La música de cada bioma se compone en js/sound.js. La parcela 3D llega como mundo lot_<bioma> en el paquete de arte.",
+  "biomes": {
+    "mistwood": {"tint": [0.98, 1.0, 0.93], "accent": "#7d9159", "motes": {"day": "pollen", "night": "fireflies"}},
+    "dewmeadow": {"tint": [1.0, 1.0, 0.94], "accent": "#9aa83f", "motes": {"day": "pollen", "night": "fireflies"}},
+    "pearlcove": {"tint": [0.95, 1.0, 1.04], "accent": "#5e9fa3", "motes": {"day": "pollen", "night": "clear"}},
+    "starlitgrove": {"tint": [0.96, 0.94, 1.06], "accent": "#7c79b0", "motes": {"day": "pollen", "night": "fireflies"}},
+    "cloudisles": {"tint": [1.03, 0.98, 1.02], "accent": "#c98ba0", "motes": {"day": "petals", "night": "clear"}},
+    "amberwood": {"tint": [1.06, 0.97, 0.86], "accent": "#c17a3f", "motes": {"day": "leaves", "night": "fireflies"}},
+    "snowlantern": {"tint": [0.96, 0.99, 1.06], "accent": "#7f9bb5", "motes": {"day": "snow", "night": "snow"}},
+    "crystaloasis": {"tint": [1.05, 0.98, 0.93], "accent": "#cf8a72", "motes": {"day": "pollen", "night": "fireflies"}}
+  }
+}
