@@ -447,8 +447,9 @@ export class Stage {
     goal.y = Math.max(.3, goal.y); goal.add(this.pan);
     if (out) { if (work) goal.copy(this.close); const tall_ = this.span / narrow_; this.paper.leash(this.place, goal, tall_ * aspect, tall_, (.03 - this.sink / this.size.height) * tall_, tall_ / 2 / HALF); if (!this.settled) this.focus.copy(goal); this.focus.lerp(goal, k(work ? 4.5 : 2.6)); }
     else {
+    const inner = this.fx.physics.room ??= {}; inner.wide = this.house.width; inner.back = this.house.back;
     const side = Math.max(0, 5.2 - this.span / 2 + this.house.width - 3.9); goal.x = Math.max(-side, Math.min(side, goal.x)); goal.z = Math.max(this.house.back + 1.4, Math.min(6.8, goal.z));
-    if (work) goal.copy(this.close); if (this.decor) goal.copy(this.decor.at);
+    if (work) goal.copy(this.close); if (this.decor) goal.copy(this.decor.at); else if (this.span < this.far * .98) this.paper.keep(goal, this.span * aspect / narrow_);
     if (!this.settled) this.focus.copy(goal); this.focus.lerp(goal, k(this.decor ? this.decor.rate ?? 14 : work ? 4.5 : 2.6)); }
     this.settled = true; if (out) this.sky.goOut(this.focus);
     const { width, height } = this.size, yaw = this.facing = out ? 0 : this.corner * YAW, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(PITCH) * distance;

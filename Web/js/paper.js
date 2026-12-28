@@ -8,8 +8,8 @@ export const YAW = Math.PI / 4, PITCH = .60;
 /** Cómo se apoya el plano de la casa en cada lámina (las mismas medidas que `SPEC` en ArtStudio/paper/laminas.py). `door`: píxel donde cae la puerta (0, 0, 1.2);
  *  `unit`: píxeles por metro con la casa de partida; `side`: hacia dónde queda el jardín (1, abajo a la izquierda; -1, abajo a la derecha). */
 export const PLATES = {
-  mistwood: { door: [310, 935], unit: 92, side: 1 }, pearlcove: { door: [800, 1010], unit: 88, side: -1 }, starlitgrove: { door: [330, 990], unit: 92, side: 1 }, dewmeadow: { door: [792, 990], unit: 92, side: -1 },
-  cloudisles: { door: [322, 1010], unit: 88, side: 1 }, amberwood: { door: [812, 935], unit: 92, side: -1 }, snowlantern: { door: [330, 990], unit: 92, side: 1 }, crystaloasis: { door: [800, 1010], unit: 88, side: -1 },
+  mistwood: { door: [310, 935], unit: 92, side: 1 }, pearlcove: { door: [800, 965], unit: 97, side: -1 }, starlitgrove: { door: [330, 990], unit: 92, side: 1 }, dewmeadow: { door: [792, 990], unit: 92, side: -1 },
+  cloudisles: { door: [322, 965], unit: 97, side: 1 }, amberwood: { door: [812, 935], unit: 92, side: -1 }, snowlantern: { door: [330, 990], unit: 92, side: 1 }, crystaloasis: { door: [800, 965], unit: 97, side: -1 },
 };
 export const plateOf = biome => PLATES[biome] ? biome : 'mistwood';
 const START = 7.8 + 6.6, FIELD = 92 * 2048 / 2355;
@@ -154,6 +154,11 @@ export class Paper {
     const s = this.spots[place]; if (!s) return at; const within = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)), sin = Math.sin(PITCH), cos = Math.cos(PITCH), deep = far * sin / cos;
     const up = tall / 2 - low, down = tall / 2 + low, back = 1 / (1 - up / deep), above = up * back + .05, below = down / (1 + down / deep) + .05, half = wide / 2 * back + .04;
     const x = s.px[0] / s.unit + at.x - s.world.x, y = s.px[1] / s.unit + (at.z - s.world.z) * sin - at.y * cos; at.x += within(x, half, s.wide - half) - x; at.z += (within(y, above, s.tall - below) - y) / sin; return at;
+  }
+  /** En casa: que al acercarse no asome el canto de la lámina. `wide`: metros que caben a lo ancho. */
+  keep(at, wide) {
+    const image = this.home.material.uniforms.uMap.value?.image; if (!image) return; const unit = image.width / this.home.mesh.scale.x, x = this.home.material.uniforms.uFlip.value > .5 ? image.width - this.spec.door[0] : this.spec.door[0], cos = Math.cos(this.corner * YAW), sin = Math.sin(this.corner * YAW), rim = 34 / unit;
+    const low = -x / unit + rim + wide / 2, high = (image.width - x) / unit - rim - wide / 2, now = at.x * cos - (at.z - 1.2) * sin, by = (low > high ? (low + high) / 2 : Math.max(low, Math.min(high, now))) - now; at.x += by * cos; at.z -= by * sin;
   }
   /** Se mira desde la otra esquina: la lámina se da la vuelta. */
   turn(corner) { this.corner = corner; this.fit(...this.size); }

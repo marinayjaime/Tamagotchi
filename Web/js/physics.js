@@ -45,6 +45,8 @@ export class Physics {
       if (deep < 1e-4) break;
       p.x += dx * deep; p.z += dz * deep; nx += dx * deep; nz += dz * deep;
     }
+    // Los juguetes son de dentro: no salen por la puerta ni por el borde sin pared.
+    const room = this.room; if (room) { const x = Math.max(R - room.wide, Math.min(room.wide - R, p.x)), z = Math.max(room.back + R, Math.min(1.2 - R, p.z)); nx += x - p.x; nz += z - p.z; p.x = x; p.z = z; }
     const l = Math.hypot(nx, nz);
     return l > 1e-4 ? [nx / l, nz / l] : null;
   }

@@ -108,13 +108,13 @@ def lawn(side, seed, grow=0.):
 
 SPEC = {
     'mistwood': dict(src='mistwood', flip=False, door=(310, 935), unit=92, side=1),
-    'pearlcove': dict(src='pearlcove', flip=False, door=(800, 1010), unit=88, side=-1),
+    'pearlcove': dict(src='pearlcove', flip=False, door=(800, 965), unit=97, side=-1),
     'starlitgrove': dict(src='starlitgrove', flip=False, door=(330, 990), unit=92, side=1),
     'dewmeadow': dict(src='starlitgrove', flip=True, door=(792, 990), unit=92, side=-1),
-    'cloudisles': dict(src='pearlcove', flip=True, door=(322, 1010), unit=88, side=1),
+    'cloudisles': dict(src='pearlcove', flip=True, door=(322, 965), unit=97, side=1),
     'amberwood': dict(src='mistwood', flip=True, door=(812, 935), unit=92, side=-1),
     'snowlantern': dict(src='starlitgrove', flip=False, door=(330, 990), unit=92, side=1),
-    'crystaloasis': dict(src='pearlcove', flip=False, door=(800, 1010), unit=88, side=-1),
+    'crystaloasis': dict(src='pearlcove', flip=False, door=(800, 965), unit=97, side=-1),
 }
 
 # ---------- Repintar las láminas ----------
