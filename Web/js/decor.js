@@ -2,7 +2,7 @@
 //   casa → tocar o arrastrar un mueble · añadir → catálogo por estancias · pintar → tocar una habitación · paredes → plano desde arriba
 // Aquí solo hay un borrador. Si algo cabe, cuánto cuesta la obra y qué encanto queda lo dice el motor (`homeCheck`) en cada paso.
 import * as THREE from '../vendor/three.module.min.js';
-import { t, h, drawing, has, pic } from './ui.js';
+import { t, h, icon, drawing, has, pic } from './ui.js';
 
 /** Nivel de las piezas que solo se ganan al terminar una historia fuera de casa. */
 const SOUVENIR = 99;

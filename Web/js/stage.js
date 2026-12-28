@@ -166,9 +166,11 @@ export class Stage {
     const pet = f[1] > 0, guest = this.company && f[20] > 0; return pet ? this.placeOf(f[4]) : guest ? this.placeOf(f[23]) : this.place;
   }
   follow_(f) {
+    // Con un menú encima no se dibuja nada: la hoja no se quedaría a medias, se cambia ya.
+    if (this.covered) this.page.stop();
     const want = this.wantedPlace(f); if (want === this.place || this.page.busy || !this.world) return;
     // Al salir o entrar se espera a que cruce la puerta; con prisas (una faena, el editor) se cambia al momento.
-    if (this.first || this.fx.still) { this.first = false; return this.enter(want); } this.page.turn(() => this.enter(this.wantedPlace(this.lastFrame ?? f)), .40); this.onCue?.('page');
+    if (this.first || this.fx.still || this.covered) { this.first = false; return this.enter(want); } this.page.turn(() => this.enter(this.wantedPlace(this.lastFrame ?? f)), .40); this.onCue?.('page');
   }
 
   /** Levanta la casa sobre el plano que tenga el motor. Si no ha cambiado, no hace nada. */

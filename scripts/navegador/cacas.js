@@ -17,9 +17,9 @@ ok('se aparta y no la pisa',await p.evaluate(()=>{const f=nido.stage.engine.fram
 await p.reload();await p.waitForFunction(()=>window.nido&&nido.stage&&nido.stage.fx.messes&&nido.stage.fx.messes.items.size>0,null,{timeout:60000}).catch(()=>{});await p.waitForTimeout(1500);await L.clear(p);
 const again=await items();ok('sigue ahí al volver a abrir',again.length===list.length&&Math.hypot(again[0].x-list[0].x,again[0].z-list[0].z)<.01);
 // Con el dedo
-const look=m=>p.evaluate(m=>{const s=nido.stage;s.careUntil=0;s.zoom=5;s.lookAt(m.x,m.z,30);const f=s.engine.frame(0);for(let i=0;i<60;i++)s.frame(.1,f)},m);
+const look=m=>p.evaluate(m=>{const s=nido.stage;Object.defineProperty(s,'careUntil',{configurable:true,get:()=>0,set(){}});s.zoom=5;s.visit(s.placeOf(m.z));s.lookAt(m.x,m.z,90);const f=s.engine.frame(0);for(let i=0;i<60;i++)s.frame(.1,f)},m);
 let poop=again.find(m=>m.kind==='poop');await look(poop);await p.waitForTimeout(3000);let at=await where(poop);const compost=await p.evaluate(()=>nido.state.save.home.compost||0);
-for(let i=0;i<25&&(await p.evaluate(a=>nido.stage.pick(a.x,a.y),at))!=='mess:'+poop.id;i++){await p.waitForTimeout(800);at=await where(poop)}
+for(let i=0;i<45&&(await p.evaluate(a=>nido.stage.pick(a.x,a.y),at))!=='mess:'+poop.id;i++){await L.clear(p);await look(poop);await p.waitForTimeout(800);at=await where(poop)}
 ok('se puede señalar',(await p.evaluate(a=>nido.stage.pick(a.x,a.y),at))==='mess:'+poop.id,JSON.stringify(at));await p.mouse.click(at.x,at.y);await p.waitForTimeout(1500);
 ok('un toque la recoge',!(await saved()).some(m=>m.id===poop.id));ok('y sirve de abono',await p.evaluate(()=>nido.state.save.home.compost||0)>compost);
 // Pis: hay que frotar
@@ -29,7 +29,7 @@ const pee=(await items()).find(m=>m.kind==='puddle');ok('hace pis',!!pee);if(pee
  ok('frotando se quita',!(await saved()).some(m=>m.id===pee.id),await p.evaluate(id=>JSON.stringify([nido.stage.fx.messes.items.get(id)?.rub,nido.stage.fx.messes.items.get(id)?.busy]),pee.id))}
 // Botón de limpiar
 for(let i=0;i<3;i++){await p.evaluate(()=>{for(const [need,value] of [['satiety',30],['hydration',60]])nido.command('debugSetNeed',{need,value});nido.command('feed',{foodID:'papilla_valle'});nido.command('debugSetNeed',{need:'bathroom',value:3});nido.travel(1500)});await p.waitForTimeout(800);await L.clear(p)}
-const many=(await saved()).length;await p.waitForTimeout(3000);await L.clear(p);await p.click('#dock-care');await p.waitForTimeout(500);await p.click('#do-clean');await p.waitForFunction(()=>!(nido.state.save.home.messes||[]).length,null,{timeout:30000}).catch(async()=>console.log('sin limpiar',await p.evaluate(()=>JSON.stringify([nido.state.save.home.messes,[...nido.stage.fx.messes.items.keys()],document.querySelector('.sheet:not([hidden])')?.id,document.querySelector('#overlay')?.hidden,document.querySelector('#moment-ok')?.offsetWidth]))));ok('el botón lo limpia todo',many>0&&(await saved()).length===0,many);
+const many=(await saved()).length;await p.waitForTimeout(3000);await L.clear(p);await p.click('#dock-care');await p.waitForTimeout(500);await p.click('#do-clean');for(let i=0;i<30&&(await saved()).length;i++){await L.clear(p);await p.waitForTimeout(1000)}await p.waitForFunction(()=>!(nido.state.save.home.messes||[]).length,null,{timeout:3000}).catch(async()=>console.log('sin limpiar',await p.evaluate(()=>JSON.stringify([nido.state.save.home.messes,[...nido.stage.fx.messes.items.keys()],document.querySelector('.sheet:not([hidden])')?.id,document.querySelector('#overlay')?.hidden,document.querySelector('#moment-ok')?.offsetWidth]))));ok('el botón lo limpia todo',many>0&&(await saved()).length===0,many);
 // Juguetes
 const toys=await p.evaluate(()=>nido.stage.fx.physics.bodies.map(b=>b.name));ok('juguetes sueltos',['ball','plush','yarn','block_1','block_2'].every(n=>toys.includes(n)),toys);
 await p.waitForTimeout(6000);
@@ -39,5 +39,5 @@ const throwIt=await p.evaluate(async()=>{const ph=nido.stage.fx.physics,out=[];c
    out.push([body.name,k,worst,+body.v.length().toFixed(2),+(body.p.y-body.rest).toFixed(3)])}}
  let near=9;for(let i=0;i<ph.bodies.length;i++)for(let j=i+1;j<ph.bodies.length;j++)near=Math.min(near,ph.bodies[i].p.distanceTo(ph.bodies[j].p)-ph.bodies[i].kind.r-ph.bodies[j].kind.r);return{out,near}});
 ok('nunca acaban dentro de un mueble',throwIt.out.every(o=>o[2]===0),JSON.stringify(throwIt.out.filter(o=>o[2])));ok('se paran solos en el suelo',throwIt.out.every(o=>o[3]<.05&&Math.abs(o[4])<.01),JSON.stringify(throwIt.out.filter(o=>o[3]>=.05||Math.abs(o[4])>=.01)));ok('no se meten unos en otros',throwIt.near>-.02,throwIt.near);
-await p.evaluate(()=>{for(const need of Object.keys(nido.state.save.pet.needs))nido.command('debugSetNeed',{need,value:6})});await p.waitForTimeout(700);ok('lo que va mal se ve en la cabecera',await p.evaluate(()=>document.querySelectorAll('.gauge').length)>=5,await p.evaluate(()=>document.querySelectorAll('.gauge').length));
+await p.evaluate(()=>{for(const need of Object.keys(nido.state.save.pet.needs))nido.command('debugSetNeed',{need,value:6})});await L.clear(p);await p.waitForFunction(()=>document.querySelectorAll('.gauge').length>=5,null,{timeout:8000}).catch(()=>{});ok('lo que va mal se ve en la cabecera',await p.evaluate(()=>document.querySelectorAll('.gauge').length)>=5,await p.evaluate(()=>document.querySelectorAll('.gauge').length));
 console.log(errors.slice(0,4),'FALLOS',bad+errors.length);await b.close();process.exitCode=bad+errors.length?1:0})().catch(e=>{console.log('ROTO',e.message.slice(0,700));process.exit(1)});

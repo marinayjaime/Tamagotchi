@@ -1,21 +1,27 @@
 # Plan de pruebas
 
 ## Automáticas
-| Batería | Orden | Último resultado (27-12-2026) |
+| Batería | Orden | Último resultado (28-12-2026) |
 | --- | --- | --- |
-| Motor, guardado, escena, puente y diálogos | `swift test --package-path Packages/GameCore` | 162 de 162 |
-| Textos | `python3 scripts/textos.py comprobar` | 523 claves, 0 problemas |
-| Recorrido completo | `scripts/navegador/recorrido.js` | 0 fallos, 0 errores de consola |
-| Clínica | `scripts/navegador/clinica.js` | 0 fallos |
-| Costumbres y escenas | `scripts/navegador/costumbres.js` | 0 fallos |
-| Bosque de memoria | `scripts/navegador/juegos.js` | 0 fallos, vertical y apaisado |
-| Habilidades y talentos | `scripts/navegador/habilidades.js` | 0 fallos |
-| Jardín de colores | `scripts/navegador/jardin.js` | 0 fallos |
-| Misiones y medallas | `scripts/navegador/misiones.js` | 0 fallos |
-| Condiciones difíciles | `scripts/navegador/condiciones.js` | 0 fallos |
-| Fallos ya corregidos | `scripts/navegador/regresiones.js` | 0 fallos |
-| Disposición | `scripts/navegador/disposicion.js` | 0 problemas en 320×568, 375×667, 390×844, 440×956, 844×390 y 820×1180 |
-| Caminos y colisiones | `scripts/navegador/caminos.js` | 33 criaturas en casa y jardín, 0 colisiones |
+| Motor, guardado, escena, puente y diálogos | `swift test --package-path Packages/GameCore` | 274 de 274 |
+| Textos | `python3 scripts/textos.py comprobar` | 1991 claves, 0 problemas |
+| Dibujos y manifiesto | `python3 ArtStudio/comprobar.py` | 131 archivos correctos, 150 muebles dibujados |
+| Recorrido completo | `recorrido.js` | 0 fallos |
+| Condiciones difíciles y ocho hogares | `condiciones.js` | 0 fallos |
+| Disposición | `disposicion.js` | 0 problemas en 320×568, 375×667, 390×844, 402×874, 440×956, 844×390 y 820×1180 |
+| Caminos y colisiones | `caminos.js` | todos los hogares, 0 colisiones |
+| Editor de la casa | `decorar.js` | 0 fallos |
+| Vecinos | `vecinos.js` | 0 fallos |
+| Salidas: bosque, playa y mercado | `salidas.js` | 0 fallos en las tres |
+| Pesca, coro y cocina | `activos.js` | 0 fallos en los tres |
+| Baño y dientes | `aseo.js` | 0 fallos |
+| Cacas, limpieza y física | `cacas.js` | 0 fallos |
+| Huerto con el dedo | `faenas.js` | 0 fallos |
+| Presentación | `intro.js` | 0 fallos |
+| Estaciones y tiempo | `tiempo.js` | 0 fallos |
+| Hallazgos, misiones, ficha, guía, costumbres, habilidades, clínica, muerte | un archivo por cada una | 0 fallos |
+| Bosque de memoria, Jardín de colores, Latidos | `juegos.js`, `jardin.js`, `latidos.js` | 0 fallos |
+| Regresiones, pantalla de iPhone, medida, estreno | un archivo por cada una | 0 fallos |
 
 Las de navegador se han ejecutado en Chromium con tamaño y tacto de iPhone. Cómo lanzarlas: [`scripts/navegador/README.md`](../scripts/navegador/README.md).
 

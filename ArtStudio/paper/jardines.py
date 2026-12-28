@@ -68,12 +68,12 @@ SPOTS = {
 }
 # El prado: la lámina ancha del bioma. Las obras se reparten por el claro; `s`, escala; `side`, a qué lado se trabaja; `r`, lo que ocupa en el suelo.
 FU = 190; FV = FU * TILT; FIELD = (2048, 2560); TOP = (1024, 660)
-CLEAR = [(930, 660), (1120, 660), (1330, 740), (1560, 840), (1730, 960), (1660, 1110), (1500, 1300), (1250, 1390), (1000, 1400), (700, 1330), (430, 1240), (300, 1100), (330, 965), (520, 860), (760, 740)]
-WORKS = {'arch': dict(at=(1024, 716), side=-1, r=0), 'lanterns': dict(at=(1450, 800), side=-1, r=0, s=.62), 'windmill': dict(at=(610, 880), side=1, r=.36), 'greenhouse': dict(at=(1640, 1000), side=-1, r=.42), 'birdhouse': dict(at=(800, 800), side=1, r=.12), 'beehive': dict(at=(1250, 850), side=-1, r=.2),
-    'gallery': dict(at=(1390, 980), side=-1, r=.38), 'statue': dict(at=(1024, 1010), side=1, r=.24), 'well': dict(at=(420, 1040), side=1, r=.38), 'scarecrow': dict(at=(720, 1050), side=1, r=.14), 'mushrooms': dict(at=(500, 1240), side=1, r=.32), 'ducks': dict(at=(1420, 1190), side=-1, r=0), 'deck': dict(at=(1262, 1236), side=-1, r=0, s=.8)}
-POND = dict(at=(1430, 1205), r=(1.12, .86))
+CLEAR = [(930, 640), (1120, 640), (1400, 700), (1640, 770), (1800, 860), (1860, 1000), (1860, 1180), (1800, 1330), (1600, 1430), (1250, 1470), (900, 1470), (560, 1440), (330, 1350), (190, 1210), (190, 1020), (250, 880), (420, 760), (700, 690)]
+WORKS = {'arch': dict(at=(980, 720), side=-1, r=0), 'lanterns': dict(at=(1430, 775), side=-1, r=0, s=.62), 'windmill': dict(at=(430, 860), side=1, r=.36), 'greenhouse': dict(at=(1680, 900), side=-1, r=.42, s=.9), 'birdhouse': dict(at=(700, 750), side=1, r=.12), 'beehive': dict(at=(740, 965), side=-1, r=.2),
+    'gallery': dict(at=(1330, 1085), side=-1, r=.38), 'statue': dict(at=(1024, 945), side=1, r=.24), 'well': dict(at=(600, 1150), side=1, r=.38), 'scarecrow': dict(at=(835, 1195), side=1, r=.14), 'mushrooms': dict(at=(630, 1375), side=1, r=.32), 'ducks': dict(at=(1490, 1265), side=-1, r=0), 'deck': dict(at=(1332, 1311), side=-1, r=0, s=.8)}
+POND = dict(at=(1500, 1280), r=(1.12, .86))
 # Lo que el prado ya trae, con dibujos de Codex: [mueble, dónde, metros de radio].
-SET = [('tent', (330, 1010), .5), ('deck_chair', (820, 1240), .3), ('flower_cart', (1130, 1330), .38)]
+SET = [('tent', (330, 1130), .5), ('deck_chair', (1075, 1185), .3), ('flower_cart', (985, 1395), .38)]
 
 def lot(biome, out):
     base = FROM[biome]; s = SPOTS[base]; dx, dy = s['door']; place = lambda p: ((p[0] - dx) / U, 1.2 + (p[1] - dy) / V)
@@ -102,8 +102,8 @@ def lot(biome, out):
         if name == 'arch': stand = (q[0] - .25, q[1] + .5)
         put('site_' + name, stand, q, (q[0] + w['r'], q[1]) if w['r'] else None)
     put('exit', place(s['exit'])); put('photo', place(s['photo'])); put('fountain', (px - POND['r'][0] - .4, pz + .1), (px, pz)); put('bridge', (px, pz + POND['r'][1] + .36), (px, pz))
-    chair = mead((820, 1240)); put('bench', (chair[0], chair[1] + .62)); A['bench_seat'] = [chair[0], chair[1] + .02, .34]; A['bench_seat_look'] = [chair[0], chair[1] + 3, 0]
-    tent = mead((330, 1010)); put('cottage', (tent[0] + .5, tent[1] + .75), tent); cart = mead((1130, 1330)); put('chest', (cart[0] - .85, cart[1] + .1), cart); put('easel', mead((1070, 1150)), mead((1160, 1175))); put('meadow', mead((900, 1330)), mead((960, 1700)))
+    spot = {k: mead(p) for k, p, _ in SET}; chair = spot['deck_chair']; put('bench', (chair[0], chair[1] + .62)); A['bench_seat'] = [chair[0], chair[1] + .02, .34]; A['bench_seat_look'] = [chair[0], chair[1] + 3, 0]
+    tent = spot['tent']; put('cottage', (tent[0] + .5, tent[1] + .75), tent); cart = spot['flower_cart']; put('chest', (cart[0] - .85, cart[1] + .1), cart); put('easel', mead((1190, 1290)), mead((1270, 1320))); put('meadow', mead((800, 1430)), mead((860, 1700)))
     view = lambda f, w, h, u, v: r3([f((0, 0))[0], f((w, h))[0], f((0, 0))[1], f((w, h))[1]])
     info = {'ground': {'x0': round(x0, 2), 'z0': z0, 'cell': cell, 'cols': cols, 'free': ''.join('1' if v else '0' for v in free.ravel())}, 'lamps': [], 'far': 'none', 'lawn': LAWN[biome], 'sky': SKY[biome],
         'garden': {'plate': f'garden_{biome}', 'door': list(s['door']), 'unit': U, 'view': view(place, 1122, 1402, U, V), 'beds': beds, 'glow': [[*r3(place(g[:2])), round(g[2] / U, 2)] for g in s['glow']], 'front': front(s, biome), 'gate': round(gz + .8, 3)},

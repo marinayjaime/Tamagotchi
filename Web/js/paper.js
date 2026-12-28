@@ -16,7 +16,7 @@ const START = 7.8 + 6.6, FIELD = 92 * 2048 / 2355;
 
 const VERTEX = 'uniform float uFlip; varying vec2 vAt; varying vec2 vReal; varying float vUp; void main() { vUp = 2.; vAt = uFlip > .5 ? vec2(1. - uv.x, uv.y) : uv; vReal = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 /** El tiempo sobre la lámina: las hojas se mecen, el mar ondula, los verdes cambian con la estación y la nieve cuaja en lo que no es cielo ni agua. */
-export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uInside; uniform float uTime; uniform float uSnow; uniform float uWet; uniform float uCloud; uniform float uMist; uniform vec4 uTurn; uniform vec3 uHaze; uniform vec2 uSize; uniform float uShow; varying vec2 vAt; varying vec2 vReal; varying float vUp;
+export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uInside; uniform float uVeil; uniform float uTime; uniform float uSnow; uniform float uWet; uniform float uCloud; uniform float uMist; uniform vec4 uTurn; uniform vec3 uHaze; uniform vec2 uSize; uniform float uShow; varying vec2 vAt; varying vec2 vReal; varying float vUp;
   #ifdef PIECE
   vec4 look(vec2 at) { vec4 c = texture2D(uMap, at); return vec4(pow(min(c.rgb / max(c.a, .004), 1.), vec3(2.2)), c.a); }
   #else
@@ -52,7 +52,7 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
     s = mix(s, mix(mix(vec3(.70, .77, .87), vec3(.80, .81, .82), flat_), vec3(.995, .985, .96), smoothstep(.10, .62, l + (fine - .5) * .16)), cover * mix(.86, .82, flat_) * step(.01, uSnow));
     s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * .13 * (1. - uInside) * smoothstep(.45, .65, cloud(px * .0024 + vec2(uTime * .012, uTime * .004)));
     vec2 mid = (vAt - vec2(.5, .47)) * vec2(1.5, 1.35); vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.86, uLampOn * .62) * uInside * smoothstep(1.02, .30, length(mid)));
-    vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * (1. - uInside) * (.05 + .27 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));
+    vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * uVeil * (1. - uInside) * (.05 + .27 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));
     // Por arriba la lámina acaba en hojas sueltas, no en un corte recto.
     c.a *= mix(1., smoothstep(.0, .012, 1. - vReal.y - .034 * cloud(px * .030) - .018 * cloud(px * .10)), uInside);
     gl_FragColor = vec4(tone, c.a * uShow);\n#include <colorspace_fragment>\n }`;
@@ -62,7 +62,7 @@ export class Plate {
   constructor(order = -20, shared = {}, inside = 0) {
     const one = (name, value) => shared[name] || { value };
     this.material = new THREE.ShaderMaterial({ blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, depthTest: false, depthWrite: false, toneMapped: false,
-      uniforms: { uMap: { value: null }, uFlip: { value: 0 }, uShow: { value: 1 }, uSize: { value: new THREE.Vector2(1, 1) }, uInside: { value: inside }, uLight: paint.uLight, uLampOn: paint.uLampOn, uTime: one('uTime', 0), uSnow: one('uSnow', 0), uWet: one('uWet', 0), uCloud: one('uCloud', 0), uMist: one('uMist', 0), uTurn: one('uTurn', new THREE.Vector4()), uHaze: one('uSky', new THREE.Color()) }, vertexShader: VERTEX, fragmentShader: FRAGMENT });
+      uniforms: { uMap: { value: null }, uFlip: { value: 0 }, uShow: { value: 1 }, uSize: { value: new THREE.Vector2(1, 1) }, uInside: { value: inside }, uVeil: { value: 1 }, uLight: paint.uLight, uLampOn: paint.uLampOn, uTime: one('uTime', 0), uSnow: one('uSnow', 0), uWet: one('uWet', 0), uCloud: one('uCloud', 0), uMist: one('uMist', 0), uTurn: one('uTurn', new THREE.Vector4()), uHaze: one('uSky', new THREE.Color()) }, vertexShader: VERTEX, fragmentShader: FRAGMENT });
     const plane = new THREE.PlaneGeometry(1, 1).translate(.5, -.5, 0); if (!inside) { const p = plane.attributes.position, q = plane.attributes.uv; for (let i = 0; i < 4; i++) { const x = q.getX(i) * 1.5 - .25, y = q.getY(i) * 1.5 - .25; q.setXY(i, x, y); p.setXY(i, x, y - 1); } }
     this.mesh = new THREE.Mesh(plane, this.material); this.mesh.renderOrder = order; this.mesh.frustumCulled = false; this.mesh.visible = false;
   }
@@ -107,6 +107,7 @@ export class Page {
   get busy() { return this.way !== 0; }
   /** `then` se hace con la pantalla tapada. */
   turn(then, seconds = .42) { if (this.busy) return; this.k = 0; this.way = 1; this.pace = 1 / seconds; this.then = then; }
+  stop() { this.way = 0; this.then = null; }
   draw(renderer, dt, aspect) {
     if (!this.way) return; const ease = x => x * x * (3 - 2 * x); this.k += dt * this.pace; const u = this.mesh.material.uniforms; u.uAspect.value = aspect;
     if (this.way === 1) { if (this.k >= 1) { this.way = 2; this.k = 0; u.uFrom.value = -.1; u.uTo.value = 2; const { then } = this; this.then = null; then?.(); } else { u.uFrom.value = -.2; u.uTo.value = -.06 + 1.2 * ease(this.k); } }
@@ -127,7 +128,7 @@ function forget(keep) { for (const [url, task] of cache) if (/(home|field|garden
 /** La lámina del hogar y la del campo que lo rodea, y las sombras que echan las cosas sobre ellas. */
 export class Paper {
   constructor(scene, uniforms = {}) {
-    this.home = new Plate(-19, uniforms, 1); this.field = new Plate(-20, uniforms); this.garden = new Plate(-20, uniforms); this.meadow = new Plate(-20, uniforms); this.extra = new THREE.Group(); this.group = new THREE.Group(); this.group.add(this.field.mesh, this.home.mesh, this.garden.mesh, this.meadow.mesh, this.extra); this.place = 'home'; this.cuts = []; scene.add(this.group); this.biome = null; this.corner = 1; this.size = [3.9, -5.4];
+    this.home = new Plate(-19, uniforms, 1); this.field = new Plate(-20, uniforms); this.garden = new Plate(-20, uniforms); this.meadow = new Plate(-20, uniforms); this.extra = new THREE.Group(); this.group = new THREE.Group(); this.group.add(this.field.mesh, this.home.mesh, this.garden.mesh, this.meadow.mesh, this.extra); this.place = 'home'; this.field.material.uniforms.uVeil.value = .4; this.cuts = []; scene.add(this.group); this.biome = null; this.corner = 1; this.size = [3.9, -5.4];
     this.uniforms = uniforms; this.fall = null;
   }
   get side() { return PLATES[this.biome]?.side ?? 1; }

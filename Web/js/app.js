@@ -476,7 +476,7 @@ function placeWish() {
     node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
   // La visita también lo dice con un dibujo: tocarlo la atiende.
-  const guest = $('wish-guest'), here = village.here, above = here && $('bubble').hidden && !here.away && !outing.on && !village.open && hatched() && !asleep() && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on ? stage.bubbleAnchor(stage.fx.guest) : null;
+  const guest = $('wish-guest'), here = village.here, above = here && !here.away && !outing.on && !village.open && hatched() && !asleep() && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on ? stage.bubbleAnchor(stage.fx.guest) : null;
   guest.hidden = !above; if (!above) return;
   // Fuera de cuadro no se pierde: se queda en el borde con su cara, y al tocarla la cámara va a buscarla.
   const side = above.x < 20 ? -1 : above.x > innerWidth - 20 ? 1 : 0, far = side || above.y < 150 || above.y > innerHeight - 190, name = here.wish ?? 'more', key = (far ? here.who : '') + name + language;
@@ -484,10 +484,15 @@ function placeWish() {
     guest.dataset.need = key; guest.setAttribute('aria-label', t('village.attend') + ': ' + village.name(here.who));
     const art = size => pic({ greet: 'ui_hand', snack: 'ui_snack', play: 'ui_play', more: 'ui_care' }[name], size); guest.replaceChildren(...far ? [village.face(village.one(here.who)), h('i', {}, art(22))] : [art(30)]); guest.className = far ? 'far' : '';
   }
-  if (far) { const right = above.x > innerWidth / 2, x = side ? right ? innerWidth - 64 : 10 : Math.max(10, Math.min(innerWidth - 64, above.x - 27)), low = innerHeight - (state.guide ? 262 : 176); guest.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(right ? Math.min(336, low - 60) : 192, Math.min(low, above.y)))}px)`; return; }
+  // Lo que dice y sus respuestas van delante: si la señal cae encima, se pone a su lado.
+  const talk_ = $('bubble').hidden ? null : $('bubble').getBoundingClientRect(), put = (x, y) => {
+    if (talk_ && x + 60 > talk_.left && x < talk_.right + 6 && y + 66 > talk_.top && y < talk_.bottom + 14) { const left = talk_.left - 62, right = talk_.right + 8, roomy = [left, right].filter(v => v >= 4 && v <= innerWidth - 58); if (roomy.length) x = roomy.sort((a, b) => Math.abs(a - x) - Math.abs(b - x))[0]; else y = talk_.bottom + 16; }
+    guest.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  };
+  if (far) { const right = above.x > innerWidth / 2, x = side ? right ? innerWidth - 64 : 10 : Math.max(10, Math.min(innerWidth - 64, above.x - 27)), low = innerHeight - (state.guide ? 262 : 176); put(x, Math.max(right ? Math.min(336, low - 60) : 192, Math.min(low, above.y))); return; }
   // Si las dos señales chocan, la de la visita se aparta.
   const crowd = !node.hidden && Math.hypot(at.x - above.x, at.y - above.y) < 56 ? (above.x >= at.x ? 1 : -1) * (58 - Math.abs(above.x - at.x)) : 0;
-  guest.style.transform = `translate(${Math.round(Math.max(4, Math.min(innerWidth - 58, above.x - 26 + crowd)))}px, ${Math.round(above.y - 62)}px)`;
+  put(Math.max(4, Math.min(innerWidth - 58, above.x - 26 + crowd)), above.y - 62);
 }
 
 /** Sobre cada bancal que pide algo, el dibujo de lo que pide: tocarlo es hacerlo. */
@@ -593,7 +598,6 @@ function reveal(title, name, art, detail = null, tone = '') {
 const lifeSheet = new LifeSheet({ state: () => state, command: (...args) => command(...args), tend, photo: (i, canvas) => shoot(i, canvas), tabs: (...args) => tabs(...args), refresh: () => renderSheet(), date: at => date(at), skin: () => stage.yard.skin, back: name => { sound.play('tap'); openSheet(name); } });
 function openLife(tab = lifeSheet.tab, plot = null) { lifeSheet.open(tab, plot); sound.play('tap'); openSheet('life'); }
 
-const row = (label, value, hint) => h('div', { class: 'row' }, h('span', {}, label, hint && h('small', {}, hint)), h('span', { class: 'value' }, value));
 const FOOD_ART = { basic: 'food', soup: 'meal', cooked: 'meal', vegetable: 'garden', snack: 'snack', dessert: 'sweet', drink: 'drink', fruit: 'fruit' };
 const JOURNAL_ART = { born: 'home', evolved: 'sow', stage: 'sow', level: 'wake', bondTier: 'care', favoriteFood: 'fruit', recovered: 'clinic', habit: 'wake', skill: 'magnifier', gift: 'goldSeed', renamed: 'book', find: 'magnifier', findGroup: 'magnifier' };
 const date = ms => new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
@@ -638,7 +642,7 @@ const SHEETS = {
   village: () => village.page(), path: () => menus.path(), home: () => menus.home(), house: () => menus.house(), album: () => menus.albumPage(),
   settings: () => ({ title: t('settings.title'), key: JSON.stringify([state.save.settings, !!state.save.pause, pet().status, pet().name, pantry]), body: settingsBody }),
   meter: () => ({ title: t('meter.title'), back: () => openSheet('settings'), key: language + meter.key(), body: () => meter.body() }),
-  gallery: () => ({ title: 'Galería 3D', key: 'gallery' + gallery.form + gallery.clip + gallery.info, body: galleryBody }),
+  gallery: () => ({ title: 'Galería', key: 'gallery' + gallery.form + gallery.clip + gallery.info, body: galleryBody }),
 };
 
 const tabs = (items, current, choose) => h('div', { class: 'tabs', role: 'tablist' }, items.map(([id, label, news]) =>
@@ -749,7 +753,7 @@ function settingsBody() {
     h('button', { class: 'row', id: 'open-meter', onclick: () => openSheet('meter') }, t('meter.title')),
     toggle(t('settings.stats'), pref.get('stats') === '1', on => { pref.set('stats', on ? '1' : '0'); render(); }, 'show-stats'),
     DEBUG && h('h3', {}, 'Depuración'),
-    DEBUG && h('button', { class: 'row', id: 'open-gallery', onclick: () => { openSheet('gallery'); showGallery(); } }, 'Galería 3D'),
+    DEBUG && h('button', { class: 'row', id: 'open-gallery', onclick: () => { openSheet('gallery'); showGallery(); } }, 'Galería'),
     ...(DEBUG ? [['+1 hora', 3600], ['+8 horas', 28800], ['+1 día', 86400]].map(([label, seconds]) => h('button', { class: 'row', onclick: () => travel(seconds) }, label)) : []),
     DEBUG && h('button', { class: 'row', onclick: () => command('debugGrantSeeds', { amount: 100 }) }, '+100 semillas'),
     DEBUG && h('button', { class: 'row', onclick: () => command('debugGrantXP', { amount: 200 }) }, '+200 XP'),

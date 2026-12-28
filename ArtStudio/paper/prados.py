@@ -4,7 +4,7 @@ Uso: python prados.py [bioma…] [--hojas]   Parte del campo de `laminas.py` y d
 import escenas, laminas
 from escenas import *
 from laminas import field, save
-from jardines import FU, FV, TOP
+from jardines import FU, FV, TOP, POND
 from world import World, Parts
 BOXES = os.path.dirname(HERE) + '/build/papel/prado/'; PITCH = .60
 # Verdes del taller llevados a los de las láminas de Codex: [hojas], mata.
@@ -28,11 +28,14 @@ def plan(name):
     for i, (x, z, r) in enumerate(((-1.6, -.35, .17), (3.35, -.05, .22), (-5.1, 4.6, .34), (4.95, 4.2, .3), (-.7, 8.25, .17), (1.2, 8.5, .22), (.85, 8.75, .13), (-4.35, 5.7, .18))): add(w.rock(r, i + 2), x, z)
     for i, (x, z) in enumerate(((-3.55, .05), (-3.75, .25), (2.75, -.35), (4.45, 1.2), (-4.75, 1.4), (-1.9, 8.0), (2.1, 8.1), (-3.6, 7.6), (3.75, 7.5))): add(w.tall(i, .42 + .08 * (i % 3)), x, z)
     near = w.corners(); near = near[:2] + [q for i, q in enumerate(near[2:]) if name != 'mistwood' or i]; big = near[:2]; add(big[0][0].copy().size(.92), -5.15, 3.0); add(big[1][0].copy().size(.92), 5.05, 2.6)
-    for (p, *_), (x, z) in zip(near[2:], ((-1.3, 9.3), (-5.3, 7.9), (.25, 9.0), (4.9, 8.4), (3.8, 9.3))): add(p.copy(), x, z)
+    for (p, *_), (x, z) in zip(near[2:], ((-1.3, 9.3), (-5.3, 7.9), {'pearlcove': (.86, 9.0), 'crystaloasis': (.75, 9.95)}.get(name, (.25, 9.0)), (4.9, 8.4), (3.8, 9.3))): add(p.copy(), x, z)
     w.clear = lambda x, z, r: True; w.taken = []
     n = len(w.parts); w.special(); small = w.parts[n:]
     for p, (x, z) in zip(small, ((-2.65, -.2), (1.7, -.15), (-4.5, .95), (4.5, 1.75), (-4.7, 5.2), (4.3, 5.5), (-2.2, 9.1), (1.9, 9.2), (-.1, -1.5), (-3.9, 8.3), (3.3, 8.2))):
         p.v[:, [0, 2]] -= (p.v[:, [0, 2]].min(0) + p.v[:, [0, 2]].max(0)) / 2; add(p, x, z)
+    (cx, cy), (rx, ry) = POND['at'], POND['r']; cx, cz = (cx - TOP[0]) / FU, (cy - TOP[1]) / FV
+    for i, a in enumerate((-2.75, -2.2, -1.75, -.95, -.45, .1, .75, 1.2)): add(w.rock((.13, .10, .16, .12, .17, .11, .15, .10)[i], i + 20), cx + np.cos(a) * (rx + .10), cz + np.sin(a) * (ry + .10))
+    for i, a in enumerate((-2.45, -1.35, -.7)): add(w.tuft(.34 - .04 * i, t['leaf'][i % 3]), cx + np.cos(a) * (rx + .12), cz + np.sin(a) * (ry + .12))
     return out
 def one(job):
     """Pinta una pieza y dice dónde cae: imagen con transparencia y sombra que echa en el suelo."""
@@ -45,9 +48,19 @@ def one(job):
     k = G['key'][:h, :w] / G['key'].max(); dark = nd.gaussian_filter(np.where(a > .5, 1, 1 - k), 2.2) * .75 + nd.gaussian_filter(1 - G['ao'][:h, :w], 3) * .5
     os.makedirs(BOXES, exist_ok=True); np.savez_compressed(path, im=(im * 255).astype(np.uint8), a=(a * 255).astype(np.uint8), dark=np.clip(dark * 255, 0, 255).astype(np.uint8), at=np.array([box[0], box[3]])); return path
 
+WATER = {'snowlantern': (.70, .84, .90), 'starlitgrove': (.36, .50, .66), 'cloudisles': (.62, .82, .92), 'amberwood': (.45, .62, .58)}
+def pond(im, name):
+    """El estanque: orilla de tierra, raya de tinta y agua con la pincelada del mar de Codex."""
+    H, W = im.shape[:2]; (cx, cy), (rx, ry) = POND['at'], POND['r']; pad = 90; x0, x1, y0, y1 = int(cx - rx * FU) - pad, int(cx + rx * FU) + pad, int(cy - ry * FV) - pad, int(cy + ry * FV) + pad; h, w = y1 - y0, x1 - x0; yy, xx = np.mgrid[0:h, 0:w].astype(F)
+    a = np.arctan2((yy + y0 - cy) / (ry * FV), (xx + x0 - cx) / (rx * FU)); q = np.hypot((xx + x0 - cx) / (rx * FU), (yy + y0 - cy) / (ry * FV)); d = (1 + .035 * np.sin(a * 3 + 1) + .03 * np.sin(a * 5 + 2) + .015 * np.sin(a * 11) - q) * ry * FV * 1.25   # píxeles hacia dentro
+    step = lambda e0, e1, v: (lambda t: t * t * (3 - 2 * t))(np.clip((v - e0) / (e1 - e0), 0, 1)); part = im[y0:y1, x0:x1]
+    col = np.array(WATER.get(name, (.40, .66, .62)), F); sea = cloth('mar', h, w, 11); sea = sea / sea.mean((0, 1)) * col; sea = sea * (1 - .22 * step(46, 0, d))[..., None] * (1 + .10 * step(20, 90, d))[..., None]
+    bank = part.mean((0, 1)) * np.array([.62, .50, .42], F); part += (part * .5 + bank * .5 - part) * (step(-24, -4, d) * .75)[..., None]
+    sea += (np.array([.97, .96, .91], F) - sea) * (np.exp(-((d - 9 - 3 * np.sin(a * 9)) / 2.2) ** 2) * .7 + np.exp(-((d - 24 - 5 * np.sin(a * 7 + 1)) / 1.6) ** 2) * .35)[..., None]
+    part += (sea - part) * step(-1.2, 1.2, d)[..., None]; part += (np.array([.24, .17, .12], F) - part) * (np.exp(-(d / 1.9) ** 2) * .8)[..., None]
 SKIES = ('dewmeadow', 'starlitgrove', 'snowlantern')
 def dress(name):
-    im = np.asarray(Image.fromarray((field(name, True) * 255).astype(np.uint8)).resize((2048, 2560), Image.LANCZOS), F) / 255; H, W = im.shape[:2]; todo = plan(name); order = sorted(range(len(todo)), key=lambda i: todo[i][2])
+    im = np.asarray(Image.fromarray((field(name, True) * 255).astype(np.uint8)).resize((2048, 2560), Image.LANCZOS), F) / 255; H, W = im.shape[:2]; todo = plan(name); pond(im, name); order = sorted(range(len(todo)), key=lambda i: todo[i][2])
     for pas in ('dark', 'im'):
         for i in order:
             q = np.load(f'{BOXES}{name}_{i}.npz'); _, x, z = todo[i]; h, w = q['a'].shape; x0 = round(TOP[0] + (x + q['at'][0]) * FU); y0 = round(TOP[1] + z * FV - q['at'][1] * FU); ax, ay, bx, by = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
