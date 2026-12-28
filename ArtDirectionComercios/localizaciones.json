@@ -1,0 +1,1633 @@
+{
+  "version": 1,
+  "direction": "Paperwood V5",
+  "coordinateSystem": {
+    "unit": "normalized",
+    "origin": "top-left",
+    "x": "right",
+    "y": "down",
+    "anchor": "feet or ground contact",
+    "width": 1122,
+    "height": 1402
+  },
+  "renderMode": "opaque-painted-background-with-dynamic-actors-and-stock",
+  "scenes": {
+    "shop.general": {
+      "id": "shop.general",
+      "kind": "shop",
+      "owner": "coral",
+      "biome": "pearlcove",
+      "name": "El desván de Coral",
+      "background": "assets/shops/general.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "cf0dafbf7330cc29d6293545087f08a9425273562c9a4b5e77e82f28e486a9bc",
+      "bytes": 669250,
+      "description": "El reloj de barco, un retrato ovalado y los pequeños pedestales hacen que cada antigüedad parezca esconder una historia.",
+      "walkable": [
+        [
+          0.28,
+          0.43
+        ],
+        [
+          0.64,
+          0.41
+        ],
+        [
+          0.79,
+          0.45
+        ],
+        [
+          0.83,
+          0.56
+        ],
+        [
+          0.74,
+          0.69
+        ],
+        [
+          0.59,
+          0.77
+        ],
+        [
+          0.36,
+          0.76
+        ],
+        [
+          0.16,
+          0.62
+        ],
+        [
+          0.18,
+          0.49
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.49,
+          0.74
+        ],
+        "host": [
+          0.24,
+          0.49
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.13
+      },
+      "stockSlots": [
+        {
+          "id": "slot-1",
+          "position": [
+            0.39,
+            0.46
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-2",
+          "position": [
+            0.56,
+            0.45
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-3",
+          "position": [
+            0.73,
+            0.49
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-4",
+          "position": [
+            0.31,
+            0.57
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-5",
+          "position": [
+            0.49,
+            0.57
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-6",
+          "position": [
+            0.66,
+            0.59
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-7",
+          "position": [
+            0.74,
+            0.65
+          ],
+          "surface": "floor"
+        }
+      ],
+      "fixedDecoration": true
+    },
+    "shop.cafe": {
+      "id": "shop.cafe",
+      "kind": "shop",
+      "owner": "moka",
+      "biome": "amberwood",
+      "name": "Café de Moka",
+      "background": "assets/shops/cafe.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "0f27346689443fae45c7d99c9f2879d615c192b4090e1a4ee4b29dc5c50b5e0f",
+      "bytes": 632382,
+      "description": "El horno de barro, los tarros y los manteles de cuadros son la firma de Moka. El rincón de repostería conserva sus pequeñas imperfecciones.",
+      "walkable": [
+        [
+          0.31,
+          0.42
+        ],
+        [
+          0.69,
+          0.4
+        ],
+        [
+          0.83,
+          0.46
+        ],
+        [
+          0.86,
+          0.59
+        ],
+        [
+          0.68,
+          0.74
+        ],
+        [
+          0.33,
+          0.75
+        ],
+        [
+          0.17,
+          0.61
+        ],
+        [
+          0.22,
+          0.49
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.51,
+          0.73
+        ],
+        "host": [
+          0.3,
+          0.46
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.04
+      },
+      "stockSlots": [
+        {
+          "id": "slot-1",
+          "position": [
+            0.48,
+            0.46
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-2",
+          "position": [
+            0.68,
+            0.47
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-3",
+          "position": [
+            0.39,
+            0.59
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-4",
+          "position": [
+            0.64,
+            0.61
+          ],
+          "surface": "floor"
+        }
+      ],
+      "fixedDecoration": true
+    },
+    "shop.nursery": {
+      "id": "shop.nursery",
+      "kind": "shop",
+      "owner": "trufa",
+      "biome": "mistwood",
+      "name": "Invernadero de Trufa",
+      "background": "assets/shops/nursery.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "ef4ddef4582b158c8d6a373f65a3964764901f3a75b9f5660cf1248212e6f06f",
+      "bytes": 643280,
+      "description": "Cristales curvos, terracota, semilleros y el banco de trasplante hacen que parezca un invernadero cuidado en silencio.",
+      "walkable": [
+        [
+          0.27,
+          0.45
+        ],
+        [
+          0.51,
+          0.39
+        ],
+        [
+          0.78,
+          0.42
+        ],
+        [
+          0.85,
+          0.53
+        ],
+        [
+          0.76,
+          0.66
+        ],
+        [
+          0.63,
+          0.75
+        ],
+        [
+          0.39,
+          0.76
+        ],
+        [
+          0.18,
+          0.6
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.52,
+          0.73
+        ],
+        "host": [
+          0.28,
+          0.48
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 0.83
+      },
+      "stockSlots": [
+        {
+          "id": "slot-1",
+          "position": [
+            0.43,
+            0.46
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-2",
+          "position": [
+            0.63,
+            0.46
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-3",
+          "position": [
+            0.75,
+            0.54
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-4",
+          "position": [
+            0.39,
+            0.6
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-5",
+          "position": [
+            0.63,
+            0.63
+          ],
+          "surface": "floor"
+        }
+      ],
+      "fixedDecoration": true
+    },
+    "shop.workshop": {
+      "id": "shop.workshop",
+      "kind": "shop",
+      "owner": "nispero",
+      "biome": "snowlantern",
+      "name": "Taller Níspero",
+      "background": "assets/shops/workshop.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "3f056a14d6fed5bde6e64508f4f7dafa55c538898b22031ca75062b10637c4fc",
+      "bytes": 623764,
+      "description": "Herramientas alineadas, listones de madera clasificados y el banco de trabajo muestran la precisión del carpintero.",
+      "walkable": [
+        [
+          0.23,
+          0.47
+        ],
+        [
+          0.51,
+          0.42
+        ],
+        [
+          0.77,
+          0.43
+        ],
+        [
+          0.86,
+          0.51
+        ],
+        [
+          0.83,
+          0.63
+        ],
+        [
+          0.66,
+          0.73
+        ],
+        [
+          0.32,
+          0.75
+        ],
+        [
+          0.17,
+          0.62
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.51,
+          0.73
+        ],
+        "host": [
+          0.24,
+          0.49
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.12
+      },
+      "stockSlots": [
+        {
+          "id": "slot-1",
+          "position": [
+            0.41,
+            0.48
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-2",
+          "position": [
+            0.61,
+            0.46
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-3",
+          "position": [
+            0.76,
+            0.51
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-4",
+          "position": [
+            0.34,
+            0.59
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-5",
+          "position": [
+            0.52,
+            0.6
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-6",
+          "position": [
+            0.72,
+            0.62
+          ],
+          "surface": "floor"
+        }
+      ],
+      "fixedDecoration": true
+    },
+    "shop.bazaar": {
+      "id": "shop.bazaar",
+      "kind": "shop",
+      "owner": "astra",
+      "biome": "starlitgrove",
+      "name": "Bazar de Media Luna",
+      "background": "assets/shops/bazaar.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "f99f7fc2befe5995ce4db15827e32bc8b26e8cca204f50de9826e0fd6e80e241",
+      "bytes": 543158,
+      "description": "Mostrador de luna, motivos celestes, frascos y mapas; una iluminación nocturna cálida hace que el bazar parezca guardar secretos.",
+      "walkable": [
+        [
+          0.25,
+          0.46
+        ],
+        [
+          0.54,
+          0.41
+        ],
+        [
+          0.78,
+          0.43
+        ],
+        [
+          0.85,
+          0.55
+        ],
+        [
+          0.76,
+          0.65
+        ],
+        [
+          0.63,
+          0.74
+        ],
+        [
+          0.38,
+          0.75
+        ],
+        [
+          0.19,
+          0.61
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.51,
+          0.72
+        ],
+        "host": [
+          0.26,
+          0.49
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.24
+      },
+      "stockSlots": [
+        {
+          "id": "slot-1",
+          "position": [
+            0.43,
+            0.47
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-2",
+          "position": [
+            0.63,
+            0.47
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-3",
+          "position": [
+            0.76,
+            0.54
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-4",
+          "position": [
+            0.39,
+            0.59
+          ],
+          "surface": "floor"
+        },
+        {
+          "id": "slot-5",
+          "position": [
+            0.65,
+            0.63
+          ],
+          "surface": "floor"
+        }
+      ],
+      "fixedDecoration": true
+    },
+    "home.moka": {
+      "id": "home.moka",
+      "kind": "home",
+      "owner": "moka",
+      "biome": "amberwood",
+      "name": "Casa de Moka",
+      "background": "assets/homes/moka.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "996fb8a8ec1264e35f80b6d3c83e88ed92a642f037520c2a23efa080e165754c",
+      "bytes": 631810,
+      "description": "El horno, el recetario junto al mantel de cuadros y el carrito de té muestran su pasión por cocinar incluso fuera del café.",
+      "walkable": [
+        [
+          0.36,
+          0.48
+        ],
+        [
+          0.56,
+          0.44
+        ],
+        [
+          0.77,
+          0.47
+        ],
+        [
+          0.75,
+          0.58
+        ],
+        [
+          0.67,
+          0.66
+        ],
+        [
+          0.62,
+          0.78
+        ],
+        [
+          0.32,
+          0.78
+        ],
+        [
+          0.3,
+          0.64
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.49,
+          0.76
+        ],
+        "host": [
+          0.54,
+          0.52
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.04
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.coral": {
+      "id": "home.coral",
+      "kind": "home",
+      "owner": "coral",
+      "biome": "pearlcove",
+      "name": "Casa de Coral",
+      "background": "assets/homes/coral.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "61a07600d4ffa3dc502d04664c2f4e0dcbcfd8adc609d52b47f3171946ac3ddb",
+      "bytes": 586978,
+      "description": "Baño de barril, acuario, recuerdos enmarcados y una pequeña colección de objetos que Coral seguramente exagerará al describir.",
+      "walkable": [
+        [
+          0.42,
+          0.45
+        ],
+        [
+          0.66,
+          0.43
+        ],
+        [
+          0.77,
+          0.49
+        ],
+        [
+          0.64,
+          0.62
+        ],
+        [
+          0.67,
+          0.7
+        ],
+        [
+          0.6,
+          0.78
+        ],
+        [
+          0.38,
+          0.75
+        ],
+        [
+          0.28,
+          0.65
+        ],
+        [
+          0.32,
+          0.54
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.56,
+          0.75
+        ],
+        "host": [
+          0.54,
+          0.49
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.13
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.trufa": {
+      "id": "home.trufa",
+      "kind": "home",
+      "owner": "trufa",
+      "biome": "mistwood",
+      "name": "Casa de Trufa",
+      "background": "assets/homes/trufa.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "63b3ea5a9e2059d38d47acc9647cdc4b119b05ad61ca1624d2926824f83130c4",
+      "bytes": 610578,
+      "description": "Refugio de raíces, plantas colgantes, cama protegida y topiarios; su casa es un lugar tranquilo y reservado.",
+      "walkable": [
+        [
+          0.34,
+          0.47
+        ],
+        [
+          0.59,
+          0.44
+        ],
+        [
+          0.75,
+          0.48
+        ],
+        [
+          0.82,
+          0.58
+        ],
+        [
+          0.71,
+          0.69
+        ],
+        [
+          0.65,
+          0.76
+        ],
+        [
+          0.36,
+          0.76
+        ],
+        [
+          0.23,
+          0.66
+        ],
+        [
+          0.22,
+          0.55
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.5,
+          0.74
+        ],
+        "host": [
+          0.53,
+          0.5
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 0.83
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.nispero": {
+      "id": "home.nispero",
+      "kind": "home",
+      "owner": "nispero",
+      "biome": "mistwood",
+      "name": "Casa de Níspero",
+      "background": "assets/homes/nispero.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "5cb87ca86b5e256bc77863cfbdb510aa85e7d5c0466fc730f6bf27ef1d8fa46e",
+      "bytes": 566142,
+      "description": "Mesa de dibujo y carpintería perfectamente ordenada, herramientas y juntas de madera, cuadrícula de piedra y tejidos geométricos.",
+      "walkable": [
+        [
+          0.35,
+          0.47
+        ],
+        [
+          0.59,
+          0.45
+        ],
+        [
+          0.66,
+          0.55
+        ],
+        [
+          0.68,
+          0.63
+        ],
+        [
+          0.8,
+          0.7
+        ],
+        [
+          0.71,
+          0.77
+        ],
+        [
+          0.31,
+          0.77
+        ],
+        [
+          0.3,
+          0.6
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.51,
+          0.75
+        ],
+        "host": [
+          0.49,
+          0.5
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.12
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.astra": {
+      "id": "home.astra",
+      "kind": "home",
+      "owner": "astra",
+      "biome": "starlitgrove",
+      "name": "Casa de Astra",
+      "background": "assets/homes/astra.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "e0577194daee639da1d6f8a8ff2cecee55db920b350ddc05db85ecfbfe39ede0",
+      "bytes": 569044,
+      "description": "Observatorio privado con cartas astrales, telescopio, globo celeste y cama con dosel. Distinto del local comercial.",
+      "walkable": [
+        [
+          0.43,
+          0.49
+        ],
+        [
+          0.64,
+          0.49
+        ],
+        [
+          0.73,
+          0.55
+        ],
+        [
+          0.76,
+          0.62
+        ],
+        [
+          0.62,
+          0.72
+        ],
+        [
+          0.48,
+          0.76
+        ],
+        [
+          0.28,
+          0.75
+        ],
+        [
+          0.17,
+          0.64
+        ],
+        [
+          0.24,
+          0.56
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.29,
+          0.73
+        ],
+        "host": [
+          0.52,
+          0.54
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.24
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.copo": {
+      "id": "home.copo",
+      "kind": "home",
+      "owner": "copo",
+      "biome": "snowlantern",
+      "name": "Casa de Copo",
+      "background": "assets/homes/copo.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "889e3bcb185ca2d66a270d60855aff7f23b1e210cca1144f77863edbb4561d78",
+      "bytes": 540558,
+      "description": "Reloj, balancín, lámpara de luna, grandes mantas y sopa caliente; la casa invita a no tener prisa.",
+      "walkable": [
+        [
+          0.37,
+          0.48
+        ],
+        [
+          0.6,
+          0.48
+        ],
+        [
+          0.69,
+          0.54
+        ],
+        [
+          0.63,
+          0.63
+        ],
+        [
+          0.63,
+          0.75
+        ],
+        [
+          0.35,
+          0.77
+        ],
+        [
+          0.2,
+          0.66
+        ],
+        [
+          0.18,
+          0.59
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.38,
+          0.74
+        ],
+        "host": [
+          0.49,
+          0.53
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 0.93
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.kiwi": {
+      "id": "home.kiwi",
+      "kind": "home",
+      "owner": "kiwi",
+      "biome": "dewmeadow",
+      "name": "Casa de Kiwi",
+      "background": "assets/homes/kiwi.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "8278032062db31c5e10275b0350081bee1f776d3a6b4391f08796490cfcbb5b2",
+      "bytes": 583802,
+      "description": "Kite, cintas de carreras, juguetes y suelo despejado. La casa deja espacio para que Kiwi se mueva.",
+      "walkable": [
+        [
+          0.27,
+          0.46
+        ],
+        [
+          0.53,
+          0.43
+        ],
+        [
+          0.79,
+          0.47
+        ],
+        [
+          0.86,
+          0.58
+        ],
+        [
+          0.73,
+          0.69
+        ],
+        [
+          0.65,
+          0.75
+        ],
+        [
+          0.35,
+          0.76
+        ],
+        [
+          0.2,
+          0.65
+        ],
+        [
+          0.17,
+          0.54
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.5,
+          0.74
+        ],
+        "host": [
+          0.55,
+          0.5
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.28
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.perla": {
+      "id": "home.perla",
+      "kind": "home",
+      "owner": "perla",
+      "biome": "pearlcove",
+      "name": "Casa de Perla",
+      "background": "assets/homes/perla.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "e844f0b8a4067c61826742aaffaf0ebf91628a63729c06f727d761fab111e62f",
+      "bytes": 576292,
+      "description": "Cama teatral, tocador, espejo, vestuario y caja de música. El suelo floral es su pequeño escenario.",
+      "walkable": [
+        [
+          0.39,
+          0.49
+        ],
+        [
+          0.63,
+          0.45
+        ],
+        [
+          0.8,
+          0.47
+        ],
+        [
+          0.89,
+          0.57
+        ],
+        [
+          0.77,
+          0.68
+        ],
+        [
+          0.61,
+          0.76
+        ],
+        [
+          0.37,
+          0.75
+        ],
+        [
+          0.26,
+          0.65
+        ],
+        [
+          0.35,
+          0.54
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.43,
+          0.73
+        ],
+        "host": [
+          0.62,
+          0.51
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.21
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.brisa": {
+      "id": "home.brisa",
+      "kind": "home",
+      "owner": "brisa",
+      "biome": "cloudisles",
+      "name": "Casa de Brisa",
+      "background": "assets/homes/brisa.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "d00bd3716f86e31eba7c7507cdfbe5fcc1f9d58eff9e4a7dc7eac7101bd2591a",
+      "bytes": 533970,
+      "description": "Hamaca, silla de mimbre suspendida y casilleros de cartas; el refugio postal tiene vistas a las islas flotantes.",
+      "walkable": [
+        [
+          0.32,
+          0.48
+        ],
+        [
+          0.59,
+          0.44
+        ],
+        [
+          0.79,
+          0.47
+        ],
+        [
+          0.84,
+          0.58
+        ],
+        [
+          0.69,
+          0.69
+        ],
+        [
+          0.58,
+          0.74
+        ],
+        [
+          0.33,
+          0.74
+        ],
+        [
+          0.22,
+          0.65
+        ],
+        [
+          0.2,
+          0.56
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.41,
+          0.71
+        ],
+        "host": [
+          0.55,
+          0.49
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.03
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.tinta": {
+      "id": "home.tinta",
+      "kind": "home",
+      "owner": "tinta",
+      "biome": "starlitgrove",
+      "name": "Casa de Tinta",
+      "background": "assets/homes/tinta.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "65b9194696edeb1ca739fb980cf593dc0a9f7acc922b89f32a5b777897fb9c5f",
+      "bytes": 506106,
+      "description": "Lienzos a medias, caballete inclinado, pigmentos y manchas en el suelo. El estudio y la casa conviven sin terminarse nunca.",
+      "walkable": [
+        [
+          0.34,
+          0.49
+        ],
+        [
+          0.59,
+          0.44
+        ],
+        [
+          0.75,
+          0.47
+        ],
+        [
+          0.81,
+          0.55
+        ],
+        [
+          0.71,
+          0.63
+        ],
+        [
+          0.7,
+          0.73
+        ],
+        [
+          0.58,
+          0.8
+        ],
+        [
+          0.36,
+          0.78
+        ],
+        [
+          0.29,
+          0.65
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.5,
+          0.77
+        ],
+        "host": [
+          0.56,
+          0.5
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.02
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.zafiro": {
+      "id": "home.zafiro",
+      "kind": "home",
+      "owner": "zafiro",
+      "biome": "crystaloasis",
+      "name": "Casa de Zafiro",
+      "background": "assets/homes/zafiro.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "6ebce5cf68b7c959d21e8eaaacba16eaa895a93ebd1029ecae7d163402aa9e7a",
+      "bytes": 602812,
+      "description": "La maleta junto a la cama, los mapas y las pertenencias mínimas dan la sensación de que Zafiro aún no se ha asentado.",
+      "walkable": [
+        [
+          0.31,
+          0.52
+        ],
+        [
+          0.57,
+          0.49
+        ],
+        [
+          0.76,
+          0.49
+        ],
+        [
+          0.81,
+          0.56
+        ],
+        [
+          0.68,
+          0.64
+        ],
+        [
+          0.63,
+          0.77
+        ],
+        [
+          0.39,
+          0.79
+        ],
+        [
+          0.26,
+          0.68
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.49,
+          0.76
+        ],
+        "host": [
+          0.52,
+          0.55
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.27
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.lira": {
+      "id": "home.lira",
+      "kind": "home",
+      "owner": "lira",
+      "biome": "crystaloasis",
+      "name": "Casa de Lira",
+      "background": "assets/homes/lira.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "87fc595038761c2667a32eb1a106c6e694e4e386e62037ff0ec08b8f1e9be27e",
+      "bytes": 441400,
+      "description": "Piano, gramófono, instrumento de cuerda y una lira decorativa en la pared. El atril vacío espera una canción sin final.",
+      "walkable": [
+        [
+          0.26,
+          0.52
+        ],
+        [
+          0.56,
+          0.47
+        ],
+        [
+          0.78,
+          0.49
+        ],
+        [
+          0.86,
+          0.59
+        ],
+        [
+          0.73,
+          0.68
+        ],
+        [
+          0.57,
+          0.77
+        ],
+        [
+          0.27,
+          0.78
+        ],
+        [
+          0.17,
+          0.68
+        ],
+        [
+          0.18,
+          0.58
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.29,
+          0.75
+        ],
+        "host": [
+          0.53,
+          0.53
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.47
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.brote": {
+      "id": "home.brote",
+      "kind": "home",
+      "owner": "brote",
+      "biome": "dewmeadow",
+      "name": "Casa de Brote",
+      "background": "assets/homes/brote.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "b3617b70f341601855c08b9e681c9a6baa893cde2033922f9cc11665a7de9b11",
+      "bytes": 643338,
+      "description": "Primavera convertida en casa: flores, plantas nacientes, fuente, nido y muebles tejidos.",
+      "walkable": [
+        [
+          0.32,
+          0.47
+        ],
+        [
+          0.56,
+          0.45
+        ],
+        [
+          0.77,
+          0.47
+        ],
+        [
+          0.84,
+          0.55
+        ],
+        [
+          0.72,
+          0.66
+        ],
+        [
+          0.61,
+          0.75
+        ],
+        [
+          0.39,
+          0.75
+        ],
+        [
+          0.23,
+          0.65
+        ],
+        [
+          0.2,
+          0.55
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.5,
+          0.73
+        ],
+        "host": [
+          0.53,
+          0.5
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 0.86
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.ola": {
+      "id": "home.ola",
+      "kind": "home",
+      "owner": "ola",
+      "biome": "pearlcove",
+      "name": "Casa de Ola",
+      "background": "assets/homes/ola.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "cdc3cc9fdcd6965ba92ec5901123b19f9474d314647aafbb3434c628733e2ba9",
+      "bytes": 562908,
+      "description": "Hamaca marinera, tumbona, acuario, baño de baldosas y flotador; un verano que se puede visitar.",
+      "walkable": [
+        [
+          0.38,
+          0.46
+        ],
+        [
+          0.63,
+          0.45
+        ],
+        [
+          0.77,
+          0.49
+        ],
+        [
+          0.75,
+          0.59
+        ],
+        [
+          0.68,
+          0.69
+        ],
+        [
+          0.61,
+          0.75
+        ],
+        [
+          0.37,
+          0.76
+        ],
+        [
+          0.24,
+          0.65
+        ],
+        [
+          0.27,
+          0.54
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.5,
+          0.73
+        ],
+        "host": [
+          0.53,
+          0.5
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 0.82
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.hojarasca": {
+      "id": "home.hojarasca",
+      "kind": "home",
+      "owner": "hojarasca",
+      "biome": "amberwood",
+      "name": "Casa de Hojarasca",
+      "background": "assets/homes/hojarasca.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "abd2f880300a6bf3aba521af2a914b49ebdb4d4f31eb1acf30a9c55b63c6f06c",
+      "bytes": 605094,
+      "description": "Setas secándose, libros de plantas, horno y carro de cosecha, entre hojas de otoño.",
+      "walkable": [
+        [
+          0.36,
+          0.46
+        ],
+        [
+          0.6,
+          0.44
+        ],
+        [
+          0.76,
+          0.48
+        ],
+        [
+          0.77,
+          0.57
+        ],
+        [
+          0.65,
+          0.67
+        ],
+        [
+          0.62,
+          0.75
+        ],
+        [
+          0.35,
+          0.76
+        ],
+        [
+          0.24,
+          0.65
+        ],
+        [
+          0.25,
+          0.54
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.49,
+          0.73
+        ],
+        "host": [
+          0.54,
+          0.5
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 0.96
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    },
+    "home.escarcha": {
+      "id": "home.escarcha",
+      "kind": "home",
+      "owner": "escarcha",
+      "biome": "snowlantern",
+      "name": "Casa de Escarcha",
+      "background": "assets/homes/escarcha.webp",
+      "width": 1122,
+      "height": 1402,
+      "sha256": "bba0e4d84e70f293d111f2ec9478d8259c4b45a7f7fc4226ae1ea8d5552abd53",
+      "bytes": 535396,
+      "description": "Cristales dibujados por la escarcha, lámparas minerales, abeto y fuego de piedra. Silencio invernal y luz cálida.",
+      "walkable": [
+        [
+          0.33,
+          0.49
+        ],
+        [
+          0.56,
+          0.45
+        ],
+        [
+          0.76,
+          0.48
+        ],
+        [
+          0.82,
+          0.57
+        ],
+        [
+          0.78,
+          0.68
+        ],
+        [
+          0.64,
+          0.77
+        ],
+        [
+          0.33,
+          0.78
+        ],
+        [
+          0.23,
+          0.66
+        ],
+        [
+          0.21,
+          0.56
+        ]
+      ],
+      "anchors": {
+        "entry": [
+          0.5,
+          0.75
+        ],
+        "host": [
+          0.53,
+          0.51
+        ]
+      },
+      "actorScale": {
+        "brumelHeightFraction": 0.143,
+        "ownerHeightRelative": 1.18
+      },
+      "stockSlots": [],
+      "fixedDecoration": true
+    }
+  },
+  "shopDisplayPolicy": {
+    "stockSource": "runtime current offers, not baked in backgrounds",
+    "slots": "Use one floor anchor per offer; leave sold offers empty; adapt display to actual catalog slot.",
+    "floor": "ground contact; draw in depth order",
+    "rug": "ground contact; draw rugs before actors",
+    "top": {
+      "support": "stool",
+      "note": "sample display pedestal; existing Paperwood catalog asset, not a buyable fixture"
+    },
+    "wall": {
+      "support": "easel",
+      "note": "sample visual support; use appropriate display stand or UI preview if the allocated item is wall-mounted"
+    },
+    "window": {
+      "support": "easel",
+      "note": "sample display stand; do not overwrite baked architectural windows"
+    },
+    "toy": "ground contact",
+    "priceTags": "draw in the UI above the stock sprite; retain actual offer id and price",
+    "note": "The supports are suggested visual integration, not economy rules."
+  }
+}
