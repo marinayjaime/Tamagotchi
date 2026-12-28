@@ -1,6 +1,6 @@
-# NIDO — vecinos / Paperwood V5 · Tanda 1
+# NIDO — vecinos / Paperwood V5 · Tandas 1 y 2
 
-Cinco especies originales, ilustradas como papel de cuento con tinta marrón y acuarela. Se toma como referencia visual la dirección artística existente en `ArtDirectionV4/assets/creatures` (Brumel, Nacaro y Luminza). No se modifica esa carpeta ni el juego.
+Dieciséis especies originales, ilustradas como papel de cuento con tinta marrón y acuarela. Se toma como referencia visual la dirección artística existente en `ArtDirectionV4/assets/creatures` (Brumel, Nacaro y Luminza). No se modifica esa carpeta ni el juego.
 
 | ID | Especie | Rasgo de silueta | Altura relativa a Brumel |
 |---|---|---|---:|
@@ -9,6 +9,17 @@ Cinco especies originales, ilustradas como papel de cuento con tinta marrón y a
 | trufa | Topo | Sombrero de paja ancho, cuerpo pequeño | 0,83 |
 | nispero | Castor | Cuerpo ancho y cola plana | 1,12 |
 | astra | Lémur | Capa estrellada, orejas grandes y cola alta de anillos | 1,24 |
+| copo | Perezoso | Cabeza baja, manta ancha y flecos | 0,93 |
+| kiwi | Jerbo | Patas largas, orejas pequeñas y cola fina | 1,28 |
+| perla | Oveja | Gran peinado rizado y plumas | 1,21 |
+| brisa | Ardilla voladora | Membranas y cola alta | 1,03 |
+| tinta | Mapache | Abrigo de pintura y cola anillada baja | 1,02 |
+| zafiro | Zorro del desierto | Orejas triangulares, abrigo largo | 1,27 |
+| lira | Gacela | Cuernos curvos y cuerpo estrecho | 1,47 |
+| brote | Erizo | Púas redondas con brotes | 0,86 |
+| ola | Rana | Flotador ancho y ojos prominentes | 0,82 |
+| hojarasca | Jabalí | Hocico largo, púas y hojas en el lomo | 0,96 |
+| escarcha | Armiño | Cuello fino, túnica y cola blanca con punta oscura | 1,18 |
 
 ## Entrega para integración
 
@@ -20,16 +31,24 @@ Al invertir el sprite horizontalmente, transformar todas las coordenadas X con `
 
 ## Hojas de comprobación
 
+Catálogo completo (16 vecinos y Brumel, Nacaro, Luminza):
+
+- [Comparativa completa en color](comparativa_todos.webp).
+- [Siluetas negras completas](siluetas_todos.webp).
+- [Prueba completa a 90 px](movil_90px_todos.webp).
+
+Se conservan las hojas originales de la primera tanda aprobada:
+
 - [Comparativa en color](comparativa.webp): los cinco junto a las tres criaturas de referencia, escala relativa por altura.
 - [Siluetas negras](siluetas.webp): las mismas figuras y escala, sin detalle interior.
 - [Prueba a 90 px](movil_90px.webp): los ocho sprites a 90 px exactos de alto visual (no escala relativa), para comprobar su lectura a tamaño móvil. Ver a tamaño natural.
 
 ## Validación efectuada
 
-- 5 pares de imágenes de la misma anchura y altura (900 px).
+- 16 pares de imágenes de la misma anchura y altura (900 px).
 - Máscara alfa idéntica en cada par, sin píxeles opacos en el borde y una única componente conectada de píxeles con alfa > 0.
 - Diferencias de color visibles entre las dos láminas únicamente alrededor de los dos ojos y la boca.
 - Todos los anclajes de ojos, boca y manos recaen en píxeles opacos; la línea de apoyo común está a 1 px o menos del último píxel visible.
 - Revisión visual de la comparativa, siluetas y escala de 90 px.
 
-Solo se entrega la primera tanda. No se ha integrado el arte en el motor ni se ha probado dentro del juego.
+La segunda tanda añade 11 vecinos. No modifica las 10 láminas ni los anclajes previamente aprobados. Se han normalizado las distintas resoluciones de los dibujos originales a 900 px. No se ha integrado el arte en el motor ni se ha probado dentro del juego.
