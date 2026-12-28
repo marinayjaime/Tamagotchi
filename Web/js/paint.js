@@ -52,41 +52,5 @@ export function flat(shader, { soft = .08, occ = '1.', after = '', lamps = false
       #endif`);
 }
 
-/** Por dónde sale la tinta de cada vértice: la normal media de los que comparten sitio (si no, el contorno se abre en cada canto vivo),
- *  y tan larga como grande sea la pieza: un libro lleva una raya fina y un armario, una gorda. `scale`: lo que mide de verdad la malla. */
-export function smoothInk(geometry, scale = 1) {
-  if (geometry.attributes.inkway) return geometry;
-  const at = geometry.attributes.position, way = geometry.attributes.normal, index = geometry.index, n = at.count, spots = new Map(), of = new Int32Array(n), sum = [], box = [], k = 40000 / Math.max(1e-6, (geometry.boundingSphere || (geometry.computeBoundingSphere(), geometry.boundingSphere)).radius);
-  for (let i = 0; i < n; i++) {
-    const x = at.getX(i), y = at.getY(i), z = at.getZ(i), key = Math.round(x * k) * 7.3e10 + Math.round(y * k) * 2.7e5 + Math.round(z * k); let id = spots.get(key);
-    if (id === undefined) { spots.set(key, id = sum.length / 3); sum.push(0, 0, 0); box.push(x, y, z, x, y, z); }
-    of[i] = id; sum[id * 3] += way.getX(i); sum[id * 3 + 1] += way.getY(i); sum[id * 3 + 2] += way.getZ(i);
-  }
-  const up = Int32Array.from({ length: sum.length / 3 }, (_, i) => i), top = i => { while (up[i] !== i) i = up[i] = up[up[i]]; return i; };
-  if (index) for (let i = 0; i < index.count; i += 3) { const a = top(of[index.getX(i)]); up[top(of[index.getX(i + 1)])] = a; up[top(of[index.getX(i + 2)])] = a; }
-  for (let i = 0; i < up.length; i++) { const r = top(i) * 6, q = i * 6; if (r !== q) for (let c = 0; c < 3; c++) { box[r + c] = Math.min(box[r + c], box[q + c]); box[r + 3 + c] = Math.max(box[r + 3 + c], box[q + 3 + c]); } }
-  const out = new Int8Array(n * 3);
-  for (let i = 0; i < n; i++) {
-    const j = of[i] * 3, r = top(of[i]) * 6, x = sum[j], y = sum[j + 1], z = sum[j + 2], l = Math.hypot(x, y, z) || 1, wide = index ? Math.hypot(box[r + 3] - box[r], box[r + 4] - box[r + 1], box[r + 5] - box[r + 2]) * scale : 1, m = 127 * Math.max(.3, Math.min(1, .2 + wide * 1.25));
-    out[i * 3] = x / l * m; out[i * 3 + 1] = y / l * m; out[i * 3 + 2] = z / l * m;
-  }
-  geometry.setAttribute('inkway', new THREE.BufferAttribute(out, 3, true)); return geometry;
-}
-/** Contorno: la misma malla del revés, algo más gorda y del color de la pieza pero más oscuro. Es lo que la convierte en dibujo. */
-export function outline(thickness, { skinned = false, tone = 'vColor.rgb', head = '', grow = '', uniforms = {} } = {}) {
-  const material = new THREE.MeshBasicMaterial({ vertexColors: true, side: THREE.BackSide });
-  material.onBeforeCompile = shader => {
-    Object.assign(shader.uniforms, paint, uniforms, { uThick: { value: thickness } });
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\nuniform float uThick; varying float vFar;${skinned ? '' : ' attribute vec3 inkway;'}`)
-      .replace('#include <project_vertex>', `#include <project_vertex>
-        { vec3 out_ = ${skinned ? 'objectNormal' : 'dot(inkway, inkway) > .01 ? inkway : normal'}; vec3 n = normalize(normalMatrix * out_); float w = uThick * ${skinned ? '1.' : '(dot(inkway, inkway) > .01 ? length(inkway) : 1.)'} * clamp(-mvPosition.z * ${(HALF / Math.tan(Math.PI / 9) / 14).toFixed(5)}, .7, 1.6) * 1.05; mvPosition.xyz += n * w; gl_Position = projectionMatrix * mvPosition; vFar = -mvPosition.z; }`);
-    if (grow) shader.vertexShader = shader.vertexShader.replace('uniform float uThick;', 'uniform float uThick; uniform float uLength;').replace('#include <skinning_vertex>', `#include <skinning_vertex>\n${grow}`);
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uShade; varying float vFar; ${GRADE} ${head}`)
-      .replace('#include <color_fragment>', `vec3 ink = pow(${tone}, vec3(2.2)); diffuseColor.a = 1.; diffuseColor.rgb = mix(vec3(.066, .036, .022), ink * .16, .35) * uShade;`);
-  };
-  material.customProgramCacheKey = () => 'ink' + skinned + tone.length + '.' + grow.length;
-  return material;
-}
-
 /** Aguadas a ras de suelo: se funden con lo de debajo, pero se pintan antes que las hojas de pie, que así nunca quedan cortadas por el suelo. */
 export const underfoot = material => Object.assign(material, { transparent: false, depthWrite: false, blending: THREE.CustomBlending });

@@ -171,8 +171,8 @@ export class Effects {
   }
 
   /** Puntos y piezas sueltas de la parcela recién cargada. */
-  setWorld(root, info, solid) {
-    this.messes.clear(); this.lawn = solid.filter(node => !/zone_2\d/.test(node.name) && !/^(mover|site|fill)_/.test(node.name));
+  setWorld(root) {
+    this.messes.clear();
     this.yardAnchor = this.anchor = {}; this.yardMovers = this.movers = {};
     root.traverse(node => {
       if (node.name.startsWith('anchor_')) this.anchor[node.name.slice(7)] = node.getWorldPosition(new THREE.Vector3());
@@ -186,7 +186,7 @@ export class Effects {
     this.anchor = { ...this.yardAnchor, ...at, plate: at.food_plate, shower: at.bath_shower, chimney: house.chimney && new THREE.Vector3(...house.chimney) };
     for (const node of Object.values(house.movers)) { node.home = node.position.clone(); node.size = node.scale.x; }
     this.movers = { ...this.yardMovers, ...house.movers };
-    this.messes.floor = [...this.lawn, ...house.floor];
+    this.messes.floor = house.floor;
     const { shower, bath } = this.anchor;
     if (shower && bath) { this.shower.material.uniforms.uFrom.value.copy(shower); this.shower.material.uniforms.uTo.value.set(bath.x, .47, bath.z); }
     this.physics.setWorld(ground, this.movers); this.held = null; this.reset();
@@ -297,15 +297,13 @@ export class Effects {
         const to = this.v1 ??= new THREE.Vector3(); to.set(fx + side * Math.cos(pet.yaw), y + hop, fz - side * Math.sin(pet.yaw));
         toss.last.copy(ball.p); ball.p.lerpVectors(toss.from, to, k); ball.p.y += Math.sin(k * Math.PI) * (.35 + far * .3);
         ball.turn.premultiply(this.q1 ??= new THREE.Quaternion()).normalize(); this.q1.setFromAxisAngle(this.v2 ??= new THREE.Vector3(1, 0, .4).normalize(), dt * 7);
-        if (k > .9 && beat < (this.beat || 0)) { this.cue('boing'); ball.sv += 9; this.physics.puff(x, z, .12); } this.beat = beat;
+        if (k > .9 && beat < (this.beat || 0)) { this.cue('boing'); ball.sv += 9; } this.beat = beat;
         ball.sv += (-ball.squash * 520 - ball.sv * 17) * Math.min(dt, .02); ball.squash += ball.sv * Math.min(dt, .02);
         if (k > .9) for (let i = this.often('tune', 2.2, dt); i--;) this.notes(top.x, top.y, top.z);
         if (!flags.ball || !seen) { const v = to.subVectors(ball.p, toss.last).divideScalar(Math.max(dt, .008)); this.physics.rule(ball, false, v); level.ball = 0; }
       }
     }
     const guest = this.guest; this.physics.update(dt, pet, guest.visible && guest.y < .4 ? [...this.messes.discs(), { x: guest.x, y: guest.y, z: guest.z, r: guest.girth }] : this.messes.discs());
-    // Columpio: un péndulo de verdad. Lo empuja quien se sienta y, vacío, apenas lo mueve el aire.
-    if (this.movers.swing) { const w = this.swing ??= { a: 0, v: 0, long: .95 }; const push = w.busy ? .75 * Math.sign(w.v || 1) * (Math.abs(w.a) < .16 ? 1 : 0) : .06 * Math.sin(this.clock * .7); w.v += (-w.a * 9.8 / w.long - w.v * .5 + push) * dt; w.a += w.v * dt; this.movers.swing.rotation.x = w.a; }
     this.messes.update(dt);
     const home = this.place === 'home', shade = [], high = y > .15; if (pet.seen && !flags.bath) shade.push([x, y, z, (pet.girth || .3) * (high ? .7 : 1.1), 0]); const other = this.guest; if (other.visible) shade.push([other.x, other.y, other.z, other.girth * (other.y > .15 ? .7 : 1.1), 0]);
     if (home) for (const b of this.physics.bodies) shade.push([b.p.x, b.rest - b.kind.r, b.p.z, b.kind.r * .95, b.p.y - b.rest]);

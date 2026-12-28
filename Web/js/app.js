@@ -495,13 +495,17 @@ function placeMarks() {
   const free = state?.life && !outing.on && !village.away && !village.shown && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on && !dead() && !sheltered() && ($('bubble').hidden || stage.apart || !$('bubble').querySelector('button')), node = $('marks');
   node.hidden = !free;
   if (!free) return;
+  const placed = [];
   state.life.plots.forEach((plot, i) => {
     const mark = node.children[i] ?? node.appendChild(h('button', { class: 'mark', onclick: event => tapPlot(i, event) })), busy = state.life.doing?.plot === i;
     const need = busy ? null : plot.chore, at = need && stage.overBed(i);
     // El bancal que cae fuera del encuadre deja su señal en el borde: tocarla lleva hasta él.
     if (at) at.x = Math.max(34, Math.min(innerWidth - 34, at.x));
+    // Si allí ya hay otra, se pone debajo.
+    if (at) for (const other of placed) if (Math.abs(other.x - at.x) < 56 && Math.abs(other.y - at.y) < 58) at.y = other.y + 58;
     mark.hidden = !at || at.y < Math.min(170, innerHeight * .3) || at.y > innerHeight - Math.min(130, innerHeight * .24);
     if (mark.hidden) return;
+    placed.push(at);
     if (mark.dataset.need !== need + language) { mark.dataset.need = need + language; mark.className = 'mark ' + need; mark.setAttribute('aria-label', t('tend.' + need) + ': ' + t('plot.title', i + 1)); mark.replaceChildren(pic(NEED_ART[need], 42)); }
     mark.style.transform = `translate(${Math.round(at.x - 27)}px, ${Math.round(at.y - 54)}px)`;
   });
@@ -1328,12 +1332,12 @@ async function warmCache() {
   }
   // El arte que este paquete ha sustituido deja de ocupar sitio en el teléfono.
   const keep = new Set(art.all().map(item => new URL(item.url, location.href).pathname));
-  for (const name of await caches.keys()) { const box = await caches.open(name); for (const old of await box.keys()) if (old.url.includes('.glb') && !keep.has(new URL(old.url).pathname)) await box.delete(old); }
+  for (const name of await caches.keys()) { const box = await caches.open(name); for (const old of await box.keys()) if (/\/Art\/|\/illustrations\//.test(old.url) && !/manifest\.json|illustrations\/out_/.test(old.url) && !keep.has(new URL(old.url).pathname)) await box.delete(old); }
   document.body.dataset.offline = stock.of;
   return true;
 }
 
-/** Todo el arte guardado en el teléfono. Se pide a mano: son unos 40 MB. */
+/** Todo el arte guardado en el teléfono. Se pide a mano. */
 const pantry = { total: 0, done: 0, busy: false };
 async function saveEverything() {
   if (pantry.busy) return;

@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { worldUniforms } from './world.js';
 import { Plate, sheet, glows, PITCH, YAW } from './paper.js';
-import { openCards, card, blob } from './cards.js';
+import { openCards, card } from './cards.js';
 import { Sprites } from './fx.js';
 import { paint, FOV, HALF as SLIM } from './paint.js';
 import { edgeTone } from './screen.js';

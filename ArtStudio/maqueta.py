@@ -1,5 +1,5 @@
 """Foto rápida de piezas sueltas, sin abrir el juego: dos tonos, sombra arrojada y contorno, con el ángulo de la cámara.
-Uso: python3 maqueta.py salida.png hogar pieza[,pieza…] [--mueble]   (las piezas son métodos de `World` o de `Kit` que devuelven una `Part`)"""
+Uso: python3 maqueta.py salida.png hogar pieza[,pieza…]   (las piezas son métodos de `World` que devuelven una `Part`)"""
 import sys
 from kit import *
 import embreex.rtcore_scene as rs
@@ -24,7 +24,5 @@ def sheet_of(ims, cols, out):
 if __name__ == '__main__':
     import sys
     out, name, names = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
-    if '--mueble' in sys.argv: from homekit import Kit as Make
-    else: from world import World as Make
-    s = Make(name); part = lambda n: s.make(n) if '--mueble' in sys.argv else getattr(s, n)()
+    from world import World as Make
     sheet_of([shot(part(n), 420, 420, .5, .25, bg='#d9b98c') for n in names], min(4, len(names)), out)

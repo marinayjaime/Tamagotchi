@@ -1,5 +1,5 @@
 // «Su vida»: huerto, obras, cocina, cuadros y oficios. Todo sale del informe del motor (`state.life`); aquí se dibuja y se mandan órdenes.
-import { t, h, has, icon, drawing, duration, pic } from './ui.js';
+import { t, h, has, drawing, duration, pic } from './ui.js';
 import { paintArt } from './atelier.js';
 
 export const CRAFT_ART = { garden: 'ui_garden', build: 'tool_hammer', cook: 'tool_spoon', art: 'set_easel', music: 'tool_lute', letters: 'tool_quill', nature: 'tool_net', home: 'tool_broom' };

@@ -12,7 +12,7 @@ const KINDS = {
 export class Physics {
   constructor(uniforms) {
     this.uniforms = uniforms; this.bodies = []; this.grid = null; this.left = 0; this.onHit = null; this.held = null; this.owed = 0;
-    this.pet = { x: 0, z: 0, vx: 0, vz: 0, seen: false }; this.gust = { x: 0, z: 0, push: 0, v: 0 };
+    this.pet = { x: 0, z: 0, vx: 0, vz: 0, seen: false };
     this.m = new THREE.Matrix4(); this.q = new THREE.Quaternion(); this.axis = new THREE.Vector3(); this.s = new THREE.Vector3();
   }
 
@@ -68,14 +68,12 @@ export class Physics {
   spinFrom(body) { body.spin.set(body.v.z, 0, -body.v.x).multiplyScalar(body.kind.rolls ? 1 / body.kind.r : 2.2); }
 
   /** Agita el aire: `amount` según lo fuerte que haya sido. */
-  puff(x, z, amount) { this.gust.x = x; this.gust.z = z; this.gust.v += amount; }
 
   update(dt, pet, discs = []) {
     if (!this.grid) return;
     const me = this.pet;
     if (dt > 0) { const same = me.seen && pet.visible && Math.hypot(pet.x - me.x, pet.z - me.z) < .5; me.vx = same ? (pet.x - me.x) / dt : 0; me.vz = same ? (pet.z - me.z) / dt : 0; }
     Object.assign(me, { x: pet.x, z: pet.z, y: pet.y, seen: pet.visible, r: pet.girth || .3, h: pet.height });
-    this.wind(dt, pet);
     this.left = Math.min(.1, this.left + dt);
     while (this.left >= STEP) { this.left -= STEP; for (const body of this.bodies) if (!body.ruled) this.advance(body, STEP, discs); this.meet(); }
     for (const body of this.bodies) this.pose(body, dt);
@@ -88,7 +86,7 @@ export class Physics {
     p.addScaledVector(v, dt);
     if (p.y < b.rest) {
       p.y = b.rest;
-      if (v.y < -.35) { const force = -v.y; b.sv += force * 3.2; if (force > .9) { this.onHit?.(k.sound, Math.min(1, force / 5), p); this.puff(p.x, p.z, force * .12); } v.y = force * k.bounce > .4 ? force * k.bounce : 0; const kept = k.rolls ? .93 : .6; v.x *= kept; v.z *= kept; }
+      if (v.y < -.35) { const force = -v.y; b.sv += force * 3.2; if (force > .9) { this.onHit?.(k.sound, Math.min(1, force / 5), p); } v.y = force * k.bounce > .4 ? force * k.bounce : 0; const kept = k.rolls ? .93 : .6; v.x *= kept; v.z *= kept; }
       else v.y = 0;
     }
     if (p.y <= b.rest + .004 && b !== this.held) {
@@ -137,13 +135,4 @@ export class Physics {
 
   /** El guion la coge en brazos (`ruled`) y luego la suelta con el impulso que llevaba. */
   rule(b, on, v) { if (b.ruled === on) return; b.ruled = on; if (!on && v) { b.v.copy(v).clampLength(0, 3); this.spinFrom(b); } }
-
-  /** Hierba, flores y telas se apartan de la criatura y vuelven oscilando. */
-  wind(dt, pet) {
-    const u = this.uniforms, g = this.gust, speed = Math.hypot(this.pet.vx, this.pet.vz);
-    if (u.uPress) u.uPress.value.set(pet.x, pet.z, (pet.girth || .3) + .32, pet.visible && pet.y < .4 ? 1 : 0);
-    if (speed > .2) { g.x += (pet.x - g.x) * Math.min(1, dt * 6); g.z += (pet.z - g.z) * Math.min(1, dt * 6); g.v += speed * dt * 1.6; }
-    g.v += (-g.push * 46 - g.v * 2.6) * dt; g.push += g.v * dt; g.push = Math.max(-1, Math.min(1, g.push));
-    if (u.uGust) u.uGust.value.set(g.x, g.z, 1.5, g.push);
-  }
 }

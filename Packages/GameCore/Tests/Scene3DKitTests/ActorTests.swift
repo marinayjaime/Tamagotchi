@@ -146,13 +146,13 @@ final class ActorTests: XCTestCase {
             let fired = actor.update(frame)
             signals += fired
             if clips.last != actor.clip { clips.append(actor.clip) }
-            if fired.contains("swap:hojuelo") { actor.setModel(try Pack.creature("hojuelo")) }
+            if fired.contains("swap:hojuelo") { actor.setModel(try Assets.cached("models/hojuelo.glb")) }
             if !actor.isBusy { break }
         }
         XCTAssertEqual(signals, ["swap:hojuelo"])
         XCTAssertEqual(clips, [.evolve, .happy, .idle])
         XCTAssertEqual(actor.position, place)
-        XCTAssertEqual(actor.player.model.joints.first?.name, "hojuelo")
+        XCTAssertEqual(actor.player.model.joints.first?.name, "hojuelo_ROOT")
     }
 
     func testEveryEngineEventMapsToClipsThatExist() throws {

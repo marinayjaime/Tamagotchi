@@ -28,23 +28,23 @@ export async function loadArt(url) {
     creature: id => find('creatures', 'formID', id),
     /** Parcela del bioma (`lot_mistwood`). Antes de elegir hogar vale la primera. */
     lot: biome => (biome && find('worlds', 'id', 'lot_' + biome)) || find('worlds', 'id', packs[0]?.data.worlds[0].id),
-    /** Piezas de la casa en el estilo del bioma. */
-    home: biome => (biome && find('homes', 'id', 'home_' + biome)) || find('homes', 'id', packs[0]?.data.homes?.[0].id),
-    /** Objeto suelto (por ahora, `egg`). */
+    /** Relieve de un minijuego o de una salida. */
     prop: id => find('props', 'id', id),
-    /** Lámina con cada comida, material, herramienta, obra y signo. */
+    /** Lámina con el icono de cada cosa. */
     pictures() { const item = lead?.data.icons; return item ? { ...item, url: lead.base + item.file + '?v=' + item.sha256.slice(0, 12) } : null; },
     hasBiome: biome => !!find('worlds', 'id', 'lot_' + biome),
-    /** Lo que hace falta para seguir jugando sin conexión: su hogar, su forma, las siguientes y el huevo. */
+    /** Láminas de papel. Se piden por su nombre, sin versión, así que se guardan igual. */
+    paper: () => (lead?.data.paper || []).map(item => ({ ...item, url: lead.base + item.file })),
+    /** Lo que hace falta para seguir jugando sin conexión: su hogar, su forma y las siguientes, los muebles y los minijuegos de su estanque y su cocina. */
     nearby(biome, form) {
-      const next = packs.flatMap(pack => (pack.data.creatures || []).filter(item => (item.from || []).includes(form)).map(item => item.formID));
-      return [this.lot(biome), this.home(biome), ...[...new Set([form, ...next])].map(id => id && this.creature(id)), this.prop('egg'), this.prop('life'), this.prop('food'), this.prop('play'), this.prop('pond_' + biome), this.prop('cook_' + biome), this.pictures()].filter(Boolean);
+      const forms = new Set([form, ...packs.flatMap(pack => (pack.data.creatures || []).filter(item => (item.from || []).includes(form)).map(item => item.formID))]);
+      const mine = ({ id }) => { const [, kind, name] = id.match(/^(home|field|garden|scene_pond|scene_cook)_(.+)$/) || []; return kind ? name === biome : !/^scene_out|_(beach|forest|market|valle)$/.test(id); };
+      return [this.lot(biome), ...[...forms].map(id => id && this.creature(id)), this.prop('pond_' + biome), this.prop('cook_' + biome), this.pictures(), ...this.paper().filter(mine)].filter(Boolean);
     },
-    /** Todos los modelos que puede llegar a usar la app, sin repetir archivos. */
+    /** Todo lo que puede llegar a usar la app, sin repetir archivos. */
     all() {
-      const worlds = [...new Set(packs.flatMap(pack => (pack.data.worlds || []).map(item => item.id)))].map(id => find('worlds', 'id', id));
-      const homes = [...new Set(packs.flatMap(pack => (pack.data.homes || []).map(item => item.id)))].map(id => find('homes', 'id', id));
-      return [...worlds, ...homes, ...this.forms.map(id => find('creatures', 'formID', id))].concat(this.prop('egg') || [], this.prop('life') || [], this.prop('food') || [], this.prop('play') || [], worlds.flatMap(({ id }) => ['pond_', 'cook_'].map(kind => this.prop(kind + id.slice(4)) || []).flat()), this.pictures() || []).filter((item, index, list) => list.findIndex(other => other.url === item.url) === index);
+      const list = name => packs.flatMap(pack => pack.data[name] || []);
+      return [...list('worlds').map(item => find('worlds', 'id', item.id)), ...this.forms.map(id => find('creatures', 'formID', id)), ...list('props').map(item => this.prop(item.id)), this.pictures(), ...this.paper()].filter((item, index, all) => item && all.findIndex(other => other.url === item.url) === index);
     },
   };
 }

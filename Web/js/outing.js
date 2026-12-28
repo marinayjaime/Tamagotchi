@@ -1,7 +1,7 @@
 // Salir de casa: la hoja de «Salir» (sitios e historias), lo que rodea a la escena de `outdoors.js` y el puesto del mercado.
 // A dónde se puede ir, qué toca hoy y qué se gana lo dice el motor (`state.outings`); aquí se enseña y se toca.
 import { Outdoors } from './outdoors.js';
-import { t, h, icon, drawing, pic, duration } from './ui.js';
+import { t, h, drawing, pic, duration } from './ui.js';
 import { fetchModel } from './models.js';
 
 const ACT_ART = { look: 'ui_magnifier', pick: 'tool_basket', dig: 'tool_shovel', shake: 'ui_leaf', give: 'ui_gift', build: 'tool_hammer', light: 'ui_lamp', feed: 'ui_snack', follow: 'ui_steps', clean: 'ui_clean', sweep: 'ui_clean', plant: 'ui_sow', play: 'tool_lute', paint: 'tool_brush', ride: 'ui_play' };

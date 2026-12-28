@@ -61,7 +61,6 @@ def main():
             if kind in TURNED: one['turned'] = 1
             items[kind] = one
     shutil.copyfile(FROM.parent.parent / manifest['surfaces']['file'], TO / 'suelos.webp')
-    for scene in manifest['scenes']: shutil.copyfile(FROM.parent.parent / scene['file'], TO / f"escena_{scene['id'].replace('-', '_')}.webp")
     rules = {i['id']: i for i in RULES['items']}; assert set(rules) == set(items), 'faltan dibujos: ' + ', '.join(set(rules) ^ set(items))
     for kind, one in items.items(): assert len(one.get('tops', [])) == len(rules[kind].get('tops', [])), 'apoyos de ' + kind
     out = dict(sheets=sheets, items=items, surfaces={k: v['rect'] for k, v in manifest['surfaces']['items'].items()})

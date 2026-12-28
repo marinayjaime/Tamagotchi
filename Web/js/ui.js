@@ -115,7 +115,6 @@ export function drawing(name, size = 32) {
   }
   return svg;
 }
-export const drawingNames = Object.keys(DRAWINGS);
 
 export function icon(name) {
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');

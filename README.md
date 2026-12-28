@@ -1,6 +1,6 @@
 # NIDO
 
-Simulador de vida de una mascota virtual en 3D. Es una **app web**: se abre en Safari, se añade a la pantalla de inicio y funciona sin conexión, sin instaladores ni App Store. «NIDO» es un nombre provisional.
+Simulador de vida de una mascota virtual en un mundo de papel ilustrado. Es una **app web**: se abre en Safari, se añade a la pantalla de inicio y funciona sin conexión, sin instaladores ni App Store. «NIDO» es un nombre provisional.
 
 ## Abrirla
 
@@ -21,6 +21,6 @@ En el iPhone: Safari → Compartir → Añadir a pantalla de inicio.
 | Pruebas del motor | `swift test --package-path Packages/GameCore` |
 | Recompilar el motor para la web | `scripts/web.sh` |
 | Textos de la interfaz | `python3 scripts/textos.py generar` y `comprobar` |
-| Carpeta única para otro alojamiento | `python3 scripts/paquete.py <carpeta nueva>` |
+| Comprobar el paquete de arte | `python3 ArtStudio/comprobar.py` |
 
 Documentación en [`Docs/`](Docs): [estado y siguiente tarea](Docs/ROADMAP.md), [arquitectura](Docs/ARCHITECTURE.md), [contrato de arte](Docs/CONTRATO_ARTE.md), [pruebas](Docs/TEST_PLAN.md), [decisiones](Docs/DECISIONS.md).

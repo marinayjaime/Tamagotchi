@@ -55,7 +55,8 @@ enum Pack {
         director.setGround(try ground(biome))
         return director
     }
-    static func creature(_ form: String) throws -> Model3D { try model("creatures/\(form).glb.gz") }
+    /// Todas las formas comparten el ritmo de sus gestos; el dibujo lo pone la escena.
+    static func creature(_ form: String) throws -> Model3D { try model("paper/ritmo.glb.gz") }
 
     /// Suelo libre que trae el propio escenario en su nodo `world`.
     static func ground(_ biome: String) throws -> NavGrid {

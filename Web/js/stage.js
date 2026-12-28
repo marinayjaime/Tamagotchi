@@ -128,7 +128,7 @@ export class Stage {
     this.world = world;
     this.worldHolder.add(world.root);
     world.root.updateMatrixWorld(true);
-    this.fx.setWorld(world.root, world.info, world.solid);
+    this.fx.setWorld(world.root);
     this.yard.setWorld(world.root); this.loadKit();
     await this.paper.setHome(biome || 'mistwood', world.info); this.corner = this.paper.side; this.enter('home');
     this.worldKey = entry.id;
@@ -374,9 +374,6 @@ export class Stage {
       const tub = this.fx.anchor.bath, soak = tub && Math.hypot(f[2] - tub.x, f[4] - tub.z) < .1 && f[3] > .2 ? Math.max(0, .5 - .3 * pet.height * size - f[3]) : 0;
       this.soak = (this.soak || 0) + (soak - (this.soak || 0)) * Math.min(1, dt * 8);
       this.petHolder.position.y += this.soak; this.perched = this.house.perch(f[2], f[3], f[4], this.perchAt ??= new THREE.Vector3()); if (this.perched) this.petHolder.position.add(this.perchAt);
-      // Sentada en el columpio, va con él.
-      const swing = this.fx.swing, seat = this.fx.anchor.bench_seat, on = seat && f[3] > .3 && Math.hypot(f[2] - seat.x, f[4] - seat.z) < .12; if (swing) { swing.busy = !!on; this.sway = (this.sway || 0) + ((on ? 1 : 0) - (this.sway || 0)) * Math.min(1, dt * 5); }
-      if (swing && this.sway > .01) { this.petHolder.position.z -= Math.sin(swing.a) * swing.long * this.sway; this.petHolder.position.y += (1 - Math.cos(swing.a)) * swing.long * this.sway; this.petHolder.rotation.x = swing.a * this.sway; } else this.petHolder.rotation.x = 0;
       const own = this.groom?.posed ? this.groom : null; pet.face_(Math.sin(f[5] - this.facing)); pet.stand(this.facing, f[5]); this.follow(pet, own ? own.clip : clip, own ? own.time : f[8], own ? true : f[15] > 0, this.clipNames[f[10]] === 'Blink', dt);
       const at = this.fx.pet; Object.assign(at, { x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, seen: this.petHolder.visible, height: pet.height * size, girth: pet.girth * size });
       this.petHolder.updateMatrixWorld(true);

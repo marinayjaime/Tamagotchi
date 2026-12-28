@@ -377,7 +377,7 @@ T = {
     # Escena
     "scene.egg": ("Casa. El huevo se incuba en la cama.", "Home. The egg is incubating in the bed."),
     "scene.pet": ("%1$@, %2$@.", "%1$@, %2$@."),
-    "scene.missing": ("Faltan los recursos 3D en la app.", "3D assets are missing from the app."),
+    "scene.missing": ("Faltan los dibujos de la app.", "The app artwork is missing."),
     "place.home": ("Dormitorio", "Bedroom"), "place.kitchen": ("Cocina", "Kitchen"), "place.garden": ("Jardín", "Garden"), "place.care": ("Baño", "Bathroom"),
     "room.den": ("Dormitorio", "Bedroom"), "room.washKitchen": ("Cocina y baño", "Kitchen and bath"),
     # Cabecera
@@ -473,7 +473,7 @@ T = {
     # Web
     "app.loading": ("Cargando", "Loading"), "app.failed": ("No se pudo cargar NIDO", "NIDO could not load"),
     "app.retry": ("Reintentar", "Retry"), "app.saveFailed": ("No se pudo guardar en este navegador", "Could not save in this browser"),
-    "app.modelFailed": ("No se pudo cargar un modelo 3D", "A 3D model could not be loaded"),
+    "app.modelFailed": ("No se pudo cargar un dibujo", "An illustration could not be loaded"),
     "app.crashed": ("NIDO se ha detenido", "NIDO stopped"), "app.crashed.detail": ("La partida está guardada hasta la última acción.", "The game is saved up to the last action."),
     "app.elsewhere": ("NIDO está abierto en otra pestaña", "NIDO is open in another tab"), "app.useHere": ("Usar aquí", "Use here"),
     "settings.offline": ("Guardar todo para jugar sin conexión", "Save everything to play offline"), "settings.offline.size": ("%@ MB", "%@ MB"),

@@ -1,6 +1,6 @@
 // Los vecinos en pantalla: la barra de la visita (en casa o en la suya) y la hoja «Vecinos», con quién es amigo, qué ha dejado y qué pide.
 // Quién viene, qué le gusta, qué cambia en su casa y cuánto vale cada gesto lo decide el motor (`state.village`); aquí se dibuja y se manda la orden.
-import { t, h, pic, drawing, duration, icon } from './ui.js';
+import { t, h, pic, drawing, duration } from './ui.js';
 import { foodPic, cropFood } from './life.js';
 
 const percent = part => Math.round(Math.min(1, Math.max(0, part)) * 100);

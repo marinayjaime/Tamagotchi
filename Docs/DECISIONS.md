@@ -237,3 +237,15 @@ Jaime: «es extremadamente agobiante y no se entiende nada». El primero enseña
 - La calidad bajaba y ya no volvía a subir. Ahora sube cuando sobra margen, y si al subir vuelve a ir lento espera cada vez más antes de reintentar.
 - En ahorro de batería el navegador puede limitar a 30 por segundo. Antes eso se tomaba por lentitud y dejaba el juego borroso sin ganar nada; ahora se reconoce por el ritmo regular y se recupera la nitidez.
 - Descartado: partir bosque y mercado en franjas para no dibujar lo que queda fuera. La imagen salía idéntica, pero ahorraba entre un 2 y un 5 % y pasaba de 38 a 90 órdenes de dibujo.
+
+## Paperwood V5: de 3D a papel ilustrado (28-12-2026)
+
+Jaime: «Quiero sustituir completamente la estética 3D anterior por esta nueva estética 2D ilustrada» y «No quiero que el juego termine mezclando estéticas 2D y 3D». Sustituye a todo lo anterior sobre modelos, luz, contorno y muebles esculpidos.
+
+- **Sobre el juego real.** El motor, las reglas, los diálogos y el guardado no cambian de forma: la partida que hubiera sigue valiendo.
+- **three.js se queda como mesa de montaje**: cámara fija, láminas y recortes de papel. Así siguen valiendo las colisiones, las rutas y las interacciones del motor, y no hay modelos que cargar. Los muebles se ordenan por su huella, no por su dibujo.
+- **Los dibujos de Codex se usan tal cual**: tres hogares, tres jardines, 150 piezas, 20 suelos y papeles y 12 criaturas. Las criaturas se deforman como papel para moverse; ojos y boca se separan para parpadear y hablar.
+- **Lo que no venía se ha pintado con sus texturas**: cinco hogares y jardines, estanque, cocina, salidas, cultivos, obras, comida, herramientas y 21 formas (derivadas de las 12 de su familia). Si Codex lo entrega, sustituye a lo nuestro.
+- Los dibujos de Codex traen un solo punto de vista. Por eso la casa se mira desde dos esquinas, que son la misma lámina en espejo, y no se gira libremente.
+- La casa ampliable y las paredes propias se dibujan dentro de la lámina con sus suelos, papeles y molduras, porque el editor permite plantas que una ilustración fija no puede traer.
+- Los modelos 3D, su taller y los guiones que los fotografiaban se han retirado: `Art/` pasa de 71 a 32 MB. Están en el historial, hasta `757e145`.

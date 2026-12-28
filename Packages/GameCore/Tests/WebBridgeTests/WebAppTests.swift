@@ -153,7 +153,7 @@ final class WebAppTests: XCTestCase {
         let waiting = call(app, "state")["stage"]
         let form = try XCTUnwrap(waiting["missing"].string)
         XCTAssertEqual(waiting["form"], .null)
-        let loaded = app.call(request("creature", ["form": .str(form)]), binary: try glb("creatures/\(form).glb.gz"))
+        let loaded = app.call(request("creature", ["form": .str(form)]), binary: try glb("paper/ritmo.glb.gz"))
         let stage = try JSONDecoder().decode(J.self, from: loaded.json)["stage"]
         XCTAssertEqual(stage["form"], .str(form))
         XCTAssertEqual(stage["missing"], .null)
@@ -184,7 +184,7 @@ final class WebAppTests: XCTestCase {
         _ = app.call(request("world", ["place": .str("home")]), binary: try glb("worlds/lot_mistwood.glb.gz"))
         hatch(app)
         let first = try XCTUnwrap(call(app, "state")["stage"]["missing"].string)
-        _ = app.call(request("creature", ["form": .str(first)]), binary: try glb("creatures/\(first).glb.gz"))
+        _ = app.call(request("creature", ["form": .str(first)]), binary: try glb("paper/ritmo.glb.gz"))
         var target: String?
         for _ in 0..<60 {
             call(app, "timeTravel", ["seconds": .num(43200)])
@@ -197,7 +197,7 @@ final class WebAppTests: XCTestCase {
         // El clip terminó pero el modelo nuevo no ha llegado: sigue el anterior, sin romperse.
         XCTAssertEqual(call(app, "poll")["stage"]["form"], .str(first))
         XCTAssertEqual(call(app, "poll")["stage"]["missing"], .str(next))
-        _ = app.call(request("creature", ["form": .str(next)]), binary: try glb("creatures/\(next).glb.gz"))
+        _ = app.call(request("creature", ["form": .str(next)]), binary: try glb("paper/ritmo.glb.gz"))
         XCTAssertEqual(call(app, "poll")["stage"]["form"], .str(next))
         XCTAssertEqual(call(app, "poll")["stage"]["pending"], .null)
     }
@@ -405,7 +405,7 @@ final class WebAppTests: XCTestCase {
     }
 
     @discardableResult private func load(_ app: WebApp, form: String) throws -> J {
-        try JSONDecoder().decode(J.self, from: app.call(request("creature", ["form": .str(form)]), binary: try glb("creatures/\(form).glb.gz")).json)
+        try JSONDecoder().decode(J.self, from: app.call(request("creature", ["form": .str(form)]), binary: try glb("paper/ritmo.glb.gz")).json)
     }
 
     /// Partida con la criatura en escena y la siguiente evolución ya concedida por el motor.
