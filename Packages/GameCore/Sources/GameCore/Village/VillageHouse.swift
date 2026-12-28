@@ -91,7 +91,7 @@ struct VillageHouse {
         }
         for kind in who.dream where dreams[kind] == nil { dream(kind) }
         var pool = catalog.items.filter { item in
-            item.level <= level && !who.dream.contains(item.id) && !["bed_bear", "bed_cloud", "bed_nest", "bed_canopy", "tent", "tub_sunflower", "tub_barrel", "toilet", "bowl"].contains(item.id)
+            item.level <= level && item.price <= 260 + level * 240 && item.season == nil && !who.dream.contains(item.id) && !["bed_bear", "bed_cloud", "bed_nest", "bed_canopy", "tent", "tub_sunflower", "tub_barrel", "toilet", "bowl"].contains(item.id)
                 && plan.items.filter { $0.kind == item.id }.count < (item.level == 1 && item.slot != .floor || item.cat == "plants" || item.id == "chair" ? 2 : 1)
         }
         for _ in 0..<(5 + level / 4) where plan.items.count < rule.pieces - 6 && !pool.isEmpty {

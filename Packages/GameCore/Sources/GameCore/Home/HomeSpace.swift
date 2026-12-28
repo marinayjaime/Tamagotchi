@@ -90,6 +90,7 @@ public struct HomeSpace: Sendable {
         reached = seen
         place(catalog)
         if spots { openSpots(catalog) }
+        if spots, catalog.bare { settleForLess() }
     }
 
     /// Punto al que se llega más cercano al pedido, si no queda lejos.
@@ -188,6 +189,19 @@ public struct HomeSpace: Sendable {
         anchors["kitchen"] = anchors["food"] ?? spawn
     }
 
+    /// Lo que falta en una casa vacía: duerme en el suelo, hecha un ovillo, y lo demás no lo usa.
+    private mutating func settleForLess() {
+        guard let floor = anchors["spawn"], let corner = anchors["blocks"] ?? anchors["spawn"] else { return }
+        for (role, at) in [("bed", corner), ("bath", floor), ("toilet", floor), ("food", floor), ("water", floor)] where anchors[role] == nil {
+            anchors[role] = at
+            if role == "food" || role == "water" { anchors[role + "_look"] = Point(at.x, 0, at.z + 1) } else { anchors[role + "_approach"] = at }
+            missing.insert(role)
+        }
+        anchors["kitchen"] = anchors["kitchen"] ?? floor
+    }
+    /// Usos que no tienen mueble.
+    public private(set) var missing: Set<String> = []
+
     /// Qué se puede hacer en esta casa: los nombres de sitio que tienen dueño.
-    public var roles: Set<String> { Set(anchors.keys.filter { !$0.contains("_") && !$0.contains("~") }).union(anchors["play_side"] == nil ? [] : ["play_side"]) }
+    public var roles: Set<String> { Set(anchors.keys.filter { !$0.contains("_") && !$0.contains("~") }).union(anchors["play_side"] == nil ? [] : ["play_side"]).subtracting(missing) }
 }

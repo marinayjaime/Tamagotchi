@@ -332,6 +332,8 @@ public struct GameSave: Codable, Equatable, Sendable {
     public var watchedAt: Date?
     /// Bioma donde vive: de él depende el tiempo. Las partidas anteriores lo reciben al abrirse.
     public var biome: String?
+    /// Plantación, tiendas e historias. Las partidas anteriores lo reciben al abrirse.
+    public var cozy: CozyState?
     /// Solo en pruebas.
     public var skyForced: SkyForce?
 }

@@ -269,6 +269,7 @@ extension GameEngine {
 
     /// ¿Ha vivido ya lo suficiente en esta etapa? El tiempo se mira aparte.
     func hasGrown(_ save: GameSave) -> Bool {
+        if cozy != nil { return true }
         guard !growsFreely, let pet = save.pet, let rule = growthRule(pet.stage) else { return true }
         guard let state = save.goals?.growth, state.stage == pet.stage else { return false }
         return state.done.count >= rule.need

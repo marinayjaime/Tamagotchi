@@ -1,0 +1,326 @@
+import XCTest
+@testable import GameCore
+
+final class CozyTests: XCTestCase {
+    struct Calm {
+        let engine: GameEngine
+        var save: GameSave
+        var now: Date
+        let tz = madrid
+        init(seed: UInt64 = 7, biome: String = "mistwood", at: Date = baseDate) throws {
+            engine = try GameEngine.calmly(allowsDebugCommands: true)
+            now = at
+            save = engine.newGame(now: now, seed: seed, timeZoneID: madrid.identifier)
+            try run(.createEgg(lineage: .brumal, name: "Miga", pronouns: "", caretakerName: "", careMode: .serene, bedtimeMinutes: 22 * 60, wakeMinutes: 450, biome: biome))
+            wait(1)
+        }
+        @discardableResult mutating func run(_ command: GameCommand) throws -> [GameEvent] { try engine.perform(GameAction(id: UUID(), at: now, command: command), on: &save, timeZone: tz).get() }
+        @discardableResult mutating func `do`(_ command: CozyCommand) throws -> [GameEvent] { try run(.cozy(command)) }
+        @discardableResult mutating func wait(_ seconds: Double) -> [GameEvent] { now += seconds; return engine.reconcile(&save, to: now, timeZone: tz) }
+        var report: CozyReport { engine.cozyReport(of: save, at: now, timeZone: tz)! }
+        /// La llegada entera, hecha a mano.
+        mutating func settle() throws {
+            try `do`(.intro(.welcome)); try `do`(.intro(.farm)); try `do`(.harvest)
+            try `do`(.buy(shop: "general", piece: "pouf"))
+            try place("pouf")
+        }
+        mutating func place(_ kind: String) throws {
+            var plan = engine.dwelling(of: save).plan
+            plan.items.append(try XCTUnwrap(plan.spot(for: kind, nearX: 0, z: 0, engine.catalog.home)))
+            try run(.arrangeHome(plan))
+        }
+        mutating func seeds(_ n: Int) throws { try run(.debugGrantSeeds(n)) }
+    }
+
+    func testRulesAndStoryAreValid() throws {
+        let (rules, book) = try CozyRules.load()
+        XCTAssertEqual(rules.validate(try Balance.load(), try Catalog.load(), book), [])
+        XCTAssertEqual(try Catalog.load().home.items.count, 150)
+        XCTAssertEqual(rules.farm.plots.filter { $0 == 0 }.count, 4)
+        XCTAssertEqual(rules.farm.crops[0].minutes, 15)
+        XCTAssertEqual(rules.farm.crops[0].seeds, 4)
+        XCTAssertEqual(rules.farm.baskets[0].harvests, 3)
+    }
+
+    /// Llega a una casa sin nada y todo lo de la llegada pasa haciendo cosas.
+    func testArrival() throws {
+        var c = try Calm()
+        XCTAssertTrue(c.save.pet!.hasHatched)
+        XCTAssertEqual(c.save.wallet.seeds, 0)
+        XCTAssertTrue(c.engine.dwelling(of: c.save).plan.items.isEmpty)
+        XCTAssertTrue(c.engine.dwelling(of: c.save).stock.isEmpty)
+        XCTAssertEqual(c.report.intro, "home")
+        XCTAssertThrowsError(try c.do(.buy(shop: "general", piece: "pouf")))
+        try c.do(.intro(.welcome))
+        XCTAssertEqual(c.save.village?.guest?.who, "moka")
+        try c.do(.intro(.farm))
+        XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start)
+        XCTAssertEqual(c.report.farm.ready, 3)
+        try c.do(.harvest)
+        XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start + 48)
+        XCTAssertEqual(c.report.intro, "shop")
+        XCTAssertEqual(c.report.shops.first { $0.id == "general" }!.offers.map(\.piece).sorted(), c.engine.cozy!.shop("general")!.first.sorted())
+        try c.do(.buy(shop: "general", piece: "pouf"))
+        XCTAssertEqual(c.report.intro, "place")
+        try c.place("pouf")
+        XCTAssertEqual(c.report.intro, "done")
+        XCTAssertNil(c.save.village?.guest)
+        XCTAssertTrue(c.save.journal.contains { $0.kind == "arrived" })
+    }
+
+    func testSkippingArrivalLosesNothing() throws {
+        var c = try Calm()
+        try c.do(.intro(.done))
+        XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start)
+        XCTAssertNotNil(c.save.village?.friends["moka"])
+        XCTAssertTrue(c.report.shops[0].known)
+        XCTAssertEqual(c.report.farm.ready, 3)
+    }
+
+    /// Crece con la aplicación cerrada, se guarda hasta tres cosechas y no se estropea nunca.
+    func testFarmRunsInRealTime() throws {
+        var c = try Calm(); try c.settle()
+        XCTAssertEqual(c.report.farm.ready, 0)
+        c.wait(14 * 60); XCTAssertEqual(c.report.farm.ready, 0)
+        c.wait(61); XCTAssertEqual(c.report.farm.seeds, 16)
+        c.wait(15 * 60); XCTAssertEqual(c.report.farm.seeds, 32)
+        c.wait(90 * 86400); XCTAssertEqual(c.report.farm.seeds, 48)
+        XCTAssertNil(c.report.farm.next)
+        let before = c.save.wallet.seeds
+        try c.do(.harvest)
+        XCTAssertEqual(c.save.wallet.seeds, before + 48)
+        XCTAssertThrowsError(try c.do(.harvest))
+        // Lo que llevaba la siguiente no se pierde.
+        c.wait(20 * 60); try c.do(.harvest); c.wait(10 * 60 + 1)
+        XCTAssertEqual(c.report.farm.ready, 1)
+    }
+
+    func testCropsPlotsAndBasket() throws {
+        var c = try Calm(); try c.settle(); try c.seeds(20000)
+        XCTAssertThrowsError(try c.do(.unlockCrop("lettuce")), "sin conocer el invernadero")
+        try c.do(.debugShop("nursery"))
+        try c.do(.unlockCrop("lettuce")); try c.do(.plant("lettuce"))
+        try c.do(.buyPlot); try c.do(.buyBasket)
+        c.wait(86400)
+        XCTAssertEqual(c.report.farm.seeds, 6 * 5 * 4)
+        try c.do(.buyPlot)
+        XCTAssertEqual(c.report.farm.ready, 0, "la parcela nueva no multiplica lo que ya esperaba")
+        XCTAssertThrowsError(try c.do(.buyPlot))
+    }
+
+    /// Ni recargar ni mover el reloj cambian lo que hay a la venta.
+    func testStockCannotBeForced() throws {
+        var c = try Calm(); try c.settle()
+        for id in ["cafe", "nursery", "workshop", "bazaar"] { try c.do(.debugShop(id)) }
+        var kinds: Set<String> = []
+        for _ in 0..<30 {
+            c.wait(86400)
+            let copy = c.save
+            let first = c.report.shops.map { $0.offers.map(\.piece) }
+            // Otra carga de la misma partida, y el reloj hacia atrás.
+            var again = copy
+            _ = c.engine.reconcile(&again, to: c.now.addingTimeInterval(-3 * 86400), timeZone: c.tz)
+            _ = c.engine.reconcile(&again, to: c.now, timeZone: c.tz)
+            XCTAssertEqual(again.cozy?.shops, copy.cozy?.shops)
+            for shop in c.report.shops {
+                XCTAssertEqual(shop.offers.count, c.engine.cozy!.shop(shop.id)!.slots, shop.id)
+                XCTAssertEqual(Set(shop.offers.map(\.piece)).count, shop.offers.count)
+                XCTAssertLessThanOrEqual(shop.offers.filter { $0.rarity == "rare" }.count, 1)
+            }
+            kinds.formUnion(first.flatMap { $0 })
+        }
+        print("piezas distintas a la venta en 30 días:", kinds.count)
+        XCTAssertGreaterThan(kinds.count, 90)
+        // Lo mismo se decide tanto si se mira cada día como si se vuelve al cabo de una semana.
+        XCTAssertGreaterThan(c.report.shops[0].renew, 0)
+    }
+
+    func testSoldStaysSoldAndOrdersArrive() throws {
+        var c = try Calm(); try c.settle(); try c.seeds(30000)
+        let offer = try XCTUnwrap(c.report.shops[0].offers.first { !$0.sold })
+        try c.do(.buy(shop: "general", piece: offer.piece))
+        XCTAssertTrue(c.report.shops[0].offers.first { $0.piece == offer.piece }!.sold)
+        XCTAssertThrowsError(try c.do(.buy(shop: "general", piece: offer.piece)))
+        // Encargar lo ya visto: más caro, llega en un paquete.
+        try c.do(.enter("shop.general"))
+        let before = c.save.wallet.seeds
+        try c.do(.order(shop: "general", piece: offer.piece))
+        XCTAssertLessThanOrEqual(c.save.wallet.seeds, before - Int(Double(offer.price) * 1.25))
+        XCTAssertThrowsError(try c.do(.order(shop: "general", piece: "bed_bear")))
+        XCTAssertThrowsError(try c.do(.order(shop: "general", piece: "telescope")))
+        c.wait(5 * 86400)
+        let parcel = try XCTUnwrap(c.save.village?.parcels.first { $0.gift.what == offer.piece })
+        try c.run(.openParcel(parcel.id))
+        XCTAssertEqual(c.engine.dwelling(of: c.save).owned(offer.piece), 2)
+        XCTAssertThrowsError(try c.run(.buyFurniture("sofa_cloud")), "las piezas solo se compran en su tienda")
+        // Vender devuelve la mitad.
+        let had = c.save.wallet.seeds
+        try c.run(.sellFurniture(offer.piece))
+        XCTAssertEqual(c.save.wallet.seeds, had + c.engine.catalog.home.item(offer.piece)!.price / 2)
+    }
+
+    /// Cada tienda es una sala de verdad: sus muebles caben, y lo que vende está puesto y se puede tocar.
+    func testShopRoomsAreLegal() throws {
+        var c = try Calm(); try c.settle()
+        for id in ["cafe", "nursery", "workshop", "bazaar"] { try c.do(.debugShop(id)) }
+        var shown = 0, all = 0, missed: [String: Int] = [:]
+        for _ in 0..<60 {
+            for shop in c.report.shops {
+                let room = try XCTUnwrap(c.engine.shopPlan(shop.id, of: c.save))
+                XCTAssertEqual(room.plan.problems(c.engine.catalog.home), [], shop.id)
+                shown += room.offers.count; all += shop.offers.count
+                for one in shop.offers where !room.offers.values.contains(one.piece) { missed[shop.id + " " + one.piece, default: 0] += 1 }
+            }
+            c.wait(86400)
+        }
+        print("a la vista en las tiendas:", shown, "de", all, missed)
+        XCTAssertGreaterThan(Double(shown), Double(all) * 0.98)
+    }
+
+    /// Meses sin entrar no hacen daño a nadie ni entierran a quien vuelve en cartas.
+    func testAbsenceHasNoCost() throws {
+        var c = try Calm(); try c.settle()
+        let seeds = c.save.wallet.seeds
+        c.wait(200 * 86400)
+        XCTAssertEqual(c.save.pet!.status, .active)
+        XCTAssertNil(c.save.pet!.vital?.graveSince)
+        XCTAssertNil(c.save.pet!.clinic)
+        XCTAssertEqual(c.save.pet!.needs, GameEngine.calm)
+        XCTAssertGreaterThanOrEqual(c.save.wallet.seeds, seeds)
+        XCTAssertLessThanOrEqual(c.report.scenes.count + c.report.letters.count, 60)
+        XCTAssertLessThanOrEqual(c.report.wild.count, 8)
+        XCTAssertGreaterThan(c.save.pet!.stage, .juvenile)
+        XCTAssertTrue(c.save.home.messes?.isEmpty ?? true)
+        XCTAssertTrue(["radiant", "happy"].contains(c.engine.snapshot(of: c.save, at: c.now, timeZone: c.tz)!.mood.rawValue) || c.save.pet!.sleep.isAsleep)
+    }
+
+    /// Noventa días entrando tres veces al día y mirando todo: la historia llega entera, a su ritmo y sin atascarse.
+    func testNinetyDaysOfStory() throws {
+        var c = try Calm(seed: 11); try c.settle()
+        var days: [Int: [String]] = [:], away: Set<String> = [], guests = 0, asleep = 0, acts: Set<String> = []
+        for day in 0..<100 {
+            for step in 0..<48 {
+                let events = c.wait(1800)
+                for event in events {
+                    if case let .cozy("left", data) = event { away.insert(data["place"]!) }
+                    if case .guestArrived = event { guests += 1 }
+                    if case let .activityDone(id, _, _) = event { acts.insert(id) }
+                }
+                guard [2, 10, 20].contains(step) else { if c.save.pet!.sleep.isAsleep { asleep += 1 }; continue }
+                if c.report.farm.ready > 0 { try c.do(.harvest) }
+                for one in c.report.wild { try c.do(.pick(one.id)) }
+                for one in c.save.village?.parcels ?? [] { try c.run(.openParcel(one.id)) }
+                for letter in c.report.letters where !letter.read { try c.do(.story(letter.id)); days[day, default: []].append("✉ " + letter.id) }
+                for scene in c.report.scenes { try c.do(.story(scene.id)); days[day, default: []].append(scene.id) }
+                for shop in c.report.shops where shop.known { try c.do(.enter("shop." + shop.id)); if !c.report.chatted.contains(shop.keeper), c.save.village?.friends[shop.keeper] != nil { try c.do(.chat(shop.keeper)) } }
+                if let guest = c.save.village?.guest?.who, !c.report.chatted.contains(guest) { try c.do(.chat(guest)) }
+                if let job = c.report.errand, job.have >= job.need { try c.do(.claimErrand) }
+            }
+        }
+        for (day, list) in days.sorted(by: { $0.key < $1.key }) { print("día", day, list.joined(separator: " · ")) }
+        print("salidas:", away.sorted(), "visitas:", guests, "actividades:", acts.sorted())
+        XCTAssertTrue(days.values.allSatisfy { $0.count <= 5 })
+        for id in ["cena", "zafiro_verdad", "lira_final", "llave"] { XCTAssertNotNil(c.save.cozy?.stories[id], id) }
+        XCTAssertEqual(c.report.shops.filter(\.known).count, 5)
+        XCTAssertEqual(c.report.biomes.count, 8)
+        XCTAssertGreaterThan(away.count, 5)
+        XCTAssertGreaterThan(guests, 30)
+        XCTAssertGreaterThan(acts.count, 6)
+    }
+
+    func testWorksAndExpansionTakeTimeNotEffort() throws {
+        var c = try Calm(); try c.settle(); try c.seeds(20000)
+        XCTAssertThrowsError(try c.run(.growHome))
+        try c.do(.debugShop("workshop"))
+        try c.do(.work("scarecrow"))
+        XCTAssertThrowsError(try c.do(.work("well")), "una obra cada vez")
+        c.wait(5 * hour)
+        XCTAssertEqual(c.report.works.first { $0.id == "scarecrow" }?.state, "done")
+        try c.run(.growHome)
+        c.wait(9 * hour)
+        XCTAssertEqual(c.engine.dwelling(of: c.save).plan.cols, 11)
+        try c.run(.buyFurniture("floor.checks"))
+        XCTAssertEqual(c.save.wallet.seeds >= 0, true)
+    }
+
+    func testGardenPieces() throws {
+        var c = try Calm(); try c.settle(); try c.seeds(5000)
+        try c.do(.debugShop("nursery"))
+        let piece = try XCTUnwrap(c.report.shops.first { $0.id == "nursery" }!.offers.first { c.engine.catalog.home.item($0.piece)?.outdoor == true })
+        try c.do(.buy(shop: "nursery", piece: piece.piece))
+        try c.do(.putOut(spot: 2, piece: piece.piece))
+        XCTAssertEqual(c.report.garden, ["2": piece.piece])
+        XCTAssertThrowsError(try c.do(.putOut(spot: 3, piece: piece.piece)))
+        try c.do(.putOut(spot: 2, piece: nil))
+        XCTAssertEqual(c.engine.dwelling(of: c.save).stock[piece.piece], 1)
+        XCTAssertThrowsError(try c.do(.putOut(spot: 99, piece: nil)))
+    }
+
+    func testNewFurnitureGivesNewThingsToDo() throws {
+        var c = try Calm(); try c.settle()
+        let bare = c.engine.dwelling(of: c.save).roles
+        XCTAssertFalse(bare.contains("bed"))
+        try c.seeds(9000)
+        for (kind, shop) in [("bed_bear", "general"), ("sofa_cloud", "general")] { try c.do(.buy(shop: shop, piece: kind)); try c.place(kind) }
+        XCTAssertTrue(c.engine.dwelling(of: c.save).roles.contains("bed"))
+        c.wait(4 * 86400)
+        XCTAssertTrue(c.save.journal.contains { $0.kind == "firstUse" })
+        XCTAssertTrue(c.save.cozy!.used.contains { $0 != "pouf" })
+    }
+
+    /// Una partida de la versión anterior entra entera: criatura, casa, amistades, hallazgos y diario.
+    func testOldGameIsAdopted() throws {
+        for (seed, days) in [(UInt64(3), 0.05), (4, 3.0), (5, 25.0)] {
+            var h = try Harness(seed: seed, life: true, village: true)
+            h.hatch()
+            for _ in 0..<Int(days * 4) { for need in NeedKind.allCases { try h.run(.debugSetNeed(need, 90)) }; h.advance(6 * hour); if h.save.pet!.sleep.isAsleep { continue }; _ = h.attempt(.checkIn) }
+            try h.run(.debugGrantSeeds(100))
+            let old = h.save, engine = try GameEngine.calmly()
+            var new = try JSONDecoder().decode(GameSave.self, from: JSONEncoder().encode(old))
+            XCTAssertNil(new.cozy)
+            _ = engine.reconcile(&new, to: h.now, timeZone: madrid)
+            XCTAssertEqual(new.cozy?.intro, .done)
+            XCTAssertEqual(new.pet?.id, old.pet?.id); XCTAssertEqual(new.pet?.name, old.pet?.name); XCTAssertEqual(new.pet?.stage, old.pet?.stage); XCTAssertEqual(new.pet?.genome, old.pet?.genome)
+            XCTAssertEqual(engine.dwelling(of: new).plan, h.engine.dwelling(of: old).plan)
+            XCTAssertGreaterThanOrEqual(new.wallet.seeds, old.wallet.seeds)
+            XCTAssertEqual(new.village?.friends.keys.sorted(), old.village?.friends.keys.sorted())
+            XCTAssertEqual(new.finds?.got.count, old.finds?.got.count)
+            XCTAssertGreaterThanOrEqual(new.journal.count, old.journal.count)
+            XCTAssertEqual(SaveValidator.problems(in: new, catalog: engine.catalog), [])
+            let report = engine.cozyReport(of: new, at: h.now, timeZone: madrid)!
+            XCTAssertTrue(report.shops.allSatisfy(\.known))
+            // Y sigue viviendo un mes sin problemas.
+            _ = engine.reconcile(&new, to: h.now.addingTimeInterval(30 * 86400), timeZone: madrid)
+            XCTAssertEqual(new.pet?.status, .active)
+            var plan = engine.dwelling(of: new).plan
+            XCTAssertEqual(plan.problems(engine.catalog.home), [])
+            if !plan.items.isEmpty { plan.items.removeLast(); XCTAssertNoThrow(try engine.perform(GameAction(id: UUID(), at: new.lastSimulatedAt, command: .arrangeHome(plan)), on: &new, timeZone: madrid).get()) }
+        }
+    }
+
+    func testErrandPays() throws {
+        var c = try Calm(); try c.settle(); try c.do(.debugShop("cafe"))
+        for _ in 0..<40 where c.report.errand == nil { c.wait(3 * hour) }
+        var job = try XCTUnwrap(c.report.errand)
+        XCTAssertThrowsError(try c.do(.claimErrand))
+        for _ in 0..<60 where job.have < job.need {
+            switch job.kind {
+            case "visit": try c.do(.enter(job.what))
+            case "gather": for one in c.report.wild { try c.do(.pick(one.id)) }; c.wait(3 * hour)
+            default: try c.do(.dropErrand); c.wait(12 * hour)
+            }
+            job = c.report.errand ?? job
+        }
+        let before = c.save.wallet.seeds
+        try c.do(.claimErrand)
+        XCTAssertGreaterThan(c.save.wallet.seeds, before)
+        XCTAssertNil(c.report.errand)
+    }
+
+    func testSaveRoundTrips() throws {
+        var c = try Calm(); try c.settle(); c.wait(3 * 86400)
+        let data = try JSONEncoder().encode(c.save)
+        XCTAssertEqual(try JSONDecoder().decode(GameSave.self, from: data).cozy, c.save.cozy)
+        XCTAssertEqual(SaveValidator.problems(in: c.save, catalog: c.engine.catalog), [])
+    }
+}

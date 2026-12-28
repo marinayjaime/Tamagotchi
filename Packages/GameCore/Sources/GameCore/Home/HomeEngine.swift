@@ -99,12 +99,13 @@ extension GameEngine {
     static func freshDwelling(_ balance: Balance, _ catalog: Catalog, biome: String = "") -> Dwelling {
         var plan = HomePlan.start(in: biome, catalog.home)
         plan.items.removeAll { catalog.home.item($0.kind) == nil }
-        var out = Dwelling(plan: plan, level: 1, stock: ["wardrobe": 1, "frame_face": 1, "plant_bloom": 1, "runner": 1, "stool": 1, "toy_block_3": 1], styles: [], work: nil, stars: [:], roles: [], charm: 0)
+        var out = Dwelling(plan: plan, level: 1, stock: ["wardrobe": 1, "frame_face": 1, "plant_bloom": 1, "runner": 1, "stool": 1, "toy_block_3": 1], styles: coversUsed(plan, catalog.home).sorted(), work: nil, stars: [:], roles: [], charm: 0)
         if !catalog.home.items.isEmpty { out.review(catalog.home, balance.home) }
         return out
     }
 
     public func dwelling(of save: GameSave) -> Dwelling { save.home.dwelling ?? startHome }
+
 
     /// Lo que ayuda una estancia bien puesta: 1 sin estrellas.
     func roomBoost(_ room: String, _ save: GameSave) -> Double { 1 + homeRules.perStar * Double(dwelling(of: save).stars[room] ?? 0) }
@@ -151,13 +152,16 @@ extension GameEngine {
             for item in home.plan.items { left[item.kind, default: 0] += 1 }
             for item in plan.items { left[item.kind, default: 0] -= 1 }
             home.stock = left.filter { $0.value > 0 }
-            let before = home.stars
+            let before = home.stars, was = home.plan
             home.plan = plan
             home.review(catalog.home, homeRules)
             save.home.dwelling = home
             events.append(.homeArranged(cost: cost))
-            for room in homeRules.rooms { let stars = home.stars[room.id] ?? 0; if stars > before[room.id] ?? 0, claim(&save, "home.\(room.id).\(stars)") { events.append(.roomStar(room: room.id, stars: stars)) } }
+            if save.cozy != nil { arranged(was, &save, at: now, &events) }
+            for room in cozy == nil ? homeRules.rooms : [] { let stars = home.stars[room.id] ?? 0; if stars > before[room.id] ?? 0, claim(&save, "home.\(room.id).\(stars)") { events.append(.roomStar(room: room.id, stars: stars)) } }
         case let .buyFurniture(kind):
+            // Las piezas se compran en su tienda; aquí, solo suelos y papeles del taller.
+            if let cozy = save.cozy { guard catalog.home.item(kind) == nil, cozy.places.contains("shop.workshop") else { throw GameError.notNeeded } }
             if let info = catalog.home.item(kind) {
                 guard info.level != HomeCatalog.souvenir else { throw GameError.notNeeded }
                 guard info.level <= home.level else { throw GameError.homeLevel(info.level) }
@@ -183,6 +187,7 @@ extension GameEngine {
             try pay(-gain, &save, at: now, items: ["home." + kind: -1], reason: "sell", source: kind)
             events.append(.sold(itemID: "home." + kind, gain: gain))
         case .growHome:
+            if let cozy = save.cozy, !cozy.places.contains("shop.workshop") { throw GameError.notNeeded }
             guard home.work == nil, let next = homeRules.levels[safe: home.level] else { throw GameError.notNeeded }
             let worth = home.plan.worth(catalog.home, homeRules)
             guard worth.charm >= next.charm, worth.stars >= next.stars else { throw GameError.homeProblem("notYet") }

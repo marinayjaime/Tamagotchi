@@ -129,7 +129,7 @@ extension GameEngine {
 
     /// Al terminar algo, a veces vuelve con un hallazgo.
     func lookAround(_ activity: String, _ save: inout GameSave, at t: Date, tz: TimeZone, _ events: inout [GameEvent]) {
-        guard let pet = save.pet, pet.hasHatched else { return }
+        guard cozy == nil, let pet = save.pet, pet.hasHatched else { return }
         let today = season(at: t, save, tz), options = finds.groups.filter { $0.from.contains(activity) && ($0.season == nil || $0.season == today) }
         guard !options.isEmpty else { return }
         var state = save.finds ?? FindsState(rng: SeededRNG(seed: pet.genome.seed).derived("finds"))

@@ -34,6 +34,12 @@ public struct HomeCatalog: Codable, Sendable {
         public var tops: [[Double]]?
         public var lamp: [Double]?
         public var shower: [Double]?
+        /// Rareza, tienda que la trae, colección, estación en la que sale y si puede ir al jardín.
+        public var rarity: String?
+        public var shop: String?
+        public var set: String?
+        public var season: Season?
+        public var outdoor: Bool?
     }
     public struct Cover: Codable, Sendable, Identifiable {
         public var id: String
@@ -43,6 +49,8 @@ public struct HomeCatalog: Codable, Sendable {
     public var items: [Item]
     public var floors: [Cover]
     public var papers: [Cover]
+    /// Una casa puede estar vacía: nada es imprescindible.
+    public var bare = false
     private var index: [String: Int]
 
     enum CodingKeys: String, CodingKey { case items, floors, papers }

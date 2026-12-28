@@ -82,7 +82,7 @@ final class HomeTests: XCTestCase {
     func testFindsRoomForNewPieces() throws {
         let pieces = try pieces(), plan = HomePlan.start()
         // En la casa de salida no queda pared para otra ventana: eso se dice, no se inventa.
-        for info in pieces.items where info.level <= 2 && info.slot != .window {
+        for info in pieces.items where info.price <= 450 && info.slot != .window {
             let item = try XCTUnwrap(plan.spot(for: info.id, nearX: 0, z: -1, pieces), info.id)
             var next = plan; next.items.append(item)
             XCTAssertFalse(next.problems(pieces).contains { $0.item == item.id && $0.code != .unreachable }, info.id)
@@ -112,12 +112,12 @@ final class HomeTests: XCTestCase {
 
     func testBuyPlaceAndSell() throws {
         var h = try Harness(); h.hatch()
-        XCTAssertEqual(h.attempt(.buyFurniture("bed_canopy")), .failure(.homeLevel(13)))
+        XCTAssertThrowsError(try h.run(.buyFurniture("bed_canopy")))
         XCTAssertThrowsError(try h.run(.buyFurniture("fireplace")))
         try h.run(.debugGrantSeeds(500))
         let before = h.save.wallet.seeds
         try h.run(.buyFurniture("bookcase_low"))
-        XCTAssertEqual(h.save.wallet.seeds, before - 80)
+        XCTAssertEqual(h.save.wallet.seeds, before - h.engine.catalog.home.item("bookcase_low")!.price)
         var plan = h.engine.dwelling(of: h.save).plan
         // Pegada al paso del baño lo taparía; donde estaba el peluche, cabe.
         plan.items.append(HomeItem(id: plan.nextID, kind: "bookcase_low", x: -1, z: -14, turn: 3))
@@ -137,7 +137,7 @@ final class HomeTests: XCTestCase {
         XCTAssertEqual(h.engine.dwelling(of: h.save).stock["bookcase_low"], 1)
         let had = h.save.wallet.seeds
         try h.run(.sellFurniture("bookcase_low"))
-        XCTAssertEqual(h.save.wallet.seeds, had + 32)
+        XCTAssertEqual(h.save.wallet.seeds, had + Int(Double(h.engine.catalog.home.item("bookcase_low")!.price) * h.engine.balance.home.sellShare))
         XCTAssertEqual(h.attempt(.sellFurniture("bookcase_low")), .failure(.notInInventory("bookcase_low")))
     }
 

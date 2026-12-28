@@ -367,6 +367,23 @@ extension GameEngine {
                 idea.plot = yard.plots.indices.first { fits(yard.plots[$0]) }
                 return idea.plot != nil
             }
+            if let farm = save.cozy?.farm {
+                // En el juego tranquilo nada de esto hace falta: se le ve hacerlo porque le apetece.
+                switch item.job {
+                case .none, .sweep, .gather: break
+                case .paint: idea.what = rng.pick(life.subjects)
+                case .water, .weed: idea.plot = rng.nextInt(in: 0...(farm.plots - 1)); idea.what = farm.crop
+                case .build: guard let id = save.cozy?.works.keys.sorted().first else { continue }; idea.what = id
+                case .cook: idea.what = rng.pick(life.recipes)?.food
+                default: continue
+                }
+                let mean = item.traits.map { pet.traits[$0] }.reduce(0, +) / Double(max(1, item.traits.count))
+                idea.weight *= max(0.15, mean * mean / 2500) * fondness(item.id, pet) * (state.recent.contains(item.id) ? life.recentFactor : 1)
+                // Lo que se hace con un mueble tira más que hacer lo de siempre en el suelo.
+                if available(item.at, in: home).contains(where: GameEngine.furnished.contains) { idea.weight *= 1.6 }
+                out.append(idea)
+                continue
+            }
             switch item.job {
             case .none, .paint: break
             case .sweep: guard save.home.roomDirt.values.contains(where: { $0 > 8 }) else { continue }
@@ -426,9 +443,9 @@ extension GameEngine {
     func settleLife(_ save: inout GameSave, at t: Date, _ ctx: inout SimContext) -> Bool {
         guard !life.activities.isEmpty, var pet = save.pet, pet.hasHatched else { return false }
         var state = pet.life ?? LifeState(rng: SeededRNG(seed: pet.genome.seed).derived("life"))
-        if save.yard == nil { save.yard = freshYard(at: t, &state.rng); pet.life = state; save.pet = pet; return true }
+        if save.yard == nil { save.yard = cozy != nil ? YardState() : freshYard(at: t, &state.rng); pet.life = state; save.pet = pet; return true }
         // Una casa mayor abre más huerto. Las partidas de antes lo reciben igual.
-        let room = life.plots(at: dwelling(of: save).level)
+        let room = cozy != nil ? 0 : life.plots(at: dwelling(of: save).level)
         while let count = save.yard?.plots.count, count < room { save.yard!.plots.append(Plot(since: t)) }
         let ready = able(save, pet)
         if let doing = state.doing {
@@ -495,7 +512,7 @@ extension GameEngine {
             advance(&yard.plots[i], to: t)
             change(&yard.plots[i])
         }
-        switch item.job {
+        switch cozy != nil && item.job != .paint ? .none : item.job {
         case .none: if item.id == "snowman" { yard.snowman = t }
         case .sweep: for key in save.home.roomDirt.keys { save.home.roomDirt[key] = max(0, (save.home.roomDirt[key] ?? 0) - 14) }
         case .till:
@@ -571,11 +588,12 @@ extension GameEngine {
         save.yard = yard
         ctx.note(t, "life." + item.id, ["what": what, "amount": String(amount), "minutes": String(Int(spent / 60))])
         ctx.events.append(.activityDone(id: item.id, what: what, amount: amount))
+        if cozy != nil { firstUse(doing, &save, at: t, &ctx) }
         let before = ctx.events.count
         lookAround(item.id, &save, at: t, tz: ctx.tz, &ctx.events)
         for case let .found(id, _, first, _) in ctx.events.dropFirst(before) where first { ctx.note(t, "find", ["find": id]) }
         let now = craftLevel(craft, pet)
-        if now > was {
+        if now > was, cozy == nil {
             journal(&save, at: t, "craft", ["craft": craft.rawValue, "level": String(now)])
             ctx.events.append(.craftLevel(craft: craft, level: now))
             grantXP(life.craftXP, &save, at: t, events: &ctx.events)
@@ -693,7 +711,7 @@ extension GameEngine {
         let garden = craftLevel(.garden, pet), building = craftLevel(.build, pet), kitchen = craftLevel(.cook, pet), current = currentProject(yard, pet)?.id, today = season(at: now, save, tz)
         return LifeReport(
             doing: state.doing, secondsLeft: state.doing.map { max(0, $0.endsAt.timeIntervalSince(now)) },
-            plots: yard.plots.enumerated().map { index, plot in
+            plots: cozy != nil ? farmPlots(save, at: now) : yard.plots.enumerated().map { index, plot in
                 let crop = crop(plot.crop), k = crop.map { growth(plot, at: now) / ($0.hours * 3600) } ?? 0
                 return PlotReport(index: index, crop: plot.crop, food: crop?.food,
                                   stage: crop == nil ? (plot.tilled ? "tilled" : "bare") : ripe(plot, at: now) ? "ripe" : k < 0.18 ? "sprout" : k < 0.55 ? "young" : "grown",

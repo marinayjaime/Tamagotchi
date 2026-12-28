@@ -96,6 +96,8 @@ public enum GameCommand: Equatable, Sendable {
     case stallBuy(Int)
     case endOuting
     case debugStory(String, chapter: Int)
+    /// Plantación, tiendas, encargos e historias.
+    case cozy(CozyCommand)
 }
 
 public struct GameAction: Equatable, Sendable {
@@ -154,6 +156,8 @@ public enum GameError: Error, Equatable, Sendable {
 /// Resultado visible de una acción: lo usa la interfaz para animar, sonar y vibrar. No otorga nada por sí mismo.
 public enum GameEvent: Equatable, Sendable {
     case duplicateIgnored
+    /// Sucesos del juego tranquilo: nombre y datos.
+    case cozy(String, [String: String])
     case eggCreated
     case eggWarmed(remainingSeconds: Double)
     case hatched(formID: String)

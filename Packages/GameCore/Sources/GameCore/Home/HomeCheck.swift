@@ -73,11 +73,11 @@ extension HomePlan {
         guard let judge = HomeJudge(self, catalog) else { return [HomeProblem(.broken, item: items.first { catalog.item($0.kind) == nil || !(0...3).contains($0.turn) || abs($0.x) > 60 || abs($0.z) > 60 || abs($0.lift ?? 0) > 20 }?.id)] }
         let placed = judge.placed
         for i in placed.indices { if let wrong = judge.fault(placed[i], among: placed[..<i]) { out.append(wrong) } }
-        for role in HomePlan.essentials where !placed.contains(where: { $0.info.uses.contains { $0.role == role } }) { out.append(HomeProblem(.missing, what: role)) }
+        for role in catalog.bare ? [] : HomePlan.essentials where !placed.contains(where: { $0.info.uses.contains { $0.role == role } }) { out.append(HomeProblem(.missing, what: role)) }
         guard out.isEmpty else { return out }
         // Colocado en regla: falta saber si se llega a lo imprescindible.
         let space = HomeSpace(self, catalog)
-        for role in HomePlan.essentials where space.anchors[role] == nil {
+        for role in catalog.bare ? [] : HomePlan.essentials where space.anchors[role] == nil {
             out.append(HomeProblem(.unreachable, item: space.blocked.first { $0.role == role }?.item, what: role))
         }
         if space.anchors["spawn"] == nil { out.append(HomeProblem(.unreachable, what: "spawn")) }

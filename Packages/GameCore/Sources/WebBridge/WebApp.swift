@@ -175,6 +175,12 @@ public final class WebApp {
         var sky: SkyReport?
         var active: ActiveReport?
         var outings: OutingReport?
+        /// Plantación, tiendas, encargos e historias.
+        var cozy: CozyReport?
+        /// Dónde está mirando quien juega: su casa, una tienda o la casa de alguien.
+        var place: String
+        /// La criatura no está en lo que se ve: ha salido, o se ha quedado durmiendo.
+        var alone: Bool
         /// Lo que llega con el siguiente nivel.
         var nextLevelGifts: [Reward]?
         var phase: String
@@ -261,6 +267,7 @@ public final class WebApp {
             home: session.engine.homeReport(of: save, at: now),
             village: session.engine.villageReport(of: save, at: now, timeZone: timeZone),
             finds: session.engine.findsReport(of: save, at: now, timeZone: timeZone), sky: session.engine.skyReport(of: save, at: now, timeZone: timeZone), active: session.engine.activeReport(of: save, at: now, timeZone: timeZone), outings: session.engine.outingReport(of: save, at: now, timeZone: timeZone),
+            cozy: session.engine.cozyReport(of: save, at: now, timeZone: timeZone), place: visiting ?? "home", alone: isAlone(save),
             nextLevelGifts: save.pet.map { session.engine.levelGifts(session.engine.balance.levelInfo(totalXP: $0.totalXP).level + 1, save) },
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
@@ -308,12 +315,25 @@ public final class WebApp {
                       stand: [job.stand.x, job.stand.y, job.stand.z], look: job.look.map { [$0.x, $0.y, $0.z] })
     }
 
+    /// La tienda o la casa donde está quien juega. No se guarda: al volver a abrir se empieza en casa.
+    private var visiting: String?
+    /// Quien sale en una escena que se está contando.
+    private var cast: String?
+
+    /// La criatura acompaña a quien juega si estaba en casa y despierta. Si ha salido por su cuenta, está donde haya ido.
+    private func isAlone(_ save: GameSave) -> Bool {
+        guard let session, save.cozy != nil, let pet = save.pet else { return false }
+        let here = visiting ?? "home", at = session.engine.whereabouts(of: save)
+        return at == "home" ? here != "home" && pet.sleep.isAsleep : at != here
+    }
+
     /// El plano de la casa que se visita: levantarlo cuesta, así que se hace una vez por viaje.
     private var tripShown: (who: String, from: Date, plan: HomePlan)?
 
     /// La casa que toca ver.
     private func showHome() {
         guard let session else { return }
+        if let place = visiting, let (_, plan) = visited(place) { director.setHome(plan, session.engine.catalog.home); return }
         // De visita se ve la del vecino.
         if let trip = session.save.village?.trip {
             if tripShown?.from != trip.from || tripShown?.who != trip.who { tripShown = (trip.who, trip.from, session.engine.tripPlan(of: session.save)?.plan ?? HomePlan.start()) }
@@ -324,10 +344,29 @@ public final class WebApp {
         }
     }
 
+    private var visitShown: (key: String, biome: String, plan: HomePlan, offers: [Int: String])?
+    private func visited(_ place: String) -> (biome: String, plan: HomePlan)? {
+        guard let session else { return nil }
+        if place.hasPrefix("shop."), let shop = session.engine.shopPlan(String(place.dropFirst(5)), of: session.save) { visitShown = (place, shop.biome, shop.plan, shop.offers); return (shop.biome, shop.plan) }
+        if visitShown?.key == place, let kept = visitShown { return (kept.biome, kept.plan) }
+        guard place.hasPrefix("home."), let home = session.engine.friendPlan(String(place.dropFirst(5)), of: session.save, at: session.now) else { return nil }
+        visitShown = (place, home.biome, home.plan, [:])
+        return home
+    }
+    /// Quien recibe: en su tienda, a sus horas; en su casa, si no está atendiendo.
+    private func host(_ report: CozyReport?) -> String? {
+        guard let place = visiting, let report else { return nil }
+        let id = String(place.dropFirst(5))
+        if place.hasPrefix("shop.") { return report.shops.first { $0.id == id && $0.open }?.keeper }
+        return report.shops.contains { $0.keeper == id && $0.open } ? nil : id
+    }
+
     /// Lo que el navegador necesita para levantar la casa: el plano y dónde queda cada cosa.
     private func houseState() -> J {
         guard let home = director.home else { return .null }
-        return .obj(["plan": WebApp.json(home.plan), "anchors": .obj(home.anchors.mapValues { .arr([.num($0.x), .num($0.y), .num($0.z)]) }),
+        let shown = visiting == nil ? nil : visitShown
+        return .obj(["place": .str(visiting ?? "home"), "biome": shown.map { .str($0.biome) } ?? .null, "offers": .obj(Dictionary(uniqueKeysWithValues: (shown?.offers ?? [:]).map { (String($0.key), J.str($0.value)) })),
+                     "plan": WebApp.json(home.plan), "anchors": .obj(home.anchors.mapValues { .arr([.num($0.x), .num($0.y), .num($0.z)]) }),
                      "ground": director.ground.map { .obj(["x0": .num(Double($0.x0)), "z0": .num(Double($0.z0)), "cell": .num(Double($0.cell)), "cols": .num(Double($0.cols)), "free": .str($0.map)]) } ?? .null])
     }
 
@@ -335,13 +374,18 @@ public final class WebApp {
 
     private func syncStage(immediate: Bool) {
         guard let session else { return }
-        let save = session.save, doing = save.pet?.life?.doing
+        let save = session.save, doing = visiting == nil && cast == nil ? save.pet?.life?.doing : nil
         showHome()
         // De visita, el jardín también es el del vecino.
         let state = save.village, away = state?.trip != nil
         director.setWorks(away ? session.engine.villageReport(of: save, at: session.now, timeZone: timeZone)?.works?.sorted() ?? [] : (save.yard?.works ?? [:]).filter { $0.value > 0 }.keys.sorted() + (save.yard?.snowman != nil && doing?.id != "snowman" ? ["snowman"] : []))
+        if save.cozy != nil, visiting != nil || cast != nil {
+            let who = cast ?? host(session.engine.cozyReport(of: save, at: session.now, timeZone: timeZone))
+            director.setCompanion(who, form: who.flatMap { id in session.engine.balance.village.neighbours.first { $0.id == id }?.form }, host: visiting != nil, fresh: cast != nil && visiting == nil)
+        } else {
         let meet = state?.trip ?? state?.guest
         director.setCompanion(meet?.who, form: meet.flatMap { m in session.engine.balance.village.neighbours.first { $0.id == m.who }?.form }, host: away, fresh: meet.map { session.now.timeIntervalSince($0.from) < 40 } ?? false)
+        }
         director.sync(pet: save.pet, snapshot: session.engine.snapshot(of: save, at: session.now, timeZone: timeZone),
                       catalog: session.engine.catalog, immediate: immediate, doing: doing, activity: activity(doing))
     }
@@ -553,6 +597,7 @@ public final class WebApp {
             session.rehearse(scene)
             return done()
         case "startOver":
+            visiting = nil; cast = nil; visitShown = nil
             do { try session.startOver() } catch { return failure("startOverFailed", ["\(error)"]) }
             // El diálogo y el mundo de la partida anterior se apartan con ella; nunca se reutilizan para otra criatura.
             aux["archivo." + WebApp.dialogueSlot] = aux[WebApp.dialogueSlot]
@@ -570,6 +615,7 @@ public final class WebApp {
             else { return failure("exportFailed") }
             return done(extra: .obj(["text": .str(String(decoding: bundle, as: UTF8.self))]))
         case "import":
+            visiting = nil; cast = nil; visitShown = nil
             guard let text = args["text"].string else { return failure("importFailed") }
             // Admite la copia completa (partida + diálogo + mundo) y también una partida suelta.
             let bundle = try? JSONDecoder().decode(BackupFile.self, from: Data(text.utf8))
@@ -600,13 +646,42 @@ public final class WebApp {
             else if backHome { director.arrive() }
             backHome = false
             return done()
+        case "go":
+            // Ir a una tienda o a casa de alguien, y volver.
+            let place = args["place"].string ?? "home", inside = place.hasPrefix("shop.") || place.hasPrefix("home.")
+            guard case let .success(events) = session.perform(.cozy(.enter(place))) else { return failure("notNeeded") }
+            visiting = inside ? place : nil
+            cast = nil
+            syncStage(immediate: true)
+            return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState(), extra: houseState()))
+        case "cast":
+            // Quien aparece mientras se cuenta una escena en casa o en el jardín.
+            cast = args["who"].string
+            syncStage(immediate: false)
+            return encode(Reply(state: state(), stage: stageState()))
+        case "arrive":
+            // Se elige casa y llega la criatura: el resto de la llegada pasa ya dentro del juego.
+            guard session.save.pet == nil, let lineage = args["lineage"].string.flatMap(Lineage.init(rawValue:)), let biome = args["biome"].string else { return failure("badRequest") }
+            switch session.perform(.createEgg(lineage: lineage, name: args["name"].string ?? "", pronouns: "", caretakerName: "", careMode: .serene, bedtimeMinutes: args["bedtimeMinutes"].int ?? 22 * 60,
+                                              wakeMinutes: args["wakeMinutes"].int ?? 7 * 60 + 30, biome: biome)) {
+            case .success:
+                _ = session.refresh()
+                if let pet = session.save.pet { profile = WorldProfile(gameID: session.save.gameID.uuidString, petID: pet.id.uuidString, biomeID: biome) }
+                reconcileNarrative()
+                saveAux()
+                syncStage(immediate: true)
+                return done()
+            case let .failure(error):
+                let (code, values) = WebApp.describe(error)
+                return failure(code, values)
+            }
         case "house":
             showHome()
             return encode(Reply(extra: houseState()))
         case "premiere":
             // Antes de que haya partida: la casa con la que se empezaría en un bioma, para enseñarla en la presentación.
             guard session.save.pet == nil, let biome = args["biome"].string else { return failure("badRequest") }
-            director.setHome(HomePlan.start(in: biome, session.engine.catalog.home), session.engine.catalog.home)
+            director.setHome(session.engine.cozy == nil ? HomePlan.start(in: biome, session.engine.catalog.home) : session.engine.bareDwelling(biome).plan, session.engine.catalog.home)
             return encode(Reply(extra: houseState()))
         case "homeCheck":
             // El editor pregunta a cada movimiento: qué falla, cuánto cuesta y cómo queda la casa.
@@ -747,7 +822,12 @@ public final class WebApp {
             store = SaveMemoryStore(slots: slots)
             persistedRevision = 0
             clock = OffsetClock(offset: debug ? (args["clockOffset"].double ?? 0) : 0)
-            let engine = GameEngine(balance: balance, catalog: catalog, allowsDebugCommands: debug)
+            // Sin las reglas nuevas el motor se comporta como la versión anterior.
+            let rules = try args["cozy"].string.map { try JSONDecoder().decode(CozyRules.self, from: Data($0.utf8)) }
+            let book = try args["story"].string.map { try JSONDecoder().decode(StoryBook.self, from: Data($0.utf8)) } ?? StoryBook()
+            if let faults = rules?.validate(balance, catalog, book), !faults.isEmpty { return failure("badContent", faults) }
+            let engine = GameEngine(balance: balance, catalog: catalog, allowsDebugCommands: debug, cozy: rules, book: book)
+            visiting = nil; cast = nil; visitShown = nil
             let created = GameSession(engine: engine, store: store, clock: clock, seed: args["seed"].double.map { UInt64(max(1, $0)) },
                                       timeZone: { [unowned self] in self.timeZone })
             session = created
@@ -792,7 +872,7 @@ public final class WebApp {
             signalCount += fired.count
         }
         frame[0] = Float(director.appearanceRevision)
-        if let actor = director.actor {
+        if let actor = director.actor, !(session.map { isAlone($0.save) } ?? false) {
             frame[1] = 1
             frame[2] = actor.position.x; frame[3] = actor.position.y; frame[4] = actor.position.z
             frame[5] = actor.yaw
@@ -942,6 +1022,7 @@ public final class WebApp {
     }
 
     static func describe(_ event: GameEvent) -> J {
+        if case let .cozy(what, data) = event { return .obj(data.mapValues { .str($0) }.merging(["t": .str("cozy"), "what": .str(what)]) { $1 }) }
         let (name, values) = fields(of: event)
         var out: [String: J] = ["t": .str(name)]
         for (label, value) in values { out[label] = plain(value) }
@@ -953,12 +1034,38 @@ public final class WebApp {
         return (name, values.map { "\($0.1)" })
     }
 
+    static func cozy(from a: J) -> CozyCommand? {
+        let id = a["id"].string ?? ""
+        switch a["do"].string {
+        case "intro": return CozyState.Intro(rawValue: id).map { .intro($0) }
+        case "harvest": return .harvest
+        case "plant": return .plant(id)
+        case "unlockCrop": return .unlockCrop(id)
+        case "buyPlot": return .buyPlot
+        case "buyBasket": return .buyBasket
+        case "pick": return a["n"].int.map { .pick($0) }
+        case "buy": return .buy(shop: id, piece: a["piece"].string ?? "")
+        case "order": return .order(shop: id, piece: a["piece"].string ?? "")
+        case "work": return .work(id)
+        case "putOut": return a["n"].int.map { .putOut(spot: $0, piece: a["piece"].string) }
+        case "story": return .story(id)
+        case "chat": return .chat(id)
+        case "claimErrand": return .claimErrand
+        case "dropErrand": return .dropErrand
+        case "debugStory": return .debugStory(id)
+        case "debugAway": return .debugAway(id, minutes: a["minutes"].double ?? 60)
+        case "debugShop": return .debugShop(id)
+        default: return nil
+        }
+    }
+
     static func command(from a: J) -> GameCommand? {
         func s(_ key: String) -> String? { a[key].string }
         func i(_ key: String) -> Int? { a[key].int }
         func d(_ key: String) -> Double? { a[key].double }
         func uuid(_ key: String) -> UUID? { s(key).flatMap(UUID.init(uuidString:)) }
         switch s("name") {
+        case "cozy": return cozy(from: a).map { .cozy($0) }
         case "createEgg":
             guard let lineage = s("lineage").flatMap(Lineage.init(rawValue:)), let name = s("petName"),
                   let mode = s("careMode").flatMap(CareMode.init(rawValue:)) else { return nil }

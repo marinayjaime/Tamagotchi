@@ -53,7 +53,7 @@ extension GameEngine {
         save.lastSimulatedAt = now
         if save.mortalSince == nil { save.mortalSince = now }
         if now > save.maxObservedTime { save.maxObservedTime = now }
-        updateGoals(&save, at: now, tz: timeZone, caretaker: [], background: ctx.events, events: &ctx.events)
+        if cozy == nil { updateGoals(&save, at: now, tz: timeZone, caretaker: [], background: ctx.events, events: &ctx.events) }
 
         let gap = now.timeIntervalSince(start)
         let dropped = NeedKind.allCases.contains { kind in
@@ -72,7 +72,7 @@ extension GameEngine {
     /// Reduce la lista de sucesos de una ausencia a un máximo de cinco, por relevancia y sin repetir tipo.
     static func summarize(_ items: [AwayItem]) -> [AwayItem] {
         let priority = ["hatched", "died", "grave", "survived", "evolved", "caretaker", "stage", "accident", "critical", "unwell", "recovered",
-                        "habit.tidy", "habit.eat", "habit.drink", "habit.brush", "toiletAuto", "sleptNight", "selfPlay", "napped", "woke"]
+                        "order", "project", "guest", "outing", "habit.tidy", "habit.eat", "habit.drink", "habit.brush", "toiletAuto", "sleptNight", "selfPlay", "napped", "woke"]
         var byKind: [String: (item: AwayItem, count: Int)] = [:]
         for item in items {
             if let existing = byKind[item.kind] {
@@ -138,6 +138,7 @@ extension GameEngine {
     func segmentRates(_ save: GameSave, at t: Date, _ tz: TimeZone) -> SegmentRates {
         var rates = SegmentRates()
         guard let pet = save.pet, pet.hasHatched, save.pause == nil else { return rates }
+        if cozy != nil { rates.development = 1; rates.asleep = pet.sleep.isAsleep; rates.tracksCare = true; return rates }
         guard pet.status != .dead else { return rates }
         let criticalHealth = pet.needs.health <= balance.needs.criticalThreshold + GameEngine.epsilon
         rates.development = criticalHealth ? balance.health.developmentRateWhenCritical : 1
@@ -215,6 +216,14 @@ extension GameEngine {
             if remaining > 0 { consider(t.addingTimeInterval(remaining / rates.development)) }
         }
         guard pet.status == .active else { return best }
+        if cozy != nil {
+            for date in lifeBoundaries(save) + cozyBoundaries(save, at: t, tz) { consider(date) }
+            consider(save.home.dwelling?.work?.endsAt)
+            consider(GameEngine.nextTimeOfDay(save.settings.wakeMinutes, after: t, tz))
+            consider(GameEngine.nextTimeOfDay(save.settings.bedtimeMinutes, after: t, tz))
+            if !pet.sleep.isAsleep { consider(sleepAllowedAt(save, pet)) }
+            return best
+        }
 
         let mode = save.settings.careMode
         consider(save.lastInteractionAt.addingTimeInterval(balance.needs.absenceSlowdownAfterHours * 3600))
@@ -332,6 +341,7 @@ extension GameEngine {
             ctx.events.append(.pauseEnded)
             return true
         }
+        if cozy != nil, save.cozy == nil { adopt(&save, at: t); return true }
         if settleHome(&save, at: t, &ctx) { return true }
         guard var pet = save.pet else { return false }
 
@@ -350,6 +360,7 @@ extension GameEngine {
             return true
         }
         guard pet.status == .active else { return false }
+        if cozy != nil { return settleCalm(&save, pet, at: t, &ctx) }
         let mode = save.settings.careMode
 
         // Digestión pendiente.
@@ -492,6 +503,33 @@ extension GameEngine {
         return settleScene(&save, at: t, &ctx)
     }
 
+    /// Dormir de noche, salir, recibir y entretenerse. Sin necesidades ni nada que atender.
+    private func settleCalm(_ save: inout GameSave, _ was: Pet, at t: Date, _ ctx: inout SimContext) -> Bool {
+        var pet = was
+        if pet.needs != GameEngine.calm { pet.needs = GameEngine.calm; save.pet = pet; return true }
+        if settleCozy(&save, at: t, &ctx) { return true }
+        // Durante la llegada nadie se duerme a mitad de una escena.
+        guard save.cozy?.intro == .done else { return false }
+        let night = isNight(t, ctx.tz, save.settings)
+        if pet.sleep.isAsleep {
+            guard !night || pet.sleep.kind == .nap else { return false }
+            pet.sleep.isAsleep = false; pet.sleep.since = nil; pet.sleep.awakeOverrideUntil = nil
+            pet.careProfile.bump("nights")
+            save.pet = pet
+            ctx.events.append(.wokeUp(automatic: true))
+            return true
+        }
+        if night, save.cozy?.away == nil, t >= sleepAllowedAt(save, pet) {
+            pet.sleep = SleepState(isAsleep: true, kind: .night, since: t)
+            pet.room = .den
+            pet.life?.doing = nil
+            save.pet = pet
+            ctx.events.append(.fellAsleep(kind: .night, automatic: true))
+            return true
+        }
+        return save.cozy?.away == nil && settleLife(&save, at: t, &ctx)
+    }
+
     func refreshAutoCare(_ save: inout GameSave) {
         if save.settings.careMode == .serene, save.pet?.hasHatched == true {
             save.nextAutoCareAt = save.lastInteractionAt.addingTimeInterval(balance.absence.autoCareAfterHours * 3600)
@@ -523,7 +561,7 @@ extension GameEngine {
         save.pet = pet
         refreshAutoCare(&save)
         journal(&save, at: t, "born", ["name": pet.name, "form": neonatal?.id ?? "", "lineage": pet.lineage.rawValue])
-        moment(&save, at: t, "hatched", ["form": neonatal?.id ?? ""])
+        if cozy == nil { moment(&save, at: t, "hatched", ["form": neonatal?.id ?? ""]) }
         ctx.note(t, "hatched")
         ctx.events.append(.hatched(formID: neonatal?.id ?? ""))
     }
@@ -558,7 +596,7 @@ extension GameEngine {
             }
             save.pet = pet
         }
-        moment(&save, at: t, "stageGrew", ["stage": stage.rawValue])
+        if cozy == nil { moment(&save, at: t, "stageGrew", ["stage": stage.rawValue]) }
         ctx.note(t, "stage", ["stage": stage.rawValue])
         var events: [GameEvent] = []
         grantXP(balance.xp.milestone, &save, at: t, events: &events)

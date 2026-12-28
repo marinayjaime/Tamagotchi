@@ -24,7 +24,7 @@ extension GameEngine {
         settle(&copy, at: now, &ctx)
         let caretaker = Array(events[reconciled...])
         events.append(contentsOf: ctx.events)
-        updateGoals(&copy, at: now, tz: timeZone, caretaker: caretaker, background: ctx.events, events: &events)
+        if cozy == nil { updateGoals(&copy, at: now, tz: timeZone, caretaker: caretaker, background: ctx.events, events: &events) }
         copy.processedActionIDs.append(action.id)
         if copy.processedActionIDs.count > balance.limits.processedActionsMax {
             copy.processedActionIDs.removeFirst(copy.processedActionIDs.count - balance.limits.processedActionsMax)
@@ -93,8 +93,9 @@ extension GameEngine {
             guard let cleanName = NameRules.normalize(name) else { throw GameError.invalidName }
             guard GameEngine.isValidSchedule(bedtime: bedtime, wake: wake) else { throw GameError.invalidSchedule }
             save.settings.careMode = careMode
+            // En el juego tranquilo llega andando a una casa vacía: ni huevo ni muebles.
             // La casa se estrena una vez: quien vuelve a empezar conserva la suya.
-            if save.home.dwelling == nil, HomePlan.starts[biome] != nil { save.home.dwelling = GameEngine.freshDwelling(balance, catalog, biome: biome) }
+            if cozy == nil, save.home.dwelling == nil, HomePlan.starts[biome] != nil { save.home.dwelling = GameEngine.freshDwelling(balance, catalog, biome: biome) }
             save.settings.bedtimeMinutes = bedtime
             save.settings.wakeMinutes = wake
             if !biome.isEmpty { save.biome = biome }
@@ -102,7 +103,8 @@ extension GameEngine {
             var petRNG = save.rng.derived("pet:\(lineage.rawValue)")
             _ = save.rng.nextUInt64()
             let genome = Genome.founder(rng: &petRNG)
-            let duration = petRNG.nextDouble(in: balance.incubation.minSeconds...balance.incubation.maxSeconds).rounded()
+            if cozy != nil { save.home.dwelling = save.home.dwelling ?? bareDwelling(biome) }
+            let duration = cozy != nil ? 0 : petRNG.nextDouble(in: balance.incubation.minSeconds...balance.incubation.maxSeconds).rounded()
             var traits = Traits()
             for kind in TraitKind.allCases {
                 traits[kind] = 50 + (genome.affinity("trait:\(kind.rawValue)") - 0.5) * 44
@@ -125,6 +127,13 @@ extension GameEngine {
             pet.skills = inheritedSkills(save)
             save.mortalSince = min(save.mortalSince ?? now, now)
             save.pet = pet
+            if cozy != nil {
+                save.wallet.seeds = 0
+                save.inventory = [:]
+                save.yard = YardState()
+                save.cozy = freshCozy(at: now, seed: genome.seed, intro: .home)
+                save.cozy!.biomes = [biome]
+            }
             save.lastInteractionAt = now
             events.append(.eggCreated)
 
@@ -587,6 +596,9 @@ extension GameEngine {
         case .visitAct, .openParcel, .deliver, .dropErrand, .goVisit, .comeHome, .searchHome, .debugGuest, .debugFriend:
             _ = try carePet(save)
             try applyVillage(command, now: now, tz: tz, &save, &events)
+
+        case let .cozy(command):
+            try applyCozy(command, now: now, tz: tz, &save, &events)
 
         case .goOut, .outingSpot, .outingTask, .stallSell, .stallBuy, .endOuting, .debugStory:
             _ = try carePet(save)

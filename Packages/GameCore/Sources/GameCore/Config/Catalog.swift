@@ -139,7 +139,7 @@ public struct Catalog: Sendable {
     private let toyIndex: [String: ToyDefinition]
     private let gameIndex: [String: MiniGameDefinition]
     /// Muebles, suelos y papeles.
-    public let home: HomeCatalog
+    public var home: HomeCatalog
 
     public init(forms: [FormDefinition], foods: [FoodDefinition], toys: [ToyDefinition],
                 miniGames: [MiniGameDefinition], starterInventory: [String: Int], version: Int, home: HomeCatalog = HomeCatalog()) {

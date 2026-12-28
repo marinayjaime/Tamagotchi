@@ -312,7 +312,7 @@ extension GameEngine {
     // MARK: Lo que hace quien juega
 
     /// Suma cariño. Lo de cada día tiene un tope; los encargos, no.
-    private func warm(_ who: String, _ points: Int, capped: Bool = true, _ save: inout GameSave, at now: Date, tz: TimeZone, _ events: inout [GameEvent]) -> Int {
+    func warm(_ who: String, _ points: Int, capped: Bool = true, _ save: inout GameSave, at now: Date, tz: TimeZone, _ events: inout [GameEvent]) -> Int {
         guard var state = save.village, var friend = state.friends[who], points > 0 else { return 0 }
         let day = GameEngine.dayIndex(now, tz)
         if friend.day != day { friend.day = day; friend.today = 0 }

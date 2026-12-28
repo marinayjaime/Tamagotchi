@@ -13,12 +13,24 @@ public struct GameEngine: Sendable {
     public let catalog: Catalog
     /// Los comandos de depuración solo se aceptan si el anfitrión lo permite (compilaciones Debug).
     public var allowsDebugCommands: Bool
+    /// Reglas e historias del juego tranquilo. Sin ellas, el motor se comporta como la versión anterior.
+    public let cozy: CozyRules?
+    let book: StoryBook
     /// Solo para pruebas: se crece por edad aunque falten tareas de la etapa.
     public var growsFreely = false
     /// La casa de quien aún no la ha tocado.
     let startHome: Dwelling
 
-    public init(balance: Balance, catalog: Catalog, allowsDebugCommands: Bool = false) {
+    public init(balance: Balance, catalog: Catalog, allowsDebugCommands: Bool = false, cozy: CozyRules? = nil, book: StoryBook = StoryBook()) {
+        var balance = balance, catalog = catalog
+        if let cozy {
+            balance.home.levels = cozy.home.levels.map { .init(cols: $0.cols, rows: $0.rows, pieces: $0.pieces, charm: 0, stars: 0, seeds: $0.price, materials: [:], hours: $0.hours) }
+            balance.home.sellShare = cozy.economy.sellShare
+            balance.stages.thresholdSeconds = cozy.stages
+            catalog.home.bare = true
+        }
+        self.cozy = cozy
+        self.book = book
         self.balance = balance
         self.catalog = catalog
         self.allowsDebugCommands = allowsDebugCommands
@@ -28,6 +40,12 @@ public struct GameEngine: Sendable {
     #if !os(WASI)
     public static func standard(allowsDebugCommands: Bool = false) throws -> GameEngine {
         GameEngine(balance: try Balance.load(), catalog: try Catalog.load(), allowsDebugCommands: allowsDebugCommands)
+    }
+
+    /// El juego tranquilo, con sus reglas y sus historias.
+    public static func calmly(allowsDebugCommands: Bool = false) throws -> GameEngine {
+        let (rules, book) = try CozyRules.load()
+        return GameEngine(balance: try Balance.load(), catalog: try Catalog.load(), allowsDebugCommands: allowsDebugCommands, cozy: rules, book: book)
     }
     #endif
 
@@ -126,7 +144,7 @@ public struct GameEngine: Sendable {
         }
     }
 
-    static let milestoneKinds: Set<String> = ["born", "evolved", "stage", "bondTier", "favoriteFood", "project", "firstDish", "firstHarvest", "homeLevel", "friend", "heart", "chapter", "find", "findGroup", "shelterOut", "died", "survived"]
+    static let milestoneKinds: Set<String> = ["born", "arrived", "firstUse", "story", "evolved", "stage", "bondTier", "favoriteFood", "project", "firstDish", "firstHarvest", "homeLevel", "friend", "heart", "chapter", "find", "findGroup", "shelterOut", "died", "survived"]
 
     func moment(_ save: inout GameSave, at: Date, _ kind: String, _ params: [String: String] = [:]) {
         // Las subidas de nivel se funden en un único momento pendiente.
@@ -155,7 +173,7 @@ public struct GameEngine: Sendable {
     }
 
     func grantXP(_ amount: Int, _ save: inout GameSave, at: Date, events: inout [GameEvent]) {
-        guard amount > 0, var pet = save.pet else { return }
+        guard cozy == nil, amount > 0, var pet = save.pet else { return }
         let before = balance.levelInfo(totalXP: pet.totalXP).level
         let cap = balance.totalXP(toReach: balance.xp.maxLevel)
         pet.totalXP = min(cap, pet.totalXP + amount)
