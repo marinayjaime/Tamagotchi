@@ -1,0 +1,162 @@
+{
+  "version": 1,
+  "unidad": "px",
+  "referenciaAltura": "brumel",
+  "vecinos": [
+    {
+      "id": "moka",
+      "ancho": 633,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          159,
+          180
+        ],
+        "derecho": [
+          243,
+          180
+        ]
+      },
+      "boca": [
+        183,
+        267
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          47,
+          519
+        ],
+        "derecha": [
+          347,
+          525
+        ]
+      },
+      "altura": 1.04
+    },
+    {
+      "id": "coral",
+      "ancho": 580,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          126,
+          128
+        ],
+        "derecho": [
+          207,
+          130
+        ]
+      },
+      "boca": [
+        164,
+        180
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          43,
+          519
+        ],
+        "derecha": [
+          351,
+          549
+        ]
+      },
+      "altura": 1.13
+    },
+    {
+      "id": "trufa",
+      "ancho": 706,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          210,
+          296
+        ],
+        "derecho": [
+          290,
+          298
+        ]
+      },
+      "boca": [
+        222,
+        354
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          125,
+          548
+        ],
+        "derecha": [
+          421,
+          581
+        ]
+      },
+      "altura": 0.83
+    },
+    {
+      "id": "nispero",
+      "ancho": 814,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          237,
+          193
+        ],
+        "derecho": [
+          355,
+          197
+        ]
+      },
+      "boca": [
+        294,
+        267
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          70,
+          530
+        ],
+        "derecha": [
+          556,
+          535
+        ]
+      },
+      "altura": 1.12
+    },
+    {
+      "id": "astra",
+      "ancho": 558,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          155,
+          201
+        ],
+        "derecho": [
+          221,
+          202
+        ]
+      },
+      "boca": [
+        183,
+        254
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          52,
+          525
+        ],
+        "derecha": [
+          288,
+          542
+        ]
+      },
+      "altura": 1.24
+    }
+  ]
+}
