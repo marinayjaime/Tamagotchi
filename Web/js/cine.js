@@ -297,7 +297,7 @@ export class Cine {
   /** Acaba el cine: la cámara del juego sigue justo donde estaba la de aquí. */
   finish() {
     const { stage, cam } = this, seamless = this.set === 'lot' && cam && !this.failed; this.over = true; this.token = null; this.empty(); this.ownSpark?.removeFromParent(); this.valley?.spark.removeFromParent(); this.valley?.drop(); this.valley = null; stage.cine = null;
-    if (seamless) { const { size } = stage; stage.focus.copy(cam.at); stage.span = this.distance * 2 * this.half * Math.min(size.width / size.height, .8); stage.orbit = 0; stage.near = 1; stage.careUntil = stage.clock + 2.5; stage.sink = size.height * .03 - this.offset.y; }
+    if (seamless) { const { size } = stage; stage.focus.copy(cam.at); stage.span = this.distance * 2 * this.half * Math.min(size.width / size.height, .8); stage.settled = true; stage.orbit = 0; stage.near = 1; stage.careUntil = stage.clock + 2.5; stage.sink = size.height * .03 - this.offset.y; }
     if (stage.asked) stage.setLighting(...stage.asked); else stage.applyLighting(); stage.applyMotes();
   }
 }

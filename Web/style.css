@@ -567,12 +567,12 @@ body.visiting :is(#guide, #marks) { display: none !important; } body.abroad :is(
 .moment.play h2 { margin-bottom: 8px; }
 .moment.play .note { margin: 4px 0 8px; font-size: 14px; }
 .species { display: grid; grid-template-columns: repeat(4, 1fr); gap: 7px; margin-bottom: 16px; }
-.fish { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 76px; padding: 4px 1px; border-radius: 16px; background: #efe0c2; }
-.fish .pic { filter: brightness(0) opacity(.24); }
-.fish.got { background: #dff0ee; }
-.fish.got .pic { filter: none; }
-.fish.here { box-shadow: 0 0 0 2.5px #f2a93b; }
-.fish small { display: flex; gap: 1px; font-size: 12px; color: var(--bark); min-height: 17px; align-items: center; }
+.species .fish { display: grid; justify-items: center; align-content: center; gap: 1px; min-height: 76px; padding: 4px 1px; border-radius: 16px; background: #efe0c2; }
+.species .fish .pic { filter: brightness(0) opacity(.24); }
+.species .fish.got { background: #dff0ee; }
+.species .fish.got .pic { filter: none; }
+.species .fish.here { box-shadow: 0 0 0 2.5px #f2a93b; }
+.species .fish small { display: flex; gap: 1px; font-size: 12px; color: var(--bark); min-height: 17px; align-items: center; }
 .songs, .recipes { display: grid; gap: 7px; margin-bottom: 12px; overflow-y: auto; max-height: 38vh; min-height: 62px; }
 .song, .recipe { display: flex; align-items: center; gap: 10px; min-height: 54px; padding: 5px 12px; border: 0; border-radius: 17px; background: #efe0c2; color: inherit; font: inherit; font-weight: 600; text-align: left; }
 .recipe:disabled { opacity: .62; }
