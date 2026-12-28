@@ -1,0 +1,22 @@
+{
+  "version": "1.0.0",
+  "status": "verified_module_ready_for_integration",
+  "productionIntegrated": false,
+  "nativeSourceCommit": "757e14591937ee63d24f5b47b16f29ec79925dc0",
+  "artBaseCommit": "e9cf82f27e1df2f2906017d4c168ced485ef21af",
+  "biomes": 8,
+  "canonicalFurniture": 150,
+  "gardenProjectProfiles": 13,
+  "cropProfiles": 16,
+  "testResults": {
+    "nodeTests": 11,
+    "syntheticCatalogueBiomeCombinations": 1200,
+    "originalArtworkCatalogueBiomeCombinations": 1200,
+    "realArtworkFrames": 80,
+    "biomeComparisons": 8,
+    "atlasHashesVerified": 10,
+    "safariIOS": "not_run",
+    "fullGameWasm": "not_run",
+    "exteriorCurrentArtCalibration": "pending"
+  }
+}
