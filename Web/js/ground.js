@@ -203,7 +203,7 @@ export class Ground {
     if (pie.spot) pie.spot(v3); else v3.setFromMatrixPosition(m); const size = scale3.setFromMatrixScale(m).y || 1, high = Math.max(0, v3.y - level) + (pie.lift?.() ?? 0), k = Math.exp(-2.7 * high) * strength, soil = pie.soil ?? 1; if (high > .9 || k < .02) return n;
     const put = (x, z, a, b, looks) => { if (n >= MOST) return; const X = v3.x + (right[0] * x + fore[0] * z) * size, Z = v3.z + (right[1] * x + fore[1] * z) * size, e = this.rub.instanceMatrix.array, i = n * 16; a *= size * (1 + high * .5); b *= size * (1 + high * .5); e[i] = right[0] * a; e[i + 1] = 0; e[i + 2] = right[1] * a; e[i + 3] = 0; e[i + 4] = 0; e[i + 5] = 1; e[i + 6] = 0; e[i + 7] = 0; e[i + 8] = fore[0] * b; e[i + 9] = 0; e[i + 10] = fore[1] * b; e[i + 11] = 0; e[i + 12] = X; e[i + 13] = level + .006; e[i + 14] = Z; e[i + 15] = 1; this.look.array.set(looks, n * 4); n++; };
     const { body } = pie; for (const [x, z, a, b] of pie.bodies ?? []) put(x, z, a, b, [.19 * k, .22 * k, 0, 0]); if (body) put(body[0], body[1], body[2] * 1.22 + .03, body[3] * 1.35 + .03, [.19 * k, .30 * k, .34 * k * soil, 0]);
-    for (const [x, z, a, b] of pie.soles) put(x, z, a * 1.14 + .025, b * 1.2 + .02, [0, 0, .22 * k * soil, .44 * k]); return n;
+    for (const [x, z, a, b] of pie.soles) put(x, z, a * 1.12 + .04, b * 1.2 + .028, [0, 0, .22 * k * soil, .44 * k]); return n;
   }
 }
 const raw = hex => { const c = new THREE.Color(hex); return c.convertLinearToSRGB(); };

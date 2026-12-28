@@ -41,7 +41,7 @@ const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform vec4 uTin
     #ifdef OUT
     float k = fwidth(vAt.y) / max(fwidth(vQ.y), 1e-6), x = vQ.x * uRoot.y + 7.3, tip = 1. - abs(fract(x) * 2. - 1.), high = uRoot.x * mix(.35 + .65 * wave(x), tip * (.35 + .65 * hash(floor(x))), uRoot.z) * smoothstep(.11, .03, vQ.y);
     if (vQ.y < .10 && high > .002) { if (solid(-high, k, 0.) < .5) discard; s *= 1. - .30 * (1. - smoothstep(.1, .8, solid(-high - .05, k, 2.5))) * smoothstep(.10, .02, vQ.y); }
-    if (uSnow > .3) { float much = smoothstep(.3, .8, uSnow), cap = (.012 + .07 * wave(vQ.x * 8. + vQ.y * 5.)) * smoothstep(.95 - much, 1.15 - much, wave(vQ.x * 3.1 + vQ.y * 2.3 + 4.) * .8 + .2), top = cap < .012 ? 0. : 1. - smoothstep(.35, .6, solid(cap, k, 1.)); s = mix(s, mix(vec3(.91, .93, .93), vec3(.99, .98, .94), smoothstep(.0, .5, 1. - solid(cap * .5, k, 1.))), top * .92 * smoothstep(.3, .5, uSnow)); }
+    if (uSnow > .3) { float much = smoothstep(.3, .8, uSnow), cap = min(1., vEdge.y * vEdge.y * 2.2) * (.012 + .07 * wave(vQ.x * 8. + vQ.y * 5.)) * smoothstep(.95 - much, 1.15 - much, wave(vQ.x * 3.1 + vQ.y * 2.3 + 4.) * .8 + .2), top = cap < .012 ? 0. : 1. - smoothstep(.35, .6, solid(cap, k, 1.)); s = mix(s, mix(vec3(.91, .93, .93), vec3(.99, .98, .94), smoothstep(.0, .5, 1. - solid(cap * .5, k, 1.))), top * .92 * smoothstep(.3, .5, uSnow)); }
     s *= 1. - uWet * .16 * (1. - uSnow);
     #endif
     vec3 tone = pow(min(s, 1.), vec3(2.2)) * uLight * uTint.rgb;

@@ -39,13 +39,13 @@ export class Playset {
     if (this.over) return dressed.dispose();
     this.place = dressed; this.pitch = dressed.userData.plate.pitch; this.scene.add(this.place); this.stand = V(...this.place.userData.anchors.stand);
     this.scene.background.set(this.place.userData.sky); this.goalBack = this.stage.goal?.back;
-    this.settle(); this.seat(); const pet = this.stage.shown;
+    this.seat(); const pet = this.stage.shown;
     // En la cocina se sube a un taburete: la barbilla queda siempre a la altura de la encimera.
-    const tall = (pet?.height ?? 1) * this.size * this.grown; if (!this.pond) this.stand.y = Math.min(-.12, .62 - tall); this.tall = tall;
+    const tall = (pet?.height ?? 1) * this.size * this.grown; if (!this.pond) this.stand.y = Math.min(-.12, .62 - tall); this.tall = tall; this.settle();
     this[this.kind === 'fish' ? 'setPond' : this.kind === 'choir' ? 'setChoir' : 'setKitchen'](); this.ready = true;
   }
   /** El suelo de este sitio: las sombras caen donde la lámina no es agua. */
-  settle() { this.ground.floor('aqui', { scene: this.place.sheet, inside: !this.pond, levels: this.levels?.() ?? [this.stand.y] }); this.ground.show('aqui'); if (this.kind !== 'cook') this.stage.stepIn(this.ground, this.stage.petHolder, { level: () => this.stand.y, blob: [.3, undefined, .32] }); }
+  settle() { this.ground.floor('aqui', { scene: this.place.sheet, inside: !this.pond, levels: this.levels?.() ?? [this.stand.y] }); this.ground.show('aqui'); this.stage.stepIn(this.ground, this.stage.petHolder, { level: () => this.stand.y, ...(this.kind === 'cook' ? { cast: false } : { blob: [.3, undefined, .32] }) }); }
   /** La criatura cambia de casa mientras dura esto. */
   seat() {
     const { petHolder } = this.stage; this.home = petHolder.parent; this.scene.add(petHolder); const pet = this.stage.shown; this.size = pet ? this.stage.presence(pet) : 1; this.grown = this.stage.fx.pet.height / Math.max(.01, (pet?.height ?? 1) * this.size) || 1;

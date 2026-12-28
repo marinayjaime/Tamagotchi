@@ -179,7 +179,7 @@ export class House {
   }
 
   /** Desde qué esquina se mira. */
-  open(yaw) { const corner = yaw < 0 ? -1 : 1; if (corner === this.corner) return; this.corner = corner; this.draw(); }
+  open(yaw) { const corner = yaw < 0 ? -1 : 1; if (corner === this.corner) return; this.corner = corner; this.draw(); if (this.plan) this.shade(); }
 
   // ---------- Lo que se mueve ----------
   loosen(edit) {
@@ -200,7 +200,7 @@ export class House {
   /** Rincones en penumbra: lo que hay pegado a paredes y muebles se oscurece un poco. */
   shade() {
     const solid = new Float32Array(GW * GH), { plan } = this, fill = (x, z, w, d) => { for (let r = Math.max(0, Math.round((z - OZ) / STEP)); r < Math.min(GH, Math.round((z + d - OZ) / STEP)); r++) for (let c = Math.max(0, Math.round((x - OX) / STEP)); c < Math.min(GW, Math.round((x + w - OX) / STEP)); c++) solid[r * GW + c] = 1; };
-    const W = this.width; fill(-W - .6, this.back - .5, 2 * W + 1.2, .5); fill(-W - .6, this.back, .6, 1.2 - this.back); fill(W, this.back, .6, 1.2 - this.back);
+    const W = this.width; fill(-W - .6, this.back - .5, 2 * W + 1.2, .5); fill(this.corner > 0 ? -W - .6 : W, this.back, .6, 1.2 - this.back);
     for (let r = 0; r < plan.rows; r++) for (let c = 0; c < COLS; c++) { if (c < COLS - 1 && plan.across[r * (COLS - 1) + c] === 'w') fill((2 * c - 17) * U - .1, (2 - 2 * r) * U, .2, .6); if (r + 1 < plan.rows && plan.along[r * COLS + c] === 'w') fill((2 * c - 19) * U, (2 - 2 * r) * U - .1, .6, .2); }
     // Los muebles echan ya su propia sombra; solo sin ella se oscurece el suelo de alrededor.
     if (this.soil?.kit.ok === false) for (const item of plan.items) if (this.info[item.kind].slot === 'floor') { const q = this.rect(item); fill(q.x * U + .06, q.z * U + .06, q.w * U - .12, q.d * U - .12); }

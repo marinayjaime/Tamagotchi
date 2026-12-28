@@ -31,11 +31,21 @@ def feet(alpha, ox, oy, unit):
         else: one.append(f)
     return [[round(float(v), 3) for v in f] for f in one if f[2] > .012][:8]
 
+def tune(name, prints):
+    """Lo que no se puede medir en el recorte y hay que saber mirando el dibujo."""
+    if not prints: return prints
+    big = max(p[2] for p in prints); prints = [p for p in prints if p[2] > big / 8]
+    # El espantapájaros se clava por el palo: el bajo del vestido queda en el aire.
+    if name.startswith('site_scarecrow'): front = max(p[1] for p in prints); prints = [p for p in prints if p[1] > front - .12]
+    # Pozo y molino son redondos aunque unas flores aplanen el borde.
+    if name.startswith(('site_well', 'site_windmill')) and 'spin' not in name: prints = [[x, round(z + d - max(d, a * .62), 3), a, round(max(d, a * .62), 3)] if a > .2 else [x, z, a, d] for x, z, a, d in prints]
+    return prints
+
 def main():
     book = json.load(open(ART + 'cosas.json')); sheets = {}; things = {}
     for name, it in book['items'].items():
         if it['s'] not in sheets: sheets[it['s']] = np.asarray(Image.open(f"{ART}{it['s']}.webp").convert('RGBA'))[..., 3]
-        x, y, w, h = (round(v) for v in it['r']); things[name] = feet(sheets[it['s']][y:y + h, x:x + w], it['o'][0], it['o'][1], it['u'])
+        x, y, w, h = (round(v) for v in it['r']); things[name] = tune(name, feet(sheets[it['s']][y:y + h, x:x + w], it['o'][0], it['o'][1], it['u']))
     home = json.load(open(ART + 'v5/muebles.json')); atlas = {}; pieces = {}
     for name, it in home['items'].items():
         file = home['sheets'][it['a']]
