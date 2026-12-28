@@ -305,7 +305,7 @@ export class Effects {
     }
     const guest = this.guest; this.physics.update(dt, pet, guest.visible && guest.y < .4 ? [...this.messes.discs(), { x: guest.x, y: guest.y, z: guest.z, r: guest.girth }] : this.messes.discs());
     this.messes.update(dt);
-    const home = this.place === 'home', shade = [], high = y > .15; if (pet.seen && !flags.bath) shade.push([x, y, z, (pet.girth || .3) * (high ? .7 : 1.1), 0]); const other = this.guest; if (other.visible) shade.push([other.x, other.y, other.z, other.girth * (other.y > .15 ? .7 : 1.1), 0]);
+    const home = this.place === 'home', shade = [], high = y > .15; if (this.grounded) return this.contacts.draw(shade); if (pet.seen && !flags.bath) shade.push([x, y, z, (pet.girth || .3) * (high ? .7 : 1.1), 0]); const other = this.guest; if (other.visible) shade.push([other.x, other.y, other.z, other.girth * (other.y > .15 ? .7 : 1.1), 0]);
     if (home) for (const b of this.physics.bodies) shade.push([b.p.x, b.rest - b.kind.r, b.p.z, b.kind.r * .95, b.p.y - b.rest]);
     for (const m of this.messes.discs()) if (this.here?.(m.z)) shade.push([m.x, m.y - .028, m.z, m.r, 0]);
     this.contacts.draw(shade);

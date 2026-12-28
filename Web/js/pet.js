@@ -1,6 +1,6 @@
 // La criatura de papel: una lámina de Codex que respira, camina, salta y pone caras. No hay volumen: se dobla el dibujo.
 import * as THREE from '../vendor/three.module.min.js';
-import { paint } from './paint.js';
+import { paint, SHADE, CUTOUT } from './paint.js';
 import { sheet, PITCH } from './paper.js';
 
 /** De pie sobre el suelo pero dibujada de cara a la cámara: se estira lo que la vista desde arriba la acorta. */
@@ -57,7 +57,7 @@ const POSES = {
   Fish: t => ({ lean: .03 + .01 * sin(t * 1.3), arm: .12 * sin(t * 1.3), tail: .6 * sin(t * 1.5) }), Tinker: t => ({ lean: -.05, hy: -.03, hx: -.012, arm: .35 * sin(t * 6), tail: .6 * sin(t * 2) }), Swing: (t, u) => { const k = strike(u, .4); return { rot: .10 * k, hop: .03 * abs(k), arm: 1.6 * k, tail: 2 * k }; }, Gaze: t => ({ hy: .028, hx: .006 * sin(t * .8), rot: -.02, sy: 1 + .012 * sin(t * 1.7), tail: .6 * sin(t * 1.2) }),
 };
 
-const VERTEX = `uniform vec4 uBody; uniform vec4 uHead; uniform vec4 uMove; uniform vec4 uSize; uniform float uHop; varying vec2 vAt;
+const VERTEX = `uniform vec4 uBody; uniform vec4 uHead; uniform vec4 uMove; uniform vec4 uSize; uniform float uHop; varying vec2 vAt; ${SHADE}
   void main() { vAt = uv; vec2 q = vec2(uv.x - uSize.z, uv.y - uSize.w) * uSize.xy; float t = clamp((uv.y - uSize.w) / (1. - uSize.w), 0., 1.), h = uSize.y;
     float head = smoothstep(.30, .72, t) * (1. - smoothstep(.55, .92, uv.x)); q += head * uHead.xy * h;
     float crest = smoothstep(.72, 1., t); q.x += crest * uMove.y * h; q.y -= crest * abs(uMove.y) * .3 * h;
@@ -65,7 +65,13 @@ const VERTEX = `uniform vec4 uBody; uniform vec4 uHead; uniform vec4 uMove; unif
     float leg = 1. - smoothstep(.0, .20, t), pace = sin(uMove.w + floor(uv.x * 4.) * 1.7 + 1.57); q.y += leg * max(0., pace) * uMove.z * h; q.x += leg * cos(uMove.w + floor(uv.x * 4.) * 1.7 + 1.57) * uMove.z * .7 * h;
     q *= uBody.xy; q.x += uBody.z * q.y; float c = cos(uBody.w), s = sin(uBody.w); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y); q.y += uHop * h; q.y *= ${STRETCH.toFixed(5)};
     // Lo que baja de los pies se tiende en el suelo hacia quien mira: en pantalla cae igual y nada del suelo lo tapa.
-    vec3 at = q.y < 0. && viewMatrix[1][2] > .2 ? vec3(q.x, 0., -q.y * viewMatrix[1][1] / viewMatrix[1][2]) : vec3(q, 0.); gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.); }`;
+    vec3 at = q.y < 0. && viewMatrix[1][2] > .2 ? vec3(q.x, 0., -q.y * viewMatrix[1][1] / viewMatrix[1][2]) : vec3(q, 0.);
+    #ifdef SHADE
+    gl_Position = settle((modelMatrix * vec4(at, 1.)).xyz);
+    #else
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.);
+    #endif
+  }`;
 const FRAGMENT = `uniform sampler2D uMap; uniform sampler2D uFace; uniform vec4 uBox[3]; uniform vec4 uShow; uniform vec3 uLight; uniform vec4 uKind; uniform float uShift; uniform float uWet; uniform float uFade; varying vec2 vAt;
   vec3 toHSV(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-5)),d/(q.x+1e-5),q.x); }
   vec3 toRGB(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
@@ -91,13 +97,18 @@ async function outline(name, image) {
   if (!shapes.has(name)) { const N = 72, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(image, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; shapes.set(name, (u, v) => { const x = Math.floor(u * N), y = Math.floor((1 - v) * N); return x >= 0 && y >= 0 && x < N && y < N && d[(y * N + x) * 4 + 3] > 200; }); }
   return shapes.get(name);
 }
+/** Dónde pisa: los tramos pintados justo por encima de la línea de los pies, [x, z, medio ancho, medio fondo] en metros. */
+function footing(solid, spec, w) {
+  const out = [], N = 72, v = 1 - spec.foot + .03; let from = null; for (let i = 0; i <= N; i++) { const on = i < N && solid((i + .5) / N, v); if (on && from === null) from = i; if (!on && from !== null) { if (i - from > 2) out.push([((from + i) / 2 / N - spec.mid) * w, .03, (i - from) / 2 / N * w, Math.max(.05, (i - from) / N * w * .22)]); from = null; } }
+  return out.length ? out : [[0, .03, w * .22, w * .1]];
+}
 /** Una criatura lista para la escena. `buffer`: su archivo de ritmo. */
 export async function raisePet(buffer, form) {
   const kin = sheetOf(form); if (!kin) throw new Error('sin lámina para ' + form);
   const [name, turn, rich, glow] = kin, [map, face, all] = await Promise.all([sheet(`../Art/paper/pet_${name}.webp`), sheet(`../Art/paper/cara_${name}.webp`), about()]), spec = all[name], tall = TALL[name], height = tall * STRETCH, w = tall * spec.size[0] / spec.size[1];
   const u = { uMap: { value: map }, uFace: { value: face }, uBox: { value: spec.face.map(b => new THREE.Vector4(...b)) }, uShow: { value: new THREE.Vector4() }, uLight: paint.uLight, uKind: { value: new THREE.Vector4(turn, rich, glow, 0) }, uShift: { value: 0 }, uWet: { value: 0 }, uFade: { value: 1 },
     uBody: { value: new THREE.Vector4(1, 1, 0, 0) }, uHead: { value: new THREE.Vector4() }, uMove: { value: new THREE.Vector4() }, uSize: { value: new THREE.Vector4(w, tall, spec.mid, 1 - spec.foot) }, uHop: { value: 0 } };
-  const material = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, alphaToCoverage: true });
+  const material = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...CUTOUT });
   // La malla en reposo también sirve para saber qué se toca con el dedo.
   const geometry = new THREE.PlaneGeometry(1, 1, 16, 14), at = geometry.attributes.position; for (let i = 0; i < at.count; i++) at.setXY(i, (at.getX(i) + .5 - spec.mid) * w, (at.getY(i) + .5 - 1 + spec.foot) * height);
   const root = new THREE.Group(), card = new THREE.Group(), body = new THREE.Mesh(geometry, material), crown = new THREE.Object3D(), hand = new THREE.Object3D(), mouth = new THREE.Object3D(); body.name = 'body'; body.frustumCulled = false; body.renderOrder = 2; crown.name = 'socket_head'; hand.name = 'socket_hand_R'; mouth.name = 'socket_mouth';
@@ -112,7 +123,7 @@ export async function raisePet(buffer, form) {
     stand(yaw, turn = 0) { card.rotation.set(0, yaw - turn, 0); },
     /** Punto de la escena que corresponde a un sitio de su lámina, y si ahí hay cuerpo. */
     point(u, v, out = new THREE.Vector3()) { return card.localToWorld(out.set((u - spec.mid) * w, (v - 1 + spec.foot) * height, .02)); },
-    solid(u, v) { return solid(u, v); }, eyes: spec.face.map(b => [b[0], b[1], b[2], b[3]]),
+    solid(u, v) { return solid(u, v); }, soles: footing(solid, spec, w), eyes: spec.face.map(b => [b[0], b[1], b[2], b[3]]),
     sway(bend, side, gx, gy) { Object.assign(extra, { bend, side, gx, gy }); },
     mixer: { update(dt) {
       const beat = record.current || [...actions.values()].find(a => a.on); if (!beat) return; if (beat.timeScale && !record.current) beat.time = (beat.time + dt * beat.timeScale) % beat.duration;
@@ -140,7 +151,7 @@ const PLAY = { Idle: 3, Warm: 1.2, Wiggle: 1, Hatch: 3 };
 /** El huevo: respira en su sitio, se menea, se agrieta y se abre en dos. */
 export async function raiseEgg() {
   const map = await sheet('../Art/paper/huevo.webp'), root = new THREE.Group(), card = new THREE.Group(), glow = { value: 0 }, fade = { value: 1 }, tall = .92, w = tall * .8; root.add(card);
-  const half = cell => { const material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: map }, uLight: paint.uLight, uCell: { value: cell }, uGlow: glow, uFade: fade }, vertexShader: 'varying vec2 vAt; void main() { vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: SHELL, side: THREE.DoubleSide, toneMapped: false, alphaToCoverage: true });
+  const half = cell => { const material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: map }, uLight: paint.uLight, uCell: { value: cell }, uGlow: glow, uFade: fade }, vertexShader: `varying vec2 vAt; ${SHADE} void main() { vAt = uv;\n#ifdef SHADE\ngl_Position = settle((modelMatrix * vec4(position, 1.)).xyz);\n#else\ngl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.);\n#endif\n}`, fragmentShader: SHELL, side: THREE.DoubleSide, toneMapped: false, ...CUTOUT });
     const mesh = new THREE.Mesh(new THREE.PlaneGeometry(w, tall * STRETCH).translate(0, tall * STRETCH * .45, 0), material); mesh.frustumCulled = false; mesh.renderOrder = 2; card.add(mesh); return mesh; };
   const whole = half(0), top = half(4), low = half(5); top.visible = low.visible = false; let time = 0, now = null;
   class Move { constructor(name) { Object.assign(this, { name, time: 0, on: false }); } reset() { this.time = 0; return this; } play() { for (const other of Object.values(actions)) if (other !== this && this.name !== 'Idle') other.on = false; this.on = true; now = this; return this; } fadeIn() { return this; } fadeOut() { return this; } setEffectiveWeight() { return this; } isRunning() { return this.on && this.name !== 'Idle'; } getClip() { return { name: this.name, duration: PLAY[this.name] }; } }

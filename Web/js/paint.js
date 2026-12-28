@@ -52,5 +52,14 @@ export function flat(shader, { soft = .08, occ = '1.', after = '', lamps = false
       #endif`);
 }
 
+/** Para los vértices de todo lo que se dibuja de pie: con `SHADE`, el mismo dibujo se tumba en el suelo hacia donde manda la luz (`uFall`: caída en x y z por metro de alto, altura del suelo y fuerza). */
+export const SHADE = `
+  #ifdef SHADE
+  uniform vec4 uFall; varying float vHigh; vec4 settle(vec3 p) { vHigh = max(0., p.y - uFall.z); return projectionMatrix * viewMatrix * vec4(p.x + uFall.x * vHigh, uFall.z + .006, p.z + uFall.y * vHigh, 1.); }
+  #endif
+  `;
+
 /** Aguadas a ras de suelo: se funden con lo de debajo, pero se pintan antes que las hojas de pie, que así nunca quedan cortadas por el suelo. */
-export const underfoot = material => Object.assign(material, { transparent: false, depthWrite: false, blending: THREE.CustomBlending });
+export const underfoot = material => Object.assign(material, { transparent: false, depthWrite: false, blending: THREE.CustomBlending, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor });
+/** Recortes con el borde suavizado (`alphaToCoverage`). El borde no puede dejar el lienzo a medio cubrir: el papel de la página asomaba por ahí y dibujaba un hilo claro alrededor de cada cosa. */
+export const CUTOUT = { alphaToCoverage: true, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.ZeroFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor };

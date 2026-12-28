@@ -13,7 +13,8 @@ import { Sky } from './sky.js';
 import { paint, washed, FOV, HALF } from './paint.js';
 import { edgeTone, tall } from './screen.js';
 import { Paper, Page, YAW, PITCH, shadeFloor } from './paper.js';
-import { tickCards, card } from './cards.js';
+import { tickCards, card, outside } from './cards.js';
+import { Ground, GroundKit } from './ground.js';
 
 /** Vista de esquina: la casa se ve girada 45 grados, como una maqueta isométrica. */
 const NEAR = 3.4, FAR = 12.4, HOME_SPAN = 11.6, CLOSE = 7.4, WIDE = .8, CHORE = 2.8;
@@ -64,11 +65,14 @@ export class Stage {
     this.guest = { petHolder: new THREE.Group(), gaze: { yaw: 0, pitch: 0, at: null, until: 0 }, spring: { x: 0, vx: 0, z: 0, vz: 0, lastY: 0, lastYaw: 0, lastV: 0 }, mood: ['sparkle', 'open'], record: null, loading: null, grown: 0 };
     this.guest.petHolder.visible = false;
     this.scene.add(this.key, this.key.target, this.worldHolder, this.petHolder, this.guest.petHolder);
+    Object.assign(outside, { uSnow: this.uniforms.uSnow, uWet: this.uniforms.uWet, uMist: this.uniforms.uMist, uHaze: this.uniforms.uSky });
     this.fx = new Effects(this.scene, this.uniforms);
     this.fx.onCue = name => this.onCue?.(name);
     this.yard = new Yard(this.scene, this.uniforms, this.fx);
     this.sky = new Sky(this.scene, this.uniforms, this.fx);
     this.house = new House(this.uniforms); this.scene.add(this.house.root); this.fx.physics.view = this.house; this.paper = new Paper(this.scene, this.uniforms); this.shadow = shadeFloor(this.house.uniforms.uNook.value); this.scene.add(this.shadow);
+    // El suelo: una sola luz para las sombras de todo, y lo que queda delante de qué.
+    this.soil = new GroundKit(); this.ground = this.yard.ground = this.house.soil = new Ground(this.scene, this.soil, () => this.sense()); this.ground.house = this.house; this.ground.onRetreat = () => { this.paper.layered = this.fx.grounded = false; if (this.house.plan) this.house.shade(); }; this.stepIn(this.ground, this.petHolder, {}); this.stepIn(this.ground, this.guest.petHolder, { feet: () => this.guest.record?.soles, kind: () => this.guest.record?.form, strength: 1 }); this.renderer.debug.onShaderError = (gl, program, vertex, fragment) => { console.error('sombreador', gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)); this.soil.fail(new Error('un dibujo no se ha podido preparar')); };
     this.loader = new GLTFLoader();
     // Dónde se está mirando: dentro de casa, en el jardín o en el prado. Cada sitio es una lámina.
     this.page = new Page(); this.place = 'home'; this.kept = null; this.outZoom = 1;
@@ -97,7 +101,7 @@ export class Stage {
 
   /** Tres calidades: si el teléfono no llega, primero baja la resolución y luego el pelo y las sombras. */
   setQuality(level) {
-    this.quality = level; if (this.sky) this.sky.quality = level;
+    this.quality = level; if (this.sky) this.sky.quality = level; this.soil.scale = [.9, .75, .5][level];
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, [2, 1.6, 1.25][level]));
     this.resize();
   }
@@ -130,7 +134,7 @@ export class Stage {
     world.root.updateMatrixWorld(true);
     this.fx.setWorld(world.root);
     this.yard.setWorld(world.root); this.loadKit();
-    await this.paper.setHome(biome || 'mistwood', world.info); this.corner = this.paper.side; this.enter('home');
+    await this.paper.setHome(biome || 'mistwood', world.info); this.corner = this.paper.side; this.enter('home'); this.ground.lay(this.paper, biome || 'mistwood', world.info).then(() => { this.paper.layered = this.fx.grounded = this.ground.ok; if (this.house.plan) this.house.draw(); });
     this.worldKey = entry.id;
     const ready = this.engine.call('ground', this.walkable());
     this.raiseHouse(true); await this.house.ready;
@@ -151,9 +155,13 @@ export class Stage {
   here(z) { return this.placeOf(z) === this.place; }
   /** Se va a ese sitio sin más. La lámina, lo que hay en él y la cámara cambian a la vez. */
   enter(place) {
-    this.place = place; const home = place === 'home'; this.paper.enter(place); this.facing = home ? this.corner * YAW : 0; this.house.root.visible = this.shadow.visible = home; this.yard.group.visible = !home; this.yard.show(place); this.fx.setPlace(place, this.world?.info, z => this.here(z)); this.sky.goOut(home ? null : this.focus);
+    this.place = place; const home = place === 'home'; this.paper.enter(place); this.facing = home ? this.corner * YAW : 0; this.house.root.visible = this.shadow.visible = home; this.yard.group.visible = !home; this.yard.show(place); this.ground.show(place); this.fx.setPlace(place, this.world?.info, z => this.here(z)); this.sky.goOut(home ? null : this.focus);
     this.settled = false; this.pan.set(0, 0, 0); this.onPlace?.(place);
   }
+  /** Lo que decide la luz de las sombras: el hogar, la hora, el tiempo y la nieve. */
+  sense(biome = this.world ? this.paper.biome : 'mistwood') { return { biome, phase: this.lighting?.phase ?? 'day', weather: this.sky?.kind ?? 'sunny', snow: this.uniforms.uSnow.value }; }
+  /** Quien anda: pisa con sus pies, y al saltar o subirse a un mueble la sombra se suelta. */
+  stepIn(ground, holder, options) { return ground.anchor(holder, { feet: () => this.shown?.soles, kind: () => this.shown?.form, strength: () => this.perched && ground === this.ground ? 0 : 1, lift: () => { const who = holder === this.petHolder ? this.shown : this.guest.record; return who ? Math.max(0, who.body.material.uniforms.uHop.value) * who.height : 0; }, ...options }); }
   /** Lo pide el dedo: se queda ahí un rato aunque la criatura ande por otro lado. */
   visit(place) { this.looking = null; this.kept = { place, until: this.clock + 40 }; }
   /** A dónde hay que mirar ahora: a donde se ha pedido o, si no, a donde esté la criatura. */
@@ -284,7 +292,7 @@ export class Stage {
   }
 
   /** Lo que hay por el suelo y el váter, como los tenga el motor. */
-  syncThings() { const info = this.stageInfo; if (info && this.world) this.fx.messes.sync(info.messes || [], info.toiletFull, this.fx.anchor.toilet); }
+  syncThings() { const info = this.stageInfo; if (info && this.world) { this.fx.messes.sync(info.messes || [], info.toiletFull, this.fx.anchor.toilet); for (const item of this.fx.messes.items.values()) if (item.kind === 'poop') item.pie ??= this.ground.anchor(item.group, { kind: 'poop_firm', loose: true }); } }
 
   // ---------- Huevo ----------
   /** Se dibuja en la cama. Al nacer, se abre antes de irse. */
@@ -469,7 +477,7 @@ export class Stage {
     this.frames += 1; if (gap > 31 && gap < 36) this.thirty = (this.thirty || 0) + 1;
     if (time - this.fpsFrom < 1000) return;
     const paced = this.thirty > this.frames * .8, fps = this.stats.fps = Math.round(this.frames * 1000 / (time - this.fpsFrom));
-    this.stats.calls = this.renderer.info.render.calls; this.stats.triangles = this.renderer.info.render.triangles;
+    this.stats.calls = this.renderer.info.render.calls + (this.play?.ground ?? this.ground).calls; this.stats.ground = (this.play?.ground ?? this.ground).calls; this.stats.triangles = this.renderer.info.render.triangles;
     this.frames = 0; this.thirty = 0; this.fpsFrom = time; if (!this.locked && !document.hidden) this.govern(fps, paced);
   }
   /** Calidad según lo que aguanta el móvil: baja si va lento de verdad y vuelve a subir cuando sobra. */
@@ -568,14 +576,14 @@ export class Stage {
   photograph(list) {
     if (!this.yard.beds.length || !this.world) return;
     const eye = this.portrait ??= new THREE.PerspectiveCamera(FOV, 1.2, .5, 140), { width, height } = this.size, was = this.petHolder.visible, place = this.place, ratio = this.renderer.getPixelRatio(), wide = Math.min(width, 300), tall_ = wide / 1.2, other = this.guest.petHolder.visible; this.petHolder.visible = this.guest.petHolder.visible = false;
-    this.paper.enter('garden'); this.house.root.visible = this.shadow.visible = false; this.yard.group.visible = true; this.yard.show('garden'); this.renderer.setScissorTest(true);
+    this.paper.enter('garden'); this.house.root.visible = this.shadow.visible = false; this.yard.group.visible = true; this.yard.show('garden'); this.ground.show('garden'); this.renderer.setScissorTest(true);
     for (const [i, canvas] of list) {
       const bed = this.yard.beds[i]; if (!bed || !canvas) continue; const far = (bed.wide * 1.22 / 1.2) / 2 / HALF;
       eye.position.set(bed.at.x, .14 + Math.sin(PITCH) * far, bed.at.z + Math.cos(PITCH) * far); eye.near = far * .5; eye.far = far + 40; eye.updateProjectionMatrix(); eye.lookAt(bed.at.x, .14, bed.at.z); eye.updateMatrixWorld();
       this.renderer.setViewport(0, 0, wide, tall_); this.renderer.setScissor(0, 0, wide, tall_); this.renderer.render(this.scene, eye);
       canvas.getContext('2d').drawImage(this.canvas, 0, this.canvas.height - tall_ * ratio, wide * ratio, tall_ * ratio, 0, 0, canvas.width, canvas.height);
     }
-    this.renderer.setScissorTest(false); this.renderer.setViewport(0, 0, width, height); this.petHolder.visible = was; this.guest.petHolder.visible = other; this.paper.enter(place); const home = place === 'home'; this.house.root.visible = this.shadow.visible = home; this.yard.group.visible = !home; this.yard.show(place); this.renderer.render(this.scene, this.camera);
+    this.renderer.setScissorTest(false); this.renderer.setViewport(0, 0, width, height); this.petHolder.visible = was; this.guest.petHolder.visible = other; this.paper.enter(place); const home = place === 'home'; this.house.root.visible = this.shadow.visible = home; this.yard.group.visible = !home; this.yard.show(place); this.ground.show(place); this.renderer.render(this.scene, this.camera);
   }
   /** Pinta piezas de la casa (muebles, `floor_…` y `paper_…`) para el catálogo: [nombre, lienzo]. */
   snap(list) { for (const [name, canvas] of list) portray(name, canvas).catch(error => console.error(error)); return true; }

@@ -3,6 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { Sprites, Leaves, art, openSprites, paperMaterial, glowMaterial } from './sprites.js';
 import { YAW, PITCH } from './paper.js';
+import { underfoot } from './paint.js';
 
 const U = .3, COLS = 19, ROWS = 17, TALL = 2.5, LOW = .8, HEDGE = .62, STEP = .1, OX = -7, OZ = -10.4, GW = 140, GH = 128, A = 'a'.charCodeAt(0);
 /** Del dibujo de Codex a la escena: sus ejes miden cos 30° en horizontal y los nuestros cos 45°. */
@@ -13,6 +14,9 @@ const OWN_FLOOR = 'planks', BLANK = new THREE.MeshBasicMaterial({ visible: false
 const hex = value => { const c = new THREE.Color(value).convertLinearToSRGB(); return [c.r, c.g, c.b, 1]; }, CAP = hex('#b48a60'), EDGE = hex('#8d6849'), LINE = hex('#71543c'), DOOR = hex('#ae875d'), RAIL = hex('#98704a');
 const letter = (text, c, r) => text.charCodeAt(r * COLS + c) - A, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const spin = (x, z, turn) => [[x, z], [z, -x], [-x, -z], [-z, x]][((turn % 4) + 4) % 4];
+
+/** El roce de lo que hay encima de una mesa: se pinta sobre el tablero y el propio objeto lo tapa. */
+const restMaterial = () => underfoot(new THREE.ShaderMaterial({ side: THREE.DoubleSide, toneMapped: false, vertexShader: 'varying vec2 vAt; void main() { vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 vAt; void main() { float a = smoothstep(1., .25, length(vAt - .5) * 2.) * .30; if (a < .01) discard; gl_FragColor = vec4(.17, .10, .07, a); }' }));
 
 export class House {
   constructor(uniforms) {
@@ -75,11 +79,12 @@ export class House {
   /** Vuelve a colocar todas las hojas. Son unas decenas de cuadriláteros: se rehacen enteros cada vez que algo se mueve. */
   draw() {
     const { plan } = this; if (!plan) return; this.look(); this.boxes.clear(); this.seats = [];
-    const ground = new Leaves(), stand = new Leaves(), glow = new Leaves(), first = (COLS - plan.cols) / 2, last = first + plan.cols - 1; this.white = { u0: .001, v0: .001, u1: .002, v1: .002 };
+    const ground = new Leaves(), stand = new Leaves(), glow = new Leaves(), fall = this.falls = new Leaves(), rest = this.rests = new Leaves(); this.soles = []; this.bodies = []; const first = (COLS - plan.cols) / 2, last = first + plan.cols - 1; this.white = { u0: .001, v0: .001, u1: .002, v1: .002 };
     this.lay(ground, first, last); this.walls(stand, ground, first, last);
     const list = plan.items.map(item => ({ item, at: this.spot(item), info: this.info[item.kind] })).filter(o => o.at && art(o.item.kind) && this.sprites.at(o.item.kind)), order = o => o.info.slot === 'rug' ? -1e3 : this.depth(o.at.x, o.at.z);
     list.sort((a, b) => order(a) - order(b)); for (const one of list) this.leaf(one, ground, stand, glow);
     const put = (key, leaves, material, rank) => { this[key] = leaves.mesh(material, this[key]); if (!this[key].parent) { this[key].renderOrder = rank; this[key].name = key; this.root.add(this[key]); } };
+    this.rest_ ??= restMaterial(); put('fall', fall, this.paper, 0); this.fall.layers.set(5); put('rest', rest, this.rest_, 1.5); if (this.soil && !this.foot) this.foot = this.soil.anchor(this.fall, { body: false, soil: 0 }); if (this.foot) Object.assign(this.foot, { feet: this.soles, bodies: this.bodies, known: null, kind: 'casa' });
     put('ground', ground, this.floorPaper, -9); put('stand', stand, this.paper, 1); put('glow', glow, this.shine, 14);
   }
   flatQuad(bag, corners, color, alpha = 1) { bag.quad(corners.map(q => V(...q)), this.white, { tint: [color[0], color[1], color[2], alpha] }); }
@@ -148,6 +153,7 @@ export class House {
     }
     const p = (a, b) => this.onto(P, a, b, plane), corners = [p(-w / 2, b0 + h), p(w / 2, b0 + h), p(w / 2, b0), p(-w / 2, b0)], where = (u, v) => p((u - .5) * w, b0 + v * h);
     (sketch ? ground : stand).quad(corners, q, { flip, tint: sketch ? [1, 1, 1, .42] : tint, sway: one.sway || 0, phase: seed });
+    if (!sketch) this.ground_(item, info, { P, w, h, b0, q, flip, seed, sway: one.sway || 0, p, picked });
     const a0 = P.dot(this.right), bb = P.dot(this.up) + b0; this.boxes.set(item.id, { l: a0 - w / 2, r: a0 + w / 2, b: bb, t: bb + h, depth: this.depth(P.x, P.z), plane: P, flip, where, name: kind, top: where(.5, 1) });
     if (one.glow && !sketch) this.gleam(glow, where(flip ? 1 - one.glow[0] : one.glow[0], one.glow[1]), info.lamp?.[3] || 1);
     // Dónde se apoya quien lo usa y lo que le queda por delante.
@@ -155,6 +161,16 @@ export class House {
       const seat = V(...this.mover(at)(...use.seat)), to = where(flip ? 1 - one.seat[0] : one.seat[0], one.seat[1]), d = to.clone().sub(seat), shift = this.right.clone().multiplyScalar(d.dot(this.right)).addScaledVector(this.up, d.dot(this.up)); this.seats.push({ at: seat, shift, id: item.id, kind, role: use.role });
       if (one.rim) { const front = { at: seat.clone().addScaledVector(this.fore, .62), way: this.fore }; for (const shape of one.rim) stand.piece(shape, q, (u, v) => this.onto(P, (u - .5) * w, b0 + v * h, front), { flip, tint }); }
     }
+  }
+  /** Lo que un mueble deja en el suelo: su silueta para la sombra y una mancha por pata. Lo que va encima de otro la deja en su tablero. */
+  ground_(item, info, { P, w, h, b0, q, flip, seed, sway, p, picked }) {
+    if (info.slot === 'top') { const c = p(0, h * .07 + b0).addScaledVector(this.near, -.045), rx = w * .46, ry = Math.max(.02, w * .13); const e = (a, b) => c.clone().addScaledVector(this.right, a * rx).addScaledVector(this.up, b * ry); this.rests.quad([e(-1, 1), e(1, 1), e(1, -1), e(-1, -1)], { u0: 0, u1: 1, v0: 1, v1: 0 }); return; }
+    if (picked || (this.lifts.get(item.id) || 0) > .02) return; const prints = this.soil?.kit.feet?.muebles[item.kind] ?? [[.5, .05, .34]], floor = (a, b) => { const t = p(a, b); return t.addScaledVector(this.near, -t.y / this.near.y); };
+    let low = 0, sum = 0, l = 9, r = -9, back = 9, front = -9; for (const [u, v, half] of prints) { const at = floor(((flip ? 1 - u : u) - .5) * w, b0 + v * h), x = at.dot(this.right), z = this.depth(at.x, at.z), a = Math.max(.03, half * w); this.soles.push([x, z, a, Math.max(.03, Math.min(.16, a * .5))]); low += v * half; sum += half; l = Math.min(l, x - a); r = Math.max(r, x + a); back = Math.min(back, z); front = Math.max(front, z); }
+    const D = Math.min(info.w, info.d) * U, deep = Math.max(D * .42, (front - back) / 2 + .06); this.bodies.push([(l + r) / 2, front - deep * .86, (r - l) / 2 + .05, deep]);
+    // La silueta se pone de pie sobre la línea de las patas; lo que baja de ahí queda ya en el suelo.
+    const v0 = Math.min(.4, low / sum), line = floor(0, b0 + v0 * h), y = b => (b - v0) * h / this.up.y, at = (a, b) => line.clone().addScaledVector(this.right, a * w).setY(y(b)), cut = { ...q, v1: q.v1 + (q.v0 - q.v1) * v0 };
+    this.falls.quad([at(-.5, 1), at(.5, 1), at(.5, v0), at(-.5, v0)], cut, { flip, sway, phase: seed });
   }
   gleam(bag, at, power) { const r = .55 + .42 * power, a = this.right.clone().multiplyScalar(r), b = this.up.clone().multiplyScalar(r); bag.quad([at.clone().sub(a).add(b), at.clone().add(a).add(b), at.clone().add(a).sub(b), at.clone().sub(a).sub(b)], { u0: 0, u1: 1, v0: 1, v1: 0 }, { tint: [1, 1, 1, .16 + .10 * power] }); }
   /** Quien se sube a un mueble se dibuja donde está pintado el asiento. Devuelve cuánto se desplaza su hoja. */
@@ -167,7 +183,7 @@ export class House {
 
   // ---------- Lo que se mueve ----------
   loosen(edit) {
-    for (const node of Object.values(this.movers)) node.removeFromParent(); this.movers = {}; if (edit) return; const names = {}, { plan } = this;
+    for (const node of Object.values(this.movers)) { this.soil?.release(node.foot); node.removeFromParent(); } this.movers = {}; if (edit) return; const names = {}, { plan } = this;
     for (const item of plan.items) if (this.info[item.kind]?.slot === 'toy') { const at = this.spot(item), part = item.kind.slice(4), id = names[part] = (names[part] || 0) + 1; this.toy(item.kind, id > 1 ? `${part}_${id}` : part, at.x, at.z); }
     if (!this.movers.ball) { const p = this.anchors.play_look || [0, 0, 0]; this.toy('toy_ball', 'ball', p[0], p[2]).userData.ghost = true; }
     // El fuego: sin dibujo propio (ya está en la chimenea), pero de ahí salen las pavesas.
@@ -175,7 +191,7 @@ export class House {
     const plate = this.anchors.food_plate; if (plate) { const meal = new THREE.Object3D(); meal.position.set(...plate); const seat = this.seats.find(s => s.role === 'food'); if (seat) meal.position.copy(seat.at).add(seat.shift).addScaledVector(this.near, .4); this.movers.meal = meal; this.root.add(meal); }
   }
   toy(kind, name, x, z) {
-    const [w, h] = this.measure(kind), r = { toy_ball: .2, toy_yarn: .13, toy_plush: .2 }[kind] || .14, size = Math.max(h, r * 2 * .9), geometry = new THREE.PlaneGeometry(size * w / h, size), mesh = new THREE.Mesh(geometry, this.toyPaper); this.cover(mesh, kind); mesh.position.set(x, r, z); mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.userData.item = kind; mesh.userData.paper = true; mesh.userData.low = size / 2 - r; mesh.userData.rolls = kind === 'toy_ball' || kind === 'toy_yarn'; this.root.add(mesh); this.movers[name] = mesh; return mesh;
+    const [w, h] = this.measure(kind), r = { toy_ball: .2, toy_yarn: .13, toy_plush: .2 }[kind] || .14, size = Math.max(h, r * 2 * .9), geometry = new THREE.PlaneGeometry(size * w / h, size), mesh = new THREE.Mesh(geometry, this.toyPaper); this.cover(mesh, kind); mesh.position.set(x, r, z); mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.userData.item = kind; mesh.userData.paper = true; mesh.userData.low = size / 2 - r; mesh.userData.rolls = kind === 'toy_ball' || kind === 'toy_yarn'; this.root.add(mesh); this.movers[name] = mesh; mesh.foot = this.soil?.anchor(mesh, { feet: [[0, .02, r * .72, r * .34]], soil: 0, spot: out => { out.setFromMatrixPosition(mesh.matrixWorld); out.y = Math.max(0, out.y - r); } }); return mesh;
   }
   cover(mesh, kind) { const q = this.sprites.at(kind), g = mesh.geometry, uv = g.attributes.uv, n = uv.count; if (!g.attributes.tint) { g.setAttribute('tint', new THREE.Float32BufferAttribute(new Array(n * 4).fill(1), 4)); g.setAttribute('sway', new THREE.Float32BufferAttribute(new Array(n * 2).fill(0), 2)); } if (!q) { this.dirtyToys = true; mesh.visible = false; return; } mesh.visible = true; [[q.u0, q.v0], [q.u1, q.v0], [q.u0, q.v1], [q.u1, q.v1]].forEach(([u, v], i) => uv.setXY(i, u, v)); uv.needsUpdate = true; }
   dressToys() { this.dirtyToys = false; for (const node of Object.values(this.movers)) if (node.userData.item) this.cover(node, node.userData.item); }
@@ -186,10 +202,11 @@ export class House {
     const solid = new Float32Array(GW * GH), { plan } = this, fill = (x, z, w, d) => { for (let r = Math.max(0, Math.round((z - OZ) / STEP)); r < Math.min(GH, Math.round((z + d - OZ) / STEP)); r++) for (let c = Math.max(0, Math.round((x - OX) / STEP)); c < Math.min(GW, Math.round((x + w - OX) / STEP)); c++) solid[r * GW + c] = 1; };
     const W = this.width; fill(-W - .6, this.back - .5, 2 * W + 1.2, .5); fill(-W - .6, this.back, .6, 1.2 - this.back); fill(W, this.back, .6, 1.2 - this.back);
     for (let r = 0; r < plan.rows; r++) for (let c = 0; c < COLS; c++) { if (c < COLS - 1 && plan.across[r * (COLS - 1) + c] === 'w') fill((2 * c - 17) * U - .1, (2 - 2 * r) * U, .2, .6); if (r + 1 < plan.rows && plan.along[r * COLS + c] === 'w') fill((2 * c - 19) * U, (2 - 2 * r) * U - .1, .6, .2); }
-    for (const item of plan.items) if (this.info[item.kind].slot === 'floor') { const q = this.rect(item); fill(q.x * U + .06, q.z * U + .06, q.w * U - .12, q.d * U - .12); }
+    // Los muebles echan ya su propia sombra; solo sin ella se oscurece el suelo de alrededor.
+    if (this.soil?.kit.ok === false) for (const item of plan.items) if (this.info[item.kind].slot === 'floor') { const q = this.rect(item); fill(q.x * U + .06, q.z * U + .06, q.w * U - .12, q.d * U - .12); }
     const pass = (a, dx, dz) => { const b = new Float32Array(a.length), R = 4; for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) { let sum = 0, w = 0; for (let k = -R; k <= R; k++) { const x = c + dx * k, z = r + dz * k; if (x < 0 || z < 0 || x >= GW || z >= GH) continue; const g = 5 - Math.abs(k); sum += a[z * GW + x] * g; w += g; } b[r * GW + c] = sum / w; } return b; };
     const soft = pass(pass(solid, 1, 0), 0, 1); for (let i = 0; i < soft.length; i++) this.nook[i] = Math.min(255, soft[i] * 255);
-    this.uniforms.uNook.value.needsUpdate = true;
+    this.uniforms.uNook.value.needsUpdate = true; this.shaded = this.soil?.ok;
   }
   /** Las luces encendidas de la casa: [x, y, z, fuerza]. */
   light() {

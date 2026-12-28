@@ -1,7 +1,7 @@
 // El huerto que crece, las obras del prado y lo que la criatura lleva en la mano mientras trabaja.
 // Qué hay plantado, qué fase tiene cada obra y qué está haciendo lo decide el motor; aquí solo se pone en escena, con dibujos de papel.
 import * as THREE from '../vendor/three.module.min.js';
-import { openCards, card, bunch, blob, picture } from './cards.js';
+import { openCards, card, bunch, picture } from './cards.js';
 import { paintArt } from './atelier.js';
 
 const rand = (a, b) => a + Math.random() * (b - a), any = list => list[Math.floor(Math.random() * list.length)];
@@ -47,6 +47,8 @@ export class Yard {
     await openCards('huerto', 'obras', 'platos'); this.kit = { kit_mound: true }; this.fx.dishes = true; this.keys = {}; this.furnish(); this.refresh();
   }
   piece(name) { return card(name); }
+  /** Lo que se queda al aire libre: la hierba le tapa el pie y le nieva encima. */
+  rooted(name) { return card(name, { wild: true }); }
   /** Cada sitio enseña lo suyo: los bancales en el jardín, las obras en el prado. */
   show(place) { this.plots.visible = place === 'garden'; this.meadow.visible = place === 'meadow'; }
 
@@ -58,19 +60,19 @@ export class Yard {
   /** Hacia dónde mirar para ver los bancales que ya son suyos. */
   get middle() { const own = this.beds.slice(0, Math.max(1, this.life?.plots.length ?? 1)); return own.length ? own.reduce((sum, bed) => sum + bed.at.x, 0) / own.length : 0; }
   clearBeds() { for (const bed of this.beds) { for (const m of [bed.damp, bed.wild]) { this.plots.remove(m); m.geometry.dispose(); m.material.dispose(); } this.uproot(bed); } this.beds = []; }
-  uproot(bed) { if (!bed.plants) return; this.plots.remove(bed.plants); bed.plants.geometry.dispose(); bed.plants = null; }
-  clearSites() { for (const site of Object.values(this.sites)) { this.meadow.remove(site.root); site.root.traverse(n => { if (n.isMesh && !n.userData.shared && n.material.map) n.material.map.dispose(); }); } this.sites = {}; for (const m of this.decorations) { m.removeFromParent(); m.drop?.(); } this.decorations = []; this.lot = null; }
+  uproot(bed) { if (!bed.plants) return; this.ground?.release(bed.foot); bed.foot = null; this.plots.remove(bed.plants); bed.plants.geometry.dispose(); bed.plants = null; }
+  clearSites() { for (const site of Object.values(this.sites)) { this.ground?.release(site.foot); this.meadow.remove(site.root); site.root.traverse(n => { if (n.isMesh && !n.userData.shared && n.material.map) n.material.map.dispose(); }); } this.sites = {}; for (const m of this.decorations) { this.ground?.release(m.foot); m.removeFromParent(); m.drop?.(); } this.decorations = []; this.lot = null; }
   /** Las obras en su sitio del prado, todas sus fases a la vez y ninguna a la vista. */
   furnish() {
     if (!this.kit || !this.info || Object.keys(this.sites).length) return; const { works, set } = this.info.meadow;
     for (const [id, { s = 1 }] of Object.entries(works)) {
       const at = this.fx.anchor[`site_${id}_look`]; if (!at) continue; const root = new THREE.Group(), site = this.sites[id] = { root, at: at.clone().setY(0), size: s, phases: {}, moving: [], k: 1 }; root.position.copy(site.at); root.scale.setScalar(s); root.visible = false; this.meadow.add(root);
-      for (const n of [1, 2, 3]) { const node = card(`site_${id}_${n}`); if (!node) continue; node.visible = false; site.phases[n] = node; root.add(node); }
-      if (site.phases[3] && id !== 'ducks') { site.shade = blob(Math.min(1, site.phases[3].wide * .46), undefined, .30); root.add(site.shade); }
-      for (const [name, kind, seed, x, y, z] of MOVING[id] || []) { const node = card(name); if (!node) continue; node.position.set(x, y, z); node.home = node.position.clone(); node.visible = false; root.add(node); site.moving.push({ node, kind, seed }); }
+      for (const n of [1, 2, 3]) { const node = id === 'ducks' || id === 'deck' ? card(`site_${id}_${n}`) : this.rooted(`site_${id}_${n}`); if (!node) continue; node.visible = false; site.phases[n] = node; root.add(node); }
+      if (site.phases[3] && id !== 'ducks') { site.foot = this.ground?.anchor(root, { phases: () => site.phases, blob: [Math.min(1, site.phases[3].wide * .46), undefined, .30] }); }
+      for (const [name, kind, seed, x, y, z] of MOVING[id] || []) { const node = kind === 'spin' ? this.rooted(name) : card(name); if (!node) continue; node.position.set(x, y, z); node.home = node.position.clone(); node.visible = false; root.add(node); site.moving.push({ node, kind, seed }); }
     }
     // Lo que el prado trae puesto: la tienda, la tumbona y el carrito de flores de Codex.
-    const lot = this.lot = {}; for (const [kind, x, z] of set) picture(kind, { tent: 1.5, deck_chair: .95, flower_cart: 1.1 }[kind] ?? 1).then(mesh => { if (!mesh || this.lot !== lot) return mesh?.drop(); mesh.position.set(x, 0, z); const shade = blob({ tent: .74, deck_chair: .4, flower_cart: .5 }[kind] ?? .5, undefined, .30); shade.position.set(x, .006, z); this.meadow.add(mesh, shade); this.decorations.push(mesh, shade); }).catch(error => console.error(error));
+    const lot = this.lot = {}; for (const [kind, x, z] of set) picture(kind, { tent: 1.5, deck_chair: .95, flower_cart: 1.1 }[kind] ?? 1).then(mesh => { if (!mesh || this.lot !== lot) return mesh?.drop(); mesh.position.set(x, 0, z); this.meadow.add(mesh); mesh.foot = this.ground?.anchor(mesh, { blob: [{ tent: .74, deck_chair: .4, flower_cart: .5 }[kind] ?? .5, undefined, .30] }); this.decorations.push(mesh); }).catch(error => console.error(error));
   }
 
   // ---------- Lo que manda el motor ----------
@@ -113,7 +115,7 @@ export class Yard {
     const grew = bed.stage && bed.stage !== plot.stage && plot.crop, had = !!bed.plants; bed.key = key; bed.stage = plot.stage; this.uproot(bed);
     const parts = this.parts(plot);
     if (!parts.length) { this.changed = true; return; }
-    bed.plants = this.merge(parts, bed); bed.plants.visible = this.working !== plot.index; this.plots.add(bed.plants);
+    bed.plants = this.merge(parts, bed); bed.plants.visible = this.working !== plot.index; this.plots.add(bed.plants); this.settle(bed, parts);
     if (grew || had !== !!plot.crop) { bed.pop = 1; if (grew) this.fx.sparkles(bed.at.x, .4, bed.at.z, 8, .45, ['#d6f29a', '#fff6c2']); }
     this.changed = true;
   }
@@ -121,7 +123,7 @@ export class Yard {
   overgrow(bed) {
     bed.plot = null; bed.wet = 0; bed.shut = true; if (bed.key === 'shut' || !this.kit) return; bed.key = 'shut'; bed.stage = null; this.uproot(bed); bed.wild.visible = true; bed.wild.material.opacity = .5;
     const parts = []; for (let i = 0; i < 16; i++) { const n = bed.index * 70 + i * 17; parts.push(['bit_weed_' + [0, 3, 1, 0, 2, 3, 0][n % 7], -.6 + 1.2 * (i % 4 + .2 + .6 * seeded(n)) / 4, 0, -.36 + .74 * (Math.floor(i / 4) + .2 + .6 * seeded(n + 1)) / 4, seeded(n + 2) * 6, .55 + .5 * seeded(n + 3)]); }
-    bed.plants = this.merge(parts, bed); this.plots.add(bed.plants); this.changed = true;
+    bed.plants = this.merge(parts, bed); this.plots.add(bed.plants); this.settle(bed, parts); this.changed = true;
   }
   /** Dónde va cada mata de un cultivo, en medidas del bancal. */
   spots(crop) { const [cols, rows] = GRIDS[crop] || [3, 2], out = []; for (let b = 0; b < rows; b++) for (let a = 0; a < cols; a++) out.push([-.56 + 1.12 * (a + .5) / cols, ROWS[rows][b]]); return out; }
@@ -138,10 +140,12 @@ export class Yard {
     for (let i = 0; i < weeds; i++) { const n = plot.index * 50 + i * 11; parts.push(['bit_weed_' + [0, 3, 1, 0, 2, 3, 0][n % 7], -.5 + 1. * ((i % 3) + .5 + (seeded(n) - .5) * .5) / 3 + (i > 2 ? .1 : -.05), 0, plot.weeds ? [-.14, .42][i > 2 ? 1 : 0] + (seeded(n + 4) - .5) * .06 : -.3 + .66 * seeded(n + 4), (seeded(n + 1) - .5) * .8, .6 + .3 * seeded(n + 2)]); }
     return parts;
   }
+  /** Cada mata, apoyada en su tierra. */
+  settle(bed, parts) { const p = new THREE.Vector3(); bed.foot = this.ground?.anchor(bed.plants, { body: false, soil: 0, feet: parts.filter(([name]) => !name.startsWith('kit_crust')).map(([, x, , z, , size]) => { bed.point(x, z, 0, p); return [p.x, p.z + .01, .085 * size * bed.k, .042 * size * bed.k]; }), strength: .85, cast: !parts.every(([name]) => name.startsWith('kit_crust')) }); }
   /** Vuelve a poner el bancal como lo tiene el motor, tras trabajarlo con el dedo. */
   replant(i) { const bed = this.beds[i], plot = this.life?.plots[i]; if (!bed || !plot) return; bed.key = null; this.plant(bed, plot); }
   /** Une las matas de un bancal en una sola malla. Las de delante tapan a las de detrás. */
-  merge(parts, bed) { const p = new THREE.Vector3(); return bunch(parts.map(([name, x, y, z, turn, size]) => { bed.point(x, z, y, p); return [name, p.x, p.y, p.z, turn, size * bed.k, name.startsWith('kit_crust') ? 0 : .035]; })); }
+  merge(parts, bed) { const p = new THREE.Vector3(); return bunch(parts.map(([name, x, y, z, turn, size]) => { bed.point(x, z, y, p); return [name, p.x, p.y, p.z, turn, size * bed.k, name.startsWith('kit_crust') ? 0 : .035]; }), true); }
 
   // ---------- Lo que tiene entre manos ----------
   setJob(job) { if (job?.id !== this.job?.id || job?.what !== this.job?.what || job?.plot !== this.job?.plot) { this.begun = this.clock; this.heard = 0; if (this.canvasArt) this.canvasArt.done = -1; } this.job = job || null; }
@@ -149,10 +153,10 @@ export class Yard {
   setSnowman(on) { this.snowy = on; }
   keepSnowman(dt) {
     const photo = this.fx.anchor.photo, at = photo && { x: photo.x - .74, z: photo.z + .44 }, doing = this.job?.id === 'snowman' && this.showing.name === 'snowman', want = this.snowy && !doing && !!at && !!this.kit;
-    if (want && !this.snowman) { this.snowman = this.piece('set_snowman'); if (this.snowman) { this.snowman.position.set(at.x, 0, at.z); this.snowman.add(blob(.42, undefined, .3)); this.snowman.k = 0; this.plots.add(this.snowman); } }
+    if (want && !this.snowman) { this.snowman = this.rooted('set_snowman'); if (this.snowman) { this.snowman.position.set(at.x, 0, at.z); this.snowman.foot = this.ground?.anchor(this.snowman, { blob: [.42, undefined, .3] }); this.snowman.k = 0; this.plots.add(this.snowman); } }
     if (!this.snowman) return;
     this.snowman.k = Math.max(0, Math.min(1, this.snowman.k + dt * (want ? 4 : -.6))); this.snowman.scale.set(1, Math.max(.01, this.snowman.k), 1).multiplyScalar(.6 + .4 * this.snowman.k);
-    if (!want && (this.snowman.k <= 0 || doing)) { this.plots.remove(this.snowman); this.snowman = null; }
+    if (!want && (this.snowman.k <= 0 || doing)) { this.ground?.release(this.snowman.foot); this.plots.remove(this.snowman); this.snowman = null; }
   }
   drop() { if (this.held) { this.held.parent?.remove(this.held); this.held = null; this.holding = null; } }
   /** Pone la herramienta en la mano derecha; los malabares van por el aire. */
@@ -187,10 +191,10 @@ export class Yard {
   /** Caballete y bloques: aparecen al llegar y se recogen al irse. */
   stand(dt, busy) {
     const want = busy && this.job.set && this.job.look ? this.job.set : null;
-    if (want && this.showing.name !== want) { this.prop?.parent?.remove(this.prop); this.prop = this.piece('set_' + want); this.showing = { name: want, k: 0 }; if (this.prop) { const { look } = this.job; this.prop.position.set(look[0], 0, look[2]); this.group.add(this.prop); if (want !== 'puddle') this.prop.add(blob(this.prop.wide * .42, undefined, .28)); if (want === 'easel') this.prop.add(this.easel()); } }
+    if (want && this.showing.name !== want) { this.ground?.release(this.prop?.foot); this.prop?.parent?.remove(this.prop); this.prop = this.rooted('set_' + want); this.showing = { name: want, k: 0 }; if (this.prop) { const { look } = this.job; this.prop.position.set(look[0], 0, look[2]); this.group.add(this.prop); if (want !== 'puddle') this.prop.foot = this.ground?.anchor(this.prop, { blob: [this.prop.wide * .42, undefined, .28] }); if (want === 'easel') this.prop.add(this.easel()); } }
     if (!this.prop) return;
     this.showing.k = Math.max(0, Math.min(1, this.showing.k + dt * (want ? 2.6 : -2.2))); const k = this.showing.k; this.prop.scale.setScalar(Math.max(.01, k * (1 + .25 * Math.sin(k * Math.PI))));
-    if (!want && k <= 0) { this.prop.parent?.remove(this.prop); this.prop = null; this.showing = {}; }
+    if (!want && k <= 0) { this.ground?.release(this.prop.foot); this.prop.parent?.remove(this.prop); this.prop = null; this.showing = {}; }
     if (want === 'easel' && this.canvasArt && this.job.what) { const n = this.life?.artworks.length ? this.life.artworks[this.life.artworks.length - 1].number + 1 : 1, step = Math.min(24, Math.floor((this.clock - this.begun) / 1.6) + 1); if (this.canvasArt.done !== step) { this.canvasArt.done = step; paintArt(this.canvasArt.canvas, { number: n, seed: n * 7919, subject: this.job.what, skill: this.life?.crafts.find(c => c.id === 'art')?.level || 0 }, { size: 128, part: step / 24, skin: this.skin }); this.canvasArt.map.needsUpdate = true; } }
   }
   easel() {

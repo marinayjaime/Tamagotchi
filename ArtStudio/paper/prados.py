@@ -4,7 +4,7 @@ Uso: python prados.py [bioma…] [--hojas]   Parte del campo de `laminas.py` y d
 import escenas, laminas
 from escenas import *
 from laminas import field, save
-from jardines import FU, FV, TOP, POND
+from jardines import FU, FV, TOP, FIELD, POND
 from world import World, Parts
 BOXES = os.path.dirname(HERE) + '/build/papel/prado/'; PITCH = .60
 # Verdes del taller llevados a los de las láminas de Codex: [hojas], mata.
@@ -59,21 +59,25 @@ def pond(im, name):
     sea += (np.array([.97, .96, .91], F) - sea) * (np.exp(-((d - 9 - 3 * np.sin(a * 9)) / 2.2) ** 2) * .7 + np.exp(-((d - 24 - 5 * np.sin(a * 7 + 1)) / 1.6) ** 2) * .35)[..., None]
     part += (sea - part) * step(-1.2, 1.2, d)[..., None]; part += (np.array([.24, .17, .12], F) - part) * (np.exp(-(d / 1.9) ** 2) * .8)[..., None]
 SKIES = ('dewmeadow', 'starlitgrove', 'snowlantern')
+def pieces(name):
+    """Cada pieza en su sitio de la lámina, de atrás adelante: (npz, trozo de lámina, trozo de pieza, fila del pie, columna del centro)."""
+    W, H = FIELD; todo = plan(name)
+    for i in sorted(range(len(todo)), key=lambda i: todo[i][2]):
+        q = np.load(f'{BOXES}{name}_{i}.npz'); _, x, z = todo[i]; h, w = q['a'].shape; x0 = round(TOP[0] + (x + q['at'][0]) * FU); y0 = round(TOP[1] + z * FV - q['at'][1] * FU); ax, ay, bx, by = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
+        if bx > ax and by > ay: yield q, (slice(ay, by), slice(ax, bx)), (slice(ay - y0, by - y0), slice(ax - x0, bx - x0)), TOP[1] + z * FV, TOP[0] + x * FU
 def dress(name):
-    im = np.asarray(Image.fromarray((field(name, True) * 255).astype(np.uint8)).resize((2048, 2560), Image.LANCZOS), F) / 255; H, W = im.shape[:2]; todo = plan(name); pond(im, name); order = sorted(range(len(todo)), key=lambda i: todo[i][2])
-    for pas in ('dark', 'im'):
-        for i in order:
-            q = np.load(f'{BOXES}{name}_{i}.npz'); _, x, z = todo[i]; h, w = q['a'].shape; x0 = round(TOP[0] + (x + q['at'][0]) * FU); y0 = round(TOP[1] + z * FV - q['at'][1] * FU); ax, ay, bx, by = max(0, x0), max(0, y0), min(W, x0 + w), min(H, y0 + h)
-            if bx <= ax or by <= ay: continue
-            cut = (slice(ay - y0, by - y0), slice(ax - x0, bx - x0)); dst = im[ay:by, ax:bx]
-            if pas == 'dark':       # la sombra se deshace antes del borde de su recorte y no cae sobre el cielo
-                yy, xx = np.mgrid[0:h, 0:w]; d = q['dark'] / 255.; d = np.clip(d - np.median(d[:, -6:]), 0, 1) * np.clip(np.minimum(np.minimum(xx, w - 1 - xx), np.minimum(yy, h - 1 - yy)) / 40., 0, 1); lit = np.clip((np.arange(ay, by) - 415) / 40., 0, 1)[:, None] if name in SKIES else 1
-                dst *= 1 - (d[cut] * lit)[..., None] * np.array([.34, .32, .26], F)
-            else: a = q['a'][cut][..., None] / 255.; dst += (q['im'][cut] / 255. - dst) * a
+    """La sombra que echan las piezas ya no va pintada: la pone la escena con la luz de cada hora. Aquí solo queda el roce al pie, que no depende de ella."""
+    from apoyos import feet
+    im = np.asarray(Image.fromarray((field(name, True) * 255).astype(np.uint8)).resize(FIELD, Image.LANCZOS), F) / 255; pond(im, name); todo = list(pieces(name)); yy, xx = np.mgrid[0:FIELD[1], 0:FIELD[0]].astype(F)
+    for q, at, cut, foot, mid in todo:
+        for x, z, rx, rz in feet(q['a'][cut], mid - at[1].start, foot - at[0].start, FU):
+            cx, cy, a, b = mid + x * FU, foot + z * FV, rx * FU * 1.12 + 5, rz * FV * 1.2 + 4; box = (slice(max(0, int(cy - b)), int(cy + b) + 1), slice(max(0, int(cx - a)), int(cx + a) + 1)); d = np.hypot((xx[box] - cx) / a, (yy[box] - cy) / b); im[box] *= 1 - np.clip((1 - d) / .5, 0, 1)[..., None] * np.array([.30, .29, .25], F)
+    for q, at, cut, *_ in todo: a = q['a'][cut][..., None] / 255.; dst = im[at]; dst += (q['im'][cut] / 255. - dst) * a
     return np.clip(im, 0, 1)
 if __name__ == '__main__':
     from multiprocessing import Pool
     from themes import T
     names = [a for a in sys.argv[1:] if a[0] != '-'] or list(T)
-    with Pool(int(os.environ.get('MANOS', 3))) as pool: [None for _ in pool.imap_unordered(one, [(n, i) for n in names for i in range(len(plan(n)))])]
+    if '--solo-lamina' not in sys.argv:
+        with Pool(int(os.environ.get('MANOS', 3))) as pool: [None for _ in pool.imap_unordered(one, [(n, i) for n in names for i in range(len(plan(n)))])]
     for n in names: save(dress(n), f'{ART}paper/prado_{n}.webp', (2048, 2560), 80); print(n, os.path.getsize(f'{ART}paper/prado_{n}.webp') // 1024, 'KB', flush=True)
