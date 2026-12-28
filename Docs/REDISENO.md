@@ -57,15 +57,15 @@ Mejoras: quinta y sexta parcela (1 500 y 4 000) y cesta de cuatro y cinco cosech
 
 **Precios.** Los pedidos: objetos pequeños 50–120, básicos 180–450, diseño 500–1 100, raros 1 500–3 500, ampliaciones 5 000–12 000. Tener una pieza de cada cuesta 106 700 semillas; con ampliaciones, jardín y plantación, unas 195 000.
 
-**Resultado simulado** (mediana de 24 partidas, hitos en días; es una estimación con un jugador que gasta con sensatez, no una medida de jugadores reales):
+**Resultado simulado** (mediana de 24 partidas, hitos en días, salida con 150 semillas; es una estimación con un jugador que gasta con sensatez, no una medida de jugadores reales):
 
 | | 1 vez al día | 3 veces | 6 veces |
 |---|---|---|---|
-| Ingreso el día 1 / 7 / 30 / final | 114 / 210 / 418 / 770 | 231 / 676 / 992 / 1 122 | 498 / 1 078 / 1 344 / 1 380 |
+| Ingreso el día 1 / 7 / 30 | 114 / 238 / 470 | 222 / 668 / 1 026 | 474 / 1 068 / 1 336 |
 | Primera pieza | el primer rato | el primer rato | el primer rato |
 | 8 piezas | 13 | 5 | 4 |
 | 25 piezas | 72 | 39 | 29 |
-| Primera ampliación | 61 | 30 | 25 |
+| Primera ampliación | 58 | 32 | 18 |
 | 60 piezas | 146 | 88 | 68 |
 | Casa al máximo | 162 | 100 | 78 |
 | 120 piezas | 197 | 131 | 102 |
@@ -92,7 +92,7 @@ Cada una es un interior propio con sus muebles, su luz y su dueño dentro. Lo qu
 
 ## 5. La casa
 
-Empieza vacía y pequeña (9 × 9) y crece cinco veces hasta 19 × 17. Fuera hay sitios marcados del jardín donde colocar las piezas de exterior. Si no hay cama, duerme en el suelo hecha un ovillo; si no hay silla, se sienta en el suelo. Con cada pieza nueva aparece algo que antes no hacía, y la primera vez queda en el diario.
+Empieza vacía y pequeña (9 × 9) y crece cinco veces hasta 19 × 17. En el prado hay ocho sitios para las piezas de exterior; el jardín es del huerto. Si no hay cama, duerme en el suelo hecha un ovillo; si no hay silla, se sienta en el suelo. Con cada pieza nueva aparece algo que antes no hacía, y la primera vez queda en el diario.
 
 ## 6. La criatura
 
@@ -107,11 +107,11 @@ Sin pantallas de instrucciones. Cada paso es una escena en el sitio donde ocurre
 3. Amanece y se ve el paisaje.
 4. La puerta. Dentro no hay nada: una ventana de luz en el suelo.
 5. Moka llama con una bandeja de galletas quemadas. Cuenta la costumbre: la casa se presta a quien la necesita, y quien se va la deja mejor.
-6. Le da un saquito con 120 semillas que dejó «quien vivió aquí antes».
+6. Le da un saquito con 150 semillas que dejó «quien vivió aquí antes».
 7. Detrás, cuatro parcelas con rábanos ya crecidos: primera cosecha.
 8. El Desván de Coral.
 9. Se compra la primera pieza.
-10. Se coloca. La estrena y se duerme al lado. Se queda.
+10. Se coloca. La estrena y se queda.
 
 Se puede saltar en cualquier momento sin perder nada.
 
@@ -122,7 +122,7 @@ Un hilo recorre los tres meses: **quién vivió antes en la casa**. Cada ampliac
 | Cuándo | Qué se abre |
 |---|---|
 | Primer rato | Casa, plantación, Coral, primera pieza |
-| Día 1 | El café y Moka en su sitio; el mapa |
+| Día 1 | Una carta de Moka abre el café; el mapa |
 | Días 2–6 | Trufa y el invernadero, el bosque, Níspero y el taller, Copo, los encargos |
 | Días 7–13 | Astra y el bazar de noche, Kiwi, la playa, primera fiesta del pueblo |
 | Días 14–30 | Perla, Brisa y el correo por el aire, las primeras casas de amigos, reforma |
@@ -138,7 +138,7 @@ Nada caduca: si una escena no se ve, espera. Los plazos cuentan desde que se emp
 
 ## 10. Partidas anteriores
 
-Los datos nuevos son opcionales y el esquema no cambia de versión. Una partida antigua conserva criatura, casa, muebles, semillas, amistades, hallazgos y diario; se le abren las cinco tiendas y no ve la introducción. La versión nueva guarda con otro nombre: probarla no toca la partida de la estable.
+Los datos nuevos son opcionales y el esquema no cambia de versión. Una partida antigua conserva criatura, casa, muebles, semillas, amistades, hallazgos y diario; se le abren las cinco tiendas y no ve la introducción. La versión nueva guarda con otro nombre: probarla no toca la partida de la estable. Los suelos y papeles que venían puestos dejan ver la casa de Codex; los que se eligieron se conservan.
 
 ## 11. Riesgo principal
 

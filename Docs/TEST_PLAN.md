@@ -3,25 +3,15 @@
 ## Automáticas
 | Batería | Orden | Último resultado (28-12-2026) |
 | --- | --- | --- |
-| Motor, guardado, escena, puente y diálogos | `swift test --package-path Packages/GameCore` | 274 de 274 |
-| Textos | `python3 scripts/textos.py comprobar` | 1991 claves, 0 problemas |
-| Dibujos y manifiesto | `python3 ArtStudio/comprobar.py` | 131 archivos correctos, 150 muebles dibujados |
-| Recorrido completo | `recorrido.js` | 0 fallos |
-| Condiciones difíciles y ocho hogares | `condiciones.js` | 0 fallos |
-| Disposición | `disposicion.js` | 0 problemas en 320×568, 375×667, 390×844, 402×874, 440×956, 844×390 y 820×1180 |
-| Caminos y colisiones | `caminos.js` | todos los hogares, 0 colisiones |
-| Editor de la casa | `decorar.js` | 0 fallos |
-| Vecinos | `vecinos.js` | 0 fallos |
-| Salidas: bosque, playa y mercado | `salidas.js` | 0 fallos en las tres |
-| Pesca, coro y cocina | `activos.js` | 0 fallos en los tres |
-| Baño y dientes | `aseo.js` | 0 fallos |
-| Cacas, limpieza y física | `cacas.js` | 0 fallos |
-| Huerto con el dedo | `faenas.js` | 0 fallos |
-| Presentación | `intro.js` | 0 fallos |
-| Estaciones y tiempo | `tiempo.js` | 0 fallos |
-| Hallazgos, misiones, ficha, guía, costumbres, habilidades, clínica, muerte | un archivo por cada una | 0 fallos |
-| Bosque de memoria, Jardín de colores, Latidos | `juegos.js`, `jardin.js`, `latidos.js` | 0 fallos |
-| Regresiones, pantalla de iPhone, medida, estreno | un archivo por cada una | 0 fallos |
+| Motor, guardado, escena, puente y diálogos | `swift test --package-path Packages/GameCore` | 294 de 294 |
+| Textos | `python3 scripts/textos.py comprobar` | 2202 claves, 0 problemas |
+| Dibujos y manifiesto | `python3 ArtStudio/comprobar.py` | 149 archivos correctos, 150 muebles dibujados |
+| La llegada entera | `llegada.js` | 0 fallos en las tres casas |
+| Cerrar en cada paso de la llegada | `reanudar.js` | 0 fallos |
+| Todos los sitios y menús a los 12 días; botones que se pisan, se salen o son pequeños | `vuelta.js` | 0 fallos en 390×844 y 320×568 |
+| Traer una partida anterior | `antigua.js` | 0 fallos; la original, idéntica byte a byte |
+| Motor 2.5D | `npm install && npm test` en una copia de `Render25D` | 11 de 11 |
+| Ausencias en el motor publicado | a mano | 1 día 74 ms, 30 días 0,8 s, 90 días 1,5 s (Chromium de escritorio) |
 
 Las de navegador se han ejecutado en Chromium con tamaño y tacto de iPhone. Cómo lanzarlas: [`scripts/navegador/README.md`](../scripts/navegador/README.md).
 
@@ -35,4 +25,4 @@ Exige un iPhone de verdad:
 - [ ] Exportar una copia en Safari e importarla desde el icono.
 
 ## Al integrar arte nuevo
-Repetir caminos, disposición y recorrido con los recursos reales, y luego la lista de iPhone.
+Repetir `llegada.js` y `vuelta.js` con los recursos reales, y luego la lista de iPhone.

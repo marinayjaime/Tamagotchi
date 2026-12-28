@@ -35,6 +35,8 @@ extension GameEngine {
     public func reconcile(_ save: inout GameSave, to now: Date, timeZone: TimeZone) -> [GameEvent] {
         guard now.timeIntervalSince1970.isFinite else { return [] }
         if now < save.lastSimulatedAt {
+            // Una partida de antes se adapta también cuando su reloj va por delante de este.
+            if cozy != nil, save.cozy == nil, save.pet != nil { adopt(&save, at: save.lastSimulatedAt) }
             let gap = save.lastSimulatedAt.timeIntervalSince(now)
             // Pequeños desajustes (<2 s) son ruido del sistema; lo demás se anota sin castigo.
             if gap > 2, save.clockAnomalies.last?.detectedAt != now {

@@ -141,3 +141,5 @@ body.decorating #toast { top: calc(var(--top) + 128px) !important; bottom: auto 
 .dwide { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 40px; margin-top: 6px; color: var(--ink); font: 600 14px/1.2 var(--ui, inherit); opacity: .8; }
 .dwide svg, .dwide .icon { width: 18px; height: 18px; flex: none; }
 .dwide[aria-pressed="true"] { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
+
+@media (max-width: 359px) { .pinned.job { flex-wrap: wrap; } .pinned.job .grow { flex: 1 1 60%; } .pinned.job button { margin-left: auto; } }

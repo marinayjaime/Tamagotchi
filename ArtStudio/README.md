@@ -19,6 +19,7 @@ Cultivos, comida, herramientas, obras del jardín, utensilios, estanque, cocina,
     python3 escenas.py      # estanque, cocina y salidas: lámina y relieve (qué tapa a qué)
     python3 iconos.py       # Art/icons/atlas.webp
     python3 pinceles.py     # el huevo
+    python3 valle.py        # el mapa del valle y el farol de la llegada, desde las láminas de jardín
     python3 ritmo.py        # la duración de cada gesto, que es lo que el motor lee de una criatura
 
 `tejer.py` alarga una textura sin que se note la repetición.

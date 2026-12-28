@@ -301,7 +301,7 @@ function pins() {
   const story = waiting(view)[0];
   if (HERE.includes(view)) {
     if (story && !arriving()) { const door = () => view === 'home' ? stage.fx.guest.visible ? stage.bubbleAnchor(stage.fx.guest) : null : project(-1.6, 1.3, 2.6), own = !story.who; if (!own || !gone() && !asleep()) list.push({ id: 'story', key: story.id, cls: 'talk', label: own ? t('c.look') : t('c.knock', who(story.who)), body: () => own || view === 'home' ? h('b', {}, '…') : h('span', { class: 'face' }, face(story.who)), at: () => own ? stage.bubbleAnchor() : door(), tap: () => scene(story.id) }); }
-    if (state.cozy.farm.ready && view === 'garden' && (!arriving() || film.picking)) list.push({ id: 'harvest', key: String(cozy.farm.seeds), cls: 'ripe', label: t('c.farm.reap', cozy.farm.seeds), body: () => [pic('ui_harvest', 34), h('b', {}, '+' + cozy.farm.seeds)], at: () => { const p = stage.overBed(Math.floor(cozy.farm.plots / 2)) ?? stage.overBed(0); return p; }, tap: () => reap() });
+    if (state.cozy.farm.ready && view === 'garden' && (!arriving() || film.picking)) list.push({ id: 'harvest', pin: true, key: String(cozy.farm.seeds), cls: 'ripe', label: t('c.farm.reap', cozy.farm.seeds), body: () => [pic('ui_harvest', 34), h('b', {}, '+' + cozy.farm.seeds)], at: () => { const p = stage.overBed(Math.floor(cozy.farm.plots / 2)) ?? stage.overBed(0); return p; }, tap: () => reap() });
     if (view === 'home') village?.parcels.slice(0, 2).forEach((box, i) => list.push({ id: 'parcel' + box.id, key: 'p', cls: 'gift', label: t('c.parcel', who(box.who)), body: () => pic('ui_gift', 40), at: () => project(1.9 - i * .7, .2, 1.4), tap: () => unwrap(box) }));
     const guest = village?.here; if (guest && !guest.away && !story && !arriving() && stage.fx.guest.visible) list.push({ id: 'guest', key: guest.who + state.cozy.chatted.includes(guest.who), cls: 'small', label: t('c.talk', who(guest.who)), body: () => h('b', {}, state.cozy.chatted.includes(guest.who) ? '·' : '…'), at: () => stage.bubbleAnchor(stage.fx.guest), tap: () => meet(guest.who) });
   } else if (OUT[view]) { if (story) list.push({ id: 'story', key: story.id, cls: 'talk', label: story.who ? t('c.talk', who(story.who)) : t('c.look'), body: () => story.who ? h('span', { class: 'face' }, face(story.who)) : h('b', {}, '…'), at: () => story.who ? walk?.overFriend() : walk?.above(null), tap: () => scene(story.id) }); }
@@ -479,7 +479,7 @@ async function main() {
   stage.onWork = dt => arrange.tick(dt);
   bind(); film = new Film(app, { form: FORM.moka, forms: JSON.parse(forms).forms, begin });
   accept(reply, 'boot');
-  film.bring = async old => { const back = engine.call('boot', { ...boot, saves: old.slots }); if (!back.ok || !back.state.save.pet) throw new Error('no se pudo traer'); accept(back, 'boot'); engine.call('persist'); await inside(); };
+  film.bring = async old => { const back = engine.call('boot', { ...boot, saves: old.slots }); if (!back.ok || !back.state.save.pet || !back.state.cozy) { engine.call('boot', boot); throw new Error('no se pudo traer: ' + (back.error?.code ?? back.state?.session)); } accept(back, 'boot'); engine.call('persist'); await inside(); };
   // Casa nueva o criatura de la versión anterior: lo decide quien juega.
   if (!app.pet()) { film.start(await vault.older().catch(() => null)); $('loader').classList.add('out'); }
   else { await inside(); $('loader').classList.add('out'); if (arriving()) film.resume(state.cozy.intro); else { send('resume', {}, { silent: true }); homecoming(); } }

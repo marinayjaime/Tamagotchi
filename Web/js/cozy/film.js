@@ -59,7 +59,7 @@ export class Film {
   offer() {
     return new Promise(done => {
       const { app, box } = this, name = this.old.name || t('c.old.someone');
-      box.replaceChildren(h('div', { class: 'tagged' }, h('p', { class: 'tale' }, t('c.old', name)), h('div', { class: 'answers' }, h('button', { class: 'primary', id: 'old-bring', onclick: async () => { app.sound.play('sparkle'); await this.fade(async () => { await this.bring(this.old); this.close(); }); done(true); } }, t('c.old.bring', name)), h('button', { class: 'quiet', id: 'old-new', onclick: () => { app.sound.play('tap'); box.replaceChildren(); done(false); } }, t('c.old.new'))), h('small', {}, t('c.old.note'))));
+      box.replaceChildren(h('div', { class: 'tagged' }, h('p', { class: 'tale' }, t('c.old', name)), h('div', { class: 'answers' }, h('button', { class: 'primary', id: 'old-bring', onclick: async () => { app.sound.play('sparkle'); let failed = null; await this.fade(async () => { try { await this.bring(this.old); this.close(); } catch (error) { failed = error; } }); if (!failed) return done(true); console.error(failed); app.toast(t('c.old.failed')); box.replaceChildren(); done(false); } }, t('c.old.bring', name)), h('button', { class: 'quiet', id: 'old-new', onclick: () => { app.sound.play('tap'); box.replaceChildren(); done(false); } }, t('c.old.new'))), h('small', {}, t('c.old.note'))));
     });
   }
   naming() {

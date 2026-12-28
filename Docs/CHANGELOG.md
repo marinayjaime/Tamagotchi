@@ -1,6 +1,19 @@
 # Cambios
 
-## 0.1.0 (sin publicar)
+## 0.2.0: rediseño (rama `claude/nido-cozy`)
+
+- **Otro ritmo.** No hay medidores, enfermedades, muerte, niveles, misiones ni medallas. Se recogen semillas, se compran muebles y se ve qué hace la criatura con ellos.
+- **Llegada ilustrada**: lluvia, farol, nombre en la etiqueta del hatillo, tres casas a elegir, la casa vacía, Moka, la primera cosecha, la tienda de Coral y el primer mueble. Se puede cerrar en cualquier paso y seguir.
+- **Huerto** que crece con la app cerrada y nunca se estropea. Nueve cultivos, dos parcelas más y cesta mayor.
+- **Cinco tiendas** con interior, tendero y horario propios. Lo que se vende está en la sala con su precio. Cambian cada 24 o 48 horas; recargar no altera nada. Se puede encargar.
+- **150 piezas** con precio, rareza, colección, tienda y descripción. Álbum de lo que se tiene, lo visto y lo que falta.
+- **Mapa del valle** con los ocho biomas, que se descubren con la historia. Bosque, playa y plaza como paseos sin límite.
+- **Historia de tres meses**: cartas, conversaciones, visitas y encargos. Nada caduca.
+- **Motor 2.5D de Codex** (`Render25D`): sombras según la silueta y la altura, contacto según el suelo, vegetación en capas que tapa y se deja tapar.
+- Casas de los vecinos rehechas: una sala por vecino, con sus gustos, que se llena con la amistad.
+- La partida anterior se puede traer con su criatura, su casa y sus semillas. La original queda intacta.
+
+## 0.1.0
 
 ### Paperwood V5: papel ilustrado (28-12-2026)
 - **Todo el juego pasa de 3D a papel ilustrado** con la dirección artística de Codex: casa, jardín, prado, salidas, minijuegos, vecinos, presentación, editor, iconos y menús. Los modelos 3D ya no están en la app.

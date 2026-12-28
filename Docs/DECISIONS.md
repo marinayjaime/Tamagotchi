@@ -249,3 +249,18 @@ Jaime: «Quiero sustituir completamente la estética 3D anterior por esta nueva 
 - Los dibujos de Codex traen un solo punto de vista. Por eso la casa se mira desde dos esquinas, que son la misma lámina en espejo, y no se gira libremente.
 - La casa ampliable y las paredes propias se dibujan dentro de la lámina con sus suelos, papeles y molduras, porque el editor permite plantas que una ilustración fija no puede traer.
 - Los modelos 3D, su taller y los guiones que los fotografiaban se han retirado: `Art/` pasa de 71 a 32 MB. Están en el historial, hasta `757e145`.
+
+## Rediseño: simulador de vida tranquilo (28-12-2026)
+
+Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El detalle está en `REDISENO.md`. Sustituye a lo anterior sobre necesidades, muerte, niveles, misiones, medallas, materiales y minijuegos.
+
+- **Se apaga, no se borra.** Los sistemas antiguos siguen en Swift, inactivos cuando la partida tiene `cozy`. Así las partidas de antes se siguen leyendo y la versión estable no se queda sin pruebas. El JavaScript, los estilos y los guiones de la interfaz anterior sí se han quitado de esta rama: están en `claude/amazing-archimedes-5o7kr6`.
+- **Una moneda y nueve cultivos.** Con el tope de tres cosechas, quien entra una vez al día ganaba seis veces menos que quien entra seis. Los cultivos lentos dan más por visita y los rápidos más por hora.
+- **Las tiendas no cierran del todo.** Fuera de horario falta el tendero, pero se puede comprar. Un horario estricto dejaría fuera a quien solo juega de noche.
+- **Textos narrativos.** Jaime pidió introducción, cartas y conversaciones; van en `story.json` y `Web/i18n/cuentos.es.json` y los dicen los vecinos o el narrador. Lo que dice la criatura sigue siendo de Codex (`DialogueSystem`), sin cambios, y las primeras 24 horas solo hace sonidos.
+- **La casa de Codex se ve entera.** De salida no hay suelo ni papel encima de la lámina: pintar es una elección. Lo mismo en tiendas y casas de vecinos, que ya no llevan tabiques.
+- **Las piezas de exterior van al prado**, en ocho sitios fijos. En el jardín tapaban los bancales.
+- **Al entrar en casa la criatura está dentro.** Con la casa vacía casi todos sus sitios favoritos caían fuera y se estrenaba la casa sin nadie.
+- **Solo español.** La historia está escrita en español; el inglés se oculta hasta que exista la traducción entera.
+- **La partida antigua no se toca.** La versión nueva guarda aparte y copia la anterior solo si quien juega lo pide.
+

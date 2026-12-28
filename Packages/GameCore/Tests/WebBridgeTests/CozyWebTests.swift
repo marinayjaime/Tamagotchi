@@ -43,6 +43,10 @@ final class CozyWebTests: XCTestCase {
         let (app, _) = try boot()
         _ = call(app, "arrive", ["lineage": .str("brumal"), "biome": .str("mistwood"), "name": .str("Miga")])
         _ = cozy(app, "intro", ["id": .str("done")])
+        // A mediodía, se lance cuando se lance: de noche duerme y no sale.
+        let second = (Date().timeIntervalSince1970 + 3600).truncatingRemainder(dividingBy: 86400)
+        _ = call(app, "timeTravel", ["seconds": .num((43200 - second + 86400).truncatingRemainder(dividingBy: 86400) + 1)])
+        _ = cozy(app, "debugAway", ["id": .str("home"), "minutes": .num(0)])
         XCTAssertEqual(call(app, "state")["state"]["alone"].bool, false)
         _ = cozy(app, "debugShop", ["id": .str("cafe")])
         XCTAssertEqual(cozy(app, "debugAway", ["id": .str("shop.cafe"), "minutes": .num(60)])["state"]["alone"].bool, true)

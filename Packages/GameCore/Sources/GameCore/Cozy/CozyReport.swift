@@ -96,6 +96,34 @@ extension GameEngine {
     /// La casa de una amistad, para ir a verla.
     public func friendPlan(_ who: String, of save: GameSave, at now: Date) -> (biome: String, plan: HomePlan)? {
         guard let one = neighbour(who), let friend = save.village?.friends[who] else { return nil }
-        return (one.biome, neighbourPlan(one, friend, at: now))
+        let level = houseLevel(friend, at: now)
+        return (one.biome, VillageCache.shared.plan("cozy." + who, "\(level).\(friend.chapter)") { cosy(one, level: level, chapter: friend.chapter) })
+    }
+
+    /// La casa de un vecino: una sala sin tabiques, con lo suyo. Con los mismos datos sale siempre la misma, y al avanzar su historia aparecen las cosas que quería.
+    private func cosy(_ who: Balance.VillageRules.Neighbour, level: Int, chapter: Int) -> HomePlan {
+        let pieces = catalog.home, bare = GameEngine.bareCovers(pieces), tiles = HomePlan.maxCols * HomePlan.maxRows
+        var plan = HomePlan(cols: 11, rows: 10), rng = SeededRNG(seed: UInt64(who.seed)).derived("cosy")
+        plan.floor = String(repeating: bare.floor, count: tiles); plan.paper = String(repeating: bare.paper, count: tiles)
+        // Una de cada: así no hay dos salones iguales.
+        let basics = [["bed_bear", "bed_cloud", "bed_nest"], ["table_round", "coffee_table", "table_long", "tea_cart"], ["sofa_cloud", "armchair", "rocker", "egg_chair", "pouf"],
+                      ["lamp_mushroom", "lamp_moon", "lamp_crystal"], ["fireplace", "bookcase", "dresser", "wardrobe", "counter"], ["plant_leaf", "plant_bloom", "cactus"]].compactMap { rng.pick($0) }
+        let wants = Set(who.dream), plain = Set(["bowl", "toilet", "bath_mat", "sink", "washer", "hamper"] + basics + who.dream)
+        var tastes = pieces.items.filter { who.cats.contains($0.cat) && $0.season == nil && $0.price <= 1100 && !$0.id.hasPrefix("bed_") && !plain.contains($0.id) }.map(\.id)
+        var others = pieces.items.filter { !who.cats.contains($0.cat) && $0.cat != "bath" && $0.season == nil && $0.price <= 600 && !$0.id.hasPrefix("bed_") && !plain.contains($0.id) }.map(\.id)
+        for i in tastes.indices.dropLast() { tastes.swapAt(i, rng.nextInt(in: i...(tastes.count - 1))) }
+        for i in others.indices.dropLast() { others.swapAt(i, rng.nextInt(in: i...(others.count - 1))) }
+        let order: [String] = [Array(basics.prefix(3)), Array(who.dream.prefix(chapter)), Array(basics.dropFirst(3)), tastes, others].flatMap { $0 }
+        let corners: [(Double, Double)] = [(-3.2, -2.9), (0.2, -0.9), (2.6, 0.3), (2.8, -2.8), (0, -3), (-2.8, 0.4), (3.4, -1.4), (-3.4, -1.2), (0.6, 0.9)]
+        var room: [HomeCatalog.Slot: Int] = [.floor: 8 + min(4, chapter + level / 4), .rug: 2, .top: 4 + min(2, chapter), .toy: 1], n = 0
+        for slot in [HomeCatalog.Slot.floor, .rug, .top, .toy] {
+            for kind in order where room[slot, default: 0] > 0 && !plan.items.contains(where: { $0.kind == kind }) {
+                guard let info = pieces.item(kind), info.slot == slot else { continue }
+                let near = corners[n % corners.count], tries = wants.contains(kind) ? corners : [near]
+                guard let item = tries.lazy.compactMap({ plan.spot(for: kind, nearX: $0.0, z: $0.1, pieces) }).first else { continue }
+                plan.items.append(item); room[slot]! -= 1; n += 1
+            }
+        }
+        return plan
     }
 }

@@ -278,6 +278,10 @@ final class CozyTests: XCTestCase {
             let old = h.save, engine = try GameEngine.calmly()
             var new = try JSONDecoder().decode(GameSave.self, from: JSONEncoder().encode(old))
             XCTAssertNil(new.cozy)
+            // Con el reloj del móvil atrasado también se adapta.
+            var early = new
+            _ = engine.reconcile(&early, to: h.now.addingTimeInterval(-5 * hour), timeZone: madrid)
+            XCTAssertEqual(early.cozy?.intro, .done); XCTAssertEqual(early.lastSimulatedAt, new.lastSimulatedAt)
             _ = engine.reconcile(&new, to: h.now, timeZone: madrid)
             XCTAssertEqual(new.cozy?.intro, .done)
             XCTAssertEqual(new.pet?.id, old.pet?.id); XCTAssertEqual(new.pet?.name, old.pet?.name); XCTAssertEqual(new.pet?.stage, old.pet?.stage); XCTAssertEqual(new.pet?.genome, old.pet?.genome)
@@ -299,6 +303,24 @@ final class CozyTests: XCTestCase {
             XCTAssertEqual(plan.problems(engine.catalog.home), [])
             if !plan.items.isEmpty { plan.items.removeLast(); XCTAssertNoThrow(try engine.perform(GameAction(id: UUID(), at: new.lastSimulatedAt, command: .arrangeHome(plan)), on: &new, timeZone: madrid).get()) }
         }
+    }
+
+    /// Las casas de los vecinos: sin tabiques, sin nada encima de otra cosa, con su cama y con cosas suyas.
+    func testFriendsHomesAreRoomsWithTheirThings() throws {
+        var c = try Calm(); try c.settle()
+        let engine = c.engine, home = engine.catalog.home, bare = GameEngine.bareCovers(home); var kinds: [[String]] = []
+        for who in engine.balance.village.neighbours { for chapter in [0, 3] {
+            c.save.village!.friends[who.id] = Friend(metAt: c.now.addingTimeInterval(-86400)); c.save.village!.friends[who.id]!.chapter = chapter
+            let (_, plan) = try XCTUnwrap(engine.friendPlan(who.id, of: c.save, at: c.now))
+            XCTAssertEqual(plan.problems(home), [], who.id)
+            XCTAssertEqual(Set(plan.floor), Set(bare.floor)); XCTAssertEqual(Set(plan.paper), Set(bare.paper))
+            XCTAssertTrue(plan.across.allSatisfy { $0 == "." } && plan.along.allSatisfy { $0 == "." }, who.id)
+            XCTAssertGreaterThan(plan.items.count, 10, who.id)
+            if chapter == 3 { XCTAssertTrue(who.dream.prefix(3).allSatisfy { wish in plan.items.contains { $0.kind == wish } || home.item(wish)?.slot == .wall }, "\(who.id): \(who.dream) en \(plan.items.map(\.kind))") }
+            if chapter == 0 { kinds.append(plan.items.map(\.kind).sorted()) }
+            print(who.id, chapter, plan.items.count, plan.items.map(\.kind).joined(separator: " "))
+        } }
+        for (i, a) in kinds.enumerated() { for b in kinds.dropFirst(i + 1) { XCTAssertLessThan(Double(Set(a).intersection(b).count), Double(a.count) * 0.7, "\(a) \(b)") } }
     }
 
     func testErrandPays() throws {

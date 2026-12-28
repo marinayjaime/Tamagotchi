@@ -1,41 +1,52 @@
-const {chromium,devices}=require('playwright');
-module.exports.open=async(opt={})=>{
- const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const c=await b.newContext({viewport:opt.vp||{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:opt.dpr||1,serviceWorkers:opt.sw?'allow':'block',timezoneId:'Europe/Madrid',locale:'es-ES',reducedMotion:opt.rm?'reduce':'no-preference',userAgent:devices['iPhone 14'].userAgent});
- const p=await c.newPage();const errors=[];
- p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|GL Driver|404/.test(m.text())){errors.push(m.text());console.log(m.type(),m.text().slice(0,300))}});p.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',e.stack.slice(0,500))});
- if(opt.init)await c.addInitScript(opt.init);
- // Pasar mucho tiempo sin que muera por desatención: cada seis horas se le cubre todo.
- await c.addInitScript(()=>{window.vive=seconds=>{for(let left=seconds;left>0;left-=6*3600){nido.travel(Math.min(left,6*3600));for(const need of Object.keys(nido.state.save.pet?.needs||{}))nido.command('debugSetNeed',{need,value:90})}}});
- await p.goto('http://localhost:'+(process.env.PUERTO||8123)+'/Web/'+(opt.q??'?debug=1'));
- await Promise.race([p.waitForSelector('body[data-ready]',{timeout:90000}),p.waitForEvent('console',{timeout:90000,predicate:m=>m.type()==='error'&&/badContent|badRequest/.test(m.text())}).then(m=>{throw new Error('no arranca: '+m.text().slice(0,300))},()=>new Promise(()=>{}))]);
- // Sin dibujar la escena, las comprobaciones de lógica van mucho más deprisa (aquí no hay GPU).
- if(opt.quick){await module.exports.quick(p);const reload=p.reload.bind(p);p.reload=async o=>{await reload(o);await p.waitForSelector('body[data-ready]',{timeout:60000});await module.exports.quick(p)}}
- // Los botones de cuidar y los de sitios viven en dos cajones: quien los pulse abre antes el suyo, como haría una persona.
- const click=p.click.bind(p),open_=n=>p.evaluate(n=>document.body.classList.contains('drawer-'+n),n);p.click=async(q,o)=>{const name=/^#dock-/.test(q)?'care':/^#(open-(path|home|village|out|album|settings|sky|doing)|menu-step)$/.test(q)?'menu':null;
-  if(name&&!await open_(name)){await click('#fab-'+name,{timeout:12000});await p.waitForTimeout(60)}
-  if(q==='#guide-go'&&(await open_('care')||await open_('menu'))){await p.mouse.click(195,130);await p.waitForTimeout(60)}
-  return click(q,{timeout:12000,...o})};
- return {b,c,p,errors};
-};
-module.exports.quick=p=>p.evaluate(()=>{Object.defineProperty(nido.stage,'covered',{configurable:true,get:()=>true,set(){}})});
-module.exports.onboard=async(p,{biome=0,lineage='brumal',name='Miga',shot=null}={})=>{
- // En modo rápido y sin fotos, el relato en 3D no se dibuja: es casi todo lo que tarda.
- const calm=!shot&&await p.evaluate(()=>{const s=window.nido?.stage;if(!s?.covered)return false;s.drawer=s.renderer.render;s.renderer.render=()=>{};return true});shot??=async()=>{};
- await p.waitForTimeout(500);await shot('cover');await p.click('#cover-start');
- for(let i=0;i<3;i++){await p.waitForTimeout(900);await shot('tale'+i);await p.click('#intro-next')}
- await p.waitForSelector('.slides');for(let i=0;i<biome;i++){await p.click('#biome-next');await p.waitForTimeout(700)}await p.waitForTimeout(500);await shot('biome');await p.click('#intro-next');
- await p.waitForSelector('#lineage-'+lineage);await p.click('#lineage-'+lineage);await p.waitForSelector('.cast[data-ready]',{timeout:40000}).catch(()=>console.log('sin crías'));await p.waitForTimeout(1000);await shot('lineage');await p.click('#intro-next');
- await p.fill('#pet-name',name);await p.waitForTimeout(500);await shot('names');await p.click('#intro-next');await p.waitForTimeout(500);await shot('review');await p.click('#intro-next');
- await p.waitForTimeout(900);await shot('creation');await p.click('#intro-next');await p.waitForTimeout(300);await p.click('#intro-next');await p.waitForSelector('#warm');
- if(calm)await p.evaluate(()=>{nido.stage.renderer.render=nido.stage.drawer});
-};
-// Las tarjetas esperan a que termine la animación: se espera también aquí.
-module.exports.clear=async p=>{await p.waitForFunction(()=>!window.nido?.waiting,null,{timeout:45000}).catch(()=>console.log('sigue esperando'));for(let i=0;i<12;i++){await p.waitForTimeout(250);if(!await p.isVisible('#moment-ok'))break;await p.click('#moment-ok')}};
-module.exports.noon=async(p,h=13)=>{await p.evaluate(h=>{const n=new Date(nido.state.now+3600e3);const m=n.getUTCHours()*60+n.getUTCMinutes();nido.travel(((h*60-m+1440)%1440)*60);const low=nido.state.save.pet?.needs;if(low&&nido.state.debug)for(const need of Object.keys(low))if(low[need]<60)nido.command('debugSetNeed',{need,value:need==='health'?100:60})},h);await p.waitForTimeout(1500);await module.exports.clear(p)};
+// Lo común a todas las pruebas: abrir el juego, hacer fotos, pasar conversaciones y llegar rápido a una partida empezada.
+const { chromium } = require('playwright'), fs = require('fs'), os = require('os'), path = require('path');
+const ARGS = ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'];
 
-// `noon` también la cuida: ahora puede morir y las pruebas viajan muchas horas.
-// Las pruebas no deben depender de la hora a la que se lancen: recién nacida no puede jugar.
-module.exports.baby=async p=>{for(let i=0;i<8&&await p.evaluate(()=>nido.state.save.pet.stage)==='newborn';i++)await p.evaluate(()=>{nido.travel(3*3600);for(const need of Object.keys(nido.state.save.pet.needs))nido.command('debugSetNeed',{need,value:90})});await module.exports.clear(p)};
-/** En modo rápido la escena no se dibuja: avanza `n` pasos de 50 ms y, si se pide, dibuja uno para la foto. */
-module.exports.settle=(p,n=30,draw=false)=>p.evaluate(([n,draw])=>{const s=nido.stage,r=s.renderer,o=r.render,hide=v=>Object.defineProperty(s,'covered',{configurable:true,get:()=>v,set(){}});let t=s.last||performance.now();hide(false);r.render=function(a,b){if(a!==s.scene)o.call(r,a,b)};for(let i=0;i<n;i++)s.tick(t+=50);r.render=o;if(draw)s.tick(t+=50);hide(true)},[n,draw]);
+exports.open = async ({ carpeta = null, medida = '390x844', perfil = null, calidad = 0, url = `http://localhost:${process.env.PUERTO || 8123}/Web/`, limite = +(process.env.LIMITE || 115) } = {}) => {
+  setTimeout(() => { console.log('FALLO: se ha pasado de tiempo'); process.exit(2); }, limite * 1000).unref();
+  const [width, height] = medida.split('x').map(Number), fallos = [];
+  const b = await chromium.launchPersistentContext(perfil ?? fs.mkdtempSync(path.join(os.tmpdir(), 'nido-')), { viewport: { width, height }, hasTouch: true, args: ARGS }), p = await b.newPage();
+  p.on('console', m => m.type() === 'error' && fallos.push(m.text().slice(0, 300))); p.on('pageerror', e => fallos.push(String(e.stack || e).slice(0, 500)));
+  const wait = ms => p.waitForTimeout(ms); let n = 0;
+  const g = {
+    b, p, fallos, wait,
+    /** Entra o vuelve a entrar, y espera a que se pueda jugar. */
+    load: async (to = `${url}?debug=1&calidad=${calidad}`) => { await p.goto(to); await p.waitForSelector('body[data-ready]', { timeout: 60000 }); },
+    shot: async name => { if (carpeta) { fs.mkdirSync(carpeta, { recursive: true }); await p.screenshot({ path: path.join(carpeta, `${String(++n).padStart(2, '0')}_${name}.png`) }); } },
+    /** Falta algo que debía estar: se apunta y se sigue. */
+    check: (ok, what) => { if (!ok) fallos.push('no se cumple: ' + what); return ok; },
+    until: (f, what, timeout = 45000) => p.waitForFunction(f, null, { timeout }).catch(() => fallos.push('no llega: ' + what)),
+    /** Pasa lo que se está contando; si preguntan, contesta lo primero. */
+    say: async (max = 25) => { for (let i = 0; i < max && await p.evaluate(() => nido.talker.on); i++) { const reply = await p.$('#reply-0'); if (reply) await reply.click(); else await p.evaluate(() => document.getElementById('talk').click()); await wait(120); } },
+    go: async place => { await p.evaluate(to => nido.go(to), place); await wait(1200); },
+    /** Hasta la próxima vez que sean las `h`. */
+    hour: h => p.evaluate(h => { const now = new Date(Date.now() + (nido.state.clockOffset || 0) * 1000), next = new Date(now); next.setHours(h, 5, 0, 0); if (next <= now) next.setDate(next.getDate() + 1); return nido.travel(Math.round((next - now) / 1000)).ok; }, h),
+    /** Un día: lee las cartas, oye las historias, cosecha y recoge. */
+    day: () => p.evaluate(() => { nido.travel(86400); const c = () => nido.state.cozy, quiet = { silent: true }; for (const one of [...c().letters.filter(x => !x.read), ...c().scenes]) nido.cozy('story', { id: one.id }, quiet); nido.cozy('harvest', {}, quiet); for (const w of [...c().wild]) nido.cozy('pick', { n: w.id }, quiet); }),
+    end: async () => { await b.close(); for (const one of new Set(fallos)) console.log('FALLO:', one); console.log(fallos.length ? `${fallos.length} fallos` : '0 fallos'); process.exit(fallos.length ? 1 : 0); }
+  };
+  await g.load(); return g;
+};
+
+/** Una partida ya instalada, sin ver la llegada. */
+exports.settle = async (g, { biome = 'mistwood', name = 'Nube' } = {}) => {
+  await g.p.evaluate(([biome, name]) => {
+    const quiet = { silent: true }; for (const lineage of ['grove', 'brumal', 'lumen', 'forest']) if (nido.send('arrive', { lineage, name, biome }).ok) break;
+    nido.cozy('intro', { id: 'welcome' }, quiet); nido.cozy('intro', { id: 'farm' }, quiet); nido.cozy('harvest', {}, quiet);
+    const one = nido.state.cozy.shops[0].offers.find(offer => offer.price <= nido.state.save.wallet.seeds); nido.cozy('buy', { id: 'general', piece: one.piece }, quiet);
+    const { home } = nido.state, plan = structuredClone(home.plan); plan.items.push(nido.engine.call('homeSpot', { plan, kind: one.piece, x: 0, z: 0 }).extra); nido.command('arrangeHome', { plan }); nido.engine.call('persist');
+  }, [biome, name]);
+  await g.wait(400); await g.load(); await g.wait(1200);
+};
+
+/** Botones a la vista que se pisan, se salen o son pequeños para un dedo. */
+exports.layout = p => p.evaluate(() => {
+  const out = [], seen = [...document.querySelectorAll('button')].filter(el => { const r = el.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2; return r.width && x > 0 && y > 0 && x < innerWidth && y < innerHeight && el.contains(document.elementFromPoint(x, y)); });
+  const name = el => el.id || el.textContent.trim().slice(0, 24) || el.className;
+  for (const [i, el] of seen.entries()) {
+    const a = el.getBoundingClientRect(); if (Math.min(a.width, a.height) < 32) out.push(`${name(el)} mide ${Math.round(a.width)}×${Math.round(a.height)}`);
+    if (!el.closest('[class*=rail], .wares, #sheet, .places') && !el.id.startsWith('edge-') && (a.left < -1 || a.right > innerWidth + 1)) out.push(`${name(el)} se sale`);
+    for (const other of seen.slice(i + 1)) { if (el.contains(other) || other.contains(el) || [el, other].some(one => one.id.startsWith('land-'))) continue; const b = other.getBoundingClientRect(), w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top); if (w > 6 && h > 6) out.push(`${name(el)} pisa ${name(other)}`); }
+  }
+  return out;
+});

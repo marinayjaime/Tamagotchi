@@ -3,6 +3,31 @@
 Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**, **pendiente**, **fuera** (imposible en web).
 «Navegador» significa Chromium con tamaño de móvil. **Nada se ha probado aún en un iPhone real.**
 
+## Rediseño (`Docs/REDISENO.md`)
+| Tarea | Estado | Prueba ejecutada |
+| --- | --- | --- |
+| Economía de una moneda, huerto que crece solo, precios y ampliaciones | hecho | Swift; simulación de 1, 3 y 6 visitas al día (`scripts/economia.py`) |
+| Cinco tiendas con existencias fijas por día, encargos y tarro fuera de horario | hecho | Swift (recargar y atrasar el reloj no cambian nada) y navegador |
+| Llegada ilustrada con los diez pasos pedidos; se puede cerrar en cualquiera | hecho | Navegador (`llegada.js`, `reanudar.js`), tres casas |
+| Historia de 90 días: 66 escenas y 18 cartas | hecho | Swift (condiciones y orden) y 30 días en navegador. **Los días 31 a 90 solo se han comprobado en Swift** |
+| Casa vacía, editor, suelos y papeles, ampliaciones, piezas en el prado | hecho | Swift y navegador |
+| Álbum de 150 piezas, diario, vecinos, cartas, mapa de ocho biomas | hecho | Navegador (`vuelta.js`, 390×844 y 320×568) |
+| Criatura autónoma sin castigos: sale, usa lo que se compra y vuelve | hecho | Swift y navegador |
+| Motor 2.5D de Codex en hogares, jardines, prados, tiendas y paseos | hecho | Las 11 pruebas de `Render25D` y comparación antes/después de los ocho biomas |
+| Traer la partida de la versión anterior sin tocarla | hecho | Swift y navegador (`antigua.js`) |
+| Safari en un iPhone real: fluidez, sonido, teclado e instalación | **pendiente** | |
+| Traducción al inglés de la historia | pendiente | |
+
+Límites conocidos del arte: cinco hogares, sus jardines, los paseos y 21 criaturas están derivados de las láminas de Codex, no son originales suyos. En las praderas, un mueble pegado a la barandilla delantera queda medio tapado.
+
+**Siguiente tarea:** probar en el iPhone y ajustar fluidez y sonido con lo que salga.
+
+---
+
+# Versión anterior (rama `claude/amazing-archimedes-5o7kr6`)
+
+Lo que sigue describe la versión estable. En el rediseño, necesidades, clínica, muerte, niveles, misiones, medallas y minijuegos están apagados.
+
 ## Fase 0: base — hecho
 | Tarea | Estado | Prueba ejecutada |
 | --- | --- | --- |

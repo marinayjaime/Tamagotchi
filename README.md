@@ -4,7 +4,7 @@ Simulador de vida de una mascota virtual en un mundo de papel ilustrado. Es una 
 
 ## Abrirla
 
-**https://marinayjaime.github.io/Tamagotchi/** (GitHub Pages, desde la rama `claude/amazing-archimedes-5o7kr6`).
+**https://marinayjaime.github.io/Tamagotchi/** es la versión estable (rama `claude/amazing-archimedes-5o7kr6`). El rediseño, de esta rama, se prueba en **https://marinayjaime.github.io/Tamagotchi/nuevo/**; cada una guarda su partida.
 
 En el iPhone: Safari → Compartir → Añadir a pantalla de inicio.
 
