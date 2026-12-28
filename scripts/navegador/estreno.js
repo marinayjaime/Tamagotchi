@@ -12,7 +12,7 @@ ok(await p.evaluate(()=>!!localStorage.getItem('nido:estreno-p')),'queda la marc
 await L.onboard(p,{name:'Nueva'});await p.waitForTimeout(2500);await load();ok(await p.isVisible('#warm'),'la partida nueva se conserva');await load();ok(await p.isVisible('#warm'),'y sigue ahí otra vez');
 // Aunque se pierda la marca, una partida posterior al estreno no se toca.
 await p.evaluate(()=>{localStorage.removeItem('nido:estreno-p')});
-const safe=await p.evaluate(async()=>{const old=Object.keys(localStorage).filter(k=>k.startsWith('nido:p:partida'));for(const k of old)localStorage.setItem(k,localStorage.getItem(k).replace(/"createdAt":[\d.]+/g,'"createdAt":'+(Date.UTC(2026,11,28,5)/1000+60)));
+const safe=await p.evaluate(async()=>{const old=Object.keys(localStorage).filter(k=>k.startsWith('nido:p:partida'));for(const k of old)localStorage.setItem(k,localStorage.getItem(k).replace(/"createdAt":[\d.]+/g,'"createdAt":'+(Date.UTC(2026,11,28,3,20)/1000+60)));
  const db=await new Promise(y=>{const r=indexedDB.open('nido',1);r.onsuccess=()=>y(r.result)});await new Promise(y=>{const t=db.transaction('partidas','readwrite');t.objectStore('partidas').clear();t.oncomplete=y});db.close();await caches.delete('nido-partida');
  const vault=await import('/Web/js/vault.js');const gone=await vault.premiere();return !gone&&Object.keys(localStorage).some(k=>k.startsWith('nido:p:partida'))});ok(safe,'una partida posterior no se borra nunca');
 console.log(errors.slice(0,3),'FALLOS',bad+errors.length);await b.close();process.exitCode=bad+errors.length?1:0})();
