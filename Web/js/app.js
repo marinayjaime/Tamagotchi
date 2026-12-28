@@ -29,7 +29,7 @@ const $ = id => document.getElementById(id);
 const ACTIONS = ['feed', 'water', 'caress', 'play', 'bath', 'toilet', 'sleep', 'rest', 'clean', 'journal'];
 const STAGES = ['egg', 'newborn', 'baby', 'child', 'juvenile', 'teen', 'youngAdult', 'adult', 'veteran'];
 
-let engine, stage, art, worlds, ambience;
+let engine, stage, art, worlds, ambience, paperwood;
 let state = null, onboarding = null, biome = null;
 let texts = {}, language = 'es', gameMinStage = 'baby', gameList = [];
 let sheetName = null, trayName = null, overlayName = null, bubble = null, nextSpontaneous = Infinity;
@@ -476,7 +476,7 @@ function placeWish() {
 
 /** Sobre cada bancal que pide algo, el dibujo de lo que pide: tocarlo es hacerlo. */
 function placeMarks() {
-  const free = state?.life && !outing.on && !village.away && !village.shown && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on && !dead() && !sheltered() && ($('bubble').hidden || !$('bubble').querySelector('button')), node = $('marks');
+  const free = !paperwood?.active && state?.life && !outing.on && !village.away && !village.shown && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on && !dead() && !sheltered() && ($('bubble').hidden || !$('bubble').querySelector('button')), node = $('marks');
   node.hidden = !free;
   if (!free) return;
   state.life.plots.forEach((plot, i) => {
@@ -1162,7 +1162,7 @@ async function text(url) {
 
 /** Pantalla que detiene la app: fallo del motor o partida abierta en otra pestaña. */
 function stopped(title, detail, label, action) {
-  if (stage) { stage.paused = true; stage.renderer.setAnimationLoop(null); }
+  if (stage) { paperwood?.close(); stage.onPresentationFrame = null; stage.paused = true; stage.renderer.setAnimationLoop(null); }
   const loader = $('loader');
   loader.classList.remove('out');
   loader.replaceChildren(h('p', {}, 'NIDO'), h('strong', {}, title), detail && h('small', {}, detail) || '', h('button', { class: 'primary', onclick: action }, label));
@@ -1230,6 +1230,25 @@ async function main() {
     check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z) => engine.call('homeSpot', { plan, kind, x, z }).extra, covers: tab => houseRules[tab === 'floor' ? 'floors' : 'papers'] });
   stage.onWork = dt => { groom.update(dt); chores.update(dt); decor.tick(dt); };
   await dress();
+  // Opt-in art pilot; default gameplay is unchanged. No demo data enters GameCore.
+  if (new URLSearchParams(location.search).get('paperwood') === '1') {
+    try {
+      const { attachPaperwood } = await import('./paperwood.js');
+      const paperwoodCSS = document.createElement('link'); paperwoodCSS.rel = 'stylesheet'; paperwoodCSS.href = 'paperwood.css'; document.head.append(paperwoodCSS);
+      paperwood = attachPaperwood(stage, { clipNames: reply.extra.clips, snapshot: () => {
+        const p = pet(), info = stage.stageInfo;
+        const blocked = !p || !hatched() || dead() || sheltered() || !biome || lot !== biome + ':' ||
+          stage.canvas.classList.contains('away') || stage.cine || stage.play || stage.covered || stage.trial ||
+          stage.preview || stage.decor || stage.close || stage.looking || stage.company || stage.egg ||
+          info?.guest || info?.missing || info?.pending || info?.messes?.length || info?.toiletFull ||
+          village.away || village.open || outing.on || chores?.on || groom?.on || decor?.on || !!game ||
+          !!overlayName || state?.save?.pause || document.hidden;
+        return { biome, formID: info?.form ?? p?.formID, lineage: p?.lineage ?? p?.genome?.lineage,
+          phase: state?.phase ?? 'day', reduceMotion: state?.save?.settings?.reduceMotion, blocked };
+      }});
+      stage.onPresentationFrame = (frame, dt) => paperwood.present(frame, dt);
+    } catch (error) { console.warn('Paperwood no disponible; se conserva el 3D.', error); }
+  }
   prologue = new Prologue($('overlay'), { stage, cue: name => sound.play(name), worlds, ambience, art, draft, step, createEgg, importBackup, earlier, toast, neonatal: Object.fromEntries(JSON.parse(forms).forms.filter(form => form.tier === 'neonatal').map(form => [form.lineage, form.id])),
     preview: id => sound.setBiome(ambience.biomes[id], id === 'starlitgrove', id) });
   biome = reply.biome ?? null;
@@ -1270,6 +1289,7 @@ async function main() {
   document.addEventListener('visibilitychange', () => {
     if (halted || engine.crashed) return;
     stage.paused = document.hidden;
+    if (document.hidden) paperwood?.present(null,0);
     sound.pause(document.hidden);
     if (document.hidden) engine.call('persist');
     else if (pet()) { hideBubble(); send('resume', {}, { silent: true }); }

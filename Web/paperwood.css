@@ -1,0 +1,31 @@
+/* Only affects the opt-in Paperwood home view, never the existing 3D UI. */
+html.paperwood-live {
+  --linen: #f7e9c9;
+  --linen-2: #e9dcb6;
+  --ink: #594635;
+  --bark: #755e45;
+  --moss: #80915d;
+  --thread: #beaa83;
+  --button: #627744;
+  --story: Georgia, "Iowan Old Style", serif;
+}
+html.paperwood-live #hud .tag,
+html.paperwood-live #hud .round,
+html.paperwood-live #wish,
+html.paperwood-live #dock,
+html.paperwood-live #bubble {
+  background-color: #f7e9c9;
+  border: 1.5px solid #8e7758;
+  box-shadow: 0 3px 0 #59463550, 0 4px 11px #59463524;
+}
+html.paperwood-live #hud .tag { border-radius: 17px; }
+html.paperwood-live #dock {
+  border-radius: 18px; padding: 5px;
+  min-height: 65px;
+}
+html.paperwood-live #dock::before { inset: 3px; border-radius: 14px; border: 1px dashed #b6a17d; }
+html.paperwood-live #dock > button { border-radius: 12px; color: #594635; font-size: 12px; }
+html.paperwood-live #dock > button.wish, html.paperwood-live #dock > button[aria-expanded=true] { background-color: #d7ddb1; }
+html.paperwood-live #bubble { border-radius: 14px; font-family: var(--story); }
+html.paperwood-live #bubble::after { border-right: 1px solid #8e7758; border-bottom: 1px solid #8e7758; }
+html.paperwood-live #sheet .panel { border-top-color: #958367; }

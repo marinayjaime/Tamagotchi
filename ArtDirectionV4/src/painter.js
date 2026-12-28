@@ -32,13 +32,13 @@ export function paintObject(g,type,x,y,scale=1,t=0,phase='day'){
 export function spriteFile(id){return 'assets/creatures/'+id+'.webp';}
 export const FOOT_Y={chispin:.88,cometin:.88,luminza:.86};
 export class PainterStage {
- constructor(canvas,{onIntent=()=>{},onFrame=()=>{},onError=()=>{},preview=true}={}){
+ constructor(canvas,{onIntent=()=>{},onFrame=()=>{},onError=()=>{},preview=true,manual=false}={}){
   if(!canvas)throw new Error('Canvas required');
   this.canvas=canvas;this.g=canvas.getContext('2d',{alpha:false,desynchronized:true});this.onIntent=onIntent;this.onFrame=onFrame;this.onError=onError;this.preview=preview;
   this.scene=null;this.background=null;this.sprite=null;this.form=null;this.actualForm=null;this.pos=[.5,.55];this.path=[];this.phase='day';this.zoom=1;this.pan=[0,0];this.flip=1;this.clip='Idle';this.clipTime=0;this.effects=[];this.props=[];this.furniture=[];this.furnitureImages=new Map();this.editable=false;this.editing=false;this.selected=null;this.action=null;this.frameState=null;this.visible=true;this.disposed=false;this.paused=false;
   this.motion=!matchMedia('(prefers-reduced-motion: reduce)').matches;this.last=null;this.clock=0;
   this.resizeObserver=new ResizeObserver(()=>this.resize());this.resizeObserver.observe(canvas);this.resize();
-  this.bind();this.raf=requestAnimationFrame(t=>this.tick(t));
+  this.bind();if(!manual)this.raf=requestAnimationFrame(t=>this.tick(t));
  }
  resize(){
   const r=this.canvas.getBoundingClientRect();const dpr=Math.min(devicePixelRatio||1,2);
@@ -164,6 +164,7 @@ export class PainterStage {
   const things=this.props.map(p=>({type:p.type,pos:p.pos,kind:'prop'}));
   if(this.action?.started){const a=this.action.id;if(a==='feed'||a==='water'||a==='play'){
    const at=[this.pos[0]+(this.flip>0?-.065:.065),this.pos[1]+.005];things.push({type:a==='feed'?'bowl':a==='water'?'water':'ball',pos:at,kind:'action'});}}
+  if(!this.preview&&this.visible){const type={Eat:'bowl',Drink:'water',Play:'ball'}[this.clip];if(type)things.push({type,pos:[this.pos[0]+(this.flip>0?-.065:.065),this.pos[1]+.005],kind:'action'});}
   const entries=[...this.furniture.map(item=>({...item,kind:'furniture'})),...things,{kind:'pet',pos:this.pos}].sort((a,b)=>Number(b.kind==='furniture'&&FURNITURE[b.type].slot==='ground')-Number(a.kind==='furniture'&&FURNITURE[a.type].slot==='ground')||a.pos[1]-b.pos[1]);
   for(const entry of entries){if(entry.kind==='pet'){this.drawActor(g)}else if(entry.kind==='furniture'){this.drawFurniture(g,entry)}else{const p=toScreen(entry.pos,t);paintObject(g,entry.type,p[0],p[1],t.w/410,this.motion?this.clock:0,this.phase);}}
   this.drawLighting(g);

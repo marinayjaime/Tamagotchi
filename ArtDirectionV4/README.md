@@ -39,3 +39,5 @@ NIDO_PREVIEWS=/tmp/nido-preview npm test
 Las dependencias son solo para pruebas y empaquetado de assets; la demo no las necesita. Las pruebas verifican 12 formas, navegación, coordenadas, hashes y renderizado real mediante Canvas nativo de Node, acciones, iluminación y editor. Safari iOS real aún no verificado.
 
 Consultar [INTEGRATION.md](INTEGRATION.md) antes de migrar el motor.
+
+En la rama piloto adicional, consultar [PILOT.md](PILOT.md) para probar la integración voluntaria con la partida real mediante `?paperwood=1`.

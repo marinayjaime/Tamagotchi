@@ -367,13 +367,13 @@ export class Stage {
     const dt = this.paused ? 0 : Math.min(.05, Math.max(0, (time - (this.last ?? time)) / 1000));
     this.last = time; this.clock += dt;
     const f = this.engine.frame(dt);
-    if (!f) return;
+    if (!f) { this.onPresentationFrame?.(null, dt); return; }
     if (f[0] !== this.revision || f[14] > 0 !== this.missingFlag) { this.revision = f[0]; this.missingFlag = f[14] > 0; this.applyStage(this.engine.call('poll').stage); }
     if (f[12] !== this.signalCount) { this.signalCount = f[12]; const stage = this.engine.call('poll').stage, { signals } = stage; this.applyStage(stage); for (const name of signals) { this.fx.signal(name); if (name === 'friend:snack') this.servedGuest(true); if (name.startsWith('thanks')) this.careUntil = this.clock + 2.4; } if (signals.length) this.onSignals?.(signals); }
     // Un juego con sitio propio (estanque o cocina) dibuja su escena con esta misma criatura.
-    if (this.play) return this.play.tick(dt, time);
-    if (this.cine) return this.cine.tick(dt, time);
-    if (this.covered) return;
+    if (this.play) { this.onPresentationFrame?.(null, dt); return this.play.tick(dt, time); }
+    if (this.cine) { this.onPresentationFrame?.(null, dt); return this.cine.tick(dt, time); }
+    if (this.covered) { this.onPresentationFrame?.(null, dt); return; }
     const pet = this.shown, clip = this.clipNames[f[7]], visible = f[1] > 0 && !!pet && !this.decor && !this.preview && !this.away && !(this.egg?.opening > 0);
     if (this.egg) this.tickEgg(dt, time);
     // Trabajando un bancal, si la criatura queda entre la cámara y la tierra se aparta de la vista.
@@ -409,6 +409,7 @@ export class Stage {
     this.beat = (this.beat || 0) + 1;
     if (this.beat % [2, 3, 4][this.quality] === 0) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
+    this.onPresentationFrame?.(f, dt);
     this.measure(time);
   }
 

@@ -1,10 +1,22 @@
 {
   "version": "4.0.0",
-  "status": "runnable_art_package",
+  "status": "opt_in_pilot",
   "productionIntegrated": false,
-  "originalAssets": {"homeIllustrations": 3, "emptyArchitectures": 3, "creatureForms": 12, "furnitureSprites": 12},
+  "originalAssets": {
+    "homeIllustrations": 3,
+    "emptyArchitectures": 3,
+    "creatureForms": 12,
+    "furnitureSprites": 12
+  },
   "canonicalLineages": 3,
-  "tests": {"geometryAndAssets": "passed", "nativeCanvasRender": "passed", "safariIOS": "not_run"},
-  "changesOutsideArtDirectionV4": false,
-  "scope": "demo renderer and art integration adapter only"
+  "tests": {
+    "geometryAndAssets": "passed",
+    "nativeCanvasRender": "passed",
+    "safariIOS": "not_run",
+    "pilotBridge": "passed",
+    "fullWasmBrowser": "not_run"
+  },
+  "changesOutsideArtDirectionV4": true,
+  "scope": "art package plus opt-in native-app presentation pilot; default remains unchanged",
+  "pilotIntegratedInSeparateBranch": true
 }
