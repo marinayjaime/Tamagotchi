@@ -122,7 +122,7 @@
     },
     "manualWakeOverrideMinutes": 45,
     "earlyNightWindowMinutes": 180,
-    "minEnergyToRefuseSleep": 90
+    "minEnergyToRefuseSleep": 80
   },
   "health": {
     "riskGraceHours": {

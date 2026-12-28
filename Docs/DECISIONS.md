@@ -170,6 +170,8 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Fuera, cada uno tiene su casita, farolillos, valla, puente, camino, segundo árbol, dos rincones en el prado y un horizonte propio (`ArtStudio/estilo.py`).
 - Dentro, trece muebles y todos los remates (tejas, aleros, jardineras, pomos, felpudo) tienen ocho modelos (`estilo_muebles.py`). **La huella es la misma en los ocho**, así que un plano vale en cualquier hogar; la marca el modelo de Claro de la Bruma y las alturas de `home.json` son las del más alto.
 - Cada bioma empieza con su distribución: tres planos y sus espejos, con cuatro cosas propias (`HomePlan.starts`). Solo se aplica al crear la criatura; quien ya tiene casa la conserva. La diferencia de encanto entre biomas es menor de 30 puntos.
+- Lo que hace tiene que verse: `scripts/navegador/vista.js` mide desde la cámara cuánto queda tapada en cada sitio de la casa y falla si pasa de la mitad. Por eso ningún mueble alto va delante de la mesa.
+- Dormir sin sueño ya no se puede (energía de 80 o más), y acostarla y despertarla seguido cuenta una sola vez cada 90 minutos.
 - «Que no se solapen elementos nunca»: `solapes.py` da 0 en los ocho.
 - Presupuesto: ninguna parcela pasa de 222.000 triángulos.
 

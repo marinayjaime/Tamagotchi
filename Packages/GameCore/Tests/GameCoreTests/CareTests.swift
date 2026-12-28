@@ -106,6 +106,20 @@ final class CareTests: XCTestCase {
         XCTAssertTrue(later.contains(.caressed(strength: 1)), "la ternura se recarga con el tiempo")
     }
 
+    func testPuttingToBedAgainAndAgainDoesNotCount() throws {
+        var h = try Harness()
+        h.hatch()
+        try h.run(.debugSetNeed(.energy, 82))
+        XCTAssertEqual(h.attempt(.startSleep), .failure(.notSleepy), "sin sueño no se duerme para despertar al instante")
+        try h.run(.debugSetNeed(.energy, 50))
+        let before = h.save.goals!.counts["sleeps", default: 0]
+        for _ in 0..<5 { try h.run(.startSleep); h.advance(60); try h.run(.wake) }
+        XCTAssertEqual(h.save.goals!.counts["sleeps", default: 0], before + 1)
+        h.advance(2 * hour); try h.run(.debugSetNeed(.energy, 50)); _ = h.attempt(.wake)
+        try h.run(.startSleep)
+        XCTAssertEqual(h.save.goals!.counts["sleeps", default: 0], before + 2)
+    }
+
     func testSleepCommands() throws {
         var h = try Harness()
         h.hatch()

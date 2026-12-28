@@ -183,7 +183,13 @@ extension GameEngine {
         var goals = save.goals ?? initialGoals(pet, save)
         if !isNew {
             tally(background, byCaretaker: false, &goals.counts)
+            let slept = goals.counts[GoalMetric.sleeps.rawValue]
             tally(caretaker, byCaretaker: true, &goals.counts)
+            // Acostarla y despertarla una y otra vez no cuenta: entre dos sueños tiene que pasar un rato.
+            if goals.counts[GoalMetric.sleeps.rawValue] != slept {
+                let minute = Int(now.timeIntervalSince1970 / 60)
+                if let last = goals.counts["sleepMinute"], minute - last < 90 { goals.counts[GoalMetric.sleeps.rawValue] = slept } else { goals.counts["sleepMinute"] = minute }
+            }
         }
         save.goals = goals
         renewQuests(&save, at: now, tz: tz, events: &events)
