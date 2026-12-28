@@ -9,11 +9,13 @@ import { Effects } from './fx.js';
 import { Yard } from './yard.js';
 import { House } from './house.js';
 import { Sky } from './sky.js';
-import { paint } from './paint.js';
+import { Drawing } from './drawing.js';
+import { paint, washed, FOV, HALF } from './paint.js';
 import { edgeTone, tall } from './screen.js';
 
-const YAW = 0, PITCH = .76, FOV = 40, HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2));
-const NEAR = 2.8, FAR = 9.4, HOME_SPAN = 5.8, CLOSE = 4.2, WIDE = .8, CHORE = 2.02;
+/** Vista de esquina: la casa se ve girada 45 grados, como una maqueta isométrica. */
+const YAW = Math.PI / 4, PITCH = .60;
+const NEAR = 2.8, FAR = 9.4, HOME_SPAN = 10.4, CLOSE = 6.4, WIDE = .8, CHORE = 2.02;
 // La criatura es la protagonista: se dibuja algo más grande que los muebles, y más aún de pequeña.
 // Tamaño en el mundo: lo manda lo que ocupa a lo ancho, que crece con la edad y siempre cabe por los pasos de la casa.
 const PRESENCE = (height, girth) => Math.min(1.45, (.4 + .08 * Math.max(0, Math.min(1, (height - .7) / .65))) / girth);
@@ -23,7 +25,7 @@ const VIEWS = { home: 'bed', kitchen: 'food', care: 'bath', garden: [0, .3, 4.6]
 // Luz por momento del día. `sun`: de dónde viene; por la mañana entra por la izquierda, por la tarde por la derecha y de noche es la luna. `haze` tiñe el cielo del bioma; `lamp` y `glow` encienden farolillos y objetos con luz propia.
 export const LIGHTS = {
   dawn: { sun: [-11, 9.5, 8], light: '#fff0dc', shade: '#d9bcc2', haze: ['#ffd4b0', .42], lamp: .25, glow: .5, pane: '#ffe3c8', low: '#ffc49a' },
-  day: { sun: [-6.5, 15, 7.5], light: '#fffaf0', shade: '#d6c6cf', haze: ['#ffffff', 0], lamp: .04, glow: .3, pane: '#bfe6f7', low: '#fff3d6' },
+  day: { sun: [-6.5, 15, 7.5], light: '#fffaf0', shade: '#b7a79c', haze: ['#ffffff', 0], lamp: .04, glow: .3, pane: '#bfe6f7', low: '#fff3d6' },
   dusk: { sun: [11, 9.5, 8], light: '#ffd2ac', shade: '#b98fa6', haze: ['#e08a78', .7], lamp: .75, glow: 1.0, pane: '#9a86c2', low: '#ffad78' },
   night: { sun: [6, 14, 8], light: '#a3a6dc', shade: '#7377b8', haze: ['#2a3266', .96], lamp: 1.5, glow: 1.5, pane: '#27306a', low: '#5a5fa0' },
 };
@@ -60,8 +62,8 @@ async function raiseCreature(loader, buffer, form) {
 export class Stage {
   constructor(canvas, engine, art, clipNames) {
     Object.assign(this, { canvas, engine, art, clipNames });
-    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.toneMapping = THREE.NoToneMapping;
+    this.renderer = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance' });
+    this.renderer.toneMapping = THREE.NoToneMapping; this.drawing = new Drawing(this.renderer);
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     this.renderer.shadowMap.autoUpdate = false;
@@ -92,7 +94,7 @@ export class Stage {
     this.loading = new Map();
     Object.assign(this, { shown: null, world: null, worldKey: null, looking: null, preview: null, egg: null, mood: null, moteKinds: null, tint: [1, 1, 1], accent: '#ffcf6b' });
     // Encuadre: a qué distancia se mira, desde dónde y cuánto lo ha movido el dedo.
-    Object.assign(this, { span: FAR, far: FAR, zoom: HOME_SPAN, orbit: 0, turn: 0, tilt: PITCH, close: null, pan: new THREE.Vector3(), focus: new THREE.Vector3(-1.5, .35, -1), near: 0, sink: 0, sinkGoal: 0, touched: -1e9 });
+    Object.assign(this, { span: FAR, far: FAR, zoom: HOME_SPAN, orbit: 0, turn: 0, corner: 1, facing: YAW, tilt: PITCH, close: null, pan: new THREE.Vector3(), focus: new THREE.Vector3(-1.5, .35, -1), near: 0, sink: 0, sinkGoal: 0, touched: -1e9 });
     // Hacia dónde mira la cabeza y qué inercia llevan orejas y cola.
     Object.assign(this, { gaze: { yaw: 0, pitch: 0, at: null, until: 0 }, spring: { x: 0, vx: 0, z: 0, vz: 0, lastY: 0, lastYaw: 0, lastV: 0 } });
     Object.assign(this, { paused: false, covered: false, away: false, onSignals: null, onMissing: null, onCue: null, signalCount: 0, revision: -1, last: null, clock: 0, careUntil: 0 });
@@ -349,7 +351,7 @@ export class Stage {
   /** Calcula la luz que toca; `glide` va hacia ella poco a poco, salvo la primera vez. */
   applyLighting(now = false) {
     const { phase, lampOn } = this.lighting, look = LIGHTS[phase] || LIGHTS.day, color = value => new THREE.Color(value), tint = c => { c.r *= this.tint[0]; c.g *= this.tint[1]; c.b *= this.tint[2]; return c; };
-    this.goal = { light: tint(color(look.light)), shade: tint(color(look.shade)), back: color(this.world?.info.sky || '#dfe6cf').lerp(color(look.haze[0]), look.haze[1]),
+    this.goal = { light: tint(color(look.light)), shade: tint(color(look.shade)), back: washed(tint(color(this.world?.info.lawn || '#93c15a')), color(look.light)),
       sun: new THREE.Vector3(...look.sun), lamp: look.lamp * (lampOn ? 1 : .18), glow: look.glow * (lampOn ? 1 : .45), pane: color(look.pane), low: color(look.low) };
     this.sky.shine(this.goal, phase); edgeTone('#' + this.goal.back.getHexString());
     if (now) this.glide(1);
@@ -357,7 +359,7 @@ export class Stage {
   glide(k) {
     const g = this.goal, u = this.uniforms, near = (object, key, value) => { object[key] += (value - object[key]) * k; };
     paint.uLight.value.lerp(g.light, k); paint.uShade.value.lerp(g.shade, k);
-    this.scene.background.lerp(g.back, k); u.uSky.value.copy(this.scene.background).convertLinearToSRGB();
+    this.scene.background.lerp((this.far_ ??= new THREE.Color()).copy(g.back).lerp(washed((this.white ??= new THREE.Color()).set('#eef3f8'), g.light), u.uSnow.value * .96), k); u.uSky.value.copy(this.scene.background).convertLinearToSRGB();
     if (this.key.position.distanceToSquared(g.sun) > .0004) this.key.position.lerp(g.sun, k);
     near(paint.uLampOn, 'value', g.lamp); near(u.uLamp, 'value', g.lamp); near(u.uGlow, 'value', g.glow); u.uPane.value.lerp(g.pane, k); u.uPaneLow.value.lerp(g.low, k);
   }
@@ -408,7 +410,7 @@ export class Stage {
     this.frame(dt, f);
     this.beat = (this.beat || 0) + 1;
     if (this.beat % [2, 3, 4][this.quality] === 0) this.renderer.shadowMap.needsUpdate = true;
-    this.renderer.render(this.scene, this.camera);
+    this.drawing.render(this.scene, this.camera, this.reach);
     this.measure(time);
   }
 
@@ -449,7 +451,7 @@ export class Stage {
     const wanted = this.decor ? this.decor.span : this.preview ? 2.3 : this.zoom + (Math.min(this.zoom, egg || big ? 3.1 : CLOSE) - this.zoom) * this.near;
     const work = this.close && !this.preview, narrow = Math.min(1, this.size.width / this.size.height / WIDE);
     this.span += ((work ? (this.close.span ?? CHORE) * (narrow < 1 ? 1 : .86) : wanted) - this.span) * k(work || this.tilt > PITCH + .02 ? 4.5 : this.span > wanted + 4 ? 1.5 : 3.2);
-    this.tilt += ((work ? this.close.tilt ?? 1.02 : this.decor ? this.decor.tilt ?? 1.02 : PITCH) - this.tilt) * k(4.5); if (work) this.orbit *= 1 - k(5);
+    this.tilt += ((work ? this.close.tilt ?? 1.02 : this.decor ? this.decor.tilt ?? .72 : PITCH) - this.tilt) * k(4.5); if (work) this.orbit *= 1 - k(5);
     if (performance.now() - this.touched > 9000 || caring) { this.pan.multiplyScalar(1 - k(1.4)); this.orbit *= 1 - k(1.4); }
     if (this.looking && (caring || performance.now() > this.looking.until)) this.looking = null;
     // Lejos se encuadra la parcela entera; cerca manda la criatura.
@@ -463,11 +465,14 @@ export class Stage {
     if (work) goal.copy(this.close); if (this.decor) goal.copy(this.decor.at);
     this.focus.lerp(goal, k(this.decor ? this.decor.rate ?? 14 : work || this.tilt > PITCH + .02 ? 4.5 : 2.6));
     this.turn += (this.orbit - this.turn) * k(7);
-    const { width, height } = this.size, yaw = YAW + this.turn, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(this.tilt) * distance;
+    // De cerca y pintando el plano se mira de frente; el resto del tiempo, desde una de las dos esquinas.
+    this.facing += ((work || this.decor?.tilt || this.preview ? 0 : this.corner * YAW) - this.facing) * k(work ? 4.5 : 5);
+    const { width, height } = this.size, yaw = this.facing + this.turn, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(this.tilt) * distance;
     this.camera.position.set(this.focus.x + Math.sin(yaw) * flat, this.focus.y + Math.sin(this.tilt) * distance, this.focus.z + Math.cos(yaw) * flat);
-    this.camera.lookAt(this.focus);
+    this.house.open(yaw); this.reach = distance;
+    this.camera.fov = FOV; this.camera.lookAt(this.focus);
     // De muy cerca y casi de frente, lo que quede entre la cámara y ella no se dibuja.
-    this.camera.near = work && this.close.clear ? Math.max(.5, distance - this.close.clear - Math.max(0, this.span - this.close.span) * 2) : .5;
+    this.camera.near = work && this.close.clear ? Math.max(.5, distance - this.close.clear - Math.max(0, this.span - this.close.span) * 2) : Math.max(.5, distance * .4); this.camera.far = distance + 90;
     this.sink += (this.sinkGoal - this.sink) * k(5);
     this.aside = (this.aside || 0) + ((this.decor?.aside || 0) - (this.aside || 0)) * k(5);
     this.camera.setViewOffset(width, height, this.aside, height * .03 - this.sink, width, height);
@@ -587,10 +592,10 @@ export class Stage {
     for (const [i, canvas] of list) {
       const bed = this.yard.beds[i]; if (!bed || !canvas) continue;
       eye.position.set(bed.at.x + .5, 2.75, bed.at.z + 2.75); eye.lookAt(bed.at.x, .24, bed.at.z); eye.updateMatrixWorld();
-      this.renderer.setViewport(0, 0, wide, tall_); this.renderer.setScissor(0, 0, wide, tall_); this.renderer.render(this.scene, eye);
+      this.renderer.setViewport(0, 0, wide, tall_); this.renderer.setScissor(0, 0, wide, tall_); this.drawing.render(this.scene, eye, 3.9, [wide, tall_]);
       canvas.getContext('2d').drawImage(this.canvas, 0, this.canvas.height - tall_ * ratio, wide * ratio, tall_ * ratio, 0, 0, canvas.width, canvas.height);
     }
-    this.renderer.setScissorTest(false); this.renderer.setViewport(0, 0, width, height); this.petHolder.visible = was; this.renderer.render(this.scene, this.camera);
+    this.renderer.setScissorTest(false); this.renderer.setViewport(0, 0, width, height); this.petHolder.visible = was; this.drawing.render(this.scene, this.camera, this.reach);
   }
   /** Retrata piezas de la casa (muebles, `floor_…` y `paper_…`) para el catálogo: [nombre, lienzo]. */
   snap(list) {
@@ -602,24 +607,30 @@ export class Stage {
     for (const [name, canvas] of list) {
       const group = this.house.sample(name); if (!group) continue;
       shop.scene.add(group); const box = new THREE.Box3().setFromObject(group), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), flat = name.startsWith('floor_'), front = name.startsWith('paper_');
-      const r = front ? 1.15 : flat ? 1.05 : Math.max(size.x, size.y, size.z * .85, size.length() * .74, .16) * 1.08, way = front ? [0, 0, 1] : flat ? [0, 1, .35] : [.26, .55, .84], far = r / 2 / Math.tan(THREE.MathUtils.degToRad(12)) * 1.12; if (front) mid.y = .75;
+      const r = front ? 1.15 : flat ? 1.05 : Math.max(size.x, size.y, size.z * .85, size.length() * .74, .16) * 1.08, way = front ? [0, 0, 1] : flat ? [.5, 1, .5] : [.62, .52, .62], far = r / 2 / Math.tan(THREE.MathUtils.degToRad(12)) * 1.12; if (front) mid.y = .75;
       shop.eye.position.set(...way).normalize().multiplyScalar(far).add(mid); shop.eye.lookAt(mid); shop.eye.updateMatrixWorld();
-      this.renderer.render(shop.scene, shop.eye); shop.scene.remove(group);
+      this.drawing.render(shop.scene, shop.eye, far, [side, side]); shop.scene.remove(group);
       canvas.width = canvas.height = side * 2; canvas.getContext('2d').drawImage(this.canvas, 0, this.canvas.height - side * ratio, side * ratio, side * ratio, 0, 0, side * 2, side * 2);
     }
     paint.uLight.value.copy(keep[0]); paint.uShade.value.copy(keep[1]); paint.uLampOn.value = keep[2];
-    this.renderer.setScissorTest(false); this.renderer.setViewport(0, 0, width, height); this.renderer.render(this.scene, this.camera);
+    this.renderer.setScissorTest(false); this.renderer.setViewport(0, 0, width, height); this.drawing.render(this.scene, this.camera, this.reach);
     return true;
   }
   /** Un dedo arrastra la vista por la parcela. */
   drag(dx, dy) {
-    if (this.decor) { const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, at = this.decor.at; at.x -= dx * unit; at.z -= dy * unit / Math.sin(this.tilt); this.leash(); return; }
-    const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, yaw = YAW + this.turn, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / Math.sin(PITCH);
+    if (this.decor) { const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, at = this.decor.at, yaw = this.facing + this.turn, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / Math.sin(this.tilt); at.x -= (dx * c + deep * s) * unit; at.z -= (-dx * s + deep * c) * unit; this.leash(); return; }
+    const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, yaw = this.facing + this.turn, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / Math.sin(PITCH);
     this.pan.x -= (dx * c + deep * s) * unit; this.pan.z -= (-dx * s + deep * c) * unit;
     this.pan.clampLength(0, 9);
     this.touched = performance.now();
   }
-  setOrbit(delta) { this.orbit = Math.max(-.42, Math.min(.42, this.orbit + delta)); this.touched = performance.now(); }
+  /** Girando con dos dedos se asoma un poco; si se insiste, la casa se da la vuelta y se ve desde la otra esquina. */
+  setOrbit(delta) {
+    const next = this.orbit + delta; this.touched = performance.now();
+    if (next * this.corner < -.42 && !(this.turned > performance.now() - 700)) { this.flip(); return; } this.orbit = Math.max(-.42, Math.min(.42, next));
+  }
+  /** Se mira desde la otra esquina: aparece el muro que estaba escondido. */
+  flip() { this.corner *= -1; this.orbit = 0; this.turned = this.touched = performance.now(); }
   /** Al decorar no se pierde la casa de vista. */
   leash() { const { at } = this.decor, { width, back } = this.house; at.x = Math.max(-width, Math.min(width, at.x)); at.z = Math.max(back, Math.min(1.6, at.z)); }
   setZoom(factor) {
@@ -633,7 +644,7 @@ export class Stage {
       this.hidePreview();
       record.loadMs = performance.now() - started;
       const spot = this.fx.anchor.photo || new THREE.Vector3(1.3, 0, 1.7);
-      record.root.position.copy(spot); record.root.rotation.y = YAW;
+      record.root.position.copy(spot); record.root.rotation.y = 0;
       record.target = spot.clone().setY(.5);
       this.scene.add(record.root);
       this.preview = record;

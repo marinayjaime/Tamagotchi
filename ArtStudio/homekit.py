@@ -85,12 +85,15 @@ class Kit(Furnished):
     def toy_block_3(s): return s.block(2)
 
     # ---------- Suelos: baldosas de 60 × 60 centradas; `k` alterna para que no se note la repetición ----------
+    def slat(s, w, d, x, z, c):
+        """Tabla lisa: solo la cara de arriba, para que la junta sea una línea y no un canto."""
+        v = V([-w/2, 0, -d/2], [-w/2, 0, d/2], [w/2, 0, d/2], [w/2, 0, -d/2])+[x, 0, z]; return Part(v, np.tile([0, 1, 0], (4, 1)), [[0, 1, 2], [0, 2, 3]], v[:, [0, 2]], c, 'wood')
     def floor(s, id, k):
         t = s.t; f = s.f; q = .6; W = lambda c, a: mix(C(c), [1, 1, 1], a); slab = lambda w, d, x, z, c, r=.02, l='none': box(w, .1, d, r, c, l, sub=.3).at(x, -.05, z); under = lambda c: box(q, .06, q, .001, c, 'none', sub=.31).at(0, -.036)
-        if id == 'planks': fl = t['floor']; return join([under(t['dark'])]+[slab(l-.012, .288, x, -.15+j*.3, fl[(j+i+k*2) % 3], .02, 'wood') for j in range(2) for i, (l, x) in enumerate([[(.6, 0)], [(.3, -.15), (.3, .15)], [(.42, -.09), (.18, .21)], [(.6, 0)]][(k+j*2) % 4])])
+        if id == 'planks': fl = [mix(C(c), C(t['dark']), .42) for c in t['floor']]; return join([under(mix(C(t['dark']), C('#2a1a14'), .6))]+[s.slat(b-a, .276, (a+b)/2, -.15+j*.3, fl[(j+k) % 3]) for j in range(2) for a, b in ([(-.3, .049), (.071, .3)] if (k+j*2) % 4 == 1 else [(-.3, .3)])])
         if id == 'boards': return join([under(t['dark'])]+[slab(.138, .59, -.225+i*.15, 0, mix(C(t['floor'][(i+k) % 3]), C(t['trim']), .25), .016, 'wood') for i in range(4)])
         if id == 'checks':
-            a = mix(C(t['check'][1]), C(t['dark']), .18); b, c = C(t['check'][1]), mix(C(t['check'][0]), C(t['check'][1]), .25); p = [under(a)]
+            a = mix(C(t['check'][1]), C(t['dark']), .18); b, c = C(t['check'][1]), mix(C(t['check'][0]), C(t['check'][1]), .25); p = []
             d = lambda x, z, col: Part(np.array([(x+dx*.15*.96, -.0045, z+dz*.15*.96) for dx, dz in ((0, -1), (-1, 0), (0, 1), (1, 0))]), np.tile([0, 1, 0], (4, 1)), [[0, 1, 2], [0, 2, 3]], np.zeros((4, 2)), col, 'none')
             for i in range(-1, 4):
                 for j in range(-1, 4):
@@ -100,10 +103,10 @@ class Kit(Furnished):
             for i in range(4):
                 for j in range(4):
                     if (i+j) % 2: p.append(d(-.225+i*.15, -.225+j*.15, [c, b][(i % 2+k) % 2]))
-            return join([under(a)]+[slab(.292, .292, -.15+.3*i, -.15+.3*j, [b, c][(i+j) % 2], .012) for i in range(2) for j in range(2)])
-        if id == 'tiles': return join([under(W(t['tile'][0], .6))]+[slab(.286, .286, -.15+.3*i, -.15+.3*j, t['tile'][(i+j) % 2]) for i in range(2) for j in range(2)])
+            return join([under(mix(a, C(t['dark']), .6))]+[slab(.288, .288, -.15+.3*i, -.15+.3*j, [b, c][(i+j) % 2], .012) for i in range(2) for j in range(2)])
+        if id == 'tiles': return join([under(mix(C(t['tile'][0]), C(t['dark']), .55))]+[slab(.286, .286, -.15+.3*i, -.15+.3*j, t['tile'][(i+j) % 2]) for i in range(2) for j in range(2)])
         if id == 'hex':
-            p = [under(W(t['tile'][0], .5))]; c = [C(t['tile'][1]), W(t['tile'][0], .15), W(f[3], .35)]
+            p = [under(mix(C(t['tile'][0]), C(t['dark']), .5))]; c = [C(t['tile'][1]), W(t['tile'][0], .15), W(f[3], .35)]
             for i in range(-2, 3):
                 for j in range(-2, 3):
                     x, z = i*.2, j*.2*1.0+(i % 2)*.1; pts = [(x+cos(a)*.108, z+sin(a)*.1) for a in np.arange(6)*pi/3]; pts = [(np.clip(a, -.3, .3), np.clip(b, -.3, .3)) for a, b in pts]
@@ -125,7 +128,13 @@ class Kit(Furnished):
     # ---------- Papeles: paños de 60 cm con todo el alto; en la escena se recortan a la altura de cada pared ----------
     def paper(s, id, k):
         t = s.t; w = .6; f = s.f; W = lambda c, a: mix(C(c), [1, 1, 1], a)
-        if id in ('motif', 'bath'): return s.sheetwall(id, k)
+        if id == 'bath': return s.sheetwall(id, k)
+        if id == 'motif':
+            # Pared lisa: un color tierra y, muy de vez en cuando, el dibujo del hogar casi en el mismo tono
+            base = mix(C(t['wall']), C(t['dark']), .42); X, Y = np.meshgrid(np.linspace(0, w, 3), np.linspace(0, WALL, 9)); v = np.stack([X.ravel(), Y.ravel(), np.zeros(X.size)], 1)
+            p = [Part(v, np.tile([0, 0, 1], (len(v), 1)), quads(9, 3), v[:, [1, 0]], base, 'wood')]
+            if k % 2: q = s.print_(.1, k).at(.3, 1.5 if k % 4 == 1 else 1.05, .003); q.c = mix(base, q.c, .28); p.append(q)
+            return join(p+s.mould())
         p = []; low = .92
         def plank(x0, x1, y0, y1, c, z=0., layer='none'): nx, ny = max(1, round((x1-x0)/.3)), max(1, round((y1-y0)/.3)); X, Y = np.meshgrid(np.linspace(x0, x1, nx+1), np.linspace(y0, y1, ny+1)); v = np.stack([X.ravel(), Y.ravel(), np.full(X.size, z)], 1); p.append(Part(v, np.tile([0, 0, 1], (len(v), 1)), quads(ny+1, nx+1), v[:, :2], c, layer))
         if id == 'brick':
@@ -147,7 +156,7 @@ class Kit(Furnished):
             if id == 'night': p += [star(.045 if (i+j) % 3 else .07, '#ffe58a', glow=.7).at(.1+.2*i+(.08 if j % 2 else 0), y, .004) for j, y in enumerate(ys) for i in range(3) if (i*2+j+k) % 3 == 0 and .1+.2*i+(.08 if j % 2 else 0) < .55]
         p += [box(w, .075, .075, .03, t['trim'], 'wood').at(w/2, low, .03)] if id not in ('brick', 'panel') else []
         return join(p+s.mould())
-    def mould(s): w = .6; t = s.t; return [box(w, .09, .1, .035, t['trim'], 'wood').at(w/2, WALL-.03, .04), box(w, .15, .06, .025, t['trim'], 'wood').at(w/2, .07, .025)]
+    def mould(s): w = .6; t = s.t; q = lambda y0, y1, z, c: Part(V([0, y0, z], [w, y0, z], [w, y1, z], [0, y1, z]), np.tile([0, 0, 1], (4, 1)), [[0, 1, 2], [0, 2, 3]], np.zeros((4, 2)), c, 'none'); ink = mix(C(t['dark']), C('#2a1a14'), .6); return [q(0, .13, .008, t['trim']), q(.13, .148, .008, ink), q(0, .012, .01, ink)]
     def sheetwall(s, id, k): return s.panel(.6, WALL, 'bath' if id == 'bath' else 'paper')
 
     # ---------- Remates ----------
@@ -156,8 +165,8 @@ class Kit(Furnished):
         tile = lambda r, i: ball(.205, .075, .25, c=mix(C(t['roof']), [1, .95, .8], .16*((i+r) % 2)), nu=14, nv=8, layer='none').turn(x=.45)
         p = [box(w, .3, .34, .08, t['wood'], 'wood', sub=.3).at(0, .15), box(w, .08, .42, .035, t['trim'], 'wood', sub=.3).at(0, .3)]; pl = []
         for k in range(3): pl.append(join(p+[ball(.18, .15, .17, c=t['leaf'][(i+k) % 3], nu=12, nv=8, layer='none').at(-.15+i*.3, .4) for i in range(2)]+[s.bloom(t['flowers'][(i+k) % 3], .11).at(-.15+i*.3, .56, .07) for i in range(2)]))
-        return s.style_trims({'rail': tube([(0, 0, 0), (.5, 0, 0), (1, 0, 0)], .1, t['trim'], sides=10, seg=1, layer='wood', caps=False), 'post': tube([(0, -.02, 0), (0, 1, 0)], .09, t['trim'], sides=12), 'knob': ball(.135, .12, c=f[3], nu=16, nv=10), 'core': box(1, 1, 1, .001, back, 'none').at(0, .5),
-                'cap': box(w, .1, .3, .045, t['trim'], 'wood'), 'sill': box(w, .16, .22, .06, t['trim'], 'wood'), 'step': box(w, .03, .24, .012, t['trim'], 'wood'), 'eave': box(w, .14, .34, .05, t['trim'], 'wood'), 'roof_0': join([tile(0, i).at(-.15+i*.3, 0, 0) for i in range(2)]+[tile(1, i).at(i*.3-.3, .13, -.23) for i in range(2)]),
+        return s.style_trims({'rail': tube([(0, 0, 0), (.5, 0, 0), (1, 0, 0)], .1, t['trim'], sides=10, seg=1, layer='wood', caps=False), 'post': box(.2, 1.02, .2, .001, t['trim'], 'wood').at(0, .49), 'knob': ball(.135, .12, c=f[3], nu=16, nv=10), 'core': box(1, 1, 1, .001, back, 'none').at(0, .5),
+                'cap': box(w, .1, .26, .001, t['trim'], 'wood'), 'sill': box(w, .16, .22, .001, t['trim'], 'wood'), 'step': box(w, .03, .24, .012, t['trim'], 'wood'), 'eave': box(w, .14, .34, .05, t['trim'], 'wood'), 'roof_0': join([tile(0, i).at(-.15+i*.3, 0, 0) for i in range(2)]+[tile(1, i).at(i*.3-.3, .13, -.23) for i in range(2)]),
                 'planter_0': pl[0], 'planter_1': pl[1], 'planter_2': pl[2],
                 'mat': join([ball(.98, .07, .42, c=t['rock'], p=3, nu=30, nv=8, layer='none'), ball(.62, .045, .25, c=f[0], p=3.4, nu=26, nv=8, layer='knit').at(0, .05, -.02)]+[tube([(-.5, .1, z), (.5, .1, z)], .02, f[1], sides=6, seg=1, layer='none') for z in (-.14, .1)]),
                 'chimney': join([box(.62, .95, .5, .06, '#d98d68', 'none').at(0, .42), box(.78, .16, .64, .06, t['trim'], 'wood').at(0, .93), lathe([(.17, 0), (.2, .12), (.15, .2), (0, .19)], '#b8694a', 14, 'none').at(0, 1.0)]+[box(.2, .1, .02, .01, ['#c9744f', '#eaa886'][i % 2], 'none').at(-.18+.2*(i % 3), .16+.17*(i//2), .255) for i in range(8)]),
@@ -189,6 +198,10 @@ def shade(p, slot):
     return np.clip(ao/K, 0, 1)
 def weld(p, ao):
     key = np.column_stack([np.round(p.v*2500), np.round(p.n*24), np.round(p.c*255), np.round(p.d*[32, 63, 31, 0])]).astype(np.int32); key = np.ascontiguousarray(key).view(np.dtype((np.void, key.shape[1]*4))).ravel(); _, one, inv = np.unique(key, return_index=True, return_inverse=True); f = one[inv.ravel()][p.f]; f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]; f = slim(p.v, p.n, p.c, f, np.column_stack([ao, p.d[:, 1:3]])); u, inv = np.unique(f, return_inverse=True); f = inv.reshape(-1, 3); return u, f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
+def level(p, id):
+    """Suelo de una pieza: todo mira hacia arriba, para que las juntas sean una raya y no cantos sueltos."""
+    if id not in ('stone', 'cloud'): p.n[:] = [0, 1, 0]
+    return p
 def seen(p, deck=False):
     """Quita lo que nadie verá: los bajos de los muebles y, en las baldosas, todo lo que no mira hacia arriba."""
     t = p.v[p.f]; n = np.cross(t[:, 1]-t[:, 0], t[:, 2]-t[:, 0]); n = n/np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-9); keep = n[:, 1] > .2 if deck else ~((n[:, 1] < -.95) & (t[:, :, 1].max(1) < .012)); p.f = p.f[keep]; p.solid = p.solid[keep]; return p
@@ -207,7 +220,7 @@ def export(theme):
             toy(g, f'{id}__{name}', top, q, ao=False, extras={'at': [round(float(x), 3) for x in fit([at])[0]]}); n += 1
         for j, x in enumerate(k.waters[id]): v = fit(x[0]); g.node(f'{id}__water_{j}', top, mesh=g.mesh(f'{id}__water_{j}', 'Water', v, x[1], x[2], color=np.column_stack([np.tile(C(k.t['water']), (len(v), 1)), np.ones(len(v))]), uv=x[3], detail=np.column_stack([x[4], np.zeros((len(v), 2))]))); n += 1
     for id in FLOORS:
-        for q in range(4 if id in ('planks', 'stone', 'cloud') else 2): tri += toy(g, f'floor_{id}_{q}', top, k.floor(id, q), ao=False)[1]; n += 1
+        for q in range(4 if id in ('planks', 'stone', 'cloud') else 2): tri += toy(g, f'floor_{id}_{q}', top, level(k.floor(id, q), id), ao=False)[1]; n += 1
     for id in PAPERS:
         for q in range(2): tri += toy(g, f'paper_{id}_{q}', top, k.paper(id, q), ao=False)[1]; n += 1
     for id, p in k.trims().items(): tri += toy(g, 'trim_'+id, top, p, ao=id in ('chimney', 'meal', 'mat') or id[:7] == 'planter')[1]; n += 1

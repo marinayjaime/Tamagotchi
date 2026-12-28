@@ -4,10 +4,10 @@ import * as THREE from '../vendor/three.module.min.js';
 import { fetchModel } from './models.js';
 import { dressValley, worldUniforms } from './world.js';
 import { Sprites } from './fx.js';
-import { paint } from './paint.js';
+import { paint, FOV, HALF as SLIM } from './paint.js';
 import { edgeTone } from './screen.js';
 
-const HALF = Math.tan(THREE.MathUtils.degToRad(20)), RING = 9, STEP = Math.PI / 4, TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const RING = 9, STEP = Math.PI / 4, TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, smooth = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); }, rand = (a, b) => a + Math.random() * (b - a);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
 /** El nido del centro del valle, algo más alto que las islas. */
@@ -286,11 +286,13 @@ export class Cine {
     const goal = SHOTS[this.shot](t, this); goal.at = V(...goal.at); goal.room = this.room;
     if (this.mixing < 1) this.mixing = Math.min(1, this.mixing + dt / this.takes); const k = smooth(this.mixing), o = this.old, now = this.cam = o && k < 1 ? { at: o.at.clone().lerp(goal.at, k), yaw: mix(o.yaw, goal.yaw, k), pitch: mix(o.pitch, goal.pitch, k), span: Math.exp(mix(Math.log(o.span), Math.log(goal.span), k)), tall: Math.exp(mix(Math.log(o.tall), Math.log(goal.tall), k)) } : goal;
     const r = this.roomNow, quick = this.still ? 1 : Math.min(1, dt * 3.2); for (const key in r) r[key] += (this.room[key] - r[key]) * quick;
+    // El valle es un paisaje y se mira con más ángulo; el hogar, igual que en el juego.
+    camera.fov = this.set === 'lot' ? FOV : 40; const HALF = this.half = this.set === 'lot' ? SLIM : Math.tan(Math.PI / 9);
     const distance = Math.max(now.span / (2 * HALF * camera.aspect * r.w), now.tall / (2 * HALF * r.h)), flat = Math.cos(now.pitch) * distance, sway = this.still ? 0 : 1;
     camera.position.set(now.at.x + Math.sin(now.yaw) * flat + Math.sin(this.clock * .5) * .012 * distance * sway * .3, now.at.y + Math.sin(now.pitch) * distance + Math.sin(this.clock * .37) * .010 * distance * sway * .3, now.at.z + Math.cos(now.yaw) * flat);
-    camera.lookAt(now.at); this.offset = { x: size.width * (.5 - r.x), y: size.height * (.5 - r.y) }; camera.setViewOffset(size.width, size.height, this.offset.x, this.offset.y, size.width, size.height); camera.updateMatrixWorld(true); this.distance = distance;
+    camera.near = this.set === 'lot' ? distance * .4 : .5; camera.far = distance + 110; camera.lookAt(now.at); this.offset = { x: size.width * (.5 - r.x), y: size.height * (.5 - r.y) }; camera.setViewOffset(size.width, size.height, this.offset.x, this.offset.y, size.width, size.height); camera.updateMatrixWorld(true); this.distance = distance;
     this.beat = (this.beat || 0) + 1; if (this.beat % [2, 3, 4][stage.quality] === 0) renderer.shadowMap.needsUpdate = true;
-    if (this.veil.open > 0 || this.veil.goal > 0) { if (this.set === 'valley') renderer.render(this.valley.scene, camera); else if (this.set === 'lot') renderer.render(stage.scene, camera); else renderer.clear(); } else renderer.clear();
+    if (this.veil.open > 0 || this.veil.goal > 0) { if (this.set === 'valley') stage.drawing.render(this.valley.scene, camera, this.distance); else if (this.set === 'lot') { stage.house.open(now.yaw); stage.drawing.render(stage.scene, camera, distance); } else renderer.clear(); } else renderer.clear();
     this.veil.draw(renderer, dt, size, this.low); stage.measure(time);
   }
   playValley(dt, t) {
@@ -323,7 +325,7 @@ export class Cine {
   /** Acaba el cine: la cámara del juego sigue justo donde estaba la de aquí. */
   finish() {
     const { stage, cam } = this, seamless = this.set === 'lot' && cam && !this.failed; this.over = true; this.token = null; this.empty(); this.ownSpark?.removeFromParent(); this.valley?.spark.removeFromParent(); this.valley?.drop(); this.valley = null; stage.cine = null;
-    if (seamless) { const { size } = stage; stage.focus.copy(cam.at); stage.span = this.distance * 2 * HALF * Math.min(size.width / size.height, .8); stage.tilt = cam.pitch; stage.turn = cam.yaw; stage.orbit = 0; stage.near = 1; stage.careUntil = stage.clock + 2.5; stage.sink = size.height * .03 - this.offset.y; }
+    if (seamless) { const { size } = stage; stage.focus.copy(cam.at); stage.span = this.distance * 2 * this.half * Math.min(size.width / size.height, .8); stage.tilt = cam.pitch; stage.facing = cam.yaw; stage.turn = 0; stage.orbit = 0; stage.near = 1; stage.careUntil = stage.clock + 2.5; stage.sink = size.height * .03 - this.offset.y; }
     if (stage.asked) stage.setLighting(...stage.asked); else stage.applyLighting(); stage.applyMotes();
   }
 }

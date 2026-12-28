@@ -31,7 +31,7 @@ class Garden:
 
     # ---------- Terreno ----------
     def ground_color(s, x, z):
-        g = [C(c) for c in s.t['ground']]; n = np.sin(x*1.1+z*.7)*.5+np.sin(x*.43-z*1.27+2)*.5; m = np.sin(x*1.9+1)*np.sin(z*1.6+x*.4); return np.where((m > .45)[:, None], g[2], np.where((n > .1)[:, None], g[1], g[0]))
+        g = [C(c) for c in s.t['ground']]; n = np.sin(x*1.1+z*.7)*.5+np.sin(x*.43-z*1.27+2)*.5; m = np.sin(x*1.9+1)*np.sin(z*1.6+x*.4); return mix(g[0], np.where((m > .45)[:, None], g[2], np.where((n > .1)[:, None], g[1], g[0])), .3)
     PATH = [((0, 1.2), (0, 3.9)), ((0, 3.9), (-.1, 6.3)), ((-.1, 6.3), (2.4, 6.55)), ((2.4, 6.55), (4.5, 7.25)), ((-.1, 6.3), (-2.9, 6.95)), ((-.1, 6.3), (.1, 14)), ((0, 4.35), (2.3, 4.7))]
     def path_dist(s, x, z):
         d = np.full(len(x), 9.)
@@ -59,18 +59,18 @@ class Garden:
         # Merienda
         x, z = 1.38, 3.05; q = grid(1.5, 1.05, .15, lambda a, b: np.array([mix(C(f[0]), [1, 1, 1], .48*((int((i+3)/.15) % 2)+(int((j+3)/.15) % 2))) for i, j in zip(a, b)]), 'none', y=.02, crisp=True, solid=False); s.put(q, x, 0, z, .12); s.put(carve('hamper').size(.78), x+.48, 0, z-.2, -.3); s.put(carve('cupcake').size(.95), x-.08, .022, z+.12)
         A('photo', 0, 0, 4.05); A('exit', 0, 0, 1.9)
-        s.tree(-6.65, 2.5, 1.2, 0); pine = t['tree'] == 'pine'; s.tree(6.7, 2.45, .85 if pine else 1.1, 3); s.tree(-5.2 if pine else -5.6, 7.3, .8 if pine else .85, 5); s.swing(-3.55, 6.7); A('bench', -3.3, 0, 7.66); A('bench_seat', -3.55, .47, 6.78); A('bench_seat_look', -3.4, 0, 9)
+        s.tree(-6.65, 2.5, 1.2, 0); pine = t['tree'] == 'pine'; s.tree(8.4, .8, .85 if pine else 1.1, 3); s.tree(-5.2 if pine else -5.6, 7.3, .8 if pine else .85, 5); s.swing(-3.55, 6.7); A('bench', -3.3, 0, 7.66); A('bench_seat', -3.55, .47, 6.78); A('bench_seat_look', -3.4, 0, 9)
         for x, z in ((-.8, 3.3), (.95, 4.95), (3.45, 8.2), (-1.72, 8.25)): s.post(x, z)
         s.home_small(4.95, 5.45); A('cottage', 4.3, 0, 6.85); A('cottage_look', 4.95, 0, 5.45); s.chest(1.05, 7.85); A('chest', .62, 0, 7.3); A('chest_look', 1.05, 0, 7.85); s.sign(-.78, 7.9); s.mailbox(.86, 2.3); A('meadow', -1.35, 0, 6.6); A('meadow_look', -1.2, 0, 9)
         for a, b in (((-5.9, 8.7), (-.75, 8.9)), ((.75, 8.9), (1.65, 8.9)), ((3.05, 8.9), (5.9, 8.7)), ((-6.1, 4.4), (-6.1, 8.6)), ((6.1, 4.4), (6.1, 8.6))): s.fence(a, b)
-        for i, (x, z, r) in enumerate(((-4.95, 2.3, .34), (-5.2, 3.3, .3), (5.8, 2.05, .2), (5.86, 3.3, .2), (5.72, 4.2, .2), (-5.5, 5.4, .3), (-4.9, 8.2, .32), (2.2, 2.02, .22))):
+        for i, (x, z, r) in enumerate(((-4.95, 2.3, .34), (-5.2, 3.3, .3), (5.8, 2.05, .2), (5.86, 3.3, .2), (5.72, 4.2, .2), (-5.5, 5.4, .3), (-4.9, 8.2, .32), (2.2, 2.02, 0))):
             if t['tree'] in ('pine', 'cactus') and (x, z) == (-4.9, 8.2): continue
             if r > .01: s.taken.append((x, z, r*1.5)); s.put(s.bush(r, i), x, 0, z)
-        for i in range(34):
+        for i in range(9):
             x, z = g.uniform(-5.7, 5.7), g.uniform(1.9, 8.5)
             if s.clear(x, z, .16) and not (z > 8.25 and x < -1.6): s.taken.append((x, z, .3)); s.put(s.tall(i, .42+.2*(i % 3)*.6), x, 0, z).soft()
         s.hedge(g); s.village()
-        for i in range(14):
+        for i in range(5):
             x, z = g.uniform(-6.6, 6.6), g.uniform(9.5, 12.6)
             if s.path_dist(np.array([x]), np.array([z]))[0] > .95 and s.wet(np.array([x]), np.array([z]))[0] > 2.1 and all(np.hypot(x-a, z-b) > .85 for a, b, _ in s.taken): s.taken.append((x, z, .4)); s.put(s.bush(.26+.12*g.random(), i), x, 0, z)
         s.special(); s.fill(); s.around(); s.sow()
@@ -91,8 +91,8 @@ class Garden:
         keep = [(-1.95, 3.36, 1.05), (-3.8, 3.36, 1.05), (-1.95, 5.32, 1.05), (-2.15, 2.2, .6), (-3.6, 2.2, .6), (-2.9, 2.2, .6), (-1.3, 2.2, .7), (-2.2, 6.42, .5), (-1.5, 6.62, .4), (-4.5, 5.2, .45), (1.38, 3.05, 1.0), (0, 4.0, 1.1), (-3.55, 6.7, 1.1), (4.95, 5.45, 1.1), (5.05, 3.35, .36), (5.05, 4.1, .3), (2.62, 3.3, .34), (2.5, 3.95, .25), (1.05, 7.85, .55), (-.78, 7.9, .4), (.86, 2.3, .4), (3.85, 2.6, 1.5), (2.35, 4.55, .4), (-6.65, 2.5, .7), (6.7, 2.45, .7), (-5.6, 7.3, .5), (-1.35, 6.6, .4), (4.3, 6.85, .5), (-3.7, 4.1, .5), (-1.72, 8.25, .32), (3.9, 6.9, .6), (-2.3, 7.5, .5), (.95, 5.35, .32), (3.45, 8.2, .32), (-.82, 2.35, .32), (-3.3, 7.65, .6), (-2.6, 7.6, .72), *((a, b, .34) for a in (1.67, 2.57, 3.47) for b in (5.93, 7.17)), (-.9, 3.2, .4), (-.77, 5.05, .4), (-2.4, 3.95, .6), (.62, 7.3, .5), (-2.85, 7.25, .5), (2.2, 4.7, .4)]; return all(np.hypot(x-a, z-b) > r+q for a, b, q in keep+s.taken)
     def waterfall(s, g):
         """Peñasco con cascada y cueva encendida, mirando a quien juega."""
-        for i, (x, y, z, r) in enumerate(((3.0, .3, 2.62, .62), (4.72, .32, 2.62, .66), (3.35, .85, 2.35, .52), (4.4, .85, 2.35, .52), (3.85, .9, 2.25, .6), (2.62, .1, 3.3, .3), (5.05, .1, 3.35, .32), (2.5, .05, 3.95, .2), (5.05, .06, 4.1, .22), (3.2, 1.3, 2.3, .3), (4.5, 1.3, 2.3, .3))): s.put(s.rock(r, i), x, y, z)
-        xs = np.linspace(-.42, .42, 9); prof = np.array([(2.1, 1.42), (2.5, 1.41), (2.72, 1.34), (2.86, 1.05), (2.94, .6), (3.0, .15), (3.04, -.12)]); T_ = np.linspace(0, 6, 25); zz, yy = np.interp(T_, range(7), prof[:, 0]), np.interp(T_, range(7), prof[:, 1]); X, K = np.meshgrid(xs, np.arange(25)); v = np.stack([FX+X*(1+.3*K/24), yy[K]+.02*np.cos(X*9), zz[K]+.05*np.cos(X*7)], -1).reshape(-1, 3); fl = np.concatenate([[0], np.cumsum(np.hypot(np.diff(zz), np.diff(yy)))]); fo = np.clip(np.abs(X)/.42, 0, 1)**4*.6+.4*(yy[K] < .2); s.water.append((v, normals(v, quads(25, 9)[:, ::-1]), quads(25, 9)[:, ::-1], np.stack([X.ravel(), -fl[K].ravel()], 1), np.stack([np.clip(fo, 0, 1).ravel(), np.ones(X.size)], 1)))
+        for i, (x, y, z, r) in enumerate(((3.0, .3, 2.62, .62), (4.72, .32, 2.62, .66), (3.35, .85, 2.35, .52), (4.4, .85, 2.35, .52), (3.85, .9, 2.25, .6), (2.62, .1, 3.3, .3), (5.05, .1, 3.35, .32), (2.5, .05, 3.95, .2), (5.05, .06, 4.1, .22), (3.2, 1.3, 2.3, .3), (4.5, 1.3, 2.3, .3))): s.put(s.rock(r*.84, i), x, y*.66, z)
+        xs = np.linspace(-.42, .42, 9); prof = np.array([(2.1, .98), (2.5, .97), (2.72, .92), (2.86, .72), (2.94, .42), (3.0, .15), (3.04, -.12)]); T_ = np.linspace(0, 6, 25); zz, yy = np.interp(T_, range(7), prof[:, 0]), np.interp(T_, range(7), prof[:, 1]); X, K = np.meshgrid(xs, np.arange(25)); v = np.stack([FX+X*(1+.3*K/24), yy[K]+.02*np.cos(X*9), zz[K]+.05*np.cos(X*7)], -1).reshape(-1, 3); fl = np.concatenate([[0], np.cumsum(np.hypot(np.diff(zz), np.diff(yy)))]); fo = np.clip(np.abs(X)/.42, 0, 1)**4*.6+.4*(yy[K] < .2); s.water.append((v, normals(v, quads(25, 9)[:, ::-1]), quads(25, 9)[:, ::-1], np.stack([X.ravel(), -fl[K].ravel()], 1), np.stack([np.clip(fo, 0, 1).ravel(), np.ones(X.size)], 1)))
         a = np.linspace(0, 2*pi, 41); R, B = np.meshgrid(np.linspace(0, 1, 9), a, indexing='ij'); v = np.stack([PX+np.cos(B)*R*1.3, np.full(B.shape, -.1), PZ+np.sin(B)*R*.92], -1).reshape(-1, 3); near = np.exp(-(((v[:, 0]-FX)/.5)**2+((v[:, 2]-3.3)/.22)**2)); s.water.append((v, np.tile([0, 1, 0], (len(v), 1)), quads(9, 41), v[:, [0, 2]], np.stack([np.clip(R.ravel()**7*.5+near, 0, 1), np.zeros(R.size)], 1))); s.anchor('splash', FX, .02, 3.2)
         zs = np.linspace(4.85, 24, 110); U, Q = np.meshgrid(np.linspace(-1, 1, 7), zs); v = np.stack([stream(Q)+U*SW*1.0, np.full(Q.shape, -.115), Q], -1).reshape(-1, 3); s.water.append((v, np.tile([0, 1, 0], (len(v), 1)), quads(110, 7)[:, ::-1], np.stack([U.ravel()*SW, Q.ravel()], 1), np.stack([np.abs(U).ravel()**5*.7*np.clip((Q.ravel()-5.0)/.4, 0, 1), np.full(U.size, .45)], 1)))
         for i in range(30):
@@ -147,7 +147,7 @@ class Garden:
     def special(s):
         t = s.t; n = s.name; g = np.random.default_rng(21); free = lambda r: next(((x, z) for x, z in ((g.uniform(-5.5, 5.5), g.uniform(1.9, 8.2)) for _ in range(500)) if s.clear(x, z, r)), None)
         def spread(k, r, make):
-            for i in range(k):
+            for i in range((k+1)//2):
                 q = free(r)
                 if q: s.taken.append((*q, r)); s.put(make(i), q[0], 0, q[1])
         if n in ('mistwood', 'starlitgrove', 'amberwood'): spread(9, .3, lambda i: join([s.mushlamp(.34+.1*(i % 3), .2, [t['fabric'][0], t['fabric'][3], '#8fe0d0' if n != 'amberwood' else '#e8a24a'][i % 3]), s.mushlamp(.2, .12, t['fabric'][3]).at(.2, 0, .08)]).soft())
@@ -183,7 +183,7 @@ class Garden:
             for i in range(44): a = i*2.4; r = 12.7+.14*i; s.put(s.cloud(.95+.7*g.random(), i*3+1, 13, 7).soft(), cos(a)*r, -1.3, CZ+sin(a)*r)
         for i in range(900):
             x, z = g.uniform(-13, 13), g.uniform(-18, 9)
-            if n >= 34 or (z > (-12.6 if far == 'cloud' else -11.3) and abs(x) < 7.6) or any(np.hypot(x-p, z-q) < 1.7 for p, q in placed) or any(np.hypot(x-p, z-q) < r+.9 for p, q, r in s.taken if z < -10 or abs(x) > 6) or (far in ('sea', 'cloud') and np.hypot(x, z-CZ) > 11.3): continue
+            if n >= 18 or (z > (-12.6 if far == 'cloud' else -11.3) and abs(x) < 7.6) or any(np.hypot(x-p, z-q) < 1.7 for p, q in placed) or any(np.hypot(x-p, z-q) < r+.9 for p, q, r in s.taken if z < -10 or abs(x) > 6) or (far in ('sea', 'cloud') and np.hypot(x, z-CZ) > 11.3): continue
             placed.append((x, z)); n += 1; k = .95+.5*g.random(); y = float(s.height(np.array([x]), np.array([z]))[0])
             if far == 'cloud' and i % 3: s.put(s.cloud(.7+.4*g.random(), i).soft(), x, y, z)
             elif far == 'sea' and i % 3: s.put(s.rock(.4+.3*g.random(), i, False), x, y, z)
@@ -192,10 +192,10 @@ class Garden:
             else: s.tree(x, z, k, i % 7, small=True); s.parts[-1].at(0, y, 0)
     def sow(s):
         """Matas de hierba y florecillas: el navegador repite un manojo modelo."""
-        t = s.t; g = np.random.default_rng(9); pts = []; dens = {'pearlcove': 170, 'cloudisles': 260, 'snowlantern': 90, 'crystaloasis': 190}.get(s.name, 860); keep = [(-1.95, 3.0, .95, .75), (-3.8, 3.0, .95, .75), (-1.95, 5.05, .95, .75), (1.38, 3.05, .95, .7), (1.98, 4.8, .62, .5)]+[(x, z, (r or 0)+.08, (r or 0)+.08) for x, z, r, _ in s.SITES.values()]
+        t = s.t; g = np.random.default_rng(9); pts = []; dens = {'pearlcove': 170, 'cloudisles': 260, 'snowlantern': 90, 'crystaloasis': 190}.get(s.name, 300); keep = [(-1.95, 3.0, .95, .75), (-3.8, 3.0, .95, .75), (-1.95, 5.05, .95, .75), (1.38, 3.05, .95, .7), (1.98, 4.8, .62, .5)]+[(x, z, (r or 0)+.08, (r or 0)+.08) for x, z, r, _ in s.SITES.values()]
         while len(pts) < dens:
             x, z = g.uniform(-8.5, 8.5), g.uniform(-10.4, 12.8); o = np.array([x]), np.array([z])
             if inhouse(x, z) or s.wet(*o)[0] < 1.5 or s.path_dist(*o)[0] < .62 or any(abs(x-a) < w and abs(z-b) < d for a, b, w, d in keep): continue
             pts.append((x, z))
         p = np.array(pts); y = s.height(p[:, 0], p[:, 1]); c = mix(s.ground_color(p[:, 0], p[:, 1]), C(t['leaf'][0]), .45); s.scatter['tuft'] = (np.stack([p[:, 0], y, p[:, 1]], 1), np.stack([g.random(len(p))*6.28, .8+.6*g.random(len(p))], 1), np.clip(c, 0, 1))
-        k = g.permutation(len(p))[:min(170, len(p))]; q = p[k]+.09; s.scatter['bloom'] = (np.stack([q[:, 0], s.height(q[:, 0], q[:, 1]), q[:, 1]], 1), np.stack([g.random(len(q))*6.28, 1.2+.6*g.random(len(q))], 1), np.array([C(t['flowers'][i % 3]) for i in range(len(q))]))
+        k = g.permutation(len(p))[:min(40, len(p))]; q = p[k]+.09; s.scatter['bloom'] = (np.stack([q[:, 0], s.height(q[:, 0], q[:, 1]), q[:, 1]], 1), np.stack([g.random(len(q))*6.28, 1.2+.6*g.random(len(q))], 1), np.array([C(t['flowers'][i % 3]) for i in range(len(q))]))

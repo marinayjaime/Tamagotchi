@@ -181,7 +181,7 @@ T = {
     "decor.how.price": ("%@ semillas por tramo", "%@ seeds per section"), "decor.brush.room": ("Volver a pintar la habitación entera", "Go back to painting the whole room"),
     "decor.brush.tile": ("Pintar solo unas baldosas", "Paint just a few tiles"), "decor.paint.room": ("Toca la habitación que quieras cambiar.", "Tap the room you want to change."),
     "decor.paint.tile": ("Ahora pasa el dedo por las baldosas", "Now drag over the tiles"),
-    "decor.save": ("Guardar casa", "Save house"), "decor.done": ("Hecho", "Done"), "decor.undo": ("Deshacer", "Undo"),
+    "decor.save": ("Guardar casa", "Save house"), "decor.done": ("Hecho", "Done"), "decor.undo": ("Deshacer", "Undo"), "decor.flip": ("Ver desde la otra esquina", "See from the other corner"),
     "decor.redo": ("Rehacer", "Redo"), "decor.turn": ("Girar", "Rotate"), "decor.store": ("Guardar", "Store"),
     "decor.noTurn": ("Aquí no se puede girar", "No room to rotate here"),
     "decor.tool.room": ("Habitación", "Room"), "decor.how.room": ("Arrastra de una esquina a otra y sale una habitación con su puerta.", "Drag from corner to corner to make a room with its own doorway."),

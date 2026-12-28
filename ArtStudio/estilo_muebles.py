@@ -7,17 +7,6 @@ def striped(p, c, f, ax=1): p.shade(lambda v, k: np.where((np.sin(v[:, ax]*f) > 
 
 class Furnished(Furniture):
     # ---------- Cama ----------
-    def bedding(s, w=1.68, z0=-.42):
-        """Colchón, almohadas y colcha acolchada con el dibujo de cada hogar."""
-        f = s.f; N = s.name; n = 6; sz = (w+.18)/n; p = [B(w, .24, 1.8, WHITE, .11, sub=.4).at(0, .5)]; m = lambda c, k: mix(C(c), [1, 1, 1], k)
-        tone = {'mistwood': lambda i, j: f[(i+j*2+(j//2)) % 4], 'dewmeadow': lambda i, j: [m(f[0], .15), m(f[0], .55), f[1]][(i % 2)+(j % 2)], 'pearlcove': lambda i, j: [f[2], m(f[2], .45), f[1], m(f[0], .25)][(j+(i % 2)) % 4], 'starlitgrove': lambda i, j: ['#5c63c9', '#6f77d8'][(i+j) % 2], 'cloudisles': lambda i, j: ['#ffb3ca', '#ffe6a8', '#bfe4ff', '#d6f0d0', '#e6d6ff'][(i+j*2) % 5],
-                'amberwood': lambda i, j: [f[0], dark(f[0], .2), f[3], f[2]][(2 if i % 3 == 1 else 0)+(1 if j % 2 else 0)], 'snowlantern': lambda i, j: [f[0], WHITE, f[2], WHITE][j % 4], 'crystaloasis': lambda i, j: [f[0], f[3], f[1], f[2]][(j+abs(i-2) % 2+(i == 5)) % 4]}[N]
-        for i in range(n):
-            for j in range(4):
-                x, z = (i-(n-1)/2)*sz, -.22+j*.30; e = max(0, abs(x)-.62); p.append(O(sz*.53, .085, .165, c=tone(i, j), nv=8, p=3.4).turn(z=-np.sign(x)*e*3.2).at(x*.96, .655-e*.42, z))
-                if 0 < i < 5 and {'starlitgrove': (i*3+j*5) % 4 == 0, 'snowlantern': j % 2 == 1 and i % 2, 'cloudisles': (i+j) % 3 == 0, 'pearlcove': (i+j) % 4 == 1, 'dewmeadow': i % 2 and j % 2}.get(N, False):
-                    q = {'starlitgrove': lambda: flatpoly(starpts(.08), GLOW, .0, glow=.35), 'snowlantern': lambda: s.print_(.075, 0), 'cloudisles': lambda: heart(.07, SNOW), 'pearlcove': lambda: flatpoly(starpts(.075, .55), '#ffcb62'), 'dewmeadow': lambda: s.print_(.075, 0)}[N](); p.append(q.turn(x=-pi/2).at(x*.96, .748-e*.42, z))
-        return p+[O(.96, .1, .13, c=WHITE, nu=26, p=3).at(0, .67, z0)]+[s.cushion(.78, .26, .5, WHITE).turn(x=.35).at(k*.43, .74, -.66) for k in two]+[s.cushion(.42, .2, .34, f[3]).turn(x=.7).at(0, .86, -.52)]
     def bed_bear(s):
         N = s.name; t = s.t; f = s.f
         if N == 'mistwood': return Furniture.bed_bear(s)

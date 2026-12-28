@@ -6,7 +6,7 @@ import { t, h, icon, drawing, has, pic } from './ui.js';
 
 /** Nivel de las piezas que solo se ganan al terminar una historia fuera de casa. */
 const SOUVENIR = 99;
-const U = .3, COLS = 19, ROWS = 17, LEAN = .26, A = 97;
+const U = .3, COLS = 19, ROWS = 17, LEAN = 0, A = 97;
 const CATS = ['sleep', 'living', 'kitchen', 'bath', 'study', 'play', 'plants', 'rugs', 'wall', 'small'], FACE = { sleep: 'bed_bear', living: 'armchair', kitchen: 'stove', bath: 'tub_sunflower', study: 'bookcase', play: 'rocking_horse', plants: 'plant_bloom', rugs: 'rug_flower', wall: 'window_round', small: 'lamp_table' };
 const TOOLS = ['room', 'wall', 'door', 'erase'], FENCES = ['w', 'r', 'g'], WALL_NAME = { w: 'wall', r: 'rail', g: 'lattice' }, TOOL_SIGN = { room: 'room', wall: 'w', door: 'd', erase: '.' };
 /** En qué cajón del catálogo está lo que no puede faltar. */
@@ -18,6 +18,7 @@ const put = (text, i, letter) => text.slice(0, i) + letter + text.slice(i + 1);
 
 /** Signos de las herramientas de pared y de los botones, con un trazo cada uno. */
 const SIGN = {
+  flip: 'M4 9.500a8.500 8.500 0 0 1 15-1.500M19.500 3.500v5h-5M20 14.500a8.500 8.500 0 0 1-15 1.500M4.500 20.500v-5h5',
   plus: 'M12 5v14M5 12h14', back: 'm14.500 5-7 7 7 7',
   w: 'M3 6h18v12H3Zm0 4h18M3 14h18M9 6v4m6-4v4M6 10v4m6-4v4m6-4v4M9 14v4m6-4v4', r: 'M3 8h18M3 18h18M6 8v10m4-10v10m4-10v10m4-10v10', g: 'M4 5h16v14H4Zm0 14L20 5M4 5l16 14M12 5l8 7-8 7-8-7Z',
   d: 'M4 20V5h5m11 15V5h-5M9 20h6M9 5v15m6-15v15', '.': 'm8 19-4-4L14 5l6 6-8 8Zm0 0h12M10 9l6 6', turn: 'M19 12a7 7 0 1 1-2.300-5.200M19 3.500V8h-4.500', store: 'M4 8h16v12H4ZM3 4h18v4H3Zm9 7v6m-2.500-2.500L12 17l2.500-2.500', undo: 'M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9', redo: 'm16 5 4 4-4 4m4-4H10a5.500 5.500 0 0 0 0 11h5', room: 'M4 4h16v16H4Zm3 3h10v10H7Z', tile: 'M4 4h16v16H4Zm8 0v16m-8-8h16',
@@ -347,7 +348,7 @@ export class Decor {
     if (!this.on) return; const { stage } = this.app, item = this.item(), d = this.drag; this.shoot();
     if (this.pop > 0 && item && !d?.from) { this.pop = Math.max(0, this.pop - dt * 2.6); stage.house.place(item, Math.abs(Math.sin(this.pop * 7.5)) * this.pop * .13); }
     if (this.flash > 0) { this.flash = Math.max(0, this.flash - dt * 1.6); this.area.material.opacity = this.flash * .55; }
-    if (d?.last && !d.over) { const { clientX: x, clientY: y } = d.last, side = x < 34 ? -1 : x > stage.size.width - 34 ? 1 : 0, deep = y < this.top.getBoundingClientRect().bottom + 10 ? -1 : 0; if (side || deep) { const at = stage.decor.at, was = at.x + at.z; at.x += side * dt * 2.4; at.z += deep * dt * 2.4; stage.leash(); if (at.x + at.z !== was) this.carry(d.last); } }
+    if (d?.last && !d.over) { const { clientX: x, clientY: y } = d.last, side = x < 34 ? -1 : x > stage.size.width - 34 ? 1 : 0, deep = y < this.top.getBoundingClientRect().bottom + 10 ? -1 : 0; if (side || deep) { const at = stage.decor.at, was = at.x + at.z, step = dt * 2.4 * stage.size.width / stage.span; stage.drag(-side * step, -deep * step); if (at.x + at.z !== was) this.carry(d.last); } }
   }
 
   // ---------- Pantalla ----------
@@ -365,6 +366,7 @@ export class Decor {
     const key = [mode, !!trial, wrong && this.why(wrong), cost, gain, this.undo.length > 0, this.redo.length > 0, this.dirty].join('|'); if (this.top.dataset.key === key) return; this.top.dataset.key = key; if (mode === 'shop') return this.top.replaceChildren();
     this.top.replaceChildren(...[h('div', { class: 'dline' }, home && h('button', { class: 'round', id: 'decor-close', 'aria-label': t('common.close'), onclick: () => this.leave() }, icon('close')),
       !trial && this.undo.length > 0 && h('button', { class: 'round', id: 'decor-undo', 'aria-label': t('decor.undo'), onclick: () => this.step(this.undo, this.redo) }, sign('undo')), !trial && this.redo.length > 0 && h('button', { class: 'round', id: 'decor-redo', 'aria-label': t('decor.redo'), onclick: () => this.step(this.redo, this.undo) }, sign('redo')), h('span', { class: 'grow' }),
+      this.mode !== 'walls' && h('button', { class: 'round', id: 'decor-flip', 'aria-label': t('decor.flip'), onclick: () => { this.app.sound.play('tap'); this.app.stage.flip(); } }, sign('flip')),
       home && this.dirty && h('button', { class: 'primary' + (wrong ? ' off' : ''), id: 'decor-save', onclick: () => this.save() }, t('decor.save'), cost > 0 && h('span', { class: 'cost' }, drawing('goldSeed', 20), String(cost)))),
       wrong ? h('div', { class: 'dstat bad' }, h('span', { id: 'decor-wrong' }, this.why(wrong)), fix && !trial && h('button', { id: 'decor-fix', onclick: () => { this.go('shop'); this.cat = fix; this.draw(); } }, t('decor.fix'))) : gain ? h('button', { class: 'dstat', id: 'decor-charm', onclick: () => this.app.toast(t('decor.charm.why')) }, drawing('flower', 22), t(gain > 0 ? 'decor.charm.up' : 'decor.charm.down', Math.abs(gain))) : null].filter(Boolean));
   }

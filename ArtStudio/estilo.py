@@ -25,7 +25,7 @@ class Style:
 
     # ---------- Casita del jardín ----------
     def home_small(s, x, z):
-        p, light = getattr(s, 'cot_'+s.name)(); p = join(p).turn(-.18); hi = p.v[p.v[:, 1] < .7][:, 0].max(); s.put(p, min(x, 5.98-hi), 0, z); s.lamps.append((x-.1, light, z+1.0, .7))        # la valla está en 6,1
+        p, light = getattr(s, 'cot_'+s.name)(); p = join(p).turn(-.18).size(.8); light *= .8; hi = p.v[p.v[:, 1] < .7][:, 0].max(); s.put(p, min(x, 5.9-hi), 0, z); s.lamps.append((x-.1, light, z+1.0, .7))        # la valla está en 6,1
     def spots(s, r, h, c, seed, n=9, k=1.):
         g = np.random.default_rng(seed); p = []
         for i in range(n):
@@ -221,7 +221,7 @@ class Style:
     # ---------- Seto del fondo ----------
     def hedge(s, g):
         n = s.name; t = s.t
-        for i in range(13):
+        for i in range(1, 13, 3):
             x, z = -6.6+i*1.1, -10.1-.3*(i % 2); y = float(s.height(np.array([x]), np.array([-10.2]))[0]); r = .5+.2*g.random(); k = (i*5) % 3
             if n == 'pearlcove' and k == 0: p = join([s.rock(r*.8, i, False).at(0, r*.3)]+[s.coral(['#ff8f86', '#ffb58a', '#f7a3c4'][i % 3], .6, i).at(.4, 0, .3)])
             elif n == 'crystaloasis' and k == 0: p = join([s.rock(r*.95, i, False).at(0, r*.35), s.crystal(['#6fe0d6', '#ff9db6', '#ffcf73'][i % 3], .75, i, .15).at(.5, 0, .3)])

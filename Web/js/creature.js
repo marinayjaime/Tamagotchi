@@ -31,7 +31,7 @@ const TINT = `
   vec3 toHSV(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-5)),d/(q.x+1e-5),q.x); }
   vec3 toRGB(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
   vec3 individual(vec3 c, float shift){ vec3 h=toHSV(c); h.x=fract(h.x+shift*smoothstep(.08,.3,h.y)); return toRGB(h); }
-  vec3 lively(vec3 c){ vec3 h=toHSV(c); h.y=min(1.,h.y*1.22+.03*step(.05,h.y)); h.z=min(1.,h.z*1.08+.02); return toRGB(h); }`;
+  vec3 lively(vec3 c){ vec3 h=toHSV(c); h.y=min(1.,h.y*1.12+.02*step(.05,h.y)); h.z=min(1.,h.z*1.08+.02); return toRGB(h); }`;
 /** Bulto del pelaje: la malla se engorda lo que medía el pelo. */
 const GROWN = '{ vec3 n = normalize(objectNormal); transformed += n * uLength * color.a * .55; }';
 
@@ -51,8 +51,8 @@ function furMaterial(length, shared) {
         vec3 a = abs(vN); vec2 q = a.x > a.y && a.x > a.z ? vP.zy : a.y > a.z ? vP.xz : vP.xy;
         float stroke = smoothstep(.66, .8, texture2D(uStrands, q * vec2(1.5, .55)).r) * smoothstep(.1, .5, vLen);
         vec3 tone = lively(individual(vColor.rgb, uShift));
-        diffuseColor.rgb = pow(tone, vec3(2.2)) * (1. - .13 * stroke) * mix(1., .8, uWet);`);
-    flat(shader, { soft: .04, lamps: true });
+        diffuseColor.rgb = pow(tone, vec3(2.2)) * (1. - .05 * stroke) * mix(1., .8, uWet);`);
+    flat(shader, { soft: .04, crease: false, lamps: true });
   };
   material.customProgramCacheKey = () => 'fur';
   return material;
@@ -65,7 +65,7 @@ export function trimMaterial(shared) {
     shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying float vGlow;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvGlow = 1. - color.a;');
     shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform float uShift; uniform float uTime; uniform float uDark; varying float vGlow; ${TINT}`)
       .replace('#include <color_fragment>', 'diffuseColor.rgb = pow(lively(individual(vColor.rgb, uShift * .6)), vec3(2.2)); diffuseColor.a = 1.;');
-    flat(shader, { soft: .04, lamps: true, after: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * (1.1 + .2 * sin(uTime * 2.4)) * (1. + uDark * .5), vGlow);' });
+    flat(shader, { soft: .04, crease: false, lamps: true, after: 'outgoingLight = mix(outgoingLight, diffuseColor.rgb * (1.1 + .2 * sin(uTime * 2.4)) * (1. + uDark * .5), vGlow);' });
   };
   material.customProgramCacheKey = () => 'trim';
   return material;

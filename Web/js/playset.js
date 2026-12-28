@@ -4,10 +4,11 @@ import * as THREE from '../vendor/three.module.min.js';
 import { fetchModel } from './models.js';
 import { dressPlay, dressPieces, heldMaterial, inkMaterial, worldUniforms } from './world.js';
 import { Sprites } from './fx.js';
-import { paint } from './paint.js';
+import { paint, FOV, HALF } from './paint.js';
+export { HALF };
 import { edgeTone } from './screen.js';
 
-export const HALF = Math.tan(THREE.MathUtils.degToRad(20)), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, rand = (a, b) => a + Math.random() * (b - a), ease = (dt, rate) => 1 - Math.exp(-dt * rate);
 const WATER = -.06;
 /** Del estanque del motor (x de −1 a 1, y de la otra orilla a la nuestra) al de la escena. */
@@ -25,7 +26,7 @@ export class Playset {
     this.sun = new THREE.DirectionalLight(0xffffff, 2.7); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); const r = this.pond ? 6.5 : 3.6; Object.assign(this.sun.shadow.camera, { left: -r, right: r, top: r, bottom: -r, near: 1, far: 40 }); Object.assign(this.sun.shadow, { bias: -.0006, normalBias: .04, radius: 4 });
     this.sun.position.copy(this.pond ? stage.key.position : V(-3.5, 8, 6)); if (this.pond) this.sun.position.z = Math.max(3, this.sun.position.z);
     this.sprites = new Sprites(this.scene, 300); this.scene.add(this.sun, this.sun.target);
-    this.camera = new THREE.PerspectiveCamera(40, 1, .3, 90); this.at = null; this.ray = new THREE.Raycaster(); this.finger = { down: false, x: 0, y: 0 };
+    this.camera = new THREE.PerspectiveCamera(FOV, 1, .3, 90); this.at = null; this.ray = new THREE.Raycaster(); this.finger = { down: false, x: 0, y: 0 };
   }
   async load() {
     const { art, loader } = this.stage, get = id => { const entry = art.prop(id); if (!entry) throw new Error('falta ' + id); return fetchModel(entry).then(buffer => loader.parseAsync(buffer, '')); };
@@ -72,7 +73,7 @@ export class Playset {
     if (this.pond) this.weather(dt);
     this.sprites.uniforms.uScale.value = size.height * renderer.getPixelRatio() / (2 * HALF); this.sprites.update(dt); this.frame(dt, size);
     this.beat = (this.beat || 0) + 1; if (this.beat % [2, 3, 4][stage.quality] === 0) renderer.shadowMap.needsUpdate = true;
-    renderer.render(this.scene, this.camera); stage.measure(time);
+    stage.drawing.render(this.scene, this.camera, this.reach ?? 14); stage.measure(time);
   }
   /** Al aire libre, el fondo es el mismo cielo que en casa. */
   backdrop() { this.scene.background.copy(this.stage.scene.background); }
@@ -88,7 +89,7 @@ export class Playset {
     const shot = this.shot(size), top = 74, bottom = this.kind === 'cook' ? 150 : 88, room = Math.max(120, size.height - top - bottom), now = this.at ??= { p: V(...shot.at), wide: shot.wide, tall: shot.tall, pitch: shot.pitch }, k = this.settled ? ease(dt, shot.pace ?? 3) : 1; this.settled = true;
     now.p.lerp(V(...shot.at), k); for (const key of ['wide', 'tall', 'pitch']) now[key] += (shot[key] - now[key]) * k;
     const camera = this.camera, aspect = size.width / size.height, d = Math.max(now.wide / (2 * HALF * aspect), now.tall / (2 * HALF * (room / size.height))); this.shake = Math.max(0, this.shake - dt * 2.4);
-    const wob = this.shake * .05; camera.aspect = aspect; camera.position.set(now.p.x + Math.sin(this.clock * 41) * wob, now.p.y + Math.sin(now.pitch) * d + Math.cos(this.clock * 37) * wob, now.p.z + Math.cos(now.pitch) * d); camera.lookAt(now.p); camera.setViewOffset(size.width, size.height, 0, (bottom - top) / 2, size.width, size.height); camera.updateMatrixWorld(true); this.distance = d;
+    const wob = this.shake * .05; camera.aspect = aspect; camera.position.set(now.p.x + Math.sin(this.clock * 41) * wob, now.p.y + Math.sin(now.pitch) * d + Math.cos(this.clock * 37) * wob, now.p.z + Math.cos(now.pitch) * d); camera.lookAt(now.p); camera.setViewOffset(size.width, size.height, 0, (bottom - top) / 2, size.width, size.height); camera.near = Math.max(.1, d * .3); camera.far = d + 90; camera.updateMatrixWorld(true); this.distance = this.reach = d;
   }
   screen(p) { const q = p.clone().project(this.camera), { width, height } = this.stage.size; return { x: (q.x * .5 + .5) * width, y: (.5 - q.y * .5) * height }; }
   /** Dónde cae el dedo en un plano horizontal. */
@@ -147,7 +148,7 @@ export class Playset {
     if (this.kind === 'cook') return this.wearHat(); if (this.kind !== 'fish' || !this.view) return; const hand = this.stage.shown?.hand, at = hand ? hand.getWorldPosition(V(0, 0, 0)) : this.stand.clone().add(V(.2, .4, .2));
     this.tool.position.set(Math.min(at.x, this.stand.x - .3), at.y, at.z + .1); this.tool.rotation.set(this.rod.a, this.rod.yaw * .4, .42, 'YXZ'); this.tool.visible = this.view.phase !== 'landed'; this.tool.updateMatrixWorld(true); this.tip.getWorldPosition(this.rodTip);
     // Hilo: cuelga si está flojo y se tensa al tirar. Siempre de cara a la cámara y de un grosor visible.
-    const v = this.view, a = this.rodTip, b = this.floatAt.clone().add(V(0, .2, 0)), slack = v.phase === 'fight' ? .05 * (1 - v.tension) : v.phase === 'ready' ? 0 : .32, points = this.line.geometry.attributes.position, eye = this.camera.position, w = .0013 * (this.distance ?? 12); this.line.visible = v.phase !== 'landed';
+    const v = this.view, a = this.rodTip, b = this.floatAt.clone().add(V(0, .2, 0)), slack = v.phase === 'fight' ? .05 * (1 - v.tension) : v.phase === 'ready' ? 0 : .32, points = this.line.geometry.attributes.position, eye = this.camera.position, w = .0013 * (this.distance ?? 38) * HALF / .364; this.line.visible = v.phase !== 'landed';
     this.line.material.color.set(v.phase === 'fight' ? new THREE.Color('#ffffff').lerp(new THREE.Color('#ff4b3a'), clamp(v.tension * 1.5 - .5)) : '#ffffff');
     for (let i = 0; i < 26; i++) { const t = i / 25, p = a.clone().lerp(b, t); p.y -= Math.sin(t * Math.PI) * slack; const side = b.clone().sub(a).cross(eye.clone().sub(p)).setLength(w); points.setXYZ(i * 2, p.x + side.x, p.y + side.y, p.z + side.z); points.setXYZ(i * 2 + 1, p.x - side.x, p.y - side.y, p.z - side.z); } points.needsUpdate = true;
   }

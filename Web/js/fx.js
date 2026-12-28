@@ -190,7 +190,7 @@ export class Effects {
   /** La casa: sus sitios, lo que se mueve en ella y el suelo de toda la parcela. */
   setHouse(house, anchors, ground) {
     const at = Object.fromEntries(Object.entries(anchors).map(([name, p]) => [name, new THREE.Vector3(...p)]));
-    this.anchor = { ...this.yardAnchor, ...at, plate: at.food_plate, shower: at.bath_shower, chimney: new THREE.Vector3(...house.chimney) };
+    this.anchor = { ...this.yardAnchor, ...at, plate: at.food_plate, shower: at.bath_shower, chimney: house.chimney && new THREE.Vector3(...house.chimney) };
     for (const node of Object.values(house.movers)) { node.home = node.position.clone(); node.size = node.scale.x; }
     this.movers = { ...this.yardMovers, ...house.movers };
     this.messes.floor = [...this.lawn, ...house.floor];
@@ -203,8 +203,8 @@ export class Effects {
   setAir(kind, tones) { this.air = AIR[kind] || null; this.butterflies.tones = tones; }
 
   // ---------- Ráfagas ----------
-  hearts(x, y, z, n = 6, wide = .3) { for (let i = 0; i < n; i++) this.sprites.add('heart', x + rand(-wide, wide), y + rand(-.05, .15), z + rand(-wide, wide), { vx: rand(-.25, .25), vy: rand(.45, .85), vz: rand(-.25, .25), drag: .7, size: rand(.13, .25), life: rand(1.3, 2.2), age: -i * .07, sway: .25, turn: rand(-.3, .3), color: any(PINKS), pop: .3 }); }
-  sparkles(x, y, z, n = 10, wide = .5, colors = GOLDS) { for (let i = 0; i < n; i++) this.sprites.add('sparkle', x + rand(-wide, wide), y + rand(-wide, wide), z + rand(-wide, wide), { vy: rand(.05, .25), size: rand(.08, .2), life: rand(.6, 1.3), age: -Math.random() * .6, spin: rand(-1, 1), color: any(colors), pop: .25, fade: .6 }); }
+  hearts(x, y, z, n = 3, wide = .3) { for (let i = 0; i < n; i++) this.sprites.add('heart', x + rand(-wide, wide), y + rand(-.05, .15), z + rand(-wide, wide), { vx: rand(-.25, .25), vy: rand(.45, .85), vz: rand(-.25, .25), drag: .7, size: rand(.13, .25), life: rand(1.3, 2.2), age: -i * .07, sway: .25, turn: rand(-.3, .3), color: any(PINKS), pop: .3 }); }
+  sparkles(x, y, z, n = 10, wide = .5, colors = GOLDS) { for (let i = 0; i < n * .4; i++) this.sprites.add('sparkle', x + rand(-wide, wide), y + rand(-wide, wide), z + rand(-wide, wide), { vy: rand(.05, .25), size: rand(.08, .2), life: rand(.6, 1.3), age: -Math.random() * .6, spin: rand(-1, 1), color: any(colors), pop: .25, fade: .6 }); }
   notes(x, y, z, n = 1) { for (let i = 0; i < n; i++) this.sprites.add(Math.random() < .5 ? 'note' : 'note2', x + rand(-.35, .35), y, z + rand(-.35, .35), { vx: rand(-.2, .2), vy: rand(.45, .7), size: rand(.16, .23), life: 1.6, sway: .4, turn: rand(-.25, .25), color: any(PASTELS), pop: .25 }); }
   drops(x, y, z, n = 8, speed = 1.6, floor = 0) {
     const land = p => { if (Math.random() < .3) this.rings.add(p.x, floor + .012, p.z, rand(.06, .12), .5); };
@@ -213,7 +213,7 @@ export class Effects {
   bubble(x, y, z, big = 1) { this.sprites.add('bubble', x, y, z, { vx: rand(-.12, .12), vy: rand(.16, .38), vz: rand(-.12, .12), size: rand(.07, .21) * big, life: rand(1.8, 3.8), sway: .22, spin: rand(-.3, .3), fade: .04, pop: .35, end: p => { this.sprites.add('ring', p.x, p.y, p.z, { size: p.size * .9, grow: 1.6, life: .16, pop: 0, fade: 1 }); if (Math.random() < .3) this.cue('pop'); } }); }
   steam(x, y, z, alpha = .2) { this.sprites.add('puff', x, y, z, { vx: rand(-.05, .05), vy: rand(.2, .38), size: rand(.35, .55), grow: 2.2, life: rand(1.8, 2.8), alpha, sway: .1, pop: .5, fade: .8 }); }
   dust(x, y, z, n = 3, color = '#fff6e6') { for (let i = 0; i < n; i++) this.sprites.add('puff', x + rand(-.08, .08), y + .05, z + rand(-.08, .08), { vx: rand(-.3, .3), vy: rand(.08, .25), vz: rand(-.3, .3), drag: 2.4, size: rand(.1, .18), grow: 2, life: rand(.4, .7), alpha: .5, color, pop: .1, fade: .8 }); }
-  confetti(x, y, z, n = 26) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = rand(.4, 1.5); this.sprites.add(any(['star', 'heart', 'petal', 'sparkle']), x, y, z, { vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rand(1.2, 2.8), gravity: 2.6, drag: .9, size: rand(.09, .18), life: rand(1.4, 2.4), spin: rand(-4, 4), color: any(PASTELS) }); } }
+  confetti(x, y, z, n = 10) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = rand(.4, 1.5); this.sprites.add(any(['star', 'heart', 'petal', 'sparkle']), x, y, z, { vx: Math.cos(a) * v, vz: Math.sin(a) * v, vy: rand(1.2, 2.8), gravity: 2.6, drag: .9, size: rand(.09, .18), life: rand(1.4, 2.4), spin: rand(-4, 4), color: any(PASTELS) }); } }
   cue(name, force) { this.onCue?.(name, force); }
   front(k = .4) { return [this.pet.x + Math.sin(this.pet.yaw) * k, this.pet.z + Math.cos(this.pet.yaw) * k]; }
 
@@ -341,7 +341,7 @@ export class Effects {
     // ---------- Vida del jardín ----------
     if (anchor.splash) { const s = anchor.splash; for (let i = this.often('mist', 2.4 * calm, dt); i--;) this.steam(s.x + rand(-.3, .3), .15, s.z + rand(-.1, .3), .13); for (let i = this.often('spray', 9 * calm, dt); i--;) this.drops(s.x + rand(-.3, .3), .06, s.z + rand(-.05, .25), 1, .9, .02); for (let i = this.often('pool', 2.5 * calm, dt); i--;) this.rings.add(s.x + rand(-.3, .3), .03, s.z + rand(0, .6), rand(.2, .4), 1.3); }
     const air = this.air;
-    if (air && !this.still) for (let i = this.often('air', 7, dt); i--;) { const falls = air.fall > 0; sprites.add(air.cell, rand(-4.5, 7), falls ? rand(2.4, 4.2) : rand(.2, 2), rand(-4.5, 6.5), { vy: -air.fall * rand(.7, 1.3), size: rand(...air.size), life: falls ? 7 : 5, sway: air.sway, spin: air.spin ? rand(-air.spin, air.spin) : 0, alpha: air.alpha, color: any(air.color), floor: .03, pop: .8, fade: .3 }); }
+    if (air && !this.still) for (let i = this.often('air', 1.6, dt); i--;) { const falls = air.fall > 0; sprites.add(air.cell, rand(-4.5, 7), falls ? rand(2.4, 4.2) : rand(.2, 2), rand(-4.5, 6.5), { vy: -air.fall * rand(.7, 1.3), size: rand(...air.size), life: falls ? 7 : 5, sway: air.sway, spin: air.spin ? rand(-air.spin, air.spin) : 0, alpha: air.alpha, color: any(air.color), floor: .03, pop: .8, fade: .3 }); }
     this.butterflies.visible = !night && !this.still && !!this.butterflies.tones;
     if (this.butterflies.visible) for (const b of this.butterflies.items) {
       b.wait -= dt; if (b.wait < 0) { b.wait = rand(1.5, 4); b.to.set(rand(-4.6, 4.6), rand(.5, 1.7), rand(2.6, 7.4)); if (Math.random() < .35) b.to.set(...['garden_bed_1_look', 'garden_bed_2_look', 'garden_bed_3_look'].map(k => anchor[k]).filter(Boolean).slice(0, 1).flatMap(p => [p.x + rand(-.6, .6), .55, p.z + rand(-.4, .4)]).concat([1, .6, 4]).slice(0, 3)); }

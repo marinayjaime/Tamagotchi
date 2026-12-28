@@ -1,7 +1,7 @@
 const {chromium,devices}=require('playwright');
 module.exports.open=async(opt={})=>{
  const b=await chromium.launch({args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']});
- const c=await b.newContext({viewport:opt.vp||{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:1,serviceWorkers:opt.sw?'allow':'block',timezoneId:'Europe/Madrid',locale:'es-ES',reducedMotion:opt.rm?'reduce':'no-preference',userAgent:devices['iPhone 14'].userAgent});
+ const c=await b.newContext({viewport:opt.vp||{width:390,height:844},isMobile:true,hasTouch:true,deviceScaleFactor:opt.dpr||1,serviceWorkers:opt.sw?'allow':'block',timezoneId:'Europe/Madrid',locale:'es-ES',reducedMotion:opt.rm?'reduce':'no-preference',userAgent:devices['iPhone 14'].userAgent});
  const p=await c.newPage();const errors=[];
  p.on('console',m=>{if(['error','warning'].includes(m.type())&&!/GPU stall|GL Driver|404/.test(m.text())){errors.push(m.text());console.log(m.type(),m.text().slice(0,300))}});p.on('pageerror',e=>{errors.push(e.message);console.log('PAGEERROR',e.stack.slice(0,500))});
  if(opt.init)await c.addInitScript(opt.init);
@@ -11,6 +11,11 @@ module.exports.open=async(opt={})=>{
  await Promise.race([p.waitForSelector('body[data-ready]',{timeout:90000}),p.waitForEvent('console',{timeout:90000,predicate:m=>m.type()==='error'&&/badContent|badRequest/.test(m.text())}).then(m=>{throw new Error('no arranca: '+m.text().slice(0,300))},()=>new Promise(()=>{}))]);
  // Sin dibujar la escena, las comprobaciones de lógica van mucho más deprisa (aquí no hay GPU).
  if(opt.quick){await module.exports.quick(p);const reload=p.reload.bind(p);p.reload=async o=>{await reload(o);await p.waitForSelector('body[data-ready]',{timeout:60000});await module.exports.quick(p)}}
+ // Los botones de cuidar y los de sitios viven en dos cajones: quien los pulse abre antes el suyo, como haría una persona.
+ const click=p.click.bind(p),open_=n=>p.evaluate(n=>document.body.classList.contains('drawer-'+n),n);p.click=async(q,o)=>{const name=/^#dock-/.test(q)?'care':/^#(open-(path|home|village|out|album|settings|sky|doing)|menu-step)$/.test(q)?'menu':null;
+  if(name&&!await open_(name)){await click('#fab-'+name,{timeout:12000});await p.waitForTimeout(60)}
+  if(q==='#guide-go'&&(await open_('care')||await open_('menu'))){await p.mouse.click(195,130);await p.waitForTimeout(60)}
+  return click(q,{timeout:12000,...o})};
  return {b,c,p,errors};
 };
 module.exports.quick=p=>p.evaluate(()=>{Object.defineProperty(nido.stage,'covered',{configurable:true,get:()=>true,set(){}})});

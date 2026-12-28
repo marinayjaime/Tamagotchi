@@ -42,7 +42,7 @@ def quads(ny, nx, wrap=False):
 
 def box(w, h, d, r=.04, c='#ffffff', layer='wood', sub=0, seg=1, bottom=False, jitter=0., **k):
     """Caja de cantos redondos. `sub`: tamaño máximo de cuadrícula (para que recoja bien la sombra)."""
-    H = V(w, h, d)/2; r = min(r, *(H*.98)); V_, N_, U_, F_ = [], [], [], []; m = 0
+    H = V(w, h, d)/2; r = min(r*.55, *(H*.98)); V_, N_, U_, F_ = [], [], [], []; m = 0
     def line(a):
         e = [-a, -a+r] if seg == 1 else [-a, -a+r*.42, -a+r]; inner = np.linspace(-a+r, a-r, (max(1, int(np.ceil(2*(a-r)/sub))) if sub else 1)+1)[1:-1]; return np.array(e + list(inner) + [-x for x in e[::-1]])
     long = np.argsort(-H); off = rng.random(2)*3

@@ -1,6 +1,6 @@
 // Dibuja la parcela: materiales mates con textura de madera, lana o piedra, agua en movimiento, hierba y luz de farolillos.
 import * as THREE from '../vendor/three.module.min.js';
-import { flat, outline } from './paint.js';
+import { flat, outline, smoothInk } from './paint.js';
 
 // ---------- Texturas de detalle, generadas en el dispositivo ----------
 let detail = null;
@@ -14,12 +14,14 @@ function detailMaps() {
   };
   const fbm = (u, v, px, py) => noise(u * px, v * py, px, py) * .55 + noise(u * px * 2, v * py * 2, px * 2, py * 2) * .3 + noise(u * px * 4, v * py * 4, px * 4, py * 4) * .15;
   const step = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
-  const make = f => { const data = new Uint8Array(S * S * 4); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = f(x / S, y / S); data.set([c[0] * 255, c[1] * 255, c[2] * 255, 255].map(q => Math.max(0, Math.min(255, q))), (y * S + x) * 4); }
+  const make = f => { const data = new Uint8Array(S * S * 4); for (let y = 0; y < S; y++) for (let x = 0; x < S; x++) { const c = f(x / S, y / S); data.set([c[0] * 255, c[1] * 255, c[2] * 255, (c[3] ?? 1) * 255].map(q => Math.max(0, Math.min(255, q))), (y * S + x) * 4); }
     const t = new THREE.DataTexture(data, S, S); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.magFilter = THREE.LinearFilter; t.minFilter = THREE.LinearMipmapLinearFilter; t.generateMipmaps = true; t.anisotropy = 8; t.needsUpdate = true; return t; };
   const a = make((u, v) => {
     const ring = Math.sin((v * 9 + fbm(u, v, 2, 6) * 1.6) * Math.PI * 2), wood = .5 + ring * .16 + (fbm(u, v, 3, 40) - .5) * .5;
+    // Vetas a tinta: pocas, largas y con cortes, como trazadas a mano.
+    const vein = Math.abs((v * 4 + fbm(u, v, 2, 3) * 1.5) % 1 - .5), stroke = 1 - step(.055, .03, vein) * step(.44, .54, fbm(u, (v * 4 | 0) / 4 + .1, 5, 2));
     const kx = u * 14, ky = v * 14, fx = kx % 1 - .5, knit = .28 + .85 * (1 - Math.min(1, Math.abs(((ky + Math.abs(fx) * 1.1) % 1) - .5) * 2)) * (1 - Math.abs(Math.abs(fx) - .25) * 2.2) + (hash(Math.floor(kx), Math.floor(ky)) - .5) * .1;
-    return [wood, knit, .5 + (fbm(u, v, 5, 5) - .5) * .75 + (fbm(u, v, 24, 6) - .5) * .3];
+    return [wood, knit, .5 + (fbm(u, v, 5, 5) - .5) * .75 + (fbm(u, v, 24, 6) - .5) * .3, stroke];
   });
   const b = make((u, v) => {
     const soil = .5 + (fbm(u, v, 7, 7) - .5) * .9 + (hash(u * S | 0, v * S | 0) - .5) * .16, stone = .5 + (fbm(u, v, 4, 4) - .5) * .8 - .3 * step(.04, 0, Math.abs(fbm(u, v, 3, 3) - .5));
@@ -30,9 +32,9 @@ function detailMaps() {
 }
 
 const HAZE = `{ float out_ = outdoors(vPlace); if (uMist > .02) { float drift = texture2D(uFineA, vPlace.xz * .05 + vec2(uTime * .006, 0.)).b, low = 1. - smoothstep(0., 1.9, vPlace.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, clamp(uMist * out_ * (.16 + low * (.18 + .55 * smoothstep(.35, .7, drift))) * smoothstep(1., 5., length(vPlace.xz - vec2(0., 1.))), 0., .85)); }
-  gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, max(smoothstep(11.2 - 3.4 * uMist, 18.5 - 5.5 * uMist, length(vPlace.xz - vec2(0., -.8))), smoothstep(9.6, 13.6, vPlace.z)) * .97); }`;
+  gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, max(smoothstep(17. - 6. * uMist, 23. - 8. * uMist, length(vPlace.xz - vec2(0., -.8))), smoothstep(16., 22., vPlace.z))); }`;
 // En el valle cada isla lleva su propio dibujo de nieve y hojas: el sitio se mide en la isla y la bruma, en el mundo.
-const AFAR = HAZE.replace('smoothstep(9.6, 13.6, vPlace.z)', '0.').replaceAll('vPlace.xz - vec2(0., -.8)', 'vReal.xz - vec2(0., -.8)');
+const AFAR = HAZE.replace('smoothstep(17. - 6. * uMist, 23. - 8. * uMist,', 'smoothstep(11.2 - 3.4 * uMist, 18.5 - 5.5 * uMist,').replace('smoothstep(16., 22., vPlace.z)', '0.').replaceAll('vPlace.xz - vec2(0., -.8)', 'vReal.xz - vec2(0., -.8)');
 const VARY = 'varying vec3 vPlace;';
 /** El tiempo sobre las cosas: nieve en lo que mira al cielo, tierra mojada, gotas, sombras de nubes y el color de la estación. Dentro de casa no entra nada. */
 const WEATHER = `uniform float uSnow; uniform float uWet; uniform float uRain; uniform float uCloud; uniform float uMist; uniform vec4 uHome; uniform vec4 uTurn; uniform sampler2D uFineA; uniform sampler2D uFineB;
@@ -99,14 +101,14 @@ function toyMaterial(shared, loose = false, nook = false, wild = false, clear = 
     `vec3 tone = pow(vColor.rgb, vec3(2.2)); int code = int(vDetail.x * 32. + .5), kind = code / 3, axis = code - kind * 3; float fine = .5, force = 0.;
      vec3 face = abs(vFace); vec2 q = face.y > .62 ? vFine.xz : face.x > face.z ? vFine.zy : vFine.xy;
      if (kind == 1) q = axis == 0 ? vec2(vFine.x, vFine.y + vFine.z) : axis == 1 ? vec2(vFine.y, vFine.x + vFine.z) : vec2(vFine.z, vFine.x + vFine.y);
-     if (kind == 1) { fine = texture2D(uFineA, q * vec2(.55, 1.35)).r; force = .20; }
+     if (kind == 1) { vec4 grain = texture2D(uFineA, q * vec2(.42, .9)); fine = grain.r; force = .12; tone *= mix(vec3(.50, .42, .40), vec3(1.), grain.a); }
      else if (kind == 2) { fine = texture2D(uFineA, q * 2.1).g; force = .22; }
      else if (kind == 3) { fine = texture2D(uFineA, q * .55).b; force = .10; }
      else if (kind == 4) { fine = texture2D(uFineB, q * .42).r; force = .16; }
      else if (kind == 5) { fine = texture2D(uFineB, q * .8).g; force = .14; }
      else if (kind == 6) { fine = texture2D(uFineB, q * 1.25).b; force = .22; }
      float pane = kind == 7 ? 1. : 0.;
-     tone *= 1. + (fine - .5) * force;${wild ? ' tone = season(tone, vPlace, smoothstep(.01, .06, vDetail.y));' : ''}
+     tone *= 1. + (fine - .5) * force * .45;${wild ? ' tone = season(tone, vPlace, smoothstep(.01, .06, vDetail.y));' : ''}
      ${clear ? 'if (false)' : 'if (pane < .5)'} tone = weather(tone, vPlace, vFace.y, vAO, kind == 4 ? .40 : (kind == 1 || kind == 5 || kind == 6) && vPlace.y < .2 ? .33 : 1.);
      diffuseColor.rgb = tone * (1. - pane); diffuseColor.a = 1.;`,
     `totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .34) * vDetail.w * uLamp;
@@ -163,7 +165,7 @@ function scatterMaterial(shared) {
     `vLevel = level; { vec3 root = instanceMatrix[3].xyz; float g = sin(uTime * .9 + root.x * .6 + root.z * .5) * .5 + .5; transformed.x += position.y * uWind * (.16 * sin(uTime * 2.1 + root.x * 3. + root.z * 2.) + .30 * g); vPlace = root;
        { vec2 way = root.xz - uPress.xy; float d = length(way); vec2 push = way / max(d, .04) * (1. - smoothstep(uPress.z * .35, uPress.z, d)) * uPress.w; vec2 off = root.xz - uGust.xy; float e = length(off); push += off / max(e, .3) * (1. - smoothstep(.2, uGust.z, e)) * uGust.w; transformed.xz += push * position.y * 1.1; transformed.y *= 1. - .35 * min(1., length(push)); } }`,
     'varying float vLevel;',
-    `diffuseColor.rgb = pow(vColor, vec3(2.2)); diffuseColor.rgb = vLevel > 1.5 ? vec3(1., .72, .12) : vLevel < .01 ? diffuseColor.rgb * .55 : mix(diffuseColor.rgb * .72, diffuseColor.rgb * 1.22, vLevel); if (vLevel <= 1.5) diffuseColor.rgb = season(diffuseColor.rgb, vPlace, .25); diffuseColor.rgb = weather(diffuseColor.rgb, vec3(vPlace.x, .2, vPlace.z), .72 + .3 * vLevel, 1., 1.);`, '', { soft: .6 });
+    `diffuseColor.rgb = pow(vColor, vec3(2.2)); diffuseColor.rgb = vLevel > 1.5 ? vec3(1., .72, .12) : vLevel < .01 ? diffuseColor.rgb * .55 : mix(diffuseColor.rgb * .72, diffuseColor.rgb * 1.22, vLevel); if (vLevel <= 1.5) diffuseColor.rgb = season(diffuseColor.rgb, vPlace, .25); diffuseColor.rgb = weather(diffuseColor.rgb, vec3(vPlace.x, .2, vPlace.z), .72 + .3 * vLevel, 1., 1.);`, '', { soft: .6, crease: .54 });
 }
 
 export function dressWorld(gltf, uniforms) {
@@ -178,7 +180,7 @@ export function dressWorld(gltf, uniforms) {
     } else if (node.name.startsWith('water')) { node.material = water; node.receiveShadow = true; node.renderOrder = 1; }
     else { const free = /^(mover|site|fill)_/.test(node.name); node.material = free ? loose : toy; if (!/zone_2\d/.test(node.name)) inks.push(node); node.castShadow = !/zone_2\d/.test(node.name); node.receiveShadow = true; solid.push(node); }
   }
-  for (const node of inks) { const line = new THREE.Mesh(node.geometry, ink); line.position.copy(node.position); line.quaternion.copy(node.quaternion); line.scale.copy(node.scale); line.name = 'ink'; node.parent.add(line); if (/^(mover|site|fill)_/.test(node.name)) { node.add(line); line.position.set(0, 0, 0); line.quaternion.identity(); line.scale.setScalar(1); } }
+  for (const node of inks) { const line = new THREE.Mesh(smoothInk(node.geometry, node.scale.x), ink); line.position.copy(node.position); line.quaternion.copy(node.quaternion); line.scale.copy(node.scale); line.name = 'ink'; node.parent.add(line); if (/^(mover|site|fill)_/.test(node.name)) { node.add(line); line.position.set(0, 0, 0); line.quaternion.identity(); line.scale.setScalar(1); } }
   uniforms.uSky.value.set(info.sky);
   return { root, info, solid, materials: [toy, loose, water, scatter, ink] };
 }
@@ -189,7 +191,7 @@ export function dressValley(gltf, uniforms) {
   for (const root of [...gltf.scene.getObjectByName('valley').children]) {
     const inks = []; for (const node of [...root.children]) {
       if (node.name.startsWith('water')) { node.material = water; node.renderOrder = 1; continue; }
-      node.material = toy; node.castShadow = node.receiveShadow = true; const line = new THREE.Mesh(node.geometry, ink); line.scale.copy(node.scale); line.name = 'ink'; root.add(line); inks.push(line);
+      node.material = toy; node.castShadow = node.receiveShadow = true; const line = new THREE.Mesh(smoothInk(node.geometry, node.scale.x), ink); line.scale.copy(node.scale); line.name = 'ink'; root.add(line); inks.push(line);
     }
     out.push({ name: root.name.slice(5), root, inks, sky: root.userData.sky });
   }
@@ -201,7 +203,7 @@ export function dressPlay(gltf, uniforms, indoors) {
   const root = gltf.scene.children[0], toy = toyMaterial(uniforms, false, false, !indoors, indoors), water = waterMaterial(uniforms), ink = outline(.011);
   for (const node of [...root.children]) {
     if (node.name.startsWith('water')) { node.material = water; node.renderOrder = 1; root.userData.water = node; continue; }
-    node.material = toy; node.castShadow = node.receiveShadow = true; const line = new THREE.Mesh(node.geometry, ink); line.scale.copy(node.scale); line.name = 'ink'; root.add(line);
+    node.material = toy; node.castShadow = node.receiveShadow = true; const line = new THREE.Mesh(smoothInk(node.geometry, node.scale.x), ink); line.scale.copy(node.scale); line.name = 'ink'; root.add(line);
   }
   return root;
 }
@@ -209,7 +211,7 @@ export function dressPlay(gltf, uniforms, indoors) {
 export function dressPieces(gltf, uniforms) {
   const toy = toyMaterial(uniforms, true, false, false, true), ink = outline(.009), out = {};
   for (const node of [...gltf.scene.children[0].children]) {
-    const group = new THREE.Group(), line = new THREE.Mesh(node.geometry, ink); node.material = toy; node.castShadow = node.receiveShadow = true; line.scale.copy(node.scale); line.name = 'ink';
+    const group = new THREE.Group(), line = new THREE.Mesh(smoothInk(node.geometry, node.scale.x), ink); node.material = toy; node.castShadow = node.receiveShadow = true; line.scale.copy(node.scale); line.name = 'ink';
     Object.assign(group.userData, node.userData); group.name = node.name; group.add(node, line); out[node.name] = group;
   }
   return out;

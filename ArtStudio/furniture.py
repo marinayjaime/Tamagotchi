@@ -29,10 +29,9 @@ class Furniture(House):
 
     # ---------- Dormir ----------
     def bedding(s, w=1.68, z0=-.42):
-        f = s.f; n = 6; sz = (w+.18)/n; p = [B(w, .24, 1.8, WHITE, .11, sub=.4).at(0, .5)]
-        for i in range(n):
-            for j in range(4): x, z = (i-(n-1)/2)*sz, -.22+j*.30; e = max(0, abs(x)-.62); p.append(O(sz*.53, .085, .165, c=f[(i+j*2+(j//2)) % 4], nv=8, p=3.4).turn(z=-np.sign(x)*e*3.2).at(x*.96, .655-e*.42, z))
-        return p+[O(.96, .1, .13, c=WHITE, nu=26, p=3).at(0, .67, z0)]+[s.cushion(.78, .26, .5, WHITE).turn(x=.35).at(k*.43, .74, -.66) for k in two]+[s.cushion(.42, .2, .34, f[3]).turn(x=.7).at(0, .86, -.52)]
+        """Colchón, manta lisa con el embozo vuelto y dos almohadas: bultos bajos y de canto claro."""
+        f = s.f; c = C(f[0]); return [B(w, .24, 1.8, WHITE, .07, sub=.4).at(0, .5), B(w+.1, .34, 1.22, c, .06, sub=.4).at(0, .53, .27), B(w+.13, .06, .27, mix(c, C(WHITE), .45), .03).at(0, .71, -.26), B(w+.115, .345, .11, mix(c, C(WHITE), .45), .02).at(0, .533, .52)]+[s.pillow(.66, .17, .42, WHITE).turn(x=.32).at(k*.4, .73, -.62) for k in two]
+    def pillow(s, w, h, d, c): return O(w/2, h/2, d/2, c=c, nu=24, nv=8, p=4.2)
     def bed_bear(s):
         t = s.t; hc = soft(t['wood'], .12); return join([B(1.86, 1.12, .22, hc, .11).at(0, .72, -.88)]+[O(.27, .27, .12, c=hc, nu=18, nv=12).at(k*.66, 1.33, -.88) for k in two]+[O(.15, .15, .05, c=BLUSH).at(k*.66, 1.33, -.77) for k in two]+[face(.5, True, -.765).at(0, 1.03), B(1.84, .34, 1.9, t['wood'], .1, 'wood', sub=.5).at(0, .24), B(1.86, .5, .2, hc, .1).at(0, .3, .9)]+legs((-.8, .8), (-.84, .84), t['trim'], .13)+s.bedding())
     def bed_cloud(s):
