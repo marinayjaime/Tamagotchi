@@ -45,7 +45,11 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
     vec3 fall = mix(vec3(.86, .52, .20), vec3(.80, .66, .28), smoothstep(.40, .62, spot)) * (.42 + l * 1.05), cold = mix(vec3(l), vec3(.62, .62, .52) * (.4 + l), .6);
     s += leaf * ((s * vec3(1.05, 1.03, .95) - s) * uTurn.x + (fall - s) * uTurn.z * mix(.45, .85, uInside) + (cold - s) * uTurn.w * .55);
     float flat_ = step(1.5, vUp), moss = smoothstep(-.07, .02, base.g - max(base.r * .93, base.b * 1.05)) * smoothstep(.14, .28, base.g - base.b * 1.05);
-    float cover = (1. - blue) * mix(mix(1., max(moss, smoothstep(.55, .74, l)) * .74 + .26, flat_), moss, uInside) * smoothstep(.30, .72, vUp) * smoothstep(1.02 - uSnow * mix(.80, .54, flat_), 1.10 - uSnow * mix(.56, .30, flat_), l * .95 + (cloud(px * .0065) - .5) * .34 + fine * .06 + .16); s = mix(s, mix(mix(vec3(.70, .77, .87), vec3(.80, .81, .82), flat_), vec3(.995, .985, .96), smoothstep(.10, .62, l + (fine - .5) * .16)), cover * mix(.86, .82, flat_) * step(.01, uSnow));
+    float cover = (1. - blue) * mix(mix(1., max(moss, smoothstep(.55, .74, l)) * .74 + .26, flat_), moss, uInside) * smoothstep(.30, .72, vUp) * smoothstep(1.02 - uSnow * mix(.80, .54, flat_), 1.10 - uSnow * mix(.56, .30, flat_), l * .95 + (cloud(px * .0065) - .5) * .34 + fine * .06 + .16);
+#ifdef SCENE
+    cover *= 1. - .6 * (1. - moss) * smoothstep(.16, .36, max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b)));
+#endif
+    s = mix(s, mix(mix(vec3(.70, .77, .87), vec3(.80, .81, .82), flat_), vec3(.995, .985, .96), smoothstep(.10, .62, l + (fine - .5) * .16)), cover * mix(.86, .82, flat_) * step(.01, uSnow));
     s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * .13 * (1. - uInside) * smoothstep(.45, .65, cloud(px * .0024 + vec2(uTime * .012, uTime * .004)));
     vec2 mid = (vAt - vec2(.5, .47)) * vec2(1.5, 1.35); vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.86, uLampOn * .62) * uInside * smoothstep(1.02, .30, length(mid)));
     vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * (1. - uInside) * (.05 + .27 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));

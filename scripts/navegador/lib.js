@@ -21,7 +21,7 @@ module.exports.open=async(opt={})=>{
 module.exports.quick=p=>p.evaluate(()=>{Object.defineProperty(nido.stage,'covered',{configurable:true,get:()=>true,set(){}})});
 module.exports.onboard=async(p,{biome=0,lineage='brumal',name='Miga',shot=null}={})=>{
  // En modo rápido y sin fotos, el relato en 3D no se dibuja: es casi todo lo que tarda.
- const calm=!shot&&await p.evaluate(()=>{const s=nido.stage;if(!s.covered)return false;s.drawer=s.renderer.render;s.renderer.render=()=>{};return true});shot??=async()=>{};
+ const calm=!shot&&await p.evaluate(()=>{const s=window.nido?.stage;if(!s?.covered)return false;s.drawer=s.renderer.render;s.renderer.render=()=>{};return true});shot??=async()=>{};
  await p.waitForTimeout(500);await shot('cover');await p.click('#cover-start');
  for(let i=0;i<3;i++){await p.waitForTimeout(900);await shot('tale'+i);await p.click('#intro-next')}
  await p.waitForSelector('.slides');for(let i=0;i<biome;i++){await p.click('#biome-next');await p.waitForTimeout(700)}await p.waitForTimeout(500);await shot('biome');await p.click('#intro-next');
