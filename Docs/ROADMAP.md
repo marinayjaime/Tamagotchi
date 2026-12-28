@@ -102,6 +102,7 @@ Armario, escuela, generaciones y ampliación de contenido. Del mundo explorable 
 | Colección: 72 hallazgos en 12 series (4 de estación), y lo que trae cada nivel | hecho; probado en Swift y en Chromium (`hallazgos.js`, 390×844 y 320×568). **Sin probar en un iPhone real** |
 | Salir de casa: bosque, playa y mercado, puesto que compra y vende, 6 recuerdos | hecho; probado en Swift y en Chromium (`salidas.js`, 390×844, 320×568 y 844×390, de día, de noche, con lluvia y nieve). **Sin probar en un iPhone real**: fluidez y memoria |
 | «Prueba del móvil» en Ajustes: fluidez por sitio, avisos, sonidos marcados y copiar el informe; la calidad baja y sube sola y reconoce el límite de 30 por segundo del ahorro de batería | hecho; probado en Chromium con ritmos simulados (`medida.js`). **Falta el informe de un iPhone real** |
+| Los 16 vecinos de Codex, cada uno con su lámina: gestos, tiendas, casas, visitas, paseos, conversaciones, cuaderno y cartas | hecho; probado en Swift (295 pruebas) y en Chromium (`llegada.js`; `vuelta.js` a 390×844, 320×568 y 844×390). **Sin probar en un iPhone real** |
 | Retirada única de las partidas anteriores a esta versión | hecho; probado en Chromium (`estreno.js`) |
 
 ## Siguiente tarea

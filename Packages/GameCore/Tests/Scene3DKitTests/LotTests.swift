@@ -140,8 +140,8 @@ final class LotTests: XCTestCase {
     func testAVisitDoesNotHideTheHost() throws {
         let pets = try grown()
         var director = try director(pet: pets.born, form: pets.form)
-        director.setCompanion("moka", form: "orelia", host: true, fresh: true)
-        director.addCompanion(try Pack.creature("orelia"), formID: "orelia", radius: 0.4)
+        director.setCompanion("moka", form: "moka", host: true, fresh: true)
+        director.addCompanion(try Pack.creature("orelia"), formID: "moka", radius: 0.4)
         var hidden = 0, frames = 0
         director.sync(pet: pets.born, snapshot: nil, catalog: try Catalog.load(), immediate: false, homely: true)
         var out = 0
@@ -162,9 +162,9 @@ final class LotTests: XCTestCase {
     func testAGuestComesSharesTheHouseAndLeaves() throws {
         let pets = try grown()
         var director = try director(pet: pets.born, form: pets.form)
-        director.setCompanion("moka", form: "orelia", host: false, fresh: true)
-        XCTAssertEqual(director.missingCompanion, "orelia")
-        director.addCompanion(try Pack.creature("orelia"), formID: "orelia", radius: 0.4)
+        director.setCompanion("moka", form: "moka", host: false, fresh: true)
+        XCTAssertEqual(director.missingCompanion, "moka")
+        director.addCompanion(try Pack.creature("orelia"), formID: "moka", radius: 0.4)
         XCTAssertNil(director.missingCompanion)
         XCTAssertGreaterThan(try XCTUnwrap(director.companion?.actor).position.z, 5, "llega por el jardín")
         var front: Float = 9

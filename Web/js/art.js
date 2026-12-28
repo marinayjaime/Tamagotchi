@@ -25,7 +25,7 @@ export async function loadArt(url) {
     lead: lead?.id, ui,
     packs: packs.map(pack => pack.id),
     forms: [...new Set(packs.flatMap(pack => (pack.data.creatures || []).map(item => item.formID)))],
-    creature: id => find('creatures', 'formID', id),
+    creature: id => find('creatures', 'formID', id) || find('neighbours', 'formID', id),
     /** Parcela del bioma (`lot_mistwood`). Antes de elegir hogar vale la primera. */
     lot: biome => (biome && find('worlds', 'id', 'lot_' + biome)) || find('worlds', 'id', packs[0]?.data.worlds[0].id),
     /** Relieve de un minijuego o de una salida. */

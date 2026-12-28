@@ -1,0 +1,503 @@
+{
+  "version": 1,
+  "unidad": "px",
+  "referenciaAltura": "brumel",
+  "vecinos": [
+    {
+      "id": "moka",
+      "ancho": 633,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          159,
+          180
+        ],
+        "derecho": [
+          243,
+          180
+        ]
+      },
+      "boca": [
+        183,
+        267
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          47,
+          519
+        ],
+        "derecha": [
+          347,
+          525
+        ]
+      },
+      "altura": 1.04
+    },
+    {
+      "id": "coral",
+      "ancho": 580,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          126,
+          128
+        ],
+        "derecho": [
+          207,
+          130
+        ]
+      },
+      "boca": [
+        164,
+        180
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          43,
+          519
+        ],
+        "derecha": [
+          351,
+          549
+        ]
+      },
+      "altura": 1.13
+    },
+    {
+      "id": "trufa",
+      "ancho": 706,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          210,
+          296
+        ],
+        "derecho": [
+          290,
+          298
+        ]
+      },
+      "boca": [
+        222,
+        354
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          125,
+          548
+        ],
+        "derecha": [
+          421,
+          581
+        ]
+      },
+      "altura": 0.83
+    },
+    {
+      "id": "nispero",
+      "ancho": 814,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          237,
+          193
+        ],
+        "derecho": [
+          355,
+          197
+        ]
+      },
+      "boca": [
+        294,
+        267
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          70,
+          530
+        ],
+        "derecha": [
+          556,
+          535
+        ]
+      },
+      "altura": 1.12
+    },
+    {
+      "id": "astra",
+      "ancho": 558,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          155,
+          201
+        ],
+        "derecho": [
+          221,
+          202
+        ]
+      },
+      "boca": [
+        183,
+        254
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          52,
+          525
+        ],
+        "derecha": [
+          288,
+          542
+        ]
+      },
+      "altura": 1.24
+    },
+    {
+      "id": "copo",
+      "ancho": 770,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          123,
+          164
+        ],
+        "derecho": [
+          239,
+          172
+        ]
+      },
+      "boca": [
+        162,
+        245
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          70,
+          644
+        ],
+        "derecha": [
+          435,
+          654
+        ]
+      },
+      "altura": 0.93
+    },
+    {
+      "id": "kiwi",
+      "ancho": 566,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          111,
+          136
+        ],
+        "derecho": [
+          173,
+          142
+        ]
+      },
+      "boca": [
+        120,
+        182
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          65,
+          465
+        ],
+        "derecha": [
+          311,
+          478
+        ]
+      },
+      "altura": 1.28
+    },
+    {
+      "id": "perla",
+      "ancho": 614,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          102,
+          292
+        ],
+        "derecho": [
+          175,
+          298
+        ]
+      },
+      "boca": [
+        118,
+        343
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          49,
+          635
+        ],
+        "derecha": [
+          322,
+          638
+        ]
+      },
+      "altura": 1.21
+    },
+    {
+      "id": "brisa",
+      "ancho": 757,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          182,
+          190
+        ],
+        "derecho": [
+          268,
+          202
+        ]
+      },
+      "boca": [
+        202,
+        250
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          48,
+          492
+        ],
+        "derecha": [
+          560,
+          493
+        ]
+      },
+      "altura": 1.03
+    },
+    {
+      "id": "tinta",
+      "ancho": 742,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          159,
+          199
+        ],
+        "derecho": [
+          283,
+          217
+        ]
+      },
+      "boca": [
+        200,
+        271
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          63,
+          526
+        ],
+        "derecha": [
+          500,
+          549
+        ]
+      },
+      "altura": 1.02
+    },
+    {
+      "id": "zafiro",
+      "ancho": 662,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          135,
+          244
+        ],
+        "derecho": [
+          191,
+          245
+        ]
+      },
+      "boca": [
+        143,
+        294
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          65,
+          595
+        ],
+        "derecha": [
+          337,
+          575
+        ]
+      },
+      "altura": 1.27
+    },
+    {
+      "id": "lira",
+      "ancho": 317,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          98,
+          226
+        ],
+        "derecho": [
+          132,
+          226
+        ]
+      },
+      "boca": [
+        100,
+        253
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          24,
+          562
+        ],
+        "derecha": [
+          231,
+          565
+        ]
+      },
+      "altura": 1.47
+    },
+    {
+      "id": "brote",
+      "ancho": 683,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          145,
+          255
+        ],
+        "derecho": [
+          245,
+          255
+        ]
+      },
+      "boca": [
+        131,
+        325
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          56,
+          535
+        ],
+        "derecha": [
+          394,
+          555
+        ]
+      },
+      "altura": 0.86
+    },
+    {
+      "id": "ola",
+      "ancho": 765,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          240,
+          81
+        ],
+        "derecho": [
+          448,
+          103
+        ]
+      },
+      "boca": [
+        280,
+        245
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          105,
+          501
+        ],
+        "derecha": [
+          534,
+          529
+        ]
+      },
+      "altura": 0.82
+    },
+    {
+      "id": "hojarasca",
+      "ancho": 690,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          134,
+          210
+        ],
+        "derecho": [
+          236,
+          216
+        ]
+      },
+      "boca": [
+        170,
+        307
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          76,
+          570
+        ],
+        "derecha": [
+          359,
+          583
+        ]
+      },
+      "altura": 0.96
+    },
+    {
+      "id": "escarcha",
+      "ancho": 584,
+      "alto": 900,
+      "ojos": {
+        "izquierdo": [
+          99,
+          116
+        ],
+        "derecho": [
+          165,
+          118
+        ]
+      },
+      "boca": [
+        103,
+        164
+      ],
+      "lineaPies": 887,
+      "manos": {
+        "izquierda": [
+          34,
+          538
+        ],
+        "derecha": [
+          216,
+          556
+        ]
+      },
+      "altura": 1.18
+    }
+  ]
+}

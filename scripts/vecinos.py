@@ -4,32 +4,32 @@ import json
 import pathlib; p=str(pathlib.Path(__file__).resolve().parent.parent)+'/Packages/GameCore/Sources/GameCore/Resources/balance.json'; raw=open(p).read(); d=json.loads(raw)
 0 and print('formato igual:', raw.strip()==json.dumps(d,indent=2,ensure_ascii=False).strip())
 C=dict(radish='huerto_rabano',lettuce='huerto_lechuga',carrot='huerto_zanahoria',strawberry='huerto_fresa',pea='huerto_guisante',tomato='huerto_tomate',sunflower='huerto_girasol',corn='huerto_maiz',blueberry='huerto_arandano',pumpkin='huerto_calabaza',melon='huerto_melon',starfruit='huerto_estrella')
-# id, nombre, forma, hogar, días, gustos, manías, muebles, suelos, papeles, material, cultivo, sueño (4 piezas), capítulos
+# id, nombre, dibujo (el suyo: `ArtDirectionVecinos/`), hogar, días, gustos, manías, muebles, suelos, papeles, material, cultivo, sueño (4 piezas), capítulos
 def ch(*rows): return [dict(kind=k,what=w,amount=n) for k,w,n in rows]
 N=[
- ('moka','Moka','orelia','amberwood',0,['galletas_hojarasca','casero_pan_girasol','huerto_calabaza'],['rollito_alga_dulce'],['kitchen','living'],['boards','parquet'],['gingham','stripes'],'wood','carrot',['tea_cart','shelf_spice','oven_clay','table_long'],
+ ('moka','Moka','moka','amberwood',0,['galletas_hojarasca','casero_pan_girasol','huerto_calabaza'],['rollito_alga_dulce'],['kitchen','living'],['boards','parquet'],['gingham','stripes'],'wood','carrot',['tea_cart','shelf_spice','oven_clay','table_long'],
    ch(('crop','carrot',4),('dish','casero_mermelada_fresa',2),('crop','sunflower',6),('dish','casero_guiso_calabaza',3))),
- ('trufa','Trufa','brumel','mistwood',1,['sopa_nube','casero_crema_zanahoria','compota_brumosa'],['casero_palomitas'],['sleep','plants'],['planks','carpet'],['motif','plain'],'wood','lettuce',['plant_topiary','plant_stand','hanging_plant','tree_indoor'],
+ ('trufa','Trufa','trufa','mistwood',1,['sopa_nube','casero_crema_zanahoria','compota_brumosa'],['casero_palomitas'],['sleep','plants'],['planks','carpet'],['motif','plain'],'wood','lettuce',['plant_topiary','plant_stand','hanging_plant','tree_indoor'],
    ch(('material','wood',10),('crop','lettuce',8),('dish','casero_sopa_guisantes',3),('room','greenhouse',3))),
- ('coral','Coral','coralin','pearlcove',3,['rollito_alga_dulce','casero_sorbete_melon','huerto_fresa'],['casero_guiso_calabaza'],['bath','living'],['tiles','hex'],['bath','dots'],'clay','strawberry',['tub_barrel','shelf_bath','aquarium','window_big'],
+ ('coral','Coral','coral','pearlcove',3,['rollito_alga_dulce','casero_sorbete_melon','huerto_fresa'],['casero_guiso_calabaza'],['bath','living'],['tiles','hex'],['bath','dots'],'clay','strawberry',['tub_barrel','shelf_bath','aquarium','window_big'],
    ch(('material','clay',10),('crop','strawberry',6),('room','bathroom',3),('crop','melon',4))),
- ('copo','Copo','nubel','snowlantern',5,['crema_calabaza','infusion_petalo','casero_guiso_calabaza'],['casero_sorbete_melon'],['living','sleep'],['carpet','boards'],['panel','plain'],'stone','pea',['rocker','rug_bear','clock_tall','lamp_moon'],
+ ('copo','Copo','copo','snowlantern',5,['crema_calabaza','infusion_petalo','casero_guiso_calabaza'],['casero_sorbete_melon'],['living','sleep'],['carpet','boards'],['panel','plain'],'stone','pea',['rocker','rug_bear','clock_tall','lamp_moon'],
    ch(('material','fibre',12),('crop','pea',8),('art','moon',1),('dish','casero_guiso_calabaza',3))),
- ('kiwi','Kiwi','topazu','dewmeadow',8,['ensalada_trebol','casero_ensalada_huerta','huerto_zanahoria'],['pudin_niebla'],['play','plants'],['checks','planks'],['stripes','dots'],'fibre','radish',['toy_box','kite','trampoline','train'],
+ ('kiwi','Kiwi','kiwi','dewmeadow',8,['ensalada_trebol','casero_ensalada_huerta','huerto_zanahoria'],['pudin_niebla'],['play','plants'],['checks','planks'],['stripes','dots'],'fibre','radish',['toy_box','kite','trampoline','train'],
    ch(('crop','radish',8),('material','wood',14),('craft','garden',4),('room','playroom',4))),
- ('nispero','Níspero','raizel','mistwood',11,['tostada_semilla_dorada','casero_pisto_jardin','huerto_tomate'],['nectar_flor_papel'],['study','kitchen'],['stone','boards'],['brick','plain'],'stone','tomato',['desk','workbench','potter','loom'],
+ ('nispero','Níspero','nispero','mistwood',11,['tostada_semilla_dorada','casero_pisto_jardin','huerto_tomate'],['nectar_flor_papel'],['study','kitchen'],['stone','boards'],['brick','plain'],'stone','tomato',['desk','workbench','potter','loom'],
    ch(('material','stone',12),('crop','tomato',8),('craft','build',4),('material','clay',24))),
- ('perla','Perla','nacaro','pearlcove',15,['perlas_rocio','casero_tarta_fresa','casero_bizcocho_arandano'],['brochetas_bosque'],['sleep','small'],['petals','tiles'],['scallop','bath'],'clay','strawberry',['vanity','mirror_tall','music_box','bed_canopy'],
+ ('perla','Perla','perla','pearlcove',15,['perlas_rocio','casero_tarta_fresa','casero_bizcocho_arandano'],['brochetas_bosque'],['sleep','small'],['petals','tiles'],['scallop','bath'],'clay','strawberry',['vanity','mirror_tall','music_box','bed_canopy'],
    ch(('art','flower',1),('dish','casero_tarta_fresa',3),('room','bedroom',4),('dish','casero_bizcocho_arandano',4))),
- ('astra','Astra','sidera','starlitgrove',20,['bayas_lunares','huerto_estrella','casero_banquete_estrella'],['casero_ensalada_huerta'],['study','small'],['carpet','parquet'],['night','dots'],'stone','starfruit',['globe','map','telescope','crystal_ball'],
+ ('astra','Astra','astra','starlitgrove',20,['bayas_lunares','huerto_estrella','casero_banquete_estrella'],['casero_ensalada_huerta'],['study','small'],['carpet','parquet'],['night','dots'],'stone','starfruit',['globe','map','telescope','crystal_ball'],
    ch(('art','star',1),('craft','nature',4),('room','study',4),('crop','starfruit',6))),
- ('brisa','Brisa','alisca','cloudisles',25,['nectar_flor_papel','casero_palomitas','bayas_silvestres'],['arroz_lenteja_nube'],['play','living'],['cloud','checks'],['stripes','motif'],'fibre','corn',['hammock','cloud_lamp','egg_chair','drums'],
+ ('brisa','Brisa','brisa','cloudisles',25,['nectar_flor_papel','casero_palomitas','bayas_silvestres'],['arroz_lenteja_nube'],['play','living'],['cloud','checks'],['stripes','motif'],'fibre','corn',['hammock','cloud_lamp','egg_chair','drums'],
    ch(('material','fibre',18),('dish','casero_palomitas',4),('room','living',4),('crop','corn',12))),
- ('tinta','Tinta','lluviaz','starlitgrove',31,['pudin_niebla','casero_bizcocho_arandano','huerto_arandano'],['tostada_semilla_dorada'],['study','wall'],['hex','planks'],['panel','night'],'clay','blueberry',['easel','painting','frames_trio','tapestry'],
+ ('tinta','Tinta','tinta','starlitgrove',31,['pudin_niebla','casero_bizcocho_arandano','huerto_arandano'],['tostada_semilla_dorada'],['study','wall'],['hex','planks'],['panel','night'],'clay','blueberry',['easel','painting','frames_trio','tapestry'],
    ch(('art','rainbow',1),('craft','art',5),('art','friend',2),('crop','blueberry',12))),
- ('zafiro','Zafiro','umbrio','crystaloasis',38,['brochetas_bosque','huerto_melon','casero_sorbete_melon'],['galletas_hojarasca'],['living','small'],['stone','hex'],['brick','scallop'],'stone','melon',['lamp_crystal','cactus','terrarium','statue_snail'],
+ ('zafiro','Zafiro','zafiro','crystaloasis',38,['brochetas_bosque','huerto_melon','casero_sorbete_melon'],['galletas_hojarasca'],['living','small'],['stone','hex'],['brick','scallop'],'stone','melon',['lamp_crystal','cactus','terrarium','statue_snail'],
    ch(('material','stone',24),('crop','melon',5),('room','greenhouse',4),('dish','casero_sorbete_melon',4))),
- ('lira','Lira','aurorel','crystaloasis',46,['casero_banquete_estrella','casero_mermelada_fresa','infusion_petalo'],['crema_calabaza'],['living','wall'],['parquet','petals'],['scallop','motif'],'fibre','sunflower',['guitar','gramophone','bunting','piano'],
+ ('lira','Lira','lira','crystaloasis',46,['casero_banquete_estrella','casero_mermelada_fresa','infusion_petalo'],['crema_calabaza'],['living','wall'],['parquet','petals'],['scallop','motif'],'fibre','sunflower',['guitar','gramophone','bunting','piano'],
    ch(('craft','music',5),('dish','casero_mermelada_fresa',6),('art','heart',2),('dish','casero_banquete_estrella',3))),
 ]
 foods={f['id'] for f in json.load(open(p.replace('balance','catalog')))['foods']}; home=json.load(open(p.replace('balance','home'))); kinds={i['id'] for i in home['items']}; forms={f['id']:f for f in json.load(open(p.replace('balance','forms')))['forms']}
@@ -39,7 +39,7 @@ for a in d['life']['activities']: crafts.add(a['craft'])
 rooms={r['id'] for r in d['home']['rooms']}
 out=[]
 for i,(id,name,form,biome,day,loves,hates,cats,fl,pa,mat,crop,dream,chapters) in enumerate(N):
-    assert set(loves+hates)<=foods,(id,set(loves+hates)-foods); assert set(dream)<=kinds,(id,set(dream)-kinds); assert form in forms
+    assert set(loves+hates)<=foods,(id,set(loves+hates)-foods); assert set(dream)<=kinds,(id,set(dream)-kinds); assert form==id or form in forms
     for c in chapters: assert {'crop':C,'dish':foods,'material':d['life']['materials'],'art':d['life']['subjects'],'room':rooms,'craft':crafts}[c['kind']].__contains__(c['what']),(id,c)
     out.append(dict(id=id,name=name,form=form,biome=biome,day=day,seed=1000+i*37,loves=loves,hates=hates,cats=cats,floors=fl,papers=pa,material=mat,crop=crop,dream=dream,chapters=chapters))
 d['village']=dict(firstHours=0.7,gapMinHours=6,gapMaxHours=14,soonHours=5,visitMinutes=35,openHour=9,closeHour=21,parcelChance=0.7,parcelsMax=9,

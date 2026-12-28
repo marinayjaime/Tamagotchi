@@ -8,7 +8,7 @@ const STRETCH = 1 / Math.cos(PITCH);
 
 const TAU = Math.PI * 2, { sin, cos, abs, max, min, PI } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 const EYES = ['open', 'closed', 'happy', 'sad', 'sparkle', 'half', 'wide', 'dizzy'], MOUTHS = ['smile', 'open', 'chew', 'small', 'sad', 'wavy', 'flat', 'yawn'];
-/** Las doce láminas y lo que mide cada una en el mundo. */
+/** Las doce láminas y lo que mide cada una en el mundo. Los vecinos traen su altura en `Art/paper/vecinos.json`. */
 const TALL = { brumin: .98, hojuelo: 1.16, helechin: 1.34, brumel: 1.44, nacarin: .84, burbujel: 1.02, espumela: 1.16, nacaro: 1.32, lucin: .92, chispin: 1.24, cometin: 1.38, luminza: 1.5 };
 /** Formas sin lámina propia: usan la de su edad y familia con otro tinte. [lámina, giro de tono, saturación, brillo] */
 const KIN = {
@@ -57,12 +57,13 @@ const POSES = {
   Fish: t => ({ lean: .03 + .01 * sin(t * 1.3), arm: .12 * sin(t * 1.3), tail: .6 * sin(t * 1.5) }), Tinker: t => ({ lean: -.05, hy: -.03, hx: -.012, arm: .35 * sin(t * 6), tail: .6 * sin(t * 2) }), Swing: (t, u) => { const k = strike(u, .4); return { rot: .10 * k, hop: .03 * abs(k), arm: 1.6 * k, tail: 2 * k }; }, Gaze: t => ({ hy: .028, hx: .006 * sin(t * .8), rot: -.02, sy: 1 + .012 * sin(t * 1.7), tail: .6 * sin(t * 1.2) }),
 };
 
-const VERTEX = `uniform vec4 uBody; uniform vec4 uHead; uniform vec4 uMove; uniform vec4 uSize; uniform float uHop; varying vec2 vAt; ${SHADE}
+const VERTEX = `uniform vec4 uBody; uniform vec4 uHead; uniform vec4 uMove; uniform vec4 uSize; uniform float uHop; uniform vec4 uGait; varying vec2 vAt; ${SHADE}
   void main() { vAt = uv; vec2 q = vec2(uv.x - uSize.z, uv.y - uSize.w) * uSize.xy; float t = clamp((uv.y - uSize.w) / (1. - uSize.w), 0., 1.), h = uSize.y;
-    float head = smoothstep(.30, .72, t) * (1. - smoothstep(.55, .92, uv.x)); q += head * uHead.xy * h;
+    // uGait: los vecinos van a dos patas [1, por dónde se separan, cuello, 0]. La cabeza se mueve entera desde el cuello y las patas, de una en una.
+    bool two = uGait.x > .5; float head = two ? smoothstep(uGait.z - .10, uGait.z + .06, uv.y) : smoothstep(.30, .72, t) * (1. - smoothstep(.55, .92, uv.x)); q += head * uHead.xy * h;
     float crest = smoothstep(.72, 1., t); q.x += crest * uMove.y * h; q.y -= crest * abs(uMove.y) * .3 * h;
     float back = smoothstep(.60, 1., uv.x); q.y += back * back * uMove.x * h; q.x += back * uMove.x * .35 * h * (t - .3);
-    float leg = 1. - smoothstep(.0, .20, t), pace = sin(uMove.w + floor(uv.x * 4.) * 1.7 + 1.57); q.y += leg * max(0., pace) * uMove.z * h; q.x += leg * cos(uMove.w + floor(uv.x * 4.) * 1.7 + 1.57) * uMove.z * .7 * h;
+    float leg = 1. - smoothstep(.0, .20, t), turn = two ? smoothstep(uGait.y - .05, uGait.y + .05, uv.x) * 3.1416 : floor(uv.x * 4.) * 1.7, pace = sin(uMove.w + turn + 1.57); q.y += leg * max(0., pace) * uMove.z * h; q.x += leg * cos(uMove.w + turn + 1.57) * uMove.z * .7 * h;
     q *= uBody.xy; q.x += uBody.z * q.y; float c = cos(uBody.w), s = sin(uBody.w); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y); q.y += uHop * h; q.y *= ${STRETCH.toFixed(5)};
     // Lo que baja de los pies se tiende en el suelo hacia quien mira: en pantalla cae igual y nada del suelo lo tapa.
     vec3 at = q.y < 0. && viewMatrix[1][2] > .2 ? vec3(q.x, 0., -q.y * viewMatrix[1][1] / viewMatrix[1][2]) : vec3(q, 0.);
@@ -75,12 +76,12 @@ const VERTEX = `uniform vec4 uBody; uniform vec4 uHead; uniform vec4 uMove; unif
 const FRAGMENT = `uniform sampler2D uMap; uniform sampler2D uFace; uniform vec4 uBox[3]; uniform vec4 uShow; uniform vec3 uLight; uniform vec4 uKind; uniform float uShift; uniform float uWet; uniform float uFade; uniform float uLampOn; uniform float uIndoor; varying vec2 vAt;
   vec3 toHSV(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-5)),d/(q.x+1e-5),q.x); }
   vec3 toRGB(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
-  void main() { vec4 c = texture2D(uMap, vAt); float a = clamp((c.a - .5) / max(fwidth(c.a), .02) + .5, 0., 1.); if (a < .02) discard; vec3 s = pow(c.rgb, vec3(1. / 2.2));
+  void main() { vec4 c = texture2D(uMap, vAt, -.7); float a = clamp((c.a - .5) / max(fwidth(c.a), .02) + .5, 0., 1.); if (a < .02) discard; vec3 s = pow(c.rgb, vec3(1. / 2.2));
     { vec3 h = toHSV(s); float coat = smoothstep(.10, .24, h.y) * smoothstep(.30, .42, h.z) * (1. - smoothstep(.0, .015, h.x) * (1. - smoothstep(.105, .135, h.x))); vec3 k = vec3(fract(h.x + uKind.x + uShift), clamp(h.y * uKind.y, 0., 1.), min(1., h.z * uKind.z)); s = mix(s, toRGB(k), coat); }
-    for (int i = 0; i < 3; i++) { vec2 q = (vAt - uBox[i].xy) / uBox[i].zw; if (max(abs(q.x), abs(q.y)) < .97) { float n = i < 2 ? uShow.x : uShow.y; vec4 f = texture2D(uFace, vec2((n + .5 + q.x * .5) / 8., 1. - (float(i) + .5 - q.y * .5) / 3.)); s = mix(s, pow(f.rgb, vec3(1. / 2.2)), f.a); } }
+    for (int i = 0; i < 3; i++) { vec2 q = (vAt - uBox[i].xy) / uBox[i].zw; if (max(abs(q.x), abs(q.y)) < .97) { float n = i < 2 ? uShow.x : uShow.y; vec4 f = texture2D(uFace, vec2((n + .5 + q.x * .5) / 8., 1. - (float(i) + .5 - q.y * .5) / 3.), -.9); s = mix(s, pow(f.rgb, vec3(1. / 2.2)), f.a); } }
     s *= mix(1., .86, uWet); gl_FragColor = vec4(pow(s, vec3(2.2)) * mix(uLight, vec3(1.03, .91, .76), min(.7, uLampOn * .55) * uIndoor), a * uFade);\n#include <colorspace_fragment>\n }`;
 
-let info = null; const about = () => info ??= fetch('../Art/paper/criaturas.json').then(r => r.json());
+let info = null; const about = () => info ??= Promise.all(['criaturas', 'vecinos'].map(name => fetch(`../Art/paper/${name}.json`).then(r => r.json()))).then(all => Object.assign({}, ...all)).catch(error => { info = null; throw error; });
 /** Lo que dura cada clip, leído del archivo de ritmo que comparte con el motor. */
 function lengths(buffer) {
   const view = new DataView(buffer), json = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, view.getUint32(12, true)))), out = {};
@@ -104,16 +105,16 @@ function footing(solid, spec, w) {
 }
 /** Una criatura lista para la escena. `buffer`: su archivo de ritmo. */
 export async function raisePet(buffer, form) {
-  const kin = sheetOf(form); if (!kin) throw new Error('sin lámina para ' + form);
-  const [name, turn, rich, glow] = kin, [map, face, all] = await Promise.all([sheet(`../Art/paper/pet_${name}.webp`), sheet(`../Art/paper/cara_${name}.webp`), about()]), spec = all[name], tall = TALL[name], height = tall * STRETCH, w = tall * spec.size[0] / spec.size[1];
+  const all = await about(), kin = all[form]?.tall ? [form, 0, 1, 1] : sheetOf(form); if (!kin) throw new Error('sin lámina para ' + form);
+  const [name, turn, rich, glow] = kin, spec = all[name], [map, face] = await Promise.all([sheet(`../Art/paper/pet_${name}.webp`), sheet(`../Art/paper/cara_${name}.webp`)]), two = !!spec.tall, tall = spec.tall ?? TALL[name], height = tall * STRETCH, w = tall * spec.size[0] / spec.size[1];
   const u = { uMap: { value: map }, uFace: { value: face }, uBox: { value: spec.face.map(b => new THREE.Vector4(...b)) }, uShow: { value: new THREE.Vector4() }, uLight: paint.uLight, uKind: { value: new THREE.Vector4(turn, rich, glow, 0) }, uShift: { value: 0 }, uWet: { value: 0 }, uFade: { value: 1 }, uLampOn: paint.uLampOn, uIndoor: { value: 0 },
-    uBody: { value: new THREE.Vector4(1, 1, 0, 0) }, uHead: { value: new THREE.Vector4() }, uMove: { value: new THREE.Vector4() }, uSize: { value: new THREE.Vector4(w, tall, spec.mid, 1 - spec.foot) }, uHop: { value: 0 } };
+    uBody: { value: new THREE.Vector4(1, 1, 0, 0) }, uHead: { value: new THREE.Vector4() }, uMove: { value: new THREE.Vector4() }, uSize: { value: new THREE.Vector4(w, tall, spec.mid, 1 - spec.foot) }, uHop: { value: 0 }, uGait: { value: two ? new THREE.Vector4(1, spec.split, spec.neck, 0) : new THREE.Vector4() } };
   const material = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...CUTOUT });
   // La malla en reposo también sirve para saber qué se toca con el dedo.
   const geometry = new THREE.PlaneGeometry(1, 1, 16, 14), at = geometry.attributes.position; for (let i = 0; i < at.count; i++) at.setXY(i, (at.getX(i) + .5 - spec.mid) * w, (at.getY(i) + .5 - 1 + spec.foot) * height);
   const root = new THREE.Group(), card = new THREE.Group(), body = new THREE.Mesh(geometry, material), crown = new THREE.Object3D(), hand = new THREE.Object3D(), mouth = new THREE.Object3D(); body.name = 'body'; body.frustumCulled = false; body.renderOrder = 2; crown.name = 'socket_head'; hand.name = 'socket_hand_R'; mouth.name = 'socket_mouth';
   root.add(card); card.add(body, crown, hand, mouth); const place = (b, y = 0) => [(b[0] - spec.mid) * w, (b[1] - 1 + spec.foot) * height + y];
-  const solid = await outline(name, map.image), eyes = place([(spec.face[0][0] + spec.face[1][0]) / 2, (spec.face[0][1] + spec.face[1][1]) / 2]), lips = place(spec.face[2]), top = spec.foot * height, clips = lengths(buffer);
+  const solid = await outline(name, map.image), eyes = place([(spec.face[0][0] + spec.face[1][0]) / 2, (spec.face[0][1] + spec.face[1][1]) / 2]), lips = place(spec.face[2]), top = spec.foot * height, grip = two ? place(spec.hands[0]) : [lips[0] - .10 * w, height * .27], clips = lengths(buffer);
   const shared = { uTime: { value: 0 }, uShift: u.uShift, uWet: u.uWet, uIndoor: u.uIndoor, uDark: { value: 0 } }, actions = new Map(Object.entries(clips).map(([n, d]) => [n, new Beat(n, d)])), pose = {}, now = { hop: 0, rot: 0, lean: 0, sx: 1, sy: 1, hx: 0, hy: 0, step: 0, tail: 0, arm: 0, swing: 0 }, extra = { bend: 0, side: 0, gx: 0, gy: 0 };
   const record = {
     form, sheet: name, root, card, body, height, crown, hand, mouth, girth: .43, radius: .43, bones: {}, actions, current: null, tintRevision: -1, clips: Object.entries(clips).map(([n, duration]) => ({ name: n, duration })), side: 1, facing: 1,
@@ -124,6 +125,8 @@ export async function raisePet(buffer, form) {
     /** Punto de la escena que corresponde a un sitio de su lámina, y si ahí hay cuerpo. */
     point(u, v, out = new THREE.Vector3()) { return card.localToWorld(out.set((u - spec.mid) * w, (v - 1 + spec.foot) * height, .02)); },
     solid(u, v) { return solid(u, v); }, soles: footing(solid, spec, w), eyes: spec.face.map(b => [b[0], b[1], b[2], b[3]]),
+    /** Cabeza y hombros, para los retratos pequeños: [x, y, medio lado]. */
+    bust: two ? [...place(spec.bust), spec.bust[2] * height] : null,
     sway(bend, side, gx, gy) { Object.assign(extra, { bend, side, gx, gy }); },
     mixer: { update(dt) {
       const beat = record.current || [...actions.values()].find(a => a.on); if (!beat) return; if (beat.timeScale && !record.current) beat.time = (beat.time + dt * beat.timeScale) % beat.duration;
@@ -132,7 +135,7 @@ export async function raisePet(buffer, form) {
       record.side += (record.facing - record.side) * (dt > 0 ? 1 - Math.exp(-dt * 16) : 1); const thin = abs(record.side) < .12 ? .12 * (record.side < 0 ? -1 : 1) : record.side;
       u.uBody.value.set(now.sx, now.sy, now.lean + extra.bend * .10, now.rot); u.uHead.value.set(now.hx + extra.gx * .02, now.hy + extra.gy * .02, 0, 0); u.uMove.value.set(now.tail * .022 + extra.side * .10, extra.bend * .10 + .006 * sin(shared.uTime.value * 1.9), now.step, now.phase); u.uHop.value = now.hop;
       card.scale.x = thin; const lift = now.hop * height, put = (o, x, y, z) => { y *= now.sy; o.position.set(x * now.sx + now.lean * y - now.rot * y, y + now.rot * x + lift, z); };
-      put(crown, eyes[0] + (now.hx) * height, top + now.hy * height, .02); put(mouth, lips[0] + now.hx * height, lips[1] + now.hy * height, .03); put(hand, lips[0] - .10 * w + now.swing * height, height * .27 + abs(now.arm) * .05 * height, .10); hand.rotation.set(0, 0, now.arm * .8 + now.rot);
+      put(crown, eyes[0] + (now.hx) * height, top + now.hy * height, .02); put(mouth, lips[0] + now.hx * height, lips[1] + now.hy * height, .03); put(hand, grip[0] + now.swing * height, grip[1] + abs(now.arm) * .05 * height, .10); hand.rotation.set(0, 0, now.arm * .8 + now.rot);
     }, stopAllAction() {} },
   };
   let clock = 0;

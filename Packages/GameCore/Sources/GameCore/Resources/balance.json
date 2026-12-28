@@ -3992,7 +3992,7 @@
       {
         "id": "moka",
         "name": "Moka",
-        "form": "orelia",
+        "form": "moka",
         "biome": "amberwood",
         "day": 0,
         "seed": 1000,
@@ -4050,7 +4050,7 @@
       {
         "id": "trufa",
         "name": "Trufa",
-        "form": "brumel",
+        "form": "trufa",
         "biome": "mistwood",
         "day": 1,
         "seed": 1037,
@@ -4108,7 +4108,7 @@
       {
         "id": "coral",
         "name": "Coral",
-        "form": "coralin",
+        "form": "coral",
         "biome": "pearlcove",
         "day": 3,
         "seed": 1074,
@@ -4166,7 +4166,7 @@
       {
         "id": "copo",
         "name": "Copo",
-        "form": "nubel",
+        "form": "copo",
         "biome": "snowlantern",
         "day": 5,
         "seed": 1111,
@@ -4224,7 +4224,7 @@
       {
         "id": "kiwi",
         "name": "Kiwi",
-        "form": "topazu",
+        "form": "kiwi",
         "biome": "dewmeadow",
         "day": 8,
         "seed": 1148,
@@ -4282,7 +4282,7 @@
       {
         "id": "nispero",
         "name": "Níspero",
-        "form": "raizel",
+        "form": "nispero",
         "biome": "mistwood",
         "day": 11,
         "seed": 1185,
@@ -4340,7 +4340,7 @@
       {
         "id": "perla",
         "name": "Perla",
-        "form": "nacaro",
+        "form": "perla",
         "biome": "pearlcove",
         "day": 15,
         "seed": 1222,
@@ -4398,7 +4398,7 @@
       {
         "id": "astra",
         "name": "Astra",
-        "form": "sidera",
+        "form": "astra",
         "biome": "starlitgrove",
         "day": 20,
         "seed": 1259,
@@ -4456,7 +4456,7 @@
       {
         "id": "brisa",
         "name": "Brisa",
-        "form": "alisca",
+        "form": "brisa",
         "biome": "cloudisles",
         "day": 25,
         "seed": 1296,
@@ -4514,7 +4514,7 @@
       {
         "id": "tinta",
         "name": "Tinta",
-        "form": "lluviaz",
+        "form": "tinta",
         "biome": "starlitgrove",
         "day": 31,
         "seed": 1333,
@@ -4572,7 +4572,7 @@
       {
         "id": "zafiro",
         "name": "Zafiro",
-        "form": "umbrio",
+        "form": "zafiro",
         "biome": "crystaloasis",
         "day": 38,
         "seed": 1370,
@@ -4630,7 +4630,7 @@
       {
         "id": "lira",
         "name": "Lira",
-        "form": "aurorel",
+        "form": "lira",
         "biome": "crystaloasis",
         "day": 46,
         "seed": 1407,
@@ -4688,7 +4688,7 @@
       {
         "id": "brote",
         "name": "Brote",
-        "form": "helechin",
+        "form": "brote",
         "biome": "dewmeadow",
         "day": 2,
         "seed": 1444,
@@ -4747,7 +4747,7 @@
       {
         "id": "ola",
         "name": "Ola",
-        "form": "ondel",
+        "form": "ola",
         "biome": "pearlcove",
         "day": 2,
         "seed": 1481,
@@ -4806,7 +4806,7 @@
       {
         "id": "hojarasca",
         "name": "Hojarasca",
-        "form": "cortezo",
+        "form": "hojarasca",
         "biome": "amberwood",
         "day": 2,
         "seed": 1518,
@@ -4865,7 +4865,7 @@
       {
         "id": "escarcha",
         "name": "Escarcha",
-        "form": "nocturel",
+        "form": "escarcha",
         "biome": "snowlantern",
         "day": 2,
         "seed": 1555,

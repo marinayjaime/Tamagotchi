@@ -394,7 +394,7 @@ export class Stage {
     if (pet && f[1] > 0) {
       this.petHolder.position.set(f[2], f[3], f[4]);
       this.petHolder.rotation.order = 'XYZ'; this.petHolder.rotation.y = f[5];
-      const size = f[6] * PRESENCE(pet.height, pet.girth) * OUTSIDE[this.place];
+      const size = f[6] * PRESENCE(pet.height, pet.girth) * (OUTSIDE[this.place] ?? 1);
       // Se aplasta un poco al caer y al frenar y vuelve a su forma como un muelle.
       const q = Math.max(-.12, Math.min(.12, this.spring.q || 0)); this.petHolder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
       // En la bañera se sienta a la altura que deja la cara y los brazos fuera del agua.
@@ -402,7 +402,7 @@ export class Stage {
       this.soak = (this.soak || 0) + (soak - (this.soak || 0)) * Math.min(1, dt * 8);
       this.petHolder.position.y += this.soak; this.perched = this.house.perch(f[2], f[3], f[4], this.perchAt ??= new THREE.Vector3()); if (this.perched) this.petHolder.position.add(this.perchAt);
       const own = this.groom?.posed ? this.groom : null; pet.face_(Math.sin(f[5] - this.facing)); pet.stand(this.facing, f[5]); this.follow(pet, own ? own.clip : clip, own ? own.time : f[8], own ? true : f[15] > 0, this.clipNames[f[10]] === 'Blink', dt);
-      const at = this.fx.pet; Object.assign(at, { x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, seen: this.petHolder.visible, height: pet.height * size, girth: pet.girth * size });
+      const at = this.fx.pet; Object.assign(at, { grown: f[6], x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, seen: this.petHolder.visible, height: pet.height * size, girth: pet.girth * size });
       this.petHolder.updateMatrixWorld(true);
       if (pet.crown) pet.crown.getWorldPosition(at.top); else at.top.set(f[2], f[3] + at.height, f[4]);
       if (visible && CARING.has(clip) && !(this.looking && f[19] > 0)) this.careUntil = Math.max(this.careUntil, this.clock + .8);
@@ -428,7 +428,7 @@ export class Stage {
     if (!here) { if (record && !guest.loading && !guest.want) this.dropGuest(); return; }
     if (guest.dish && this.clock > guest.dishUntil) this.servedGuest(false);
     const clip = this.clipNames[f[25]], grow = guest.grown = Math.min(1, guest.grown + dt * 2.4), pop = grow < 1 ? grow * (1 + .3 * Math.sin(grow * Math.PI)) : 1;
-    const size = PRESENCE(record.height, record.girth) * OUTSIDE[this.place] * Math.max(.02, pop), q = Math.max(-.12, Math.min(.12, guest.spring.q || 0));
+    const size = PRESENCE(record.height, record.girth) * (OUTSIDE[this.place] ?? 1) * Math.max(.02, pop), q = Math.max(-.12, Math.min(.12, guest.spring.q || 0));
     holder.position.set(f[21], f[22], f[23]); if (this.house.perch(f[21], f[22], f[23], this.perchTo ??= new THREE.Vector3())) holder.position.add(this.perchTo); holder.rotation.y = f[24]; holder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
     const pet = this.fx.pet, near = pet.visible && Math.hypot(pet.x - at.x, pet.z - at.z) < 2.6, glance = Math.sin(this.clock * .7) > -.45;
     if (near && glance) { (guest.gaze.at ??= new THREE.Vector3()).copy(pet.top); guest.gaze.until = this.clock + .2; if (this.gaze.until < this.clock + .2) { (this.gaze.at ??= new THREE.Vector3()).copy(at.top); this.gaze.until = this.clock + .2; } }
@@ -523,6 +523,8 @@ export class Stage {
     record.dress.face(clip, dt, blink, who.gaze.fond > this.clock && clip !== 'Sleep' ? ['happy', 'smile'] : who.mood);
     if (dt <= 0) return;
     const p = who.petHolder.position, turn = who.petHolder.rotation.y, s = who.spring, gaze = who.gaze;
+    // Una mirada a un punto que aún no existe no puede dejar rota la cabeza para siempre.
+    if (gaze.at && !Number.isFinite(gaze.at.x + gaze.at.y + gaze.at.z)) gaze.at = null; if (!Number.isFinite(gaze.yaw + gaze.pitch)) gaze.yaw = gaze.pitch = 0;
     // Mirada: hacia el dedo; si no hay, hacia quien la mira.
     const free = { Idle: 1, Sit: .9, LookAround: .5, Walk: .5, Curious: .5, Talk: .9, Wave: .8, Happy: .7, Dance: .6, Pet: .6, Sad: .4, Eat: 0 }[clip] ?? 0, near = gaze.until > this.clock && gaze.at, eye = near ? gaze.at : this.camera.position;
     let yaw = Math.atan2(eye.x - p.x, eye.z - p.z) - turn; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
@@ -584,6 +586,13 @@ export class Stage {
     if (who === this.fx.guest ? !who.visible : !this.petHolder.visible || !this.shown) return null;
     const pet = who, top = new THREE.Vector3(pet.x, pet.y + pet.height + .16, pet.z).project(this.camera), rect = this.canvas.getBoundingClientRect();
     return { x: (top.x * .5 + .5) * rect.width, y: (-top.y * .5 + .5) * rect.height };
+  }
+  /** Lo que ocupa el vecino en pantalla, para que ningún letrero ni paquete lo tape. Solo cambia cuando se para. */
+  guestBox() {
+    const at = this.fx.guest; if (!at.visible) { this.faceBox = null; return null; }
+    const old = this.faceBox, still = this.facePaused ??= { x: 0, z: 0, since: 0 }; if (Math.hypot(at.x - still.x, at.z - still.z) > .02) Object.assign(still, { x: at.x, z: at.z, since: this.clock }); if (old && this.clock - still.since < .5) return old;
+    const top = this.bubbleAnchor(at), foot = new THREE.Vector3(at.x, at.y, at.z).project(this.camera), tall = (-foot.y * .5 + .5) * this.size.height - top.y;
+    return this.faceBox = { x: top.x - tall * .24, y: top.y, w: tall * .48, tall: tall * .98 };
   }
   /** Dónde cae en pantalla el aire sobre un bancal. */
   overBed(i) {
@@ -655,7 +664,7 @@ export class Stage {
 let posing = Promise.resolve();
 /** De uno en uno: cada tanda abre un lienzo 3D y Safari solo permite unos pocos a la vez. */
 export function portraits(...args) { const turn = posing.then(() => pose(...args)); posing = turn.catch(() => {}); return turn; }
-async function pose(art, forms, size = 420, eyes = ['sparkle', 'open']) {
+async function pose(art, forms, size = 420, eyes = ['sparkle', 'open'], ready = null) {
   const canvas = document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true });
   renderer.setSize(size, size, false);
   renderer.toneMapping = THREE.NoToneMapping;
@@ -671,11 +680,13 @@ async function pose(art, forms, size = 420, eyes = ['sparkle', 'open']) {
       scene.add(pet.root); pet.root.updateMatrixWorld(true);
       const height = pet.height, distance = height * .60 / Math.tan(THREE.MathUtils.degToRad(10));
       camera.position.set(0, height * .5 + distance * .13, distance); camera.lookAt(0, height * .5, 0);
+      // De los vecinos, la cara: de cuerpo entero no se les reconoce en un círculo pequeño.
+      if (pet.bust) { const [x, y, half] = pet.bust; pet.root.rotation.y = 0; camera.position.set(x, y, half / Math.tan(THREE.MathUtils.degToRad(10))); camera.lookAt(x, y, 0); }
       // Siempre con luz de día, sea la hora que sea: el retrato se guarda.
       const keep = [paint.uLight.value.clone(), paint.uShade.value.clone(), paint.uLampOn.value], day = LIGHTS.day; paint.uLight.value.set(day.light); paint.uShade.value.set(day.shade); paint.uLampOn.value = 0;
       renderer.render(scene, camera);
       paint.uLight.value.copy(keep[0]); paint.uShade.value.copy(keep[1]); paint.uLampOn.value = keep[2];
-      out[form] = canvas.toDataURL('image/png');
+      out[form] = canvas.toDataURL('image/png'); ready?.(form, out[form]);
       scene.remove(pet.root); pet.dress.dispose(); dispose(pet.root);
     }
   } finally { renderer.dispose(); renderer.forceContextLoss(); }

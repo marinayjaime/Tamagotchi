@@ -50,23 +50,24 @@ def mouths(orig, bare):
     out.append(add(lambda d: stroke(d, arc(.20, -.34, .34), .085))); out.append(add(lambda d: stroke(d, [(x, .04 + .09 * math.sin(x * 13)) for x in np.linspace(-.42, .42, 24)], .08))); out.append(add(lambda d: stroke(d, [(-.24, .04), (.24, .04)], .085))); out.append(add(lambda d: lip(d, .28, .62, -.22)))
     return out
 
-meta = {}
-for name, spots in FACES.items():
-    im = Image.open(SRC + name + '.webp').convert('RGBA'); a = np.asarray(im).copy(); H, W = a.shape[:2]; rgb = a[..., :3].astype(np.float32) / 255; yy, xx = np.mgrid[0:H, 0:W]
-    dark = (rgb.max(2) < .52); lab, _ = nd.label(dark); sizes = []; hole = np.zeros((H, W), bool); eyesbox = []
-    for i, (cx, cy) in enumerate(spots):
-        rx, ry = (15, 17) if i < 2 else (17, 9); near = (np.abs(xx - cx) < rx) & (np.abs(yy - cy) < ry); ids = np.unique(lab[near & (np.hypot((xx - cx) / (.55 if i < 2 else 1), (yy - cy)) < 9)]); ids = ids[ids > 0]; m = np.isin(lab, ids) & near; m = nd.binary_fill_holes(m)
-        ys, xs = np.nonzero(m); c = ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2); eyesbox.append((c, (xs.max() - xs.min()) / 2 + 1, (ys.max() - ys.min()) / 2 + 1)); hole |= nd.binary_dilation(m, iterations=3)
-    bare = a.copy(); y0, y1, x0, x1 = [int(v) for v in (min(q[0][1] for q in eyesbox) - 26, max(q[0][1] for q in eyesbox) + 22, max(0, min(q[0][0] for q in eyesbox) - 24), max(q[0][0] for q in eyesbox) + 26)]; y0 = max(0, y0)
-    r = rgb[y0:y1, x0:x1]; skin = (r.min(2) > .60) & ~hole[y0:y1, x0:x1]; soft_ = nd.gaussian_filter(skin.astype(np.float32), 6) + 1e-4; fill = np.where(hole[y0:y1, x0:x1, None], np.dstack([nd.gaussian_filter(r[..., q] * skin, 6) / soft_ for q in range(3)]), r); grain = nd.gaussian_filter(np.random.default_rng(3).normal(size=(y1 - y0, x1 - x0)), .8) * .035; fill = np.clip(fill + grain[..., None] * hole[y0:y1, x0:x1, None], 0, 1); bare[y0:y1, x0:x1, :3] = (fill * 255).astype(np.uint8)
-    he = max(eyesbox[0][2], eyesbox[1][2]) * 1.45; hm = 15 * eyesbox[1][2] / 12.5; sheet = Image.new('RGBA', (CELL * 8, CELL * 3)); boxes = []
-    for row, ((c, rx, ry), h) in enumerate(zip(eyesbox, (he, he, hm))):
-        o, b = crop(a, *c, h), crop(bare, *c, h); faces = eyes(o, b, rx / h, ry / h, -1 if row == 0 else 1) if row < 2 else mouths(o, b); m = Image.new('L', (CELL * 4, CELL * 4), 0); ImageDraw.Draw(m).ellipse((10, 10, CELL * 4 - 11, CELL * 4 - 11), fill=255); soft = np.asarray(m.resize((CELL, CELL), Image.LANCZOS), np.float32) / 255; soft = nd.gaussian_filter(soft, 2.2)
-        for k, f in enumerate(faces): q = np.asarray(f).copy(); q[..., 3] = (np.minimum(q[..., 3] / 255, soft) * 255).astype(np.uint8); sheet.paste(Image.fromarray(q), (CELL * k, CELL * row))
-        boxes.append([round(v, 4) for v in (c[0] / W, 1 - c[1] / H, h / W, h / H)])
-    im.save(f'{OUT}pet_{name}.webp', 'WEBP', quality=94, method=6, exact=True); sheet.save(f'{OUT}cara_{name}.webp', 'WEBP', quality=90, method=6, exact=True)
-    al = a[..., 3] > 128; ys, xs = np.nonzero(al); low = ys.max(); feet = xs[ys > low - H * .06]; meta[name] = dict(size=[W, H], face=boxes, foot=FOOT.get(name, round((low + 1) / H, 4)), mid=round(float(np.median(xs[ys > H * .55])) / W, 4))
-json.dump(meta, open(OUT + 'criaturas.json', 'w'), separators=(',', ':'))
-o = Image.new('RGB', (CELL * 16, CELL * 18), (244, 231, 199))
-for i, n in enumerate(FACES): q = Image.open(f'{OUT}cara_{n}.webp'); o.paste(q, (CELL * 8 * (i % 2), CELL * 3 * (i // 2)), q)
-if os.environ.get('HOJA'): o.save(os.environ['HOJA'])
+if __name__ == '__main__':
+    meta = {}
+    for name, spots in FACES.items():
+        im = Image.open(SRC + name + '.webp').convert('RGBA'); a = np.asarray(im).copy(); H, W = a.shape[:2]; rgb = a[..., :3].astype(np.float32) / 255; yy, xx = np.mgrid[0:H, 0:W]
+        dark = (rgb.max(2) < .52); lab, _ = nd.label(dark); sizes = []; hole = np.zeros((H, W), bool); eyesbox = []
+        for i, (cx, cy) in enumerate(spots):
+            rx, ry = (15, 17) if i < 2 else (17, 9); near = (np.abs(xx - cx) < rx) & (np.abs(yy - cy) < ry); ids = np.unique(lab[near & (np.hypot((xx - cx) / (.55 if i < 2 else 1), (yy - cy)) < 9)]); ids = ids[ids > 0]; m = np.isin(lab, ids) & near; m = nd.binary_fill_holes(m)
+            ys, xs = np.nonzero(m); c = ((xs.min() + xs.max()) / 2, (ys.min() + ys.max()) / 2); eyesbox.append((c, (xs.max() - xs.min()) / 2 + 1, (ys.max() - ys.min()) / 2 + 1)); hole |= nd.binary_dilation(m, iterations=3)
+        bare = a.copy(); y0, y1, x0, x1 = [int(v) for v in (min(q[0][1] for q in eyesbox) - 26, max(q[0][1] for q in eyesbox) + 22, max(0, min(q[0][0] for q in eyesbox) - 24), max(q[0][0] for q in eyesbox) + 26)]; y0 = max(0, y0)
+        r = rgb[y0:y1, x0:x1]; skin = (r.min(2) > .60) & ~hole[y0:y1, x0:x1]; soft_ = nd.gaussian_filter(skin.astype(np.float32), 6) + 1e-4; fill = np.where(hole[y0:y1, x0:x1, None], np.dstack([nd.gaussian_filter(r[..., q] * skin, 6) / soft_ for q in range(3)]), r); grain = nd.gaussian_filter(np.random.default_rng(3).normal(size=(y1 - y0, x1 - x0)), .8) * .035; fill = np.clip(fill + grain[..., None] * hole[y0:y1, x0:x1, None], 0, 1); bare[y0:y1, x0:x1, :3] = (fill * 255).astype(np.uint8)
+        he = max(eyesbox[0][2], eyesbox[1][2]) * 1.45; hm = 15 * eyesbox[1][2] / 12.5; sheet = Image.new('RGBA', (CELL * 8, CELL * 3)); boxes = []
+        for row, ((c, rx, ry), h) in enumerate(zip(eyesbox, (he, he, hm))):
+            o, b = crop(a, *c, h), crop(bare, *c, h); faces = eyes(o, b, rx / h, ry / h, -1 if row == 0 else 1) if row < 2 else mouths(o, b); m = Image.new('L', (CELL * 4, CELL * 4), 0); ImageDraw.Draw(m).ellipse((10, 10, CELL * 4 - 11, CELL * 4 - 11), fill=255); soft = np.asarray(m.resize((CELL, CELL), Image.LANCZOS), np.float32) / 255; soft = nd.gaussian_filter(soft, 2.2)
+            for k, f in enumerate(faces): q = np.asarray(f).copy(); q[..., 3] = (np.minimum(q[..., 3] / 255, soft) * 255).astype(np.uint8); sheet.paste(Image.fromarray(q), (CELL * k, CELL * row))
+            boxes.append([round(v, 4) for v in (c[0] / W, 1 - c[1] / H, h / W, h / H)])
+        im.save(f'{OUT}pet_{name}.webp', 'WEBP', quality=94, method=6, exact=True); sheet.save(f'{OUT}cara_{name}.webp', 'WEBP', quality=90, method=6, exact=True)
+        al = a[..., 3] > 128; ys, xs = np.nonzero(al); low = ys.max(); feet = xs[ys > low - H * .06]; meta[name] = dict(size=[W, H], face=boxes, foot=FOOT.get(name, round((low + 1) / H, 4)), mid=round(float(np.median(xs[ys > H * .55])) / W, 4))
+    json.dump(meta, open(OUT + 'criaturas.json', 'w'), separators=(',', ':'))
+    o = Image.new('RGB', (CELL * 16, CELL * 18), (244, 231, 199))
+    for i, n in enumerate(FACES): q = Image.open(f'{OUT}cara_{n}.webp'); o.paste(q, (CELL * 8 * (i % 2), CELL * 3 * (i // 2)), q)
+    if os.environ.get('HOJA'): o.save(os.environ['HOJA'])

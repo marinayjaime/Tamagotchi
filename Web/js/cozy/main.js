@@ -53,9 +53,11 @@ function placeName(place) { return place.startsWith('home.') ? t('c.place.friend
 
 const faces = {};
 let faceQueue = null;
-/** Las caras que se piden a la vez se retratan en la misma tanda, y se guardan ya hechas. */
+/** Las caras que se piden a la vez se retratan en la misma tanda; cada una sale en cuanto está, y se guardan ya hechas. */
 function needFace(form) {
-  return faces[form] ??= (faceQueue ??= { forms: [], done: Promise.resolve().then(() => { const { forms } = faceQueue; faceQueue = null; return portraits(art, forms, 260); }) }, faceQueue.forms.push(form), faceQueue.done.then(images => images[form]));
+  if (faces[form]) return faces[form];
+  faceQueue ??= { forms: [], out: {}, done: Promise.resolve().then(() => { const { forms, out } = faceQueue; faceQueue = null; return portraits(art, forms, 260, undefined, (one, src) => out[one](src)); }) };
+  const { forms, out, done } = faceQueue; forms.push(form); return faces[form] = new Promise((ok, no) => { out[form] = ok; done.catch(no); });
 }
 function portrait(form) {
   const image = h('img', { alt: '', hidden: true });
@@ -503,7 +505,7 @@ let nextTick = 0, nextSave = 0;
 function loop(now) {
   if (halted || engine.crashed) return; requestAnimationFrame(loop);
   const top_ = ($('hud').hidden ? 0 : $('hud').getBoundingClientRect().bottom) + 8, nav = $('nav').querySelector('.bar')?.getBoundingClientRect(), low = nav?.height ? nav.top - 10 : tall() - 20;
-  placeBubble(top_, low); marks.place(!sheetName && !talker.on && !arrange.on && !travelling && $('overlay').hidden, top_, low);
+  placeBubble(top_, low); marks.place(!sheetName && !talker.on && !arrange.on && !travelling && $('overlay').hidden, top_, low, [walk ? walk.friendBox() : stage.guestBox()].filter(Boolean));
   if (now > nextTick && app.pet() && !travelling) { nextTick = now + 3000; send('tick', {}, { silent: true }); if (!$('stats').hidden) $('stats').textContent = `${stage.stats.fps} FPS\n${stage.stats.calls} llamadas`; }
   if (now > nextSave && app.pet()) { nextSave = now + 20000; engine.call('persist'); }
   if (now > quietUntil) { calm(); if (app.pet() && HERE.includes(view) && !gone() && !asleep() && !arriving() && !sheetName && !talker.on && !arrange.on && !bubble && !busy) talk('spontaneous'); }

@@ -6,6 +6,7 @@ Prepara lo que hay en `Art/` a partir de **Paperwood V5** (`ArtDirectionV4/`, de
 
     python3 muebles.py      # las 150 piezas, los 20 suelos y papeles: solo se empaquetan en hojas (Art/paper/v5)
     python3 caras.py        # las 12 formas: se separan ojos y boca para que parpadeen y hablen
+    python3 vecinos.py      # los 16 vecinos: la lámina «sin cara» de `ArtDirectionVecinos/` tal cual, sus gestos y dónde van según `vecinos.json`
     python3 laminas.py      # los hogares y prados; los tres de Codex se recortan, los otros cinco se repintan desde ellos
     python3 arcos.py        # después de laminas.py: cierra por arriba las cuevas, que llegan cortadas
     python3 jardines.py     # los jardines: tres de Codex y cinco repintados. También deja las anclas de cada parcela (Art/worlds)

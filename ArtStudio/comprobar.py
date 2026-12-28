@@ -17,6 +17,9 @@ if (len(m['creatures']), len(m['worlds'])) != (33, 8): bad.append('no hay 33 cri
 bad += [f'{p.relative_to(root)}: nadie lo cita' for p in root.rglob('*') if p.is_file() and str(p.relative_to(root)) not in listed and p.name != 'suelos_fuente.webp']
 paper = {i['id'] for i in m['paper']}; biomes = [w['id'][4:] for w in m['worlds']]
 bad += [f'falta la lámina {k}_{b}' for b in biomes for k in ('home', 'field', 'garden', 'scene_pond', 'scene_cook') if f'{k}_{b}' not in paper]
+folk = {n['id'] for n in json.loads((root.parent/'Packages/GameCore/Sources/GameCore/Resources/balance.json').read_text())['village']['neighbours']}; told = json.loads((root/'paper/vecinos.json').read_text())
+if not folk == set(told) == {n['formID'] for n in m['neighbours']}: bad.append('los vecinos del juego y los dibujados no son los mismos')
+bad += [f'falta la lámina {k}_{n}' for n in folk for k in ('pet', 'cara') if f'{k}_{n}' not in paper]
 rules = {i['id'] for i in json.loads((root.parent/'Packages/GameCore/Sources/GameCore/Resources/home.json').read_text())['items']}; drawn = set(json.loads((root/'paper/v5/muebles.json').read_text())['items'])
 bad += [f'mueble sin dibujo: {i}' for i in rules - drawn]
-print('\n'.join(bad) or f'{len(listed)} archivos correctos: {len(m["creatures"])} criaturas, {len(biomes)} hogares, {len(drawn)} muebles dibujados y {len(paper)} láminas ({total/1e6:.0f} MB)'); sys.exit(bool(bad))
+print('\n'.join(bad) or f'{len(listed)} archivos correctos: {len(m["creatures"])} criaturas, {len(folk)} vecinos, {len(biomes)} hogares, {len(drawn)} muebles dibujados y {len(paper)} láminas ({total/1e6:.0f} MB)'); sys.exit(bool(bad))

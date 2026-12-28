@@ -48,7 +48,7 @@ export class Playset {
   settle() { this.ground.floor('aqui', { scene: this.place.sheet, inside: !this.pond, levels: this.levels?.() ?? [this.stand.y] }); this.ground.show('aqui'); this.stage.stepIn(this.ground, this.stage.petHolder, { level: () => this.stand.y, ...(this.kind === 'cook' ? { cast: false } : { blob: [.3, undefined, .32] }) }); }
   /** La criatura cambia de casa mientras dura esto. */
   seat() {
-    const { petHolder } = this.stage; this.home = petHolder.parent; this.scene.add(petHolder); const pet = this.stage.shown; this.size = pet ? this.stage.presence(pet) : 1; this.grown = this.stage.fx.pet.height / Math.max(.01, (pet?.height ?? 1) * this.size) || 1;
+    const { petHolder } = this.stage; this.home = petHolder.parent; this.scene.add(petHolder); const pet = this.stage.shown; this.size = pet ? this.stage.presence(pet) : 1; this.grown = this.stage.fx.pet.grown || 1;
   }
   /** Devuelve la criatura a su casa y suelta la memoria. */
   close() {

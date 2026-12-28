@@ -70,7 +70,8 @@ extension Balance {
         public func validate(_ catalog: Catalog) -> [String] {
             var out: [String] = []
             for n in neighbours {
-                if catalog.form(n.form) == nil { out.append("vecinos: forma \(n.form)") }
+                // Cada vecino tiene su propio dibujo, con su nombre; no es una forma que pueda tomar la criatura.
+                if n.form != n.id, catalog.form(n.form) == nil { out.append("vecinos: forma \(n.form)") }
                 for food in n.loves + n.hates where catalog.food(food) == nil { out.append("vecinos: alimento \(food)") }
                 for piece in n.dream where catalog.home.item(piece) == nil { out.append("vecinos: pieza \(piece)") }
                 if n.dream.count != chapterHearts.count || n.chapters.count != chapterHearts.count { out.append("vecinos: capítulos de \(n.id)") }
