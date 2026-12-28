@@ -21,7 +21,7 @@ const CENTER = new THREE.Vector3(0, .3, .1);
 /** Dónde mira la cámara al pedir una zona. */
 const VIEWS = { home: 'bed', kitchen: 'food', care: 'bath', garden: [0, .3, 4.6] };
 // Luz por momento del día. `sun`: de dónde viene; por la mañana entra por la izquierda, por la tarde por la derecha y de noche es la luna. `haze` tiñe el cielo del bioma; `lamp` y `glow` encienden farolillos y objetos con luz propia.
-const LIGHTS = {
+export const LIGHTS = {
   dawn: { sun: [-11, 9.5, 8], light: '#fff0dc', shade: '#d9bcc2', haze: ['#ffd4b0', .42], lamp: .25, glow: .5, pane: '#ffe3c8', low: '#ffc49a' },
   day: { sun: [-6.5, 15, 7.5], light: '#fffaf0', shade: '#d6c6cf', haze: ['#ffffff', 0], lamp: .04, glow: .3, pane: '#bfe6f7', low: '#fff3d6' },
   dusk: { sun: [11, 9.5, 8], light: '#ffd2ac', shade: '#b98fa6', haze: ['#e08a78', .7], lamp: .75, glow: 1.0, pane: '#9a86c2', low: '#ffad78' },
@@ -98,6 +98,8 @@ export class Stage {
     Object.assign(this, { paused: false, covered: false, away: false, onSignals: null, onMissing: null, onCue: null, signalCount: 0, revision: -1, last: null, clock: 0, careUntil: 0 });
     this.lighting = { phase: 'day', lampOn: true };
     this.light = null;
+    // Mientras hay cine manda su cámara; `trial` es el hogar que se enseña antes de que haya partida.
+    this.cine = null; this.trial = null;
     this.stats = { fps: 0, calls: 0, triangles: 0, loadMs: 0 };
     this.frames = 0; this.fpsFrom = performance.now(); this.slow = 0;
     const asked = new URLSearchParams(location.search).get('calidad');
@@ -160,13 +162,19 @@ export class Stage {
   /** Levanta la casa sobre el plano que tenga el motor. Si no ha cambiado, no hace nada. */
   raiseHouse(force = false, wanted = null) {
     if (!this.world || !this.house.theme || (this.house.editing && !force) || (wanted && !force && planKey(wanted) === this.houseKey)) return false;
-    const { plan, anchors, ground } = this.engine.call('house').extra || {}; if (!plan) return false;
+    const { plan, anchors, ground } = (this.trial ? this.engine.call('premiere', { biome: this.trial }) : this.engine.call('house')).extra || {}; if (!plan) return false;
     this.houseKey = planKey(plan); this.house.build(plan, anchors); this.houseGround = ground;
     this.fx.setHouse(this.house, anchors, ground);
     this.fitHouse(); this.syncThings(); this.placeEgg();
     this.renderer.shadowMap.needsUpdate = true;
     return true;
   }
+  /** Enseña un hogar con la casa con la que se empezaría en él, sin que haya partida. */
+  async premiere(biome) { if (this.trial === biome) return; this.trial = biome; try { if (await this.setHome(biome) === null) this.raiseHouse(true); } catch (error) { this.trial = null; throw error; } }
+  /** Un modelo de criatura suelto, fuera de la familia. */
+  async raise(form) { return raiseCreature(this.loader, await fetchModel(this.art.creature(form)), form); }
+  discard(root) { dispose(root); }
+  presence(record) { return PRESENCE(record.height, record.girth); }
   /** Modo decorar: los muebles sueltos, vista desde más arriba y nadie dentro. Sin plano, vuelve a la casa de siempre. */
   decorate(plan) {
     if (plan) {
@@ -286,25 +294,26 @@ export class Stage {
       return;
     }
     this.dropEgg();
-    const entry = this.art.prop('egg');
-    if (!entry) return;
+    if (!this.art.prop('egg')) return;
     try {
-      const gltf = await this.loader.parseAsync(await fetchModel(entry), '');
-      if (!this.eggOn) return dispose(gltf.scene);
-      const shared = { uShift: { value: 0 }, uTime: this.uniforms.uTime, uDark: { value: 0 } }, material = trimMaterial(shared);
-      material.emissive.set('#ffb066'); material.emissiveIntensity = 0;
-      gltf.scene.traverse(node => { if (node.isMesh) { node.material = material; node.castShadow = node.receiveShadow = true; node.frustumCulled = false; } });
-      const mixer = new THREE.AnimationMixer(gltf.scene), actions = {};
-      for (const clip of gltf.animations) {
-        actions[clip.name] = mixer.clipAction(clip);
-        if (clip.name !== 'Idle') { actions[clip.name].setLoop(THREE.LoopOnce); actions[clip.name].clampWhenFinished = clip.name === 'Hatch'; }
-      }
-      this.egg = { root: gltf.scene, mixer, actions, material, until: Infinity, opening: 0, warmth: 0 };
-      mixer.addEventListener('finished', ({ action }) => { if (action !== actions.Hatch) actions.Idle?.reset().fadeIn(.2).play(); });
-      actions.Idle?.play();
-      this.scene.add(gltf.scene);
-      this.placeEgg();
+      const egg = await this.buildEgg();
+      if (!this.eggOn) return dispose(egg.root);
+      this.egg = egg; this.scene.add(egg.root); this.placeEgg();
     } catch (error) { console.error(error); }
+  }
+  async buildEgg() {
+    const gltf = await this.loader.parseAsync(await fetchModel(this.art.prop('egg')), '');
+    const shared = { uShift: { value: 0 }, uTime: this.uniforms.uTime, uDark: { value: 0 } }, material = trimMaterial(shared);
+    material.emissive.set('#ffb066'); material.emissiveIntensity = 0;
+    gltf.scene.traverse(node => { if (node.isMesh) { node.material = material; node.castShadow = node.receiveShadow = true; node.frustumCulled = false; } });
+    const mixer = new THREE.AnimationMixer(gltf.scene), actions = {};
+    for (const clip of gltf.animations) {
+      actions[clip.name] = mixer.clipAction(clip);
+      if (clip.name !== 'Idle') { actions[clip.name].setLoop(THREE.LoopOnce); actions[clip.name].clampWhenFinished = clip.name === 'Hatch'; }
+    }
+    mixer.addEventListener('finished', ({ action }) => { if (action !== actions.Hatch) actions.Idle?.reset().fadeIn(.2).play(); });
+    actions.Idle?.play();
+    return { root: gltf.scene, mixer, actions, material, until: Infinity, opening: 0, warmth: 0 };
   }
   /** `Warm` al darle calor, `Wiggle` cuando falta poco y `Hatch` una sola vez, al nacer. */
   playEgg(name) {
@@ -332,7 +341,8 @@ export class Stage {
     this.fx.setAir(this.sky.motes(this.moteKinds?.[dark ? 'night' : 'day']), rough ? null : [this.accent, '#fff3c4']);
   }
   setMood(mood) { this.mood = MOODS[mood] || null; }
-  setLighting(phase, lampOn) { if (this.lighting.phase === phase && this.lighting.lampOn === lampOn) return; this.lighting = { phase, lampOn }; this.applyLighting(); this.applyMotes(); }
+  /** `own`: lo pide el cine. Lo que pida el juego mientras tanto se guarda para después. */
+  setLighting(phase, lampOn, own = false) { if (this.cine && !own) { this.asked = [phase, lampOn]; return; } if (!own) this.asked = null; if (this.lighting.phase === phase && this.lighting.lampOn === lampOn) return; this.lighting = { phase, lampOn }; this.applyLighting(); this.applyMotes(); }
   /** Tinte de luz del bioma (data/biomes.json). */
   setTint(tint, accent) { this.tint = tint || [1, 1, 1]; this.accent = accent || this.accent; this.applyLighting(); }
 
@@ -360,6 +370,7 @@ export class Stage {
     if (!f) return;
     if (f[0] !== this.revision || f[14] > 0 !== this.missingFlag) { this.revision = f[0]; this.missingFlag = f[14] > 0; this.applyStage(this.engine.call('poll').stage); }
     if (f[12] !== this.signalCount) { this.signalCount = f[12]; const stage = this.engine.call('poll').stage, { signals } = stage; this.applyStage(stage); for (const name of signals) { this.fx.signal(name); if (name === 'friend:snack') this.servedGuest(true); if (name.startsWith('thanks')) this.careUntil = this.clock + 2.4; } if (signals.length) this.onSignals?.(signals); }
+    if (this.cine) return this.cine.tick(dt, time);
     if (this.covered) return;
     const pet = this.shown, clip = this.clipNames[f[7]], visible = f[1] > 0 && !!pet && !this.decor && !this.preview && !this.away && !(this.egg?.opening > 0);
     if (this.egg) this.tickEgg(dt, time);

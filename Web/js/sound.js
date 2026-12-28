@@ -18,6 +18,7 @@ const EFFECTS = {
   plop: [[0, .1, 190, 90, .3], [.05, .12, 320, 150, .14], [.02, .1, 0, 0, .12, { noise: 1, tone: 500 }]], rub: [[0, .1, 480, 640, .07, { wave: 'soft' }], [0, .1, 0, 0, .05, { noise: 1, tone: 900 }], [.02, .12, 900, 2000, .06, { drops: 3 }]], pat: [[0, .09, 170, 100, .2], [0, .07, 0, 0, .1, { noise: 1, tone: 600 }]],
   drip: [[0, 1.5, 520, 1300, .13, { drops: 5 }]],
   boing: [[0, .2, 300, 520, .15], [.02, .22, 600, 1040, .04]], hop: [[0, .17, 294, 440, .045, { wave: 'soft' }]],
+  rise: [[0, 1.3, 392, 392, .08, { wave: 'bell' }], [.14, 1.2, 523, 523, .08, { wave: 'bell' }], [.28, 1.2, 659, 659, .08, { wave: 'bell' }], [.42, 1.2, 784, 784, .08, { wave: 'bell' }], [.56, 1.8, 1175, 1175, .07, { wave: 'bell' }]],
   sparkle: [[0, .7, 1047, 1047, .1, { wave: 'bell' }], [.09, .7, 1319, 1319, .1, { wave: 'bell' }], [.18, 1, 1568, 1568, .1, { wave: 'bell' }], [.27, 1.2, 2093, 2093, .07, { wave: 'bell' }]],
   // Trabajos y aficiones: ruido corto y sordo, nunca un golpe seco.
   // Cavar: la tierra se abre despacio y caen terrones. Sembrar: las semillas gotean en la tierra con tres notas de la caja de música.

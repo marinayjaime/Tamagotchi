@@ -18,7 +18,7 @@ module.exports.onboard=async(p,{biome=0,lineage='brumal',name='Miga',shot=async(
  await p.waitForTimeout(500);await shot('cover');await p.click('#cover-start');
  for(let i=0;i<3;i++){await p.waitForTimeout(900);await shot('tale'+i);await p.click('#intro-next')}
  await p.waitForSelector('.slides');for(let i=0;i<biome;i++){await p.click('#biome-next');await p.waitForTimeout(700)}await p.waitForTimeout(500);await shot('biome');await p.click('#intro-next');
- await p.waitForSelector('#lineage-'+lineage);await p.click('#lineage-'+lineage);await p.waitForSelector('.cast img[src]:not([hidden])',{timeout:20000}).catch(()=>console.log('sin retratos'));await p.waitForTimeout(1000);await shot('lineage');await p.click('#intro-next');
+ await p.waitForSelector('#lineage-'+lineage);await p.click('#lineage-'+lineage);await p.waitForSelector('.cast[data-ready]',{timeout:40000}).catch(()=>console.log('sin crías'));await p.waitForTimeout(1000);await shot('lineage');await p.click('#intro-next');
  await p.fill('#pet-name',name);await p.waitForTimeout(500);await shot('names');await p.click('#intro-next');await p.waitForTimeout(500);await shot('review');await p.click('#intro-next');
  await p.waitForTimeout(900);await shot('creation');await p.click('#intro-next');await p.waitForTimeout(300);await p.click('#intro-next');await p.waitForSelector('#warm');
 };

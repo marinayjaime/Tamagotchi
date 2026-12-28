@@ -190,3 +190,12 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Los hogares mágicos conservan su color y cambian poco: flores en primavera, hojas en otoño y nieve en invierno. El Bosque Ámbar es siempre naranja.
 - Medido en el simulador (75 días, cuidado diario): 42 de 72 hallazgos.
 - El guardado no cambia de versión: los campos nuevos son opcionales.
+
+## Presentación de una historia nueva (28-12-2026)
+
+- Jaime: «cuando vas a empezar una historia nueva, la intro esté extremadamente trabajada. Ahora es bastante cutre con dibujos cutres de cada sitio». Se retiran la portada y los tres dibujos del relato; las ocho láminas de los hogares quedan solo como fondo de los minijuegos.
+- Toda la presentación es la escena 3D del juego (`Web/js/cine.js`): un valle de ocho islas sobre las nubes, con un nido en el centro (`ArtStudio/valley.py`). Se elige hogar girando el valle con el dedo.
+- Al elegir, la cámara baja entre nubes al hogar de verdad, con la casa con la que se empezará (orden `premiere` del motor, que no crea partida). Las tres crías esperan en el jardín; la elegida responde al escribir su nombre.
+- Acaba en el huevo, en su cama, y el juego sigue desde esa misma cámara, sin corte.
+- Los textos narrativos no cambian: son los del paquete de diálogos.
+- Con movimiento reducido no hay giros ni planos en marcha.

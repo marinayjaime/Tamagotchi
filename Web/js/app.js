@@ -135,7 +135,7 @@ function accept(reply) {
   restock();
   const deed = (reply.events || []).some(event => DEEDS.has(event.t)) && lot && !document.hidden;
   const big = (reply.events || []).some(event => BIG.has(event.t));
-  if ((deed || big && !document.hidden) && !stage.covered) acting = performance.now() + 30000;
+  if ((deed || big && !document.hidden) && !stage.covered && !stage.cine) acting = performance.now() + 30000;
   render();
   if (reply.say) { if (deed) owed = { say: reply.say, until: performance.now() + 30000 }; else speak(reply.say); }
 }
@@ -150,7 +150,7 @@ const asleep = () => !!pet()?.sleep.isAsleep;
 // ---------- Escena ----------
 
 function atmosphere() {
-  const where = village.away ? village.here.biome : biome, look = ambience.biomes[where] || null;
+  const where = village.away ? village.here.biome : biome || prologue?.biome || (stage.cine ? 'cloudisles' : null), look = ambience.biomes[where] || null;
   document.documentElement.style.setProperty('--accent', look?.accent || '');
   if (!look) document.documentElement.style.removeProperty('--accent');
   stage.setTint(look?.tint, look?.accent);
@@ -169,6 +169,9 @@ const place = () => village.away ? village.here.biome + ':' + village.here.who :
 function enterHome() {
   placing = placing.then(async () => {
     const want = place(), moving = lot !== null;
+    // Recién elegido: es el sitio que ya se está viendo, así que no hay telón.
+    if (want && stage.trial && want === stage.trial + ':') { stage.trial = null; const reply = await stage.setHome(biome, true).catch(error => { console.error(error); return null; }); lot = want; if (reply) accept(reply); return; }
+    if (want) stage.trial = null;
     if (!want || lot === want) return;
     hideBubble(); $('stage').classList.add('away');
     // De un sitio a otro se cambia con el telón echado.
@@ -436,13 +439,17 @@ const WISH_ART = { feed: 'food', water: 'water', play: 'yarn', caress: 'hand', b
 function renderWish() {
   const s = state.snapshot, need = hatched() && !asleep() && !sheltered() && !state.save.pause && !village.shown && WISH_ART[s?.suggestion] ? s.suggestion : null, node = $('wish');
   node.dataset.need = need || '';
-  if (need) setChildren(node, need + language, () => [drawing(WISH_ART[need], 30)]);
+  if (need) { setChildren(node, need + language, () => [drawing(WISH_ART[need], 30)]); node.rail = $('open-album')?.closest('.side')?.getBoundingClientRect() ?? null; }
   node.setAttribute('aria-label', need ? t(suggestionLabel[need]) : '');
 }
 function placeWish() {
   const node = $('wish'), at = node.dataset.need && $('bubble').hidden && !acting && !overlayName && !sheetName && !trayName ? stage.bubbleAnchor() : null;
   node.hidden = !at || at.y < 90 || at.x < 0 || at.x > innerWidth;
-  if (!node.hidden) node.style.transform = `translate(${Math.round(at.x - 26)}px, ${Math.round(at.y - 62)}px)`;
+  if (!node.hidden) {
+    // Nunca encima de un botón fijo: se aparta de la columna de la derecha y no baja hasta el banco.
+    const rail = node.rail, low = innerHeight - (state.guide ? 262 : 176), y = Math.min(at.y - 62, low), x = rail && y < rail.bottom + 6 && y + 54 > rail.top - 6 ? Math.min(at.x - 26, rail.left - 60) : at.x - 26;
+    node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+  }
   // La visita también lo dice con un dibujo: tocarlo la atiende.
   const guest = $('wish-guest'), here = village.here, above = here && !here.away && !village.open && hatched() && !asleep() && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on ? stage.bubbleAnchor(stage.fx.guest) : null;
   guest.hidden = !above; if (!above) return;
@@ -893,8 +900,8 @@ function renderOverlay() {
   $('overlay').hidden = overlayName === null;
   if (overlayName !== null) $('hud').hidden = $('hud').hidden || ['prologue', 'creation', 'game', 'recovery'].includes(overlayName);
   // Con una pantalla opaca encima no se dibuja la escena 3D: ahorra batería.
-  stage.covered = ['prologue', 'creation', 'game'].includes(overlayName);
-  if (before && !stage.covered && prologue.root.isConnected) prologue.close();
+  stage.covered = overlayName === 'game';
+  if (!['prologue', 'creation'].includes(overlayName) && prologue.root.isConnected) prologue.close();
   if (overlayName === null) $('overlay').dataset.key = '';
   renderGauges();
   if (before !== overlayName) {
@@ -1196,7 +1203,7 @@ async function main() {
     check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z) => engine.call('homeSpot', { plan, kind, x, z }).extra, covers: tab => houseRules[tab === 'floor' ? 'floors' : 'papers'] });
   stage.onWork = dt => { chores.update(dt); decor.tick(dt); };
   await dress();
-  prologue = new Prologue($('overlay'), { worlds, ambience, art, draft, step, createEgg, importBackup, earlier, toast, neonatal: Object.fromEntries(JSON.parse(forms).forms.filter(form => form.tier === 'neonatal').map(form => [form.lineage, form.id])),
+  prologue = new Prologue($('overlay'), { stage, cue: name => sound.play(name), worlds, ambience, art, draft, step, createEgg, importBackup, earlier, toast, neonatal: Object.fromEntries(JSON.parse(forms).forms.filter(form => form.tier === 'neonatal').map(form => [form.lineage, form.id])),
     preview: id => sound.setBiome(ambience.biomes[id], id === 'starlitgrove', id) });
   biome = reply.biome ?? null;
   accept(reply);
@@ -1270,7 +1277,7 @@ async function warmCache() {
   if (navigator.connection?.saveData) return true;
   // La primera visita carga antes de que el modo sin conexión esté activo: se repasa todo lo ya usado.
   const seen = performance.getEntriesByType('resource').map(item => item.name).filter(url => url.startsWith(location.origin));
-  for (const url of new Set([location.href.split('?')[0], ...seen, ...['cover', 'prologue1', 'prologue2', 'prologue3', ...worlds.biomes.map(item => item.id)].map(name => new URL(`illustrations/${name}.webp`, location.href).href), ...(pet() ? art.nearby(biome, pet().formID).map(item => new URL(item.url, location.href).href) : [])])) {
+  for (const url of new Set([location.href.split('?')[0], ...seen, ...worlds.biomes.map(item => item.id).map(name => new URL(`illustrations/${name}.webp`, location.href).href), ...(pet() ? art.nearby(biome, pet().formID).map(item => new URL(item.url, location.href).href) : [])])) {
     try { if (!await caches.match(url)) await (await fetch(url)).arrayBuffer(); } catch { return false; }
   }
   // El arte que este paquete ha sustituido deja de ocupar sitio en el teléfono.

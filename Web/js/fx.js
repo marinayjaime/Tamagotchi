@@ -39,7 +39,7 @@ function atlas() {
 }
 
 /** Partículas dibujadas de una sola vez: cada una es un dibujo del atlas con su color, giro y tamaño. */
-class Sprites {
+export class Sprites {
   constructor(scene, max = 460) {
     this.max = max; this.list = [];
     const g = this.geometry = new THREE.BufferGeometry();

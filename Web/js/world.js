@@ -31,6 +31,8 @@ function detailMaps() {
 
 const HAZE = `{ float out_ = outdoors(vPlace); if (uMist > .02) { float drift = texture2D(uFineA, vPlace.xz * .05 + vec2(uTime * .006, 0.)).b, low = 1. - smoothstep(0., 1.9, vPlace.y); gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, clamp(uMist * out_ * (.16 + low * (.18 + .55 * smoothstep(.35, .7, drift))) * smoothstep(1., 5., length(vPlace.xz - vec2(0., 1.))), 0., .85)); }
   gl_FragColor.rgb = mix(gl_FragColor.rgb, uSky, max(smoothstep(11.2 - 3.4 * uMist, 18.5 - 5.5 * uMist, length(vPlace.xz - vec2(0., -.8))), smoothstep(9.6, 13.6, vPlace.z)) * .97); }`;
+// En el valle cada isla lleva su propio dibujo de nieve y hojas: el sitio se mide en la isla y la bruma, en el mundo.
+const AFAR = HAZE.replace('smoothstep(9.6, 13.6, vPlace.z)', '0.').replaceAll('vPlace.xz - vec2(0., -.8)', 'vReal.xz - vec2(0., -.8)');
 const VARY = 'varying vec3 vPlace;';
 /** El tiempo sobre las cosas: nieve en lo que mira al cielo, tierra mojada, gotas, sombras de nubes y el color de la estación. Dentro de casa no entra nada. */
 const WEATHER = `uniform float uSnow; uniform float uWet; uniform float uRain; uniform float uCloud; uniform float uMist; uniform vec4 uHome; uniform vec4 uTurn; uniform sampler2D uFineA; uniform sampler2D uFineB;
@@ -69,12 +71,13 @@ function patch(material, key, shared, vertexHead, vertexBody, fragmentHead, colo
     Object.assign(shader.uniforms, shared);
     shader.vertexShader = shader.vertexShader.replace('#include <common>', `#include <common>\n${VARY}\n${vertexHead}`)
       .replace('#include <begin_vertex>', `#include <begin_vertex>\n${vertexBody}`);
-    if (!vertexBody.includes('vPlace =')) shader.vertexShader = shader.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvPlace = (modelMatrix * vec4(transformed, 1.)).xyz;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSky; uniform float uTime; ${VARY}\n${WEATHER}\n${fragmentHead}`)
-      .replace('#include <color_fragment>', colour).replace('#include <aomap_fragment>', light).replace('#include <fog_fragment>', HAZE);
+    if (look.afar) shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vReal;').replace('#include <fog_vertex>', `#include <fog_vertex>\nvPlace = transformed * ${look.afar.toFixed(1)}; vReal = (modelMatrix * vec4(transformed, 1.)).xyz;`);
+    else if (!vertexBody.includes('vPlace =')) shader.vertexShader = shader.vertexShader.replace('#include <fog_vertex>', '#include <fog_vertex>\nvPlace = (modelMatrix * vec4(transformed, 1.)).xyz;');
+    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', `#include <common>\nuniform vec3 uSky; uniform float uTime; ${VARY}${look.afar ? ' varying vec3 vReal;' : ''}\n${WEATHER}\n${fragmentHead}`)
+      .replace('#include <color_fragment>', colour).replace('#include <aomap_fragment>', light).replace('#include <fog_fragment>', look.afar ? AFAR : HAZE);
     flat(shader, look);
   };
-  material.customProgramCacheKey = () => key;
+  material.customProgramCacheKey = () => key + (look.afar || '');
   return material;
 }
 
@@ -86,7 +89,7 @@ export function worldUniforms() {
 }
 
 /** `loose`: piezas sueltas que se mueven; no llevan luz grabada, así que la calculan al vuelo. */
-function toyMaterial(shared, loose = false, nook = false, wild = false, clear = false) {
+function toyMaterial(shared, loose = false, nook = false, wild = false, clear = false, afar = 0) {
   return patch(new THREE.MeshLambertMaterial({ vertexColors: true, shadowSide: THREE.DoubleSide }), (nook ? 'nook' : loose ? 'loose' : 'toy') + wild + clear, shared,
     'attribute vec4 _detail; uniform float uTime; uniform float uWind; uniform vec4 uPress; uniform vec4 uGust; varying vec4 vDetail; varying float vAO; varying vec3 vFine; varying vec3 vFace;',
     `vec3 spot = position * 24.; vDetail = _detail; vAO = color.a; vFine = spot; vFace = normal;
@@ -108,7 +111,7 @@ function toyMaterial(shared, loose = false, nook = false, wild = false, clear = 
      diffuseColor.rgb = tone * (1. - pane); diffuseColor.a = 1.;`,
     `totalEmissiveRadiance += diffuseColor.rgb * vec3(1., .66, .34) * vDetail.w * uLamp;
      totalEmissiveRadiance += tone * vec3(1., .86, .62) * vDetail.z * uGlow;
-     if (pane > .5) { float s = step(.45, fract(vFine.y * .5 + .1)); vec3 view = mix(uPaneLow, uPane, s); view += .14 * step(abs(fract((vFine.x + vFine.z + vFine.y) * .7) - .5), .07); totalEmissiveRadiance += view * view; }`, { soft: .05, occ: 'smoothstep(.12, .62, vAO)' + (nook ? ' * (1. - .5 * texture2D(uNook, (vPlace.xz - vec2(-7., -10.4)) / vec2(14., 12.8)).r * (1. - smoothstep(.05, .7, vPlace.y)))' : ''), lamps: loose });
+     if (pane > .5) { float s = step(.45, fract(vFine.y * .5 + .1)); vec3 view = mix(uPaneLow, uPane, s); view += .14 * step(abs(fract((vFine.x + vFine.z + vFine.y) * .7) - .5), .07); totalEmissiveRadiance += view * view; }`, { afar, soft: .05, occ: 'smoothstep(.12, .62, vAO)' + (nook ? ' * (1. - .5 * texture2D(uNook, (vPlace.xz - vec2(-7., -10.4)) / vec2(14., 12.8)).r * (1. - smoothstep(.05, .7, vPlace.y)))' : ''), lamps: loose });
 }
 
 /** `nook`: además se oscurece junto a paredes y muebles, según el plano de la casa. */
@@ -116,7 +119,7 @@ export const looseMaterial = (shared, nook = false) => toyMaterial(shared, true,
 /** Lo que lleva en la mano o acaba de sacar: ni le nieva encima ni se moja. */
 export const heldMaterial = shared => toyMaterial(shared, true, false, false, true);
 
-export function waterMaterial(shared) {
+export function waterMaterial(shared, afar = 0) {
   return patch(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true }), 'water', shared,
     'attribute vec4 _detail; uniform float uTime; varying vec4 vDetail; varying vec2 vFlow;',
     `vDetail = _detail; vFlow = uv; if (_detail.y < .9) transformed.y += .012 * sin(uTime * 2.1 + position.x * 5.) + .010 * sin(uTime * 1.7 + position.z * 6.3); else transformed.z += .025 * sin(uTime * 7. + position.y * 9. + position.x * 14.);`,
@@ -130,7 +133,7 @@ export function waterMaterial(shared) {
      tone = mix(tone * vec3(.78, .92, 1.02), mix(tone, vec3(1.), .62), lines * (speed > .9 ? .75 : .6)); tone = mix(tone, vec3(.96, 1., 1.), foam * .92);
      { float out_ = outdoors(vPlace); if (out_ > .5 && speed < .9) { if (uRain > .01) tone += (ripples(vPlace.xz * 4.3, 1.1) + ripples(vPlace.xz * 3.1 + 3.3, .85)) * .34 * uRain; float ice = uSnow * smoothstep(.25, .62, vDetail.x + (texture2D(uFineA, vPlace.xz * .3).b - .5) * .5 + uSnow * .25); tone = mix(tone, vec3(.80, .90, .97), ice * .8); } }
      diffuseColor.rgb = tone; diffuseColor.a = mix(.84, .97, max(foam, step(.9, speed)));`,
-    `totalEmissiveRadiance += diffuseColor.rgb * (.10 + .22 * lines) * (1. - uLamp * .55);`);
+    `totalEmissiveRadiance += diffuseColor.rgb * (.10 + .22 * lines) * (1. - uLamp * .55);`, { afar });
 }
 
 // Manojos: cada punto del modelo es una mata; aquí se repite una mata tipo.
@@ -175,4 +178,17 @@ export function dressWorld(gltf, uniforms) {
   for (const node of inks) { const line = new THREE.Mesh(node.geometry, ink); line.position.copy(node.position); line.quaternion.copy(node.quaternion); line.scale.copy(node.scale); line.name = 'ink'; node.parent.add(line); if (/^(mover|site|fill)_/.test(node.name)) { node.add(line); line.position.set(0, 0, 0); line.quaternion.identity(); line.scale.setScalar(1); } }
   uniforms.uSky.value.set(info.sky);
   return { root, info, solid, materials: [toy, loose, water, scatter, ink] };
+}
+
+/** Las islas del valle: cada una con su grupo, su contorno y su cielo. */
+export function dressValley(gltf, uniforms) {
+  const toy = toyMaterial(uniforms, false, false, true, false, 24), water = waterMaterial(uniforms, 1), ink = outline(.013), out = [];
+  for (const root of [...gltf.scene.getObjectByName('valley').children]) {
+    const inks = []; for (const node of [...root.children]) {
+      if (node.name.startsWith('water')) { node.material = water; node.renderOrder = 1; continue; }
+      node.material = toy; node.castShadow = node.receiveShadow = true; const line = new THREE.Mesh(node.geometry, ink); line.scale.copy(node.scale); line.name = 'ink'; root.add(line); inks.push(line);
+    }
+    out.push({ name: root.name.slice(5), root, inks, sky: root.userData.sky });
+  }
+  return out;
 }

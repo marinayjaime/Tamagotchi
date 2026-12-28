@@ -42,6 +42,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Editor de la casa: 140 muebles, suelos y papeles por habitación, paredes, puertas y ventanas; 14 niveles de casa y 7 estancias con estrellas y efecto | hecho (Swift y navegador, `decorar.js`). **Sin probar en un iPhone real** |
 | Etapas con lista de tareas y medallas largas | hecho (Swift y simulación) |
 | Estaciones y tiempo: lluvia que riega, nieve que cuaja, niebla, viento y arcoíris; cultivos, actividades, hallazgos, muebles y vecinos de época | hecho (Swift y navegador, `tiempo.js`). El sonido de lluvia y viento no se ha escuchado. **Sin probar en un iPhone real** |
+| Presentación en 3D: valle de islas, relato con las estaciones, hogar girando el valle, entrada en la casa real, crías, nombre y huevo sin cortes | hecho; probado en Chromium (`intro.js`: 390×844, 320×568, horizontal y movimiento reducido). **Sin probar en un iPhone real**: fluidez y memoria |
 | Notificaciones con la app cerrada | fuera sin servidor |
 
 ## Fase 3: juegos y progresión — parcial

@@ -599,6 +599,11 @@ public final class WebApp {
         case "house":
             showHome()
             return encode(Reply(extra: houseState()))
+        case "premiere":
+            // Antes de que haya partida: la casa con la que se empezaría en un bioma, para enseñarla en la presentación.
+            guard session.save.pet == nil, let biome = args["biome"].string else { return failure("badRequest") }
+            director.setHome(HomePlan.start(in: biome, session.engine.catalog.home), session.engine.catalog.home)
+            return encode(Reply(extra: houseState()))
         case "homeCheck":
             // El editor pregunta a cada movimiento: qué falla, cuánto cuesta y cómo queda la casa.
             guard let data = try? JSONEncoder().encode(args["plan"]), let plan = try? JSONDecoder().decode(HomePlan.self, from: data) else { return failure("badRequest") }
