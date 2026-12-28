@@ -1201,6 +1201,62 @@
         "metric": "quests",
         "target": 15,
         "minStage": "baby"
+      },
+      {
+        "id": "day.friendActs",
+        "kind": "daily",
+        "metric": "friendActs",
+        "target": 2,
+        "minStage": "baby"
+      },
+      {
+        "id": "day.friendActs.3",
+        "kind": "daily",
+        "metric": "friendActs",
+        "target": 3,
+        "minStage": "baby"
+      },
+      {
+        "id": "week.friendActs",
+        "kind": "weekly",
+        "metric": "friendActs",
+        "target": 12,
+        "minStage": "baby"
+      },
+      {
+        "id": "week.errands",
+        "kind": "weekly",
+        "metric": "errands",
+        "target": 3,
+        "minStage": "baby"
+      },
+      {
+        "id": "week.errands.6",
+        "kind": "weekly",
+        "metric": "errands",
+        "target": 6,
+        "minStage": "child"
+      },
+      {
+        "id": "week.trips",
+        "kind": "weekly",
+        "metric": "trips",
+        "target": 2,
+        "minStage": "child"
+      },
+      {
+        "id": "week.trips.4",
+        "kind": "weekly",
+        "metric": "trips",
+        "target": 4,
+        "minStage": "juvenile"
+      },
+      {
+        "id": "week.finds",
+        "kind": "weekly",
+        "metric": "finds",
+        "target": 2,
+        "minStage": "child"
       }
     ],
     "medals": [
@@ -1442,6 +1498,106 @@
         "secret": false
       },
       {
+        "id": "friendActs",
+        "metric": "friendActs",
+        "tiers": [
+          15,
+          100,
+          400,
+          1200
+        ],
+        "secret": false
+      },
+      {
+        "id": "friends",
+        "metric": "friends",
+        "tiers": [
+          2,
+          5,
+          8,
+          12
+        ],
+        "secret": false
+      },
+      {
+        "id": "hearts",
+        "metric": "hearts",
+        "tiers": [
+          5,
+          20,
+          50,
+          90,
+          120
+        ],
+        "secret": false
+      },
+      {
+        "id": "errands",
+        "metric": "errands",
+        "tiers": [
+          5,
+          30,
+          120,
+          400
+        ],
+        "secret": false
+      },
+      {
+        "id": "chapters",
+        "metric": "chapters",
+        "tiers": [
+          1,
+          8,
+          24,
+          48
+        ],
+        "secret": false
+      },
+      {
+        "id": "trips",
+        "metric": "trips",
+        "tiers": [
+          3,
+          20,
+          80,
+          250
+        ],
+        "secret": false
+      },
+      {
+        "id": "finds",
+        "metric": "finds",
+        "tiers": [
+          2,
+          12,
+          50,
+          150
+        ],
+        "secret": false
+      },
+      {
+        "id": "homeLevel",
+        "metric": "homeLevel",
+        "tiers": [
+          3,
+          6,
+          10,
+          14
+        ],
+        "secret": false
+      },
+      {
+        "id": "homeStars",
+        "metric": "homeStars",
+        "tiers": [
+          3,
+          12,
+          22,
+          32
+        ],
+        "secret": false
+      },
+      {
         "id": "gifts",
         "metric": "gifts",
         "tiers": [
@@ -1604,7 +1760,7 @@
       },
       {
         "stage": "baby",
-        "need": 11,
+        "need": 12,
         "tasks": {
           "meals": 5,
           "drinks": 5,
@@ -1620,12 +1776,13 @@
           "tending": 3,
           "harvests": 4,
           "artworks": 1,
-          "quests": 4
+          "quests": 4,
+          "friendActs": 2
         }
       },
       {
         "stage": "child",
-        "need": 14,
+        "need": 18,
         "tasks": {
           "meals": 16,
           "drinks": 16,
@@ -1645,12 +1802,17 @@
           "artworks": 4,
           "habits": 1,
           "craft": 1,
-          "quests": 12
+          "quests": 12,
+          "friendActs": 10,
+          "friends": 2,
+          "errands": 2,
+          "homeLevel": 2,
+          "homeStars": 2
         }
       },
       {
         "stage": "juvenile",
-        "need": 16,
+        "need": 21,
         "tasks": {
           "meals": 28,
           "drinks": 28,
@@ -1672,12 +1834,18 @@
           "habits": 2,
           "craft": 3,
           "skill": 4,
-          "quests": 25
+          "quests": 25,
+          "friendActs": 25,
+          "hearts": 5,
+          "errands": 6,
+          "trips": 3,
+          "homeLevel": 3,
+          "homeStars": 5
         }
       },
       {
         "stage": "teen",
-        "need": 17,
+        "need": 23,
         "tasks": {
           "meals": 50,
           "drinks": 50,
@@ -1700,12 +1868,20 @@
           "craft": 5,
           "skill": 7,
           "quests": 48,
-          "level": 15
+          "level": 15,
+          "friendActs": 45,
+          "hearts": 12,
+          "errands": 14,
+          "trips": 8,
+          "finds": 4,
+          "chapters": 2,
+          "homeLevel": 5,
+          "homeStars": 9
         }
       },
       {
         "stage": "youngAdult",
-        "need": 18,
+        "need": 25,
         "tasks": {
           "meals": 95,
           "drinks": 95,
@@ -1729,12 +1905,21 @@
           "mastery": 25,
           "skill": 10,
           "quests": 90,
-          "level": 25
+          "level": 25,
+          "friendActs": 85,
+          "friends": 7,
+          "hearts": 24,
+          "errands": 28,
+          "trips": 18,
+          "finds": 9,
+          "chapters": 6,
+          "homeLevel": 7,
+          "homeStars": 14
         }
       },
       {
         "stage": "adult",
-        "need": 20,
+        "need": 29,
         "tasks": {
           "meals": 400,
           "drinks": 400,
@@ -1758,7 +1943,16 @@
           "mastery": 60,
           "skill": 18,
           "quests": 420,
-          "level": 50
+          "level": 50,
+          "friendActs": 350,
+          "friends": 12,
+          "hearts": 80,
+          "errands": 110,
+          "trips": 80,
+          "finds": 40,
+          "chapters": 24,
+          "homeLevel": 11,
+          "homeStars": 26
         }
       }
     ]
@@ -3278,6 +3472,703 @@
     },
     "levelDays": 4,
     "levelMax": 14,
-    "neighbours": []
+    "neighbours": [
+      {
+        "id": "moka",
+        "name": "Moka",
+        "form": "orelia",
+        "biome": "amberwood",
+        "day": 0,
+        "seed": 1000,
+        "loves": [
+          "galletas_hojarasca",
+          "casero_pan_girasol",
+          "huerto_calabaza"
+        ],
+        "hates": [
+          "rollito_alga_dulce"
+        ],
+        "cats": [
+          "kitchen",
+          "living"
+        ],
+        "floors": [
+          "boards",
+          "parquet"
+        ],
+        "papers": [
+          "gingham",
+          "stripes"
+        ],
+        "material": "wood",
+        "crop": "carrot",
+        "dream": [
+          "tea_cart",
+          "shelf_spice",
+          "oven_clay",
+          "table_long"
+        ],
+        "chapters": [
+          {
+            "kind": "crop",
+            "what": "carrot",
+            "amount": 4
+          },
+          {
+            "kind": "dish",
+            "what": "casero_mermelada_fresa",
+            "amount": 2
+          },
+          {
+            "kind": "crop",
+            "what": "sunflower",
+            "amount": 6
+          },
+          {
+            "kind": "dish",
+            "what": "casero_guiso_calabaza",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "id": "trufa",
+        "name": "Trufa",
+        "form": "brumel",
+        "biome": "mistwood",
+        "day": 1,
+        "seed": 1037,
+        "loves": [
+          "sopa_nube",
+          "casero_crema_zanahoria",
+          "compota_brumosa"
+        ],
+        "hates": [
+          "casero_palomitas"
+        ],
+        "cats": [
+          "sleep",
+          "plants"
+        ],
+        "floors": [
+          "planks",
+          "carpet"
+        ],
+        "papers": [
+          "motif",
+          "plain"
+        ],
+        "material": "wood",
+        "crop": "lettuce",
+        "dream": [
+          "plant_topiary",
+          "plant_stand",
+          "hanging_plant",
+          "tree_indoor"
+        ],
+        "chapters": [
+          {
+            "kind": "material",
+            "what": "wood",
+            "amount": 10
+          },
+          {
+            "kind": "crop",
+            "what": "lettuce",
+            "amount": 8
+          },
+          {
+            "kind": "dish",
+            "what": "casero_sopa_guisantes",
+            "amount": 3
+          },
+          {
+            "kind": "room",
+            "what": "greenhouse",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "id": "coral",
+        "name": "Coral",
+        "form": "coralin",
+        "biome": "pearlcove",
+        "day": 3,
+        "seed": 1074,
+        "loves": [
+          "rollito_alga_dulce",
+          "casero_sorbete_melon",
+          "huerto_fresa"
+        ],
+        "hates": [
+          "casero_guiso_calabaza"
+        ],
+        "cats": [
+          "bath",
+          "living"
+        ],
+        "floors": [
+          "tiles",
+          "hex"
+        ],
+        "papers": [
+          "bath",
+          "dots"
+        ],
+        "material": "clay",
+        "crop": "strawberry",
+        "dream": [
+          "tub_barrel",
+          "shelf_bath",
+          "aquarium",
+          "window_big"
+        ],
+        "chapters": [
+          {
+            "kind": "material",
+            "what": "clay",
+            "amount": 10
+          },
+          {
+            "kind": "crop",
+            "what": "strawberry",
+            "amount": 6
+          },
+          {
+            "kind": "room",
+            "what": "bathroom",
+            "amount": 3
+          },
+          {
+            "kind": "crop",
+            "what": "melon",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "id": "copo",
+        "name": "Copo",
+        "form": "nubel",
+        "biome": "snowlantern",
+        "day": 5,
+        "seed": 1111,
+        "loves": [
+          "crema_calabaza",
+          "infusion_petalo",
+          "casero_guiso_calabaza"
+        ],
+        "hates": [
+          "casero_sorbete_melon"
+        ],
+        "cats": [
+          "living",
+          "sleep"
+        ],
+        "floors": [
+          "carpet",
+          "boards"
+        ],
+        "papers": [
+          "panel",
+          "plain"
+        ],
+        "material": "stone",
+        "crop": "pea",
+        "dream": [
+          "rocker",
+          "rug_bear",
+          "clock_tall",
+          "lamp_moon"
+        ],
+        "chapters": [
+          {
+            "kind": "material",
+            "what": "fibre",
+            "amount": 12
+          },
+          {
+            "kind": "crop",
+            "what": "pea",
+            "amount": 8
+          },
+          {
+            "kind": "art",
+            "what": "moon",
+            "amount": 1
+          },
+          {
+            "kind": "dish",
+            "what": "casero_guiso_calabaza",
+            "amount": 3
+          }
+        ]
+      },
+      {
+        "id": "kiwi",
+        "name": "Kiwi",
+        "form": "topazu",
+        "biome": "dewmeadow",
+        "day": 8,
+        "seed": 1148,
+        "loves": [
+          "ensalada_trebol",
+          "casero_ensalada_huerta",
+          "huerto_zanahoria"
+        ],
+        "hates": [
+          "pudin_niebla"
+        ],
+        "cats": [
+          "play",
+          "plants"
+        ],
+        "floors": [
+          "checks",
+          "planks"
+        ],
+        "papers": [
+          "stripes",
+          "dots"
+        ],
+        "material": "fibre",
+        "crop": "radish",
+        "dream": [
+          "toy_box",
+          "kite",
+          "trampoline",
+          "train"
+        ],
+        "chapters": [
+          {
+            "kind": "crop",
+            "what": "radish",
+            "amount": 8
+          },
+          {
+            "kind": "material",
+            "what": "wood",
+            "amount": 14
+          },
+          {
+            "kind": "craft",
+            "what": "garden",
+            "amount": 4
+          },
+          {
+            "kind": "room",
+            "what": "playroom",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "id": "nispero",
+        "name": "Níspero",
+        "form": "raizel",
+        "biome": "mistwood",
+        "day": 11,
+        "seed": 1185,
+        "loves": [
+          "tostada_semilla_dorada",
+          "casero_pisto_jardin",
+          "huerto_tomate"
+        ],
+        "hates": [
+          "nectar_flor_papel"
+        ],
+        "cats": [
+          "study",
+          "kitchen"
+        ],
+        "floors": [
+          "stone",
+          "boards"
+        ],
+        "papers": [
+          "brick",
+          "plain"
+        ],
+        "material": "stone",
+        "crop": "tomato",
+        "dream": [
+          "desk",
+          "workbench",
+          "potter",
+          "loom"
+        ],
+        "chapters": [
+          {
+            "kind": "material",
+            "what": "stone",
+            "amount": 12
+          },
+          {
+            "kind": "crop",
+            "what": "tomato",
+            "amount": 8
+          },
+          {
+            "kind": "craft",
+            "what": "build",
+            "amount": 4
+          },
+          {
+            "kind": "material",
+            "what": "clay",
+            "amount": 24
+          }
+        ]
+      },
+      {
+        "id": "perla",
+        "name": "Perla",
+        "form": "nacaro",
+        "biome": "pearlcove",
+        "day": 15,
+        "seed": 1222,
+        "loves": [
+          "perlas_rocio",
+          "casero_tarta_fresa",
+          "casero_bizcocho_arandano"
+        ],
+        "hates": [
+          "brochetas_bosque"
+        ],
+        "cats": [
+          "sleep",
+          "small"
+        ],
+        "floors": [
+          "petals",
+          "tiles"
+        ],
+        "papers": [
+          "scallop",
+          "bath"
+        ],
+        "material": "clay",
+        "crop": "strawberry",
+        "dream": [
+          "vanity",
+          "mirror_tall",
+          "music_box",
+          "bed_canopy"
+        ],
+        "chapters": [
+          {
+            "kind": "art",
+            "what": "flower",
+            "amount": 1
+          },
+          {
+            "kind": "dish",
+            "what": "casero_tarta_fresa",
+            "amount": 3
+          },
+          {
+            "kind": "room",
+            "what": "bedroom",
+            "amount": 4
+          },
+          {
+            "kind": "dish",
+            "what": "casero_bizcocho_arandano",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "id": "astra",
+        "name": "Astra",
+        "form": "sidera",
+        "biome": "starlitgrove",
+        "day": 20,
+        "seed": 1259,
+        "loves": [
+          "bayas_lunares",
+          "huerto_estrella",
+          "casero_banquete_estrella"
+        ],
+        "hates": [
+          "casero_ensalada_huerta"
+        ],
+        "cats": [
+          "study",
+          "small"
+        ],
+        "floors": [
+          "carpet",
+          "parquet"
+        ],
+        "papers": [
+          "night",
+          "dots"
+        ],
+        "material": "stone",
+        "crop": "starfruit",
+        "dream": [
+          "globe",
+          "map",
+          "telescope",
+          "crystal_ball"
+        ],
+        "chapters": [
+          {
+            "kind": "art",
+            "what": "star",
+            "amount": 1
+          },
+          {
+            "kind": "craft",
+            "what": "nature",
+            "amount": 4
+          },
+          {
+            "kind": "room",
+            "what": "study",
+            "amount": 4
+          },
+          {
+            "kind": "crop",
+            "what": "starfruit",
+            "amount": 6
+          }
+        ]
+      },
+      {
+        "id": "brisa",
+        "name": "Brisa",
+        "form": "alisca",
+        "biome": "cloudisles",
+        "day": 25,
+        "seed": 1296,
+        "loves": [
+          "nectar_flor_papel",
+          "casero_palomitas",
+          "bayas_silvestres"
+        ],
+        "hates": [
+          "arroz_lenteja_nube"
+        ],
+        "cats": [
+          "play",
+          "living"
+        ],
+        "floors": [
+          "cloud",
+          "checks"
+        ],
+        "papers": [
+          "stripes",
+          "motif"
+        ],
+        "material": "fibre",
+        "crop": "corn",
+        "dream": [
+          "hammock",
+          "cloud_lamp",
+          "egg_chair",
+          "drums"
+        ],
+        "chapters": [
+          {
+            "kind": "material",
+            "what": "fibre",
+            "amount": 18
+          },
+          {
+            "kind": "dish",
+            "what": "casero_palomitas",
+            "amount": 4
+          },
+          {
+            "kind": "room",
+            "what": "living",
+            "amount": 4
+          },
+          {
+            "kind": "crop",
+            "what": "corn",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "id": "tinta",
+        "name": "Tinta",
+        "form": "lluviaz",
+        "biome": "starlitgrove",
+        "day": 31,
+        "seed": 1333,
+        "loves": [
+          "pudin_niebla",
+          "casero_bizcocho_arandano",
+          "huerto_arandano"
+        ],
+        "hates": [
+          "tostada_semilla_dorada"
+        ],
+        "cats": [
+          "study",
+          "wall"
+        ],
+        "floors": [
+          "hex",
+          "planks"
+        ],
+        "papers": [
+          "panel",
+          "night"
+        ],
+        "material": "clay",
+        "crop": "blueberry",
+        "dream": [
+          "easel",
+          "painting",
+          "frames_trio",
+          "tapestry"
+        ],
+        "chapters": [
+          {
+            "kind": "art",
+            "what": "rainbow",
+            "amount": 1
+          },
+          {
+            "kind": "craft",
+            "what": "art",
+            "amount": 5
+          },
+          {
+            "kind": "art",
+            "what": "friend",
+            "amount": 2
+          },
+          {
+            "kind": "crop",
+            "what": "blueberry",
+            "amount": 12
+          }
+        ]
+      },
+      {
+        "id": "zafiro",
+        "name": "Zafiro",
+        "form": "umbrio",
+        "biome": "crystaloasis",
+        "day": 38,
+        "seed": 1370,
+        "loves": [
+          "brochetas_bosque",
+          "huerto_melon",
+          "casero_sorbete_melon"
+        ],
+        "hates": [
+          "galletas_hojarasca"
+        ],
+        "cats": [
+          "living",
+          "small"
+        ],
+        "floors": [
+          "stone",
+          "hex"
+        ],
+        "papers": [
+          "brick",
+          "scallop"
+        ],
+        "material": "stone",
+        "crop": "melon",
+        "dream": [
+          "lamp_crystal",
+          "cactus",
+          "terrarium",
+          "statue_snail"
+        ],
+        "chapters": [
+          {
+            "kind": "material",
+            "what": "stone",
+            "amount": 24
+          },
+          {
+            "kind": "crop",
+            "what": "melon",
+            "amount": 5
+          },
+          {
+            "kind": "room",
+            "what": "greenhouse",
+            "amount": 4
+          },
+          {
+            "kind": "dish",
+            "what": "casero_sorbete_melon",
+            "amount": 4
+          }
+        ]
+      },
+      {
+        "id": "lira",
+        "name": "Lira",
+        "form": "aurorel",
+        "biome": "crystaloasis",
+        "day": 46,
+        "seed": 1407,
+        "loves": [
+          "casero_banquete_estrella",
+          "casero_mermelada_fresa",
+          "infusion_petalo"
+        ],
+        "hates": [
+          "crema_calabaza"
+        ],
+        "cats": [
+          "living",
+          "wall"
+        ],
+        "floors": [
+          "parquet",
+          "petals"
+        ],
+        "papers": [
+          "scallop",
+          "motif"
+        ],
+        "material": "fibre",
+        "crop": "sunflower",
+        "dream": [
+          "guitar",
+          "gramophone",
+          "bunting",
+          "piano"
+        ],
+        "chapters": [
+          {
+            "kind": "craft",
+            "what": "music",
+            "amount": 5
+          },
+          {
+            "kind": "dish",
+            "what": "casero_mermelada_fresa",
+            "amount": 6
+          },
+          {
+            "kind": "art",
+            "what": "heart",
+            "amount": 2
+          },
+          {
+            "kind": "dish",
+            "what": "casero_banquete_estrella",
+            "amount": 3
+          }
+        ]
+      }
+    ]
   }
 }

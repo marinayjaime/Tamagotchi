@@ -63,6 +63,8 @@ export class Yard {
   uproot(bed) { if (!bed.plants) return; this.group.remove(bed.plants); bed.plants.geometry.dispose(); bed.plants = null; }
 
   // ---------- Lo que manda el motor ----------
+  /** Al cambiar de parcela sin cambiar de bioma, nada de lo que aparece es nuevo: ni polvo ni destellos. */
+  forget() { for (const site of Object.values(this.sites)) site.phase = undefined; for (const bed of this.beds) { this.uproot(bed); bed.key = null; bed.stage = null; } this.keys = {}; }
   sync(life) { this.life = life || null; this.refresh(); }
   refresh() {
     const { life } = this; if (!life) { return; }

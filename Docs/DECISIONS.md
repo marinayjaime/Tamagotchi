@@ -143,3 +143,14 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Subir de nivel cuesta encanto, estrellas en las estancias, materiales, semillas doradas y un rato de obra. La casa va de 13×11 a 19×17 baldosas.
 - Una estancia bien puesta (dormitorio, baño, cocina…) tiene de una a tres estrellas y un efecto pequeño: por ejemplo, dormir descansa algo más.
 - Lo que se quita va al trastero; vender devuelve solo una parte.
+
+## Vecinos (28-12-2026)
+- Jaime: «Mi Tamagotchi tiene que recibir visitas de otros tamagotchis con regalos», «hacer amigos, posibilidad de visitar sus casas. Que con el tiempo las casas de mis amigos cambien».
+- Son doce, cada uno con su forma, su hogar, sus gustos y cuatro planes. Aparecen poco a poco: el último, a partir del día 46.
+- Son personajes del juego, no otras personas: no hay conexión entre jugadores ni sale ningún dato del móvil.
+- Vienen de día, se quedan 35 minutos y nadie se enfada si no se les atiende. La amistad no baja.
+- El cariño que se puede ganar al día tiene un tope; los favores y los planes, no. Diez corazones llevan meses.
+- Con dos corazones se puede ir a su casa: 12 minutos, una vez al día, y hay algo escondido entre los muebles.
+- Su casa sale de `VillageHouse.plan` con las mismas reglas que la propia. Mejora con los días, la amistad y cada plan cumplido.
+- El reparto se define en `scripts/vecinos.py`, que escribe `balance.json`. Añade también sus encargos, medallas y tareas de crecer.
+- No hablan: los diálogos son de Codex. Aquí solo hay rótulos de botones y avisos.

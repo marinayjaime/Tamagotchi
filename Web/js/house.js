@@ -289,12 +289,15 @@ export class House {
   /** Coloca un mueble sin rehacer nada más. */
   place(item, float = 0) { const node = this.items.get(item.id), at = this.spot(item); if (!node || !at) return; at.y += float; node.matrix.copy(this.matrix(at)); node.matrixWorldNeedsUpdate = true; for (const o of this.plan.items) if (o.host === item.id) this.place(o, float); }
   /** Mueble bajo el dedo: el más cercano a la cámara cuya caja toque el rayo. */
+  /** Dónde está un mueble: el que se decora tiene su nodo; los demás van fundidos en una sola malla y se calcula. */
+  placed(item) { const node = this.items.get(item.id); if (node) return node.matrix; const at = this.spot(item); return at && this.matrix(at); }
   hit(ray, only) {
     let best = null; const inverse = new THREE.Matrix4(), own = new THREE.Ray(), at = new THREE.Vector3();
-    for (const [id, node] of this.items) {
-      const item = this.plan.items.find(o => o.id === id), info = item && this.info[item.kind]; if (!info || (only && !only(info, item))) continue;
-      own.copy(ray).applyMatrix4(inverse.copy(node.matrix).invert()); const box = this.piece(item.kind).box; if (!own.intersectBox(box, at)) continue;
-      const far = at.applyMatrix4(node.matrix).distanceTo(ray.origin) + (info.slot === 'rug' ? .6 : 0); if (!best || far < best.far) best = { id, far };
+    for (const item of this.plan.items) {
+      const id = item.id, info = this.info[item.kind]; if (!info || (only && !only(info, item))) continue;
+      const matrix = this.placed(item); if (!matrix) continue;
+      own.copy(ray).applyMatrix4(inverse.copy(matrix).invert()); const box = this.piece(item.kind).box; if (!own.intersectBox(box, at)) continue;
+      const far = at.applyMatrix4(matrix).distanceTo(ray.origin) + (info.slot === 'rug' ? .6 : 0); if (!best || far < best.far) best = { id, far };
     }
     return best;
   }

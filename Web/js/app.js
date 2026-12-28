@@ -15,6 +15,7 @@ import { Decor } from './decor.js';
 import { Profile } from './profile.js';
 import { LifeSheet, lifeToast, lifeLines, foodPic, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART } from './life.js';
 import { Menus } from './menus.js';
+import { Village } from './village.js';
 
 fillScreen();
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -54,7 +55,7 @@ const EVENT_SOUNDS = {
   fellAsleep: 'sleep', wokeUp: 'chirp', lampChanged: 'tap', bought: 'coin', miniGameRewarded: 'coin', leveledUp: 'levelUp', bondTierReached: 'sparkle',
   evolved: 'levelUp', hatched: 'hatch', eggWarmed: 'soft', eggCreated: 'sparkle', refusedFood: 'sad', refusedWater: 'sad', needBecameCritical: 'sad',
   fellIll: 'sad', becameGrave: 'sad', died: 'sad', pulledThrough: 'levelUp', examined: 'tap', treated: 'soft', recovered: 'sparkle', brushed: 'splash', caredAtClinic: 'sparkle',
-  harvested: 'sparkle', sown: 'sow', cooked: 'sparkle', painted: 'sparkle', projectDone: 'levelUp', projectWanted: 'tap', craftLevel: 'levelUp', growthTask: 'sparkle', habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp', questCompleted: 'sparkle', questClaimed: 'coin', medalEarned: 'levelUp', skillLevel: 'sparkle', talentChosen: 'sparkle',
+  harvested: 'sparkle', sown: 'sow', cooked: 'sparkle', painted: 'sparkle', projectDone: 'levelUp', projectWanted: 'tap', craftLevel: 'levelUp', growthTask: 'sparkle', habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp', questCompleted: 'sparkle', questClaimed: 'coin', medalEarned: 'levelUp', skillLevel: 'sparkle', talentChosen: 'sparkle', guestArrived: 'knock', guestLeft: 'soft', errandPosted: 'page', errandDone: 'coin', tripStarted: 'soft', tripEnded: 'soft',
 };
 
 /** Lo que suena mientras la escena ocurre: pasos, mordiscos, agua, pompas. */
@@ -89,6 +90,7 @@ function send(op, args = {}, { silent = false } = {}) {
     else if (event.t === 'growthTask') { if (!sheetName) toast(t('growth.task', goalText(event.metric, state.goals?.growth?.tasks.find(item => item.metric === event.metric)?.target ?? 1), event.done, event.need)); }
     else if (chores?.on && ['tended', 'sown', 'harvested', 'seedsFound'].includes(event.t)) continue;
     else if (op !== 'resume' && lifeToast(event, op !== 'cmd')) toast(lifeToast(event, op !== 'cmd'));
+    else if (op !== 'resume' && (op === 'cmd' || !sheetName)) { const text = village.toast(event); if (text) toast(text); }
     else if (event.t === 'medalEarned') toast(t('medal.earned', t('medal.' + event.id)));
   }
   if (!reply.ok && !silent) toast(errorText(reply.error));
@@ -110,7 +112,6 @@ function command(name, args = {}, options = {}) {
 function accept(reply) {
   if (reply.state) { state = reply.state; received = performance.now(); }
   onboarding = reply.onboarding ?? null;
-  const previousBiome = biome;
   biome = reply.biome ?? null;
   if (reply.stage) stage.applyStage(reply.stage);
   stage.away = sheltered() || dead();
@@ -121,12 +122,13 @@ function accept(reply) {
     if (name && !voiced) { sound.play(name); voiced = true; }
     if (event.t === 'eggWarmed') stage.playEgg('Warm');
     if (event.t === 'ate') stage.fx.serve(event.foodID);
+    if (event.t === 'friendAct' && event.act === 'snack') stage.guest.food = event.what;
     if (event.t === 'tended' && !chores?.on) sound.play({ till: 'dig', water: 'splash', weed: 'rustle', compost: 'dig', harvest: 'pop' }[event.action]);
   }
   if (engine.saveError && !accept.warned) { accept.warned = true; toast(t('app.saveFailed')); }
   if (!engine.saveError) accept.warned = false;
-  if (biome !== previousBiome) enterHome();
-  else if (lot && reply.state?.home) stage.raiseHouse(false, reply.state.home.plan);
+  if (place() !== aimed) { aimed = place(); enterHome(); }
+  else if (lot && lot === aimed && !village.away && reply.state?.home) stage.raiseHouse(false, reply.state.home.plan);
   restock();
   const deed = (reply.events || []).some(event => DEEDS.has(event.t)) && lot && !document.hidden;
   const big = (reply.events || []).some(event => BIG.has(event.t));
@@ -145,23 +147,28 @@ const asleep = () => !!pet()?.sleep.isAsleep;
 // ---------- Escena ----------
 
 function atmosphere() {
-  const look = ambience.biomes[biome] || null;
+  const where = village.away ? village.here.biome : biome, look = ambience.biomes[where] || null;
   document.documentElement.style.setProperty('--accent', look?.accent || '');
   if (!look) document.documentElement.style.removeProperty('--accent');
   stage.setTint(look?.tint, look?.accent);
   stage.setMood(state.snapshot?.mood);
   stage.setMotes(look?.motes);
   stage.setLighting(state.phase, state.save.home.lampOn);
-  sound.setBiome(look, state.phase === 'night' || state.phase === 'dusk', biome);
+  sound.setBiome(look, state.phase === 'night' || state.phase === 'dusk', where);
 }
 
-let placing = Promise.resolve(), lot = null;
-/** Carga el escenario del hogar. Es uno solo: dentro, la criatura va y viene cuando quiere. */
+let placing = Promise.resolve(), lot = null, aimed = null;
+/** Dónde está la criatura: en su hogar o en casa de alguien. */
+const place = () => village.away ? village.here.biome + ':' + village.here.who : biome && biome + ':';
+/** Carga el escenario de donde esté. Es uno solo: dentro, la criatura va y viene cuando quiere. */
 function enterHome() {
   placing = placing.then(async () => {
-    if (lot === biome && lot) return;
+    const want = place(), moving = lot !== null;
+    if (!want || lot === want) return;
     hideBubble(); $('stage').classList.add('away');
-    try { const reply = await stage.setHome(biome); lot = biome; if (reply) accept(reply); }
+    // De un sitio a otro se cambia con el telón echado.
+    if (moving) await new Promise(done => setTimeout(done, 300));
+    try { const reply = await stage.setHome(want.split(':')[0], moving); lot = want; if (reply) accept(reply); }
     catch (error) { console.error(error); toast(t('app.modelFailed')); }
     $('stage').classList.remove('away');
   });
@@ -282,7 +289,7 @@ function setChildren(node, key, build) {
   if (node.dataset.key && pressed && node.contains(pressed)) { postponed = true; return; }
   const focused = node.contains(document.activeElement) ? document.activeElement.id : '';
   node.dataset.key = key;
-  node.replaceChildren(...build());
+  node.replaceChildren(...build().filter(Boolean));
   if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
 }
 function released() {
@@ -311,7 +318,7 @@ function shield() {
 
 function render() {
   if (!state) return;
-  stage.yard.sync(state.life); chores?.sync(); decor?.sync();
+  stage.yard.sync(village.away && state.life ? { ...state.life, plots: state.village.plots, projects: state.life.projects.map(item => ({ ...item, phase: state.village.works.includes(item.id) ? 3 : 0 })), artworks: [] } : state.life); chores?.sync(); decor?.sync();
   if (document.body.classList.contains('still') !== state.save.settings.reduceMotion) { document.body.classList.toggle('still', state.save.settings.reduceMotion); stage.applyMotes(); }
   sound.apply(state.save.settings);
   atmosphere();
@@ -335,8 +342,8 @@ function render() {
 
 /** Abajo hay una sola cosa a la vez: las acciones, el huevo o el aviso del refugio. */
 function layers() {
-  const free = !!pet() && state.session !== 'corrupted' && overlayName === null, acting = hatched() && !sheltered() && !dead();
-  $('dock').hidden = !free || !acting;
+  const free = !!pet() && state.session !== 'corrupted' && overlayName === null, acting = hatched() && !sheltered() && !dead(), visit = village.sync(free && acting && !trayName && !sheetName);
+  $('dock').hidden = !free || !acting || visit || village.away;
   $('egg').hidden = !free || acting || dead();
   $('guide').hidden = $('dock').hidden || !!trayName || !state.guide || !!state.save.pause;
   if (!$('guide').hidden) menus.card($('guide'));
@@ -358,18 +365,18 @@ const moodText = () => state.save.pause ? t('settings.pause') : sheltered() ? t(
 const skillNews = () => state.skills?.openSlots > 0;
 
 /** Los cuatro menús, siempre con su nombre. El punto avisa de que hay algo que recoger. */
-const MENU = [['path', 'leaf', () => state.goals?.claimable ? t('goals.pending') : ''], ['home', 'home', () => state.life?.plots.some(plot => plot.stage === 'ripe') ? t('plot.ripe') : state.home?.next?.ready ? t('house.ready') : ''], ['album', 'book'], ['settings', 'gear']];
+const MENU = [['path', 'leaf', () => state.goals?.claimable ? t('goals.pending') : ''], ['home', 'home', () => state.life?.plots.some(plot => plot.stage === 'ripe') ? t('plot.ripe') : state.home?.next?.ready ? t('house.ready') : ''], ['village', 'social', () => state.village.news ? t('village.pending') : state.village.here && !state.village.here.away ? t('village.now') : ''], ['album', 'book'], ['settings', 'gear']];
 function side(id, art, news) {
   const inside = hatched() && !sheltered() && !dead(), alert = inside ? news?.() : '';
-  if (id === 'path' && !(inside && state.guide) || id === 'home' && !inside) return null;
-  return h('button', { class: alert ? 'news' : '', id: 'open-' + id, 'aria-label': alert ? `${t('menu.' + id)}. ${alert}` : null, onclick: () => { sound.play('tap'); if (id === 'album') menus.album = null; openSheet(id); } }, drawing(art, 30), h('span', {}, t('menu.' + id)));
+  if (id === 'path' && !(inside && state.guide) || id === 'home' && !inside || id === 'village' && !(inside && state.village?.friends.some(item => item.met))) return null;
+  return h('button', { class: alert ? 'news' : '', id: 'open-' + id, 'aria-label': alert ? `${t('menu.' + id)}. ${alert}` : null, onclick: () => { sound.play('tap'); if (id === 'album') menus.album = null; if (id === 'village') village.friend = null; openSheet(id); } }, drawing(art, 30), h('span', {}, t('menu.' + id)));
 }
 function renderHud() {
   const s = state.snapshot, worst = s?.wish ? s.bands[s.wish] : '', ripe = !!state.life?.plots.some(plot => plot.stage === 'ripe');
-  setChildren($('hud'), [language, pet().name, moodText(), worst, hatched(), asleep(), sheltered(), dead(), !!state.goals, !!state.goals?.claimable, skillNews(), !!state.guide, pet().formID, ripe, !!state.home?.next?.ready].join('|'), () => [
+  setChildren($('hud'), [language, pet().name, moodText(), worst, hatched(), asleep(), sheltered(), dead(), !!state.goals, !!state.goals?.claimable, skillNews(), !!state.guide, pet().formID, ripe, village.away, state.village?.news > 0, state.village?.here?.who, state.village?.friends.some(item => item.met), !!state.home?.next?.ready].join('|'), () => [
     h('button', { class: 'tag' + (skillNews() ? ' news' : ''), id: 'open-needs', 'aria-label': skillNews() ? `${pet().name}, ${moodText()}. ${t('skills.pending')}` : null, onclick: () => { if (hatched()) openProfile(); } },
       state.guide ? h('span', { class: 'ring small', id: 'stage-ring' }, h('span', {}, portrait(pet().formID))) : h('span', { class: 'dot ' + worst }), h('span', {}, h('b', {}, pet().name), h('small', {}, moodText()))),
-    h('nav', { class: 'side', 'aria-label': t('hud.menu') }, MENU.map(([id, art, news]) => side(id, art, news)).filter(Boolean)),
+    !village.away && h('nav', { class: 'side', 'aria-label': t('hud.menu') }, MENU.map(([id, art, news]) => side(id, art, news)).filter(Boolean)),
   ]);
 }
 
@@ -378,7 +385,7 @@ function renderHud() {
 const GAUGES = [['satiety', 'food', 'feed'], ['hydration', 'water', 'water'], ['energy', 'sleep', 'sleep'], ['happiness', 'care', 'caress'], ['stimulation', 'yarn', 'play'], ['hygiene', 'bath', 'bath'], ['bathroom', 'toilet', 'toilet']];
 function renderGauges() {
   $('stage-ring')?.style.setProperty('--p', Math.round((state.guide?.whole ?? 0) * 100));
-  const node = $('gauges'), show = hatched() && !sheltered() && !dead() && overlayName === null;
+  const node = $('gauges'), show = hatched() && !sheltered() && !dead() && overlayName === null && !village.away;
   node.hidden = !show;
   if (!show) return;
   const needs = pet().needs, bands = state.snapshot.bands, vital = state.vital;
@@ -413,7 +420,7 @@ function renderEgg() {
 /** Lo que le hace falta, dibujado sobre su cabeza: tocarlo es atenderlo. */
 const WISH_ART = { feed: 'food', water: 'water', play: 'yarn', caress: 'hand', bath: 'bath', toilet: 'toilet', clean: 'clean', clinic: 'clinic', sleep: 'sleep', rest: 'sleep' };
 function renderWish() {
-  const s = state.snapshot, need = hatched() && !asleep() && !sheltered() && !state.save.pause && WISH_ART[s?.suggestion] ? s.suggestion : null, node = $('wish');
+  const s = state.snapshot, need = hatched() && !asleep() && !sheltered() && !state.save.pause && !village.shown && WISH_ART[s?.suggestion] ? s.suggestion : null, node = $('wish');
   node.dataset.need = need || '';
   if (need) setChildren(node, need + language, () => [drawing(WISH_ART[need], 30)]);
   node.setAttribute('aria-label', need ? t(suggestionLabel[need]) : '');
@@ -422,11 +429,24 @@ function placeWish() {
   const node = $('wish'), at = node.dataset.need && $('bubble').hidden && !acting && !overlayName && !sheetName && !trayName ? stage.bubbleAnchor() : null;
   node.hidden = !at || at.y < 90 || at.x < 0 || at.x > innerWidth;
   if (!node.hidden) node.style.transform = `translate(${Math.round(at.x - 26)}px, ${Math.round(at.y - 62)}px)`;
+  // La visita también lo dice con un dibujo: tocarlo la atiende.
+  const guest = $('wish-guest'), here = village.here, above = here && !here.away && !village.open && hatched() && !asleep() && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on ? stage.bubbleAnchor(stage.fx.guest) : null;
+  guest.hidden = !above; if (!above) return;
+  // Fuera de cuadro no se pierde: se queda en el borde con su cara, y al tocarla la cámara va a buscarla.
+  const side = above.x < 20 ? -1 : above.x > innerWidth - 20 ? 1 : 0, far = side || above.y < 150 || above.y > innerHeight - 190, name = here.wish ?? 'more', key = (far ? here.who : '') + name + language;
+  if (guest.dataset.need !== key) {
+    guest.dataset.need = key; guest.setAttribute('aria-label', t('village.attend') + ': ' + village.name(here.who));
+    const art = size => pic({ greet: 'ui_hand', snack: 'ui_snack', play: 'ui_play', more: 'ui_care' }[name], size); guest.replaceChildren(...far ? [village.face(village.one(here.who)), h('i', {}, art(22))] : [art(30)]); guest.className = far ? 'far' : '';
+  }
+  if (far) { const right = above.x > innerWidth / 2, x = side ? right ? innerWidth - 64 : 10 : Math.max(10, Math.min(innerWidth - 64, above.x - 27)), low = innerHeight - (state.guide ? 262 : 176); guest.style.transform = `translate(${Math.round(x)}px, ${Math.round(Math.max(right ? Math.min(336, low - 60) : 192, Math.min(low, above.y)))}px)`; return; }
+  // Si las dos señales chocan, la de la visita se aparta.
+  const crowd = !node.hidden && Math.hypot(at.x - above.x, at.y - above.y) < 56 ? (above.x >= at.x ? 1 : -1) * (58 - Math.abs(above.x - at.x)) : 0;
+  guest.style.transform = `translate(${Math.round(Math.max(4, Math.min(innerWidth - 58, above.x - 26 + crowd)))}px, ${Math.round(above.y - 62)}px)`;
 }
 
 /** Sobre cada bancal que pide algo, el dibujo de lo que pide: tocarlo es hacerlo. */
 function placeMarks() {
-  const free = state?.life && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on && !dead() && !sheltered() && ($('bubble').hidden || !$('bubble').querySelector('button')), node = $('marks');
+  const free = state?.life && !village.away && !village.shown && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on && !dead() && !sheltered() && ($('bubble').hidden || !$('bubble').querySelector('button')), node = $('marks');
   node.hidden = !free;
   if (!free) return;
   state.life.plots.forEach((plot, i) => {
@@ -486,6 +506,8 @@ const LEADS = {
   baths: () => command('bath'), tidies: () => tidy(), sleeps: () => command('startSleep'), games: () => openSheet('games'), checkups: () => openSheet('clinic'), brushings: () => openSheet('clinic'),
   tending: () => openLife('garden'), harvests: () => openLife('garden'), crops: () => openLife('garden'), dishes: () => openLife('kitchen'), recipes: () => openLife('kitchen'),
   artworks: () => openLife('art'), projects: () => openLife('works'), craft: () => openSkills(), mastery: () => openSkills(), skill: () => openSkills(), habits: () => openSkills(),
+  friendActs: () => village.here ? village.show() : openVillage(), errands: () => openVillage(), trips: () => openVillage(), finds: () => openVillage(), friends: () => openVillage(), hearts: () => openVillage(), chapters: () => openVillage(),
+  homeLevel: () => openSheet('house'), homeStars: () => openSheet('house'),
 };
 const profile = new Profile({ state: () => state, command: (...args) => command(...args), portrait: () => portrait(pet().formID), mood: () => moodText(), refresh: () => renderSheet(), tapSound: () => sound.play('tap'), date: at => date(at),
   care: id => { closeSheet(); SUGGESTIONS[id]?.(); }, open: name => openSheet(name) });
@@ -496,6 +518,17 @@ const menus = new Menus({
   care: id => { closeSheet(); (id === 'play' ? LEADS.plays : SUGGESTIONS[id])?.(); }, plot: index => tapPlot(index), leads: metric => !!LEADS[metric], act: metric => { closeSheet(); LEADS[metric]?.(); },
   open: name => openSheet(name), decorate: () => { closeSheet(); hideBubble(); decor.open(); render(); }, snap: list => stage.snap(list), life: tab => openLife(tab), look: zone => { closeSheet(); look(zone); }, refresh: () => renderSheet(), tapSound: () => sound.play('tap'), medals: () => medalsPage(), diary: () => diaryPage(),
 });
+
+/** Vecinos: la barra de la visita y su hoja. */
+const village = new Village($('visit'), { frame: on => { stage.company = on; }, state: () => state, command: (...args) => command(...args), portrait: form => portrait(form), children: (...args) => setChildren(...args), render: () => render(), refresh: () => renderSheet(), sheet: name => openSheet(name), closeSheet: () => closeSheet(),
+  tapSound: () => sound.play('tap'), thing: kind => menus.thing(kind), life: tab => openLife(tab), skills: () => openSkills(), ask: (...args) => ask(...args), reveal: (...args) => reveal(...args), biome: id => biomeName(id) });
+function openVillage(friend = null) { village.friend = friend; openSheet('village'); }
+/** Lo que había dentro de un paquete. */
+function reveal(title, name, art) {
+  const node = $('ask'), close = () => { node.hidden = true; node.replaceChildren(); shield(); };
+  node.replaceChildren(h('div', { class: 'moment center scrim' }, h('div', { class: 'reveal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('p', {}, title), h('span', { class: 'prize-art' }, art), h('h2', {}, name), h('button', { class: 'primary', id: 'ask-no', onclick: close }, t('common.ok')))));
+  node.hidden = false; shield(); sound.play('sparkle'); $('ask-no').focus({ preventScroll: true });
+}
 
 /** Huerto, obras, cocina, cuadros y oficios. */
 const lifeSheet = new LifeSheet({ state: () => state, command: (...args) => command(...args), tend, photo: (i, canvas) => shoot(i, canvas), tabs: (...args) => tabs(...args), refresh: () => renderSheet(), date: at => date(at), skin: () => stage.yard.skin, back: name => { sound.play('tap'); openSheet(name); } });
@@ -521,7 +554,7 @@ function journalText(entry) {
     case 'gift': return t('journal.gift', p.seeds);
     case 'skill': return t('journal.skill', t('skill.' + p.skill), p.level);
     case 'renamed': return t('journal.renamed', p.from, p.to);
-    default: return LIFE_JOURNAL[entry.kind]?.(p)[0] ?? t('journal.' + entry.kind);
+    default: return LIFE_JOURNAL[entry.kind]?.({ ...p, name: village.name(p.who) })[0] ?? t('journal.' + entry.kind);
   }
 }
 
@@ -541,7 +574,7 @@ const SHEETS = {
       h('span', { class: 'grow' }, t(`game.${look.text}.title`), h('small', {}, young ? t('dock.game.locked', t('stage.' + item.minStage)) : asleep() ? t('mood.asleep') : state.save.pause ? t('settings.pause') : best ? t('game.best', best) : t(`game.${look.text}.how`))));
   })] }),
   clinic: () => ({ title: t('clinic.title'), key: JSON.stringify([state.vital && { ...state.vital, health: Math.round(state.vital.health), secondsLeft: state.vital.secondsLeft && duration(state.vital.secondsLeft), secondsToDose: duration(state.vital.secondsToDose) }, { ...state.clinic, secondsLeft: duration(state.clinic.secondsLeft ?? 0) }, asleep()]), body: clinicBody }),
-  path: () => menus.path(), home: () => menus.home(), house: () => menus.house(), album: () => menus.albumPage(),
+  village: () => village.page(), path: () => menus.path(), home: () => menus.home(), house: () => menus.house(), album: () => menus.albumPage(),
   settings: () => ({ title: t('settings.title'), key: JSON.stringify([state.save.settings, !!state.save.pause, pet().status, pet().name, pantry]), body: settingsBody }),
   gallery: () => ({ title: 'Galería 3D', key: 'gallery' + gallery.form + gallery.clip + gallery.info, body: galleryBody }),
 };
@@ -550,7 +583,7 @@ const tabs = (items, current, choose) => h('div', { class: 'tabs', role: 'tablis
   h('button', { role: 'tab', id: 'tab-' + id, class: news ? 'news' : '', 'aria-selected': String(current === id), onclick: () => { choose(id); sound.play('tap'); renderSheet(); $('sheet').querySelector('.body').scrollTop = 0; } }, t(label))));
 
 const quests = () => state.goals ? [...state.goals.starter, ...state.goals.daily, ...state.goals.weekly] : [];
-const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower',
+const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower', friendActs: 'hand', errands: 'letter', trips: 'bag', finds: 'magnifier', friends: 'social', hearts: 'care', chapters: 'letter', homeLevel: 'home', homeStars: 'home',
   evolutions: 'sow', quests: 'book', foods: 'meal', habits: 'toilet', skill: 'magnifier', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed', pulseRecord: 'lamp',
   tending: '*tool_can', harvests: '*tool_basket', crops: '*food_huerto_zanahoria', dishes: '*food_casero_crema_zanahoria', recipes: '*tool_book', artworks: '*set_easel', projects: '*tool_hammer', craft: '*tool_brush', mastery: '*project_statue' };
 const goalArt = (metric, size) => GOAL_ART[metric]?.[0] === '*' ? pic(GOAL_ART[metric].slice(1), size, 'leaf') : drawing(GOAL_ART[metric], size);
@@ -759,6 +792,9 @@ function momentText(moment) {
     case 'bondTier': return t('moment.bondTier', t('bond.' + p.tier));
     case 'habit': return t('moment.habit', t('habit.' + p.habit));
     case 'homeLevel': return t('house.grown', p.level);
+    case 'friend': return t('moment.friend', village.name(p.who));
+    case 'heart': return t(Number(p.heart) === state.village?.tripHeart ? 'moment.heart.trip' : 'moment.heart', village.name(p.who), p.heart);
+    case 'chapter': return t('moment.chapter', village.name(p.who), t('thing.' + p.piece));
     default: return '';
   }
 }
@@ -767,12 +803,13 @@ function awayText(item) {
   const p = item.params;
   if (item.kind === 'evolved') return t('away.evolved', '', formName(p.to));
   if (item.kind === 'stage') return t('away.stage', '', t('stage.' + p.stage));
+  if (item.kind === 'guest') return t('away.guest', village.name(p.who));
   if (item.kind === 'critical') return t('away.critical', '', t('need.' + p.need).toLowerCase());
   return t('away.' + item.kind);
 }
 
 function card(key, title, lines, action, label = t('common.ok'), art = null) {
-  setChildren($('overlay'), key, () => [h('div', { class: lines ? 'moment center scrim' : 'moment' }, h('div', { role: 'dialog', 'aria-label': title }, art && drawing(art, 64), h('h2', {}, title),
+  setChildren($('overlay'), key, () => [h('div', { class: lines ? 'moment center scrim' : 'moment' }, h('div', { role: 'dialog', 'aria-label': title }, art && (typeof art === 'string' ? drawing(art, 64) : art), h('h2', {}, title),
     lines?.length ? h('ul', {}, lines.map(line => h('li', {}, line))) : null, h('button', { class: 'primary', id: 'moment-ok', onclick: action }, label)))]);
 }
 
@@ -801,7 +838,10 @@ function farewell() {
     h('button', { class: 'primary wide', id: 'farewell-go', onclick: () => command('sayGoodbye') }, t('farewell.go'))))]);
 }
 const faces = {};
-const needPortrait = (form, resting) => faces[form + !!resting] ??= portraits(stage.art, [form], 300, resting ? ['closed', 'closed'] : undefined).then(images => images[form]);
+let faceQueue = null;
+/** Las caras que se piden a la vez se retratan en la misma tanda. */
+const needPortrait = (form, resting) => faces[form + !!resting] ??= resting ? portraits(stage.art, [form], 300, ['closed', 'closed']).then(images => images[form])
+  : (faceQueue ??= { forms: [], done: Promise.resolve().then(() => { const { forms } = faceQueue; faceQueue = null; return portraits(stage.art, forms, 300); }) }, faceQueue.forms.push(form), faceQueue.done.then(images => images[form]));
 /** Retrato de una forma, dibujado con su propio modelo. */
 function portrait(form, resting = false) {
   const image = h('img', { alt: formName(form), hidden: true });
@@ -821,8 +861,8 @@ function renderOverlay() {
   } else if (dead()) { overlayName = 'farewell'; farewell(); }
   else if (!pet() && onboarding) { overlayName = 'prologue'; prologue.render(onboarding, language); }
   else if (creation.length) { overlayName = 'creation'; prologue.tale(creation[0], creation.length, biome, () => { creation.shift(); render(); }); }
-  else if (report && (report.items.length || report.before)) { overlayName = 'away'; homecoming(report); } else if (moment && (acting || chores?.on || decor?.on)) overlayName = null;
-  else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), { hatched: 'home', evolved: 'sow', stageGrew: 'sow', levelUp: 'wake', homeLevel: 'home', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
+  else if (report && (report.items.length || report.before)) { overlayName = 'away'; homecoming(report); } else if (moment && (acting || chores?.on || decor?.on || village.shown)) overlayName = null;
+  else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), moment.params.who ? village.face(village.one(moment.params.who), 'huge') : { hatched: 'home', evolved: 'sow', stageGrew: 'sow', levelUp: 'wake', homeLevel: 'home', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
   else { if (moment) queueMicrotask(() => command('acknowledgeMoment', { id: moment.id }, { silent: true })); overlayName = null; }
   $('overlay').hidden = overlayName === null;
   if (overlayName !== null) $('hud').hidden = $('hud').hidden || ['prologue', 'creation', 'game', 'recovery'].includes(overlayName);
@@ -957,9 +997,12 @@ function bindGestures() {
   const node = $('scene'), pointers = new Map();
   let drag = null, pinch = 0, twist = 0;
   // Solo responde la criatura: tocarla es llamar su atención; acariciarla, pasar el dedo. El resto de la casa no da órdenes.
-  const tap = target => {
+  const tap = (target, x, y) => {
     if (trayName) return closeTray();
     if (!pet() || overlayName || sheltered()) return;
+    if (target === 'guest') return village.away ? command('visitAct', { act: 'greet' }, { silent: true }) : village.show();
+    if (village.away) return search(target, x, y);
+    if (village.open && !target) return village.hide();
     if (target === 'egg') command('warmEgg');
     else if (target?.startsWith('mess:')) stage.fx.messes.rub(target.slice(5), .34);
     else if (target?.startsWith('plot:')) tapPlot(Number(target.slice(5)));
@@ -1006,19 +1049,32 @@ function bindGestures() {
   const end = event => {
     pointers.delete(event.pointerId);
     if (drag?.target?.startsWith('toy:')) stage.fx.physics.release(drag.moved < 8);
-    if (event.type === 'pointerup' && drag && drag.moved < 8) tap(drag.target);
+    if (event.type === 'pointerup' && drag && drag.moved < 8) tap(drag.target, event.clientX, event.clientY);
     if (!pointers.size) drag = null;
   };
   node.addEventListener('pointerup', end);
   node.addEventListener('pointercancel', end);
   node.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); tap(hatched() ? 'pet' : 'egg'); } });
   $('sheet').addEventListener('click', event => { if (event.target === $('sheet')) closeSheet(); });
+  $('wish-guest').addEventListener('click', () => village.show());
   $('wish').addEventListener('click', () => { sound.play('tap'); SUGGESTIONS[$('wish').dataset.need]?.(); });
   $('bubble').addEventListener('click', event => { if (!event.target.closest('button')) hideBubble(); });
   addEventListener('pointerdown', event => { pressed = event.target; sound.unlock(); }, { capture: true });
   addEventListener('pointerup', () => { sound.unlock(); released(); }, { capture: true });
   addEventListener('pointercancel', released, { capture: true });
   addEventListener('keydown', event => { if (event.key === 'Escape') { if (chores?.on) chores.stop(); else if (decor?.on && $('ask').hidden) decor.leave(); else if (!$('ask').hidden) $('ask-no').click(); else if (game) endGame(); else if (sheetName) closeSheet(); else if (trayName) closeTray(); } });
+}
+
+/** De visita: tocar un mueble es mirar si hay algo escondido; tocar el huerto, echar una mano. */
+function search(target, x, y) {
+  const here = village.here;
+  if (target === 'pet') return command('caress', {}, { silent: true });
+  if (target?.startsWith('plot:')) { if (here.acts.includes('help')) command('visitAct', { act: 'help' }); return; }
+  if (target || !here.tries || here.found) return;
+  const item = stage.furniture(x, y); if (item == null) return;
+  const reply = command('searchHome', { item }), heat = reply.events?.find(event => event.t === 'searched')?.heat; if (heat == null) return;
+  const at = stage.overItem(item), tones = [['#8fc7f2', '#d8efff'], ['#9ad6c4', '#e2fff4'], ['#ff9a5c', '#ffd08a'], ['#ffd65c', '#fff0b0']][heat]; if (at) stage.fx.sparkles(at.x, at.y + .15, at.z, 9 + heat * 7, .35, tones);
+  sound.play(['soft', 'tap', 'chirp', 'sparkle'][heat]);
 }
 
 /** Tocar un bancal hace lo que le toca; si no le hace falta nada, abre el huerto. */
@@ -1146,7 +1202,7 @@ async function main() {
       if (!$('stats').hidden) $('stats').textContent = `${stage.stats.fps} FPS\n${stage.stats.calls} llamadas\n${stage.stats.triangles} triángulos\nescenario ${Math.round(stage.stats.loadMs)} ms`;
     }
     if (now > nextSave && pet()) { nextSave = now + 20000; engine.call('persist'); }
-    if (now > nextSpontaneous) { scheduleTalk(); if (hatched() && !sheltered() && !overlayName && !sheetName && !trayName && !bubble && !decor.on) talk('spontaneous'); }
+    if (now > nextSpontaneous) { scheduleTalk(); if (hatched() && !sheltered() && !overlayName && !sheetName && !trayName && !bubble && !decor.on && !village.away) talk('spontaneous'); }
   };
   requestAnimationFrame(loop);
 

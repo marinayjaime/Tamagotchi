@@ -172,6 +172,7 @@ export class Effects {
     this.flags = { bath: false, ball: false }; this.level = { shower: 0, foam: 0, hat: 0, wet: 0, meal: 0, ball: 0 };
     this.clock = 0; this.owed = {}; this.anchor = {}; this.movers = {}; this.air = null; this.still = false; this.onCue = null; this.last = null; this.step = 0;
     this.pet = { x: 0, y: 0, z: 0, height: 1, yaw: .785, top: new THREE.Vector3(), visible: false };
+    this.guest = { x: 0, y: 0, z: 0, height: 1, girth: .3, top: new THREE.Vector3(), visible: false };
     this.plan = Array.from({ length: 84 }, (_, i) => { const a = i * 2.39996, ring = i < 52, r = ring ? .84 + .1 * Math.sin(i * 7.3) : Math.sqrt((i - 52) / 32) * .72; return { x: Math.cos(a) * r * .86, z: Math.sin(a) * r * .5, y: ring ? .02 + .05 * ((i * .37) % 1) : 0, size: (ring ? .075 : .05) + .055 * ((i * .618) % 1), late: (i * .618034) % 1 * .7 }; });
     this.cap = Array.from({ length: 13 }, (_, i) => { const a = i * 2.39996, r = Math.sqrt(i / 13) * .2; return { x: Math.cos(a) * r, z: Math.sin(a) * r, y: .10 - r * r * 2.2 + (i % 3) * .015, size: .062 + .045 * ((i * .618) % 1), late: i / 18 }; });
   }
@@ -219,6 +220,7 @@ export class Effects {
   /** Avisos del director. */
   signal(name) {
     const { x, z, top } = this.pet, [kind, what] = name.split(':');
+    if (kind === 'friend') return this.friend(what);
     if (name === 'bath:on') { this.flags.bath = true; this.level.foam = 0; this.cue('shower:on'); this.drops(x, .5, z, 26, 2.2, 0); }
     else if (name === 'bath:off') { this.flags.bath = false; this.cue('shower:off'); this.drops(top.x, top.y - .2, top.z, 34, 2.6, 0); this.cue('shake'); }
     else if (name === 'ball:on') { this.flags.ball = true; this.cue('boing'); }
@@ -230,6 +232,19 @@ export class Effects {
       if (what === 'play') this.notes(top.x, top.y, top.z, 5);
       this.cue('thanks');
     }
+  }
+
+  /** Lo que siente la visita, dibujado sobre ella. */
+  friend(what) {
+    const { x, y, z, top, height } = what === 'treasure' ? this.pet : this.guest;
+    if (what === 'gone') { this.dust(x, y + .1, z, 12, '#fff6e6'); this.sparkles(x, y + height * .5, z, 10, .4); return this.cue('soft'); }
+    if (what === 'snack') return this.cue('munch');
+    if (what === 'treasure') { this.sparkles(x, height * .7, z, 34, .7); this.confetti(top.x, top.y, top.z, 26); return this.cue('finish'); }
+    if (what === 'hated') { for (let i = 0; i < 5; i++) this.sprites.add('swirl', top.x + rand(-.25, .25), top.y + rand(0, .2), top.z, { vy: .28, size: rand(.12, .2), spin: 5, life: 1.2, color: '#9a86a8' }); return this.cue('sad'); }
+    this.hearts(top.x, top.y, top.z, { loved: 18, liked: 9, hearts: 8 }[what] ?? 3, .32);
+    if (what === 'loved') { this.sparkles(x, height * .7, z, 26, .6); this.confetti(top.x, top.y, top.z, 18); }
+    if (what === 'fine') this.notes(top.x, top.y, top.z, 2);
+    this.cue(what === 'loved' ? 'levelUp' : 'thanks');
   }
 
   /** En la mesa aparece lo que has elegido, y se va comiendo. Si su modelo aún no ha llegado, queda el plato de siempre. */
@@ -293,11 +308,11 @@ export class Effects {
         if (!flags.ball || !seen) { const v = to.subVectors(ball.p, toss.last).divideScalar(Math.max(dt, .008)); this.physics.rule(ball, false, v); level.ball = 0; }
       }
     }
-    this.physics.update(dt, pet, this.messes.discs());
+    const guest = this.guest; this.physics.update(dt, pet, guest.visible && guest.y < .4 ? [...this.messes.discs(), { x: guest.x, y: guest.y, z: guest.z, r: guest.girth }] : this.messes.discs());
     // Columpio: un péndulo de verdad. Lo empuja quien se sienta y, vacío, apenas lo mueve el aire.
     if (this.movers.swing) { const w = this.swing ??= { a: 0, v: 0, long: .95 }; const push = w.busy ? .75 * Math.sign(w.v || 1) * (Math.abs(w.a) < .16 ? 1 : 0) : .06 * Math.sin(this.clock * .7); w.v += (-w.a * 9.8 / w.long - w.v * .5 + push) * dt; w.a += w.v * dt; this.movers.swing.rotation.x = w.a; }
     this.messes.update(dt);
-    const shade = [], high = y > .15; if (seen && !flags.bath) shade.push([x, y, z, (pet.girth || .3) * (high ? .7 : 1.1), 0]);
+    const shade = [], high = y > .15; if (seen && !flags.bath) shade.push([x, y, z, (pet.girth || .3) * (high ? .7 : 1.1), 0]); const other = this.guest; if (other.visible) shade.push([other.x, other.y, other.z, other.girth * (other.y > .15 ? .7 : 1.1), 0]);
     for (const b of this.physics.bodies) shade.push([b.p.x, b.rest - b.kind.r, b.p.z, b.kind.r * .95, b.p.y - b.rest]);
     for (const m of this.messes.discs()) shade.push([m.x, m.y - .028, m.z, m.r, 0]);
     this.contacts.draw(shade);

@@ -57,7 +57,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | 2 minijuegos más | pendiente |
 
 ## Fases 4 a 6 — pendientes
-Armario, escuela, mundo explorable, vecinos (en marcha), clima, generaciones y ampliación de contenido.
+Armario, escuela, mundo explorable, clima, generaciones y ampliación de contenido.
 
 ## Fase 7: integraciones de Apple — fuera
 ## Fase 8: distribución — sustituida por GitHub Pages
@@ -70,6 +70,8 @@ Armario, escuela, mundo explorable, vecinos (en marcha), clima, generaciones y a
 | Entornos propios de los 8 hogares | hecho |
 | Casa de cuento vista de frente, dibujo plano con contorno, criaturas repintadas, efectos de agua, agradecimientos y sonido nuevos (`ArtStudio/`) | hecho; probado en Chromium con tamaño de iPhone, horizontal y ordenador. **Sin probar en un iPhone real**: fluidez, calor, memoria y altavoz |
 | Menús con nombre, tarjeta «qué hacer ahora», Camino con dos barras, sonidos de sembrar y andar | hecho; probado en Chromium (390, 360, 320 y horizontal). Los sonidos se han medido, no escuchado |
+| Casa editable con 14 niveles, estancias con estrellas y paredes | hecho; probado en Swift y en Chromium (390×844 y 320×568) |
+| Vecinos: 12, con visitas, meriendas, regalos, paquetes, favores, planes y casas que se visitan y cambian | hecho; probado en Swift y en Chromium (`vecinos.js`). **Sin probar en un iPhone real** |
 
 ## Siguiente tarea
 **F3-06, quinto minijuego**.

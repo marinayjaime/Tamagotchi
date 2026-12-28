@@ -17,6 +17,7 @@ export const foodPic = (food, size, spare) => pic('food_' + food.id, size, spare
 
 /** Qué alimento da cada cultivo. */
 let foodOf = {};
+export const cropFood = crop => foodOf[crop];
 export function learnCrops(crops) { foodOf = Object.fromEntries((crops ?? []).map(crop => [crop.id, crop.food])); }
 
 /** Material o sobre, por su nombre. */
@@ -64,6 +65,7 @@ export const LIFE_JOURNAL = {
   firstHarvest: p => [t('journal.firstHarvest', t('crop.' + p.crop)), 'food_' + foodOf[p.crop]], project: p => [t('journal.project', t('project.' + p.project)), 'project_' + p.project],
   firstDish: p => [t('journal.firstDish', t('food.' + p.food)), 'food_' + p.food], craft: p => [t('journal.craft', t('craft.' + p.craft).toLowerCase(), p.level), CRAFT_ART[p.craft]],
   homeLevel: p => [t('house.grown', p.level), 'mat_wood'],
+  friend: p => [t('journal.friend', p.name), 'ui_social'], heart: p => [t('journal.heart', p.name, p.heart), 'ui_care'], chapter: p => [t('journal.chapter', p.name, p.chapter), 'ui_letter'],
 };
 
 // ---------- La hoja ----------

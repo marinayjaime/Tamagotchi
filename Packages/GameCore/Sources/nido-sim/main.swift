@@ -89,6 +89,29 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
 
     var spent = 0, sown = 0
     var visit = 0.0, grew: [String] = [], stage = save.pet?.stage
+    /// Atiende a quien esté de visita, abre paquetes, hace favores, sale una vez al día y amplía la casa cuando puede.
+    func neighbours() {
+        func company(_ all: Bool) {
+            let liked = engine.villageReport(of: save, at: now, timeZone: tz).flatMap { state in state.here.flatMap { here in state.friends.first { $0.id == here.who } } }?.loves ?? []
+            _ = run(.visitAct(.greet, nil)); _ = run(.visitAct(.play, nil)); if all { _ = run(.visitAct(.help, nil)) }
+            _ = run(.visitAct(.snack, liked.first { (save.inventory[$0] ?? 0) > 0 } ?? engine.catalog.foods.first { $0.basic }?.id))
+            if let spare = save.home.dwelling?.stock.keys.sorted().first { _ = run(.visitAct(.gift, spare)) }
+        }
+        guard let state = engine.villageReport(of: save, at: now, timeZone: tz) else { return }
+        for parcel in state.parcels { _ = run(.openParcel(parcel.id)) }
+        if state.here != nil { company(false) }
+        for job in state.jobs where job.ready { _ = run(.deliver(who: job.who, chapter: job.chapter > 0)) }
+        if state.here == nil, let who = state.friends.filter({ $0.visit == "open" }).max(by: { $0.hearts < $1.hearts }) {
+            _ = run(.goVisit(who: who.id))
+            if engine.villageReport(of: save, at: now, timeZone: tz)?.here?.away == true {
+                company(true)
+                for item in engine.tripPlan(of: save)?.plan.items.prefix(7) ?? [] { _ = run(.searchHome(item: item.id)) }
+                _ = run(.comeHome)
+            }
+        }
+        if engine.homeReport(of: save, at: now)?.next?.ready == true { _ = run(.growHome) }
+    }
+
     func attend() {
         guard let pet = save.pet, pet.hasHatched else { return }
         report.visits += 1
@@ -159,6 +182,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
         if let goals = engine.goalsReport(of: save, at: now, timeZone: tz) {
             for quest in goals.starter + goals.daily + goals.weekly where quest.completed && !quest.claimed { count(run(.claimQuest(quest.id))) }
         }
+        if follows { neighbours() }
     }
 
     let end = now.addingTimeInterval(days * 86400)
@@ -202,6 +226,8 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
     if !grew.isEmpty { print("          crece: " + grew.joined(separator: " · ")) }
     if let growth = engine.goalsReport(of: save, at: now, timeZone: tz)?.growth { print("          le falta: \(growth.done)/\(growth.need) · " + growth.tasks.filter { !$0.done }.map { "\($0.metric) \($0.progress)/\($0.target)" }.joined(separator: ", ")) }
     print("          huerto: \(sown) siembras a mano, \(spent) semillas en sobres, cosechado \(save.yard?.harvested.values.reduce(0, +) ?? 0), material \(save.yard?.materials.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: " ") ?? ""), sobres \(save.yard?.stock.values.reduce(0, +) ?? 0), obras \(save.yard?.works.values.reduce(0, +) ?? 0) ratos")
+    let folk = engine.villageReport(of: save, at: now, timeZone: tz)?.friends.filter(\.met) ?? [], counts = save.goals?.counts ?? [:]
+    print("          vecinos: \(folk.count), corazones \(folk.map { String($0.hearts) }.joined(separator: "/")), planes \(folk.reduce(0) { $0 + $1.chapter }), " + ["friendActs", "errands", "trips", "finds"].map { "\($0) \(counts[$0] ?? 0)" }.joined(separator: ", ") + ", casa \(engine.homeReport(of: save, at: now)?.level ?? 0)")
     let medals = engine.goalsReport(of: save, at: now, timeZone: tz)?.medals ?? []
     print("          medallas: \(medals.reduce(0) { $0 + $1.tier }) de \(medals.reduce(0) { $0 + $1.tiers }) peldaños")
 }

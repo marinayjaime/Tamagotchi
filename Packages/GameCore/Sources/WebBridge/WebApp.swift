@@ -31,6 +31,8 @@ public final class WebApp {
     private var game: (any MiniGameSession)?
     private var signals: [String] = []
     private var signalCount = 0
+    /// Vuelve de casa de alguien: al pisar su parcela entra por la puerta.
+    private var backHome = false
 
     // Diálogos y mundo narrativo (paquete DialogueSystem). Observan la partida; nunca la cambian.
     static let dialogueSlot = "dialogo.json"
@@ -347,6 +349,7 @@ public final class WebApp {
     private func done(events: [GameEvent] = [], extra: J? = nil, binary: [UInt8] = [], say: DialogueUtterance? = nil) -> WebReply {
         placeMesses()
         if !events.isEmpty { director.handle(events) }
+        if events.contains(where: { if case .tripEnded = $0 { return true } else { return false } }) { backHome = true }
         syncStage(immediate: false)
         return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState(), extra: extra, say: say),
                       binary: binary)
@@ -579,6 +582,8 @@ public final class WebApp {
                                      free: free.utf8.map { $0 == UInt8(ascii: "1") }) else { return failure("badRequest") }
             director.setGround(grid)
             if let trip = session.save.village?.trip, session.now.timeIntervalSince(trip.from) < 40 { director.arrive() }
+            else if backHome { director.arrive() }
+            backHome = false
             return done()
         case "house":
             showHome()

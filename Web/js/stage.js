@@ -77,7 +77,10 @@ export class Stage {
     this.worldHolder = new THREE.Group();
     this.petHolder = new THREE.Group();
     this.petHolder.visible = false;
-    this.scene.add(this.key, this.key.target, this.worldHolder, this.petHolder);
+    // La visita, o quien recibe en su casa: otra criatura con su mirada y su inercia.
+    this.guest = { petHolder: new THREE.Group(), gaze: { yaw: 0, pitch: 0, at: null, until: 0 }, spring: { x: 0, vx: 0, z: 0, vz: 0, lastY: 0, lastYaw: 0, lastV: 0 }, mood: ['sparkle', 'open'], record: null, loading: null, grown: 0 };
+    this.guest.petHolder.visible = false;
+    this.scene.add(this.key, this.key.target, this.worldHolder, this.petHolder, this.guest.petHolder);
     this.fx = new Effects(this.scene, this.uniforms);
     this.fx.onCue = name => this.onCue?.(name);
     this.yard = new Yard(this.scene, this.uniforms, this.fx);
@@ -120,12 +123,16 @@ export class Stage {
     this.fx.sprites.uniforms.uScale.value = height * this.renderer.getPixelRatio() / (2 * HALF);
   }
 
-  /** Carga la parcela de un hogar. Es una sola: dentro no hay cambios de escenario. */
-  async setHome(biome) {
+  /** Carga la parcela de un hogar: la propia o, de visita, la de un vecino. `again` la prepara de nuevo aunque sea del mismo bioma. */
+  async setHome(biome, again = false) {
     const entry = this.art.lot(biome), pieces = this.art.home(biome);
     if (!entry || !pieces) throw new Error('no hay escenario para ' + biome);
     this.pan.set(0, 0, 0);
-    if (this.worldKey === entry.id) return null;
+    if (this.worldKey === entry.id) {
+      if (!again) return null;
+      this.yard.forget(); const reply = this.engine.call('ground', this.walkable()); this.raiseHouse(true);
+      this.span = document.body.classList.contains('still') ? this.zoom : this.far; return reply;
+    }
     const started = performance.now(), [buffer, kit] = await Promise.all([fetchModel(entry), fetchModel(pieces)]), reply = this.engine.call('world', {}, buffer);
     if (!reply.ok) throw new Error('escenario no válido: ' + (reply.error?.args?.[0] || reply.error?.code));
     const world = dressWorld(await this.loader.parseAsync(buffer, ''), this.uniforms);
@@ -137,7 +144,7 @@ export class Stage {
     this.yard.setWorld(world.root); this.loadKit();
     this.house.setKit(await this.loader.parseAsync(kit, ''), biome);
     this.worldKey = entry.id;
-    this.engine.call('ground', this.walkable());
+    const ready = this.engine.call('ground', this.walkable());
     this.raiseHouse(true);
     this.stats.loadMs = performance.now() - started;
     // Se entra viendo la parcela entera y la cámara baja hacia la criatura.
@@ -145,7 +152,7 @@ export class Stage {
     this.applyLighting(true);
     this.applyMotes();
     this.renderer.shadowMap.needsUpdate = true;
-    return reply;
+    return ready.ok ? ready : reply;
   }
 
   /** Levanta la casa sobre el plano que tenga el motor. Si no ha cambiado, no hace nada. */
@@ -211,12 +218,36 @@ export class Stage {
     return task;
   }
 
+  /** Trae a la visita. Su modelo va aparte: no se guarda con los de la familia. */
+  async seatGuest(form) {
+    const guest = this.guest; if (guest.loading === form || guest.record?.form === form) return;
+    guest.loading = form;
+    try {
+      const buffer = await fetchModel(this.art.creature(form)), record = await raiseCreature(this.loader, buffer, form);
+      if (guest.loading !== form) { record.dress.dispose(); dispose(record.root); return; }
+      this.dropGuest(); guest.record = record; guest.grown = 0; guest.petHolder.add(record.root);
+      const reply = this.engine.call('companion', { form, radius: record.radius }, buffer);
+      if (!reply.ok) throw new Error('visita no válida (' + form + '): ' + reply.error?.code);
+      this.applyStage(reply.stage);
+    } catch (error) { console.error(error); } finally { if (guest.loading === form) guest.loading = null; }
+  }
+  dropGuest() { const { record, petHolder } = this.guest; this.guest.dish?.removeFromParent(); this.guest.dish = null; if (!record) return; petHolder.remove(record.root); record.dress.dispose(); dispose(record.root); this.guest.record = null; }
+  /** Lo que le dan de merendar, en la mano. */
+  servedGuest(on) {
+    const guest = this.guest, dish = on && this.fx.dishes?.['food_' + guest.food], hand = guest.record?.hand; guest.dish?.removeFromParent(); guest.dish = null;
+    if (!dish || !hand) return;
+    const mesh = new THREE.Mesh(dish.geometry, this.yard.material); mesh.castShadow = true; mesh.add(new THREE.Mesh(dish.geometry, this.yard.ink)); mesh.frustumCulled = false;
+    hand.updateWorldMatrix(true, false); const size = new THREE.Vector3().setFromMatrixScale(hand.matrixWorld).x; mesh.scale.setScalar(24 * .55 / size); hand.add(mesh); guest.dish = mesh; guest.dishUntil = this.clock + 2.6;
+  }
+
   /** Ajusta lo que se ve al estado que publica el director (forma mostrada, tinte, tamaño). */
   applyStage(stage) {
     if (!stage) return;
     this.stageInfo = stage; this.yard.setJob(stage.job);
     this.syncThings();
     if (stage.missing) this.onMissing?.(stage.missing);
+    // El motor recuerda el último modelo; aquí se suelta cuando nadie acompaña, así que puede tocar cargarlo otra vez.
+    this.guest.want = stage.guest ?? null; if (stage.guest && this.guest.record?.form !== stage.guest) this.seatGuest(stage.guest);
     const record = stage.form ? this.creatures.get(stage.form) : null;
     if (stage.form && !record && stage.missing !== stage.form) this.onMissing?.(stage.form);
     this.petExpected = !!record;
@@ -322,7 +353,7 @@ export class Stage {
     const f = this.engine.frame(dt);
     if (!f) return;
     if (f[0] !== this.revision || f[14] > 0 !== this.missingFlag) { this.revision = f[0]; this.missingFlag = f[14] > 0; this.applyStage(this.engine.call('poll').stage); }
-    if (f[12] !== this.signalCount) { this.signalCount = f[12]; const stage = this.engine.call('poll').stage, { signals } = stage; this.applyStage(stage); for (const name of signals) { this.fx.signal(name); if (name.startsWith('thanks')) this.careUntil = this.clock + 2.4; } if (signals.length) this.onSignals?.(signals); }
+    if (f[12] !== this.signalCount) { this.signalCount = f[12]; const stage = this.engine.call('poll').stage, { signals } = stage; this.applyStage(stage); for (const name of signals) { this.fx.signal(name); if (name === 'friend:snack') this.servedGuest(true); if (name.startsWith('thanks')) this.careUntil = this.clock + 2.4; } if (signals.length) this.onSignals?.(signals); }
     if (this.covered) return;
     const pet = this.shown, clip = this.clipNames[f[7]], visible = f[1] > 0 && !!pet && !this.decor && !this.preview && !this.away && !(this.egg?.opening > 0);
     if (this.egg) this.tickEgg(dt, time);
@@ -347,6 +378,7 @@ export class Stage {
       if (pet.crown) pet.crown.getWorldPosition(at.top); else at.top.set(f[2], f[3] + at.height, f[4]);
       if (visible && CARING.has(clip)) this.careUntil = Math.max(this.careUntil, this.clock + .8);
     }
+    this.tickGuest(f, dt);
     this.yard.update(dt, { clip: visible ? clip : null, time: f[8], length: pet?.actions.get(clip)?.getClip().duration, working: f[19] > 0 && visible, hand: pet?.hand, pet: this.fx.pet, night: this.lighting.phase === 'night' || this.lighting.phase === 'dusk', still: this.fx.still });
     this.onWork?.(dt);
     this.fx.update(dt, visible ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
@@ -359,6 +391,24 @@ export class Stage {
     if (this.beat % [2, 3, 4][this.quality] === 0) this.renderer.shadowMap.needsUpdate = true;
     this.renderer.render(this.scene, this.camera);
     this.measure(time);
+  }
+
+  /** La otra criatura: mismo cuerpo, misma inercia. Al llegar crece desde el suelo y las dos se miran cuando están cerca. */
+  tickGuest(f, dt) {
+    const guest = this.guest, record = guest.record, here = f[20] > 0 && !!record, seen = here && !this.decor && !this.preview, at = this.fx.guest, holder = guest.petHolder;
+    holder.visible = seen; at.visible = seen;
+    if (!here) { if (record && !guest.loading && !guest.want) this.dropGuest(); return; }
+    if (guest.dish && this.clock > guest.dishUntil) this.servedGuest(false);
+    const clip = this.clipNames[f[25]], grow = guest.grown = Math.min(1, guest.grown + dt * 2.4), pop = grow < 1 ? grow * (1 + .3 * Math.sin(grow * Math.PI)) : 1;
+    const size = PRESENCE(record.height, record.girth) * Math.max(.02, pop), q = Math.max(-.12, Math.min(.12, guest.spring.q || 0));
+    holder.position.set(f[21], f[22], f[23]); holder.rotation.y = f[24]; holder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
+    const pet = this.fx.pet, near = pet.visible && Math.hypot(pet.x - at.x, pet.z - at.z) < 2.6, glance = Math.sin(this.clock * .7) > -.45;
+    if (near && glance) { (guest.gaze.at ??= new THREE.Vector3()).copy(pet.top); guest.gaze.until = this.clock + .2; if (this.gaze.until < this.clock + .2) { (this.gaze.at ??= new THREE.Vector3()).copy(at.top); this.gaze.until = this.clock + .2; } }
+    this.follow(record, clip, f[26], f[27] > 0, this.clipNames[f[28]] === 'Blink', dt, guest);
+    Object.assign(at, { x: f[21], y: f[22], z: f[23], height: record.height * size, girth: record.girth * size });
+    holder.updateMatrixWorld(true);
+    if (record.crown) record.crown.getWorldPosition(at.top); else at.top.set(at.x, at.y + at.height, at.z);
+    const s = record.dress.shared; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2);
   }
 
   tickEgg(dt, time) {
@@ -386,6 +436,9 @@ export class Stage {
     // Lejos se encuadra la parcela entera; cerca manda la criatura.
     const pull = this.preview ? 1 : Math.max(this.near, Math.min(1, Math.max(0, (this.far - this.span) / 3))), goal = this.goalFocus ??= new THREE.Vector3();
     if (this.preview) goal.copy(this.preview.target); else if (this.looking) { const at = this.looking.at || VIEWS[this.looking.zone], p = typeof at === 'string' ? this.fx.anchor[at] : null; p ? goal.set(p.x, .3, p.z + .5) : goal.set(...(Array.isArray(at) ? at : VIEWS.garden)); } else (egg ? goal.copy(egg.root.position) : goal.set(f[16], f[17], f[18])).lerp(CENTER, 1 - pull * .9);
+    // Con visita, la cámara mira a las dos; si están lejos, a quien ha venido.
+    const guest = this.company && this.fx.guest.visible && !this.preview && !this.decor && !this.looking ? this.fx.guest : null;
+    if (guest) { const pet = this.fx.pet, w = pet.visible && Math.hypot(pet.x - guest.x, pet.z - guest.z) < 4.2 ? .5 : 0; goal.set(guest.x + (pet.x - guest.x) * w, .3, guest.z + (pet.z - guest.z) * w + 1); }
     goal.y = Math.max(.3, goal.y); goal.add(this.pan);
     const side = Math.max(0, 5.2 - this.span / 2 + this.house.width - 3.9); goal.x = Math.max(-side, Math.min(side, goal.x)); goal.z = Math.max(this.house.back + 1.4, Math.min(6.8, goal.z));
     if (work) goal.copy(this.close); if (this.decor) goal.copy(this.decor.at);
@@ -411,7 +464,7 @@ export class Stage {
   }
 
   /** Reproduce exactamente el clip y el instante que marca el director, y añade lo que no viene grabado: la mirada y la inercia. */
-  follow(record, clip, time, loops, blink, dt) {
+  follow(record, clip, time, loops, blink, dt, who = this) {
     const action = record.actions.get(clip);
     if (action && record.current !== action) {
       action.reset(); action.timeScale = 0; action.setEffectiveWeight(1); action.play();
@@ -423,16 +476,16 @@ export class Stage {
     for (const item of Object.values(record.bones)) item.bone.quaternion.copy(item.rest);
     record.mixer.update(dt);
     for (const item of Object.values(record.bones)) item.rest.copy(item.bone.quaternion);
-    record.dress.face(clip, dt, blink, this.gaze.fond > this.clock && clip !== 'Sleep' ? ['happy', 'smile'] : this.mood);
+    record.dress.face(clip, dt, blink, who.gaze.fond > this.clock && clip !== 'Sleep' ? ['happy', 'smile'] : who.mood);
     if (dt <= 0) return;
-    const p = this.petHolder.position, turn = this.petHolder.rotation.y, s = this.spring;
+    const p = who.petHolder.position, turn = who.petHolder.rotation.y, s = who.spring, gaze = who.gaze;
     // Mirada: hacia el dedo; si no hay, hacia quien la mira.
-    const free = { Idle: 1, Sit: .9, LookAround: .5, Walk: .5, Curious: .5, Talk: .9, Wave: .8, Happy: .7, Dance: .6, Pet: .6, Sad: .4, Eat: 0 }[clip] ?? 0, near = this.gaze.until > this.clock && this.gaze.at, eye = near ? this.gaze.at : this.camera.position;
+    const free = { Idle: 1, Sit: .9, LookAround: .5, Walk: .5, Curious: .5, Talk: .9, Wave: .8, Happy: .7, Dance: .6, Pet: .6, Sad: .4, Eat: 0 }[clip] ?? 0, near = gaze.until > this.clock && gaze.at, eye = near ? gaze.at : this.camera.position;
     let yaw = Math.atan2(eye.x - p.x, eye.z - p.z) - turn; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     const drift = near ? 0 : .22 * Math.sin(this.clock * .43) * Math.sin(this.clock * .17 + 1), reach = Math.hypot(eye.x - p.x, eye.z - p.z), rise = near ? Math.atan2(eye.y - p.y - record.height * .8, reach) : .6;
     const k = Math.min(1, dt * (near ? 9 : 3.5)), away = Math.abs(yaw) > 2 ? 0 : 1;
-    this.gaze.yaw += (Math.max(-.72, Math.min(.72, (yaw + drift) * away)) * free - this.gaze.yaw) * k; this.gaze.pitch += (-Math.max(-.35, Math.min(.6, rise)) * free * away - this.gaze.pitch) * k;
-    record.bones.head?.bone.rotateY(this.gaze.yaw).rotateX(this.gaze.pitch);
+    gaze.yaw += (Math.max(-.72, Math.min(.72, (yaw + drift) * away)) * free - gaze.yaw) * k; gaze.pitch += (-Math.max(-.35, Math.min(.6, rise)) * free * away - gaze.pitch) * k;
+    record.bones.head?.bone.rotateY(gaze.yaw).rotateX(gaze.pitch);
     // Muelle de orejas y cola: se retrasan al arrancar, frenar, saltar y girar.
     const lift = (p.y - s.lastY) / dt; let spin = turn - s.lastYaw; spin = Math.atan2(Math.sin(spin), Math.cos(spin)) / dt;
     const speed = s.at ? Math.hypot(p.x - s.at.x, p.z - s.at.z) / dt : 0; (s.at ??= new THREE.Vector3()).copy(p); s.lastY = p.y; s.lastYaw = turn;
@@ -457,8 +510,13 @@ export class Stage {
     const found = [this.fx.messes.hit(ray), this.fx.physics.hit(ray), this.yard.hit(ray)].filter(Boolean);
     // Con algo que recoger al lado, la criatura solo gana si el dedo cae de lleno sobre ella.
     if (this.petHolder.visible && ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(pet.x, pet.y + pet.height * .5, pet.z), found[0] ? pet.height * .4 : Math.max(.4, pet.height * .6)), at)) found.push({ far: at.distanceTo(ray.origin), target: 'pet' });
+    const guest = this.fx.guest; if (guest.visible && ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(guest.x, guest.y + guest.height * .5, guest.z), Math.max(.4, guest.height * .55)), at)) found.push({ far: at.distanceTo(ray.origin), target: 'guest' });
     return found.sort((a, b) => a.far - b.far)[0]?.target ?? null;
   }
+  /** Mueble bajo el dedo donde se puede buscar algo escondido. */
+  furniture(clientX, clientY) { return this.house.hit(this.ray(clientX, clientY), info => ['floor', 'top'].includes(info.slot))?.id ?? null; }
+  /** Dónde está un mueble, para dibujar algo encima. */
+  overItem(id) { const item = this.house.plan?.items.find(o => o.id === id), matrix = item && this.house.placed(item); return matrix ? new THREE.Vector3(0, this.house.piece(item.kind).box.max.y, 0).applyMatrix4(matrix) : null; }
   /** La cámara va a un punto del suelo, para ver lo que se limpia. */
   lookAt(x, z, seconds = 3) { this.pan.set(0, 0, 0); this.looking = { at: [x, .3, z], until: performance.now() + seconds * 1000 }; }
   /** La criatura sigue con los ojos algo que se mueve. */
@@ -475,10 +533,10 @@ export class Stage {
     if (stroking && pet.visible) { this.gaze.fond = this.clock + 1.1; if (Math.random() < .5) this.fx.hearts(pet.top.x, pet.top.y, pet.top.z, 1, .22); }
   }
   /** Punto de la pantalla sobre la cabeza de la criatura, para colocar el bocadillo. */
-  bubbleAnchor() {
+  bubbleAnchor(who = this.fx.pet) {
     if (this.egg) { const e = this.egg.root.position, q = new THREE.Vector3(e.x, e.y + .85, e.z).project(this.camera); return { x: (q.x + 1) / 2 * this.size.width, y: (1 - q.y) / 2 * this.size.height }; }
-    if (!this.petHolder.visible || !this.shown) return null;
-    const pet = this.fx.pet, top = new THREE.Vector3(pet.x, pet.y + pet.height + .16, pet.z).project(this.camera), rect = this.canvas.getBoundingClientRect();
+    if (who === this.fx.guest ? !who.visible : !this.petHolder.visible || !this.shown) return null;
+    const pet = who, top = new THREE.Vector3(pet.x, pet.y + pet.height + .16, pet.z).project(this.camera), rect = this.canvas.getBoundingClientRect();
     return { x: (top.x * .5 + .5) * rect.width, y: (-top.y * .5 + .5) * rect.height };
   }
   /** Dónde cae en pantalla el aire sobre un bancal. */
@@ -558,7 +616,10 @@ export class Stage {
 }
 
 /** Retratos de criaturas con los modelos reales, sobre fondo transparente. Un único contexto WebGL que se libera al acabar. */
-export async function portraits(art, forms, size = 420, eyes = ['sparkle', 'open']) {
+let posing = Promise.resolve();
+/** De uno en uno: cada tanda abre un lienzo 3D y Safari solo permite unos pocos a la vez. */
+export function portraits(...args) { const turn = posing.then(() => pose(...args)); posing = turn.catch(() => {}); return turn; }
+async function pose(art, forms, size = 420, eyes = ['sparkle', 'open']) {
   const canvas = document.createElement('canvas'), renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true, preserveDrawingBuffer: true }), loader = new GLTFLoader();
   renderer.setSize(size, size, false);
   renderer.toneMapping = THREE.NoToneMapping;
@@ -574,7 +635,10 @@ export async function portraits(art, forms, size = 420, eyes = ['sparkle', 'open
       scene.add(pet.root); pet.root.updateMatrixWorld(true);
       const height = pet.height, distance = height * .60 / Math.tan(THREE.MathUtils.degToRad(10));
       camera.position.set(0, height * .5 + distance * .13, distance); camera.lookAt(0, height * .5, 0);
+      // Siempre con luz de día, sea la hora que sea: el retrato se guarda.
+      const keep = [paint.uLight.value.clone(), paint.uShade.value.clone(), paint.uLampOn.value], day = LIGHTS.day; paint.uLight.value.set(day.light); paint.uShade.value.set(day.shade); paint.uLampOn.value = 0;
       renderer.render(scene, camera);
+      paint.uLight.value.copy(keep[0]); paint.uShade.value.copy(keep[1]); paint.uLampOn.value = keep[2];
       out[form] = canvas.toDataURL('image/png');
       scene.remove(pet.root); pet.dress.dispose(); dispose(pet.root);
     }

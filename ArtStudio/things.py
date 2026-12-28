@@ -317,6 +317,23 @@ def _():
 @thing('ui_lock', pitch=.1)
 def _():
     b = box(.4, .32, .2, .08, lambda p: mix('#e9a63c', '#ffe07f', ss(-.16, .16, p[:, 1])), gloss=.9, soft=.7); return [curve([(-.12, .1, 0), (-.125, .27, 0), (0, .37, 0), (.125, .27, 0), (.12, .1, 0)], .036, metal('#aebccb'), n=26, gloss=1), b]+face(b, .0, .08, 1.5, 'sleep')
+# ---------- Vecinos: regalo, encargo, hatillo de viaje ----------
+@thing('ui_gift', pitch=.3)
+def _():
+    pa = lambda p: mix(mix('#ff8f7a', '#ffc2a4', ss(-.16, .16, p[:, 1])), '#fff3dc', ss(.052, .044, np.hypot(((p[:, 0]+p[:, 2])*9 % 1-.5)/9, (p[:, 1]*9 % 1-.5)/9)*1.9)); rb = '#5fb79a'
+    bow = [Many([S(lambda p, s=s: np.hypot(np.hypot((p[:, 0]-s*.095)/1.25, p[:, 1]-.05)-.052, p[:, 2]*.55)-.024, .2, rb, gloss=.8, soft=.8) for s in (-1, 1)], .01).at(0, .4, 0), ball(.036, '#8fdcc0', gloss=.9).at(0, .43, .02), *[tube([(0, .42, .03), (s*.1, .4, .12), (s*.15, .33, .19)], [.022, .022, .014], rb, gloss=.7) for s in (-1, 1)]]
+    return [q.turn(y=.5) for q in [box(.4, .27, .36, .025, pa, gloss=.25).at(0, .135, 0), box(.44, .1, .4, .026, lambda p: mix('#ff7d6b', '#ffab91', ss(-.05, .05, p[:, 1])), gloss=.4).at(0, .31, 0), box(.075, .29, .374, .012, rb, gloss=.7).at(0, .14, 0), box(.414, .28, .07, .012, rb, gloss=.7).at(0, .14, 0), box(.08, .108, .412, .014, rb, gloss=.7).at(0, .312, 0), box(.452, .108, .075, .014, rb, gloss=.7).at(0, .312, 0)]]+bow
+@thing('ui_letter', pitch=.16)
+def _():
+    pc = lambda p: mix('#fffaf0', '#f3dcb4', ss(.02, -.17, p[:, 1]+.03*fbm(p, 7)))
+    e = [box(.5, .34, .05, .024, pc, gloss=.2), tube([(-.23, .15, .03), (0, -.02, .042), (.23, .15, .03)], .008, '#ecd3a8', k=.01), tube([(-.23, -.14, .028), (-.06, .02, .032)], .005, '#efdab4'), tube([(.23, -.14, .028), (.06, .02, .032)], .005, '#efdab4'), slab(heart(.085), .05, .022, '#ef5a6b', gloss=1, soft=.8).at(0, -.005, .05), leaf(.17, .1, LEAFS[1], up=.1).turn(x=-1.3, z=-.9).at(.2, .13, .03), leaf(.14, .08, LEAFS[0], up=.1).turn(x=-1.3, z=-.2).at(.2, .13, .03)]
+    return [q.turn(z=.12) for q in e]
+@thing('ui_bag', pitch=.12)
+def _():
+    cl = lambda p: mix(mix('#e8604f', '#ff9278', ss(-.18, .16, p[:, 1])), '#fff3dc', ss(.03, .024, np.hypot((p[:, 0]*8+.5) % 1-.5, (p[:, 1]*8) % 1-.5)/4.4))
+    b = Many([egg(.2, .185, .18, cl, gloss=.15, soft=.6), egg(.075, .1, .07, cl, gloss=.15).at(0, .19, 0)], .07).bump(lambda p: .008*fbm(p, 9))
+    ears = [leaf(.16, .13, '#ff8a70', up=.5, cup=.3, thick=.012).turn(z=.5*s, y=1.4*s).at(s*.03, .27, .01) for s in (-1, 1)]
+    return [q.at(.1, -.12, .05) for q in [b, *ears]]+[curve([(-.38, -.02, -.05), (-.1, .12, -.02), (.14, .165, .05), (.33, .3, .02)], .026, wood(), gloss=.4), leaf(.13, .08, LEAFS[1], up=.2).turn(x=-1., z=-.7).at(.33, .3, .03)]+face(b.at(.1, -.12, .05), -.1, .06, 1.35, 'smile', x=.1)
 @thing('skill_athletics', pitch=.14)
 def _():
     k = lambda p: mix('#e9483f', '#ff8d70', ss(-.05, .2, p[:, 1])); up = Cut(Many([egg(.21, .11, .12, k).at(.14, .06, 0), egg(.17, .15, .12, k).at(-.12, .1, 0), egg(.115, .16, .1, k).at(-.16, .21, 0)], .1), egg(.09, .1, .075, '#fff1d8').at(-.15, .37, 0), .02)
