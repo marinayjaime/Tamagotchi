@@ -403,6 +403,18 @@ public struct StageDirector: Sendable {
             default:
                 if current.base == .sleeping { continue }
                 if case .accident = event, let mark = messes.last(where: \.hidden) { current.perform(squat(mark, current), replacing: true); continue }
+                // A mano: la coreografía de siempre no se repite. Si se deja a medias, termina ella sola donde está.
+                if let kind = handCare {
+                    if case .handCared = event { current.perform(PetChoreography.steps(for: event, layout: standing(layout, current)), replacing: true); current.caring = true; continue }
+                    if event == .bathed, kind == "bath" {
+                        if !events.contains(.handCared(.bath)), current.position.groundDistance(to: layout.bath) < 0.3 {
+                            current.perform([.signal("bath:on"), .play(.bathe, seconds: 5), .signal("bath:off"), .hop(to: standing(layout, current).bathApproach), .faceCamera, .signal("thanks:bath"), .play(.happy, seconds: nil)], replacing: true)
+                            current.caring = true
+                        } else if !events.contains(.handCared(.bath)) { current.perform(PetChoreography.steps(for: event, layout: standing(layout, current)), replacing: true); current.caring = true }
+                        continue
+                    }
+                    if event == .brushed, kind == "teeth" { if !events.contains(.handCared(.teeth)) { current.perform([.signal("teeth:off")] + PetChoreography.steps(for: event, layout: layout), replacing: true) }; continue }
+                }
                 var steps = PetChoreography.steps(for: event, layout: standing(layout, current))
                 // Si se ha olvidado de tirar de la cadena, no suena.
                 if event == .usedToilet, toiletFull { steps.removeAll { $0 == .signal("flush") } }
@@ -419,6 +431,25 @@ public struct StageDirector: Sendable {
         }
         actor = current
     }
+
+    /// Cuidado con el dedo en marcha: `bath` o `teeth`. Se queda en su sitio hasta que se acaba.
+    public private(set) var handCare: String?
+
+    /// Va a la bañera o al espejo y espera allí. Avisa al llegar (`bath:on`, `teeth:on`).
+    public mutating func beginCare(_ kind: String) -> Bool {
+        guard var current = actor, let layout, pendingForm == nil, current.base != .sleeping else { return false }
+        let at = standing(layout, current)
+        if kind == "bath" {
+            current.perform([.move(to: at.bathApproach, run: true), .hop(to: layout.bath), .faceCamera, .signal("bath:on"), .play(.bathe, seconds: 1200)], replacing: true)
+        } else {
+            current.perform([.move(to: layout.place("mirror") ?? layout.care, run: true), .faceCamera, .signal("teeth:on"), .play(.idle, seconds: 1200)], replacing: true)
+        }
+        current.caring = true
+        actor = current
+        handCare = kind
+        return true
+    }
+    public mutating func endCare() { handCare = nil }
 
     /// Gesto que acompaña a una frase: la criatura mira al frente y hace el clip pedido.
     /// No interrumpe lo que esté haciendo ni el sueño. Sin un gesto propio, habla.

@@ -11,9 +11,11 @@ public enum QuestKind: String, Codable, CaseIterable, Sendable { case starter, d
 /// Lo que se puede contar. Los de la segunda línea se leen del estado; el resto son acciones acumuladas.
 public enum GoalMetric: String, Codable, CaseIterable, Sendable {
     case meals, drinks, caresses, plays, baths, tidies, sleeps, games, checkups, brushings, purchases, gifts, evolutions, quests
-    case foods, habits, skill, level, bond, stage, days, rainRecord, memoryRecord, gardenRecord, pulseRecord
+    case foods, habits, skill, level, bond, stage, days, rainRecord, memoryRecord, gardenRecord, pulseRecord, fishRecord, cookRecord, choirRecord, fishKinds, songs, perfectSongs
     /// Vida propia. `tending` cuenta lo que hace quien juega en el huerto; el resto se lee de la casa.
     case tending, harvests, crops, dishes, recipes, artworks, projects, craft, mastery
+    /// Baños y cepillados con el dedo.
+    case handCares
     /// Vecinos: gestos con ellos, encargos, viajes, tesoros encontrados, conocidos y corazones.
     case friendActs, errands, trips, finds, friends, hearts, chapters
     /// Casa: nivel y estrellas de sus estancias.
@@ -24,7 +26,7 @@ public enum GoalMetric: String, Codable, CaseIterable, Sendable {
     /// Se mide por lo que hay, no por lo hecho desde cierto momento.
     var isLevel: Bool {
         switch self {
-        case .foods, .habits, .skill, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .crops, .recipes, .projects, .craft, .mastery, .friends, .hearts, .chapters, .homeLevel, .homeStars, .collected, .findGroups: return true
+        case .foods, .habits, .skill, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .fishRecord, .cookRecord, .choirRecord, .fishKinds, .songs, .perfectSongs, .crops, .recipes, .projects, .craft, .mastery, .friends, .hearts, .chapters, .homeLevel, .homeStars, .collected, .findGroups: return true
         default: return false
         }
     }
@@ -112,7 +114,7 @@ extension GameEngine {
 
     private func quest(_ id: String) -> Balance.QuestRules? { balance.goals.quests.first { $0.id == id } }
 
-    private func value(_ metric: GoalMetric, _ save: GameSave, _ goals: GoalsState) -> Int {
+    func value(_ metric: GoalMetric, _ save: GameSave, _ goals: GoalsState) -> Int {
         guard let pet = save.pet else { return 0 }
         switch metric {
         case .foods: return pet.foodPreferences.count
@@ -126,6 +128,12 @@ extension GameEngine {
         case .memoryRecord: return save.miniGames[MemoryGame.gameID]?.bestScore ?? 0
         case .gardenRecord: return save.miniGames[GardenGame.gameID]?.bestScore ?? 0
         case .pulseRecord: return save.miniGames[PulseGame.gameID]?.bestScore ?? 0
+        case .fishRecord: return save.miniGames[FishingGame.gameID]?.bestScore ?? 0
+        case .cookRecord: return save.miniGames[CookGame.gameID]?.bestScore ?? 0
+        case .choirRecord: return save.miniGames[ChoirGame.gameID]?.bestScore ?? 0
+        case .fishKinds: return save.fishBook?.count ?? 0
+        case .songs: return save.songs?.count ?? 0
+        case .perfectSongs: return save.songs?.filter { $0.stars == 3 }.count ?? 0
         case .harvests: return save.yard?.harvested.values.reduce(0, +) ?? 0
         case .crops: return save.yard?.harvested.count ?? 0
         case .dishes: return save.yard?.cooked.values.reduce(0, +) ?? 0
@@ -163,6 +171,7 @@ extension GameEngine {
             case .miniGameRewarded where byCaretaker: metric = .games
             case .checkupDone where byCaretaker, .diagnosed where byCaretaker: metric = .checkups
             case .brushed where byCaretaker: metric = .brushings
+            case .handCared where byCaretaker: metric = .handCares
             case .tended where byCaretaker, .sown where byCaretaker: metric = .tending
             case .bought where byCaretaker: metric = .purchases
             case .friendAct where byCaretaker: metric = .friendActs

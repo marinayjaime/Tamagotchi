@@ -28,7 +28,9 @@ public final class WebApp {
     private var tzOffset = 0
     private var debug = false
     private var persistedRevision = 0
-    private var game: (any MiniGameSession)?
+    var game: (any MiniGameSession)?
+    /// Baño o cepillado con el dedo en marcha.
+    var care: HandCare?
     private var signals: [String] = []
     private var signalCount = 0
     /// Vuelve de casa de alguien: al pisar su parcela entra por la puerta.
@@ -171,6 +173,7 @@ public final class WebApp {
         var village: VillageReport?
         var finds: FindsReport?
         var sky: SkyReport?
+        var active: ActiveReport?
         /// Lo que llega con el siguiente nivel.
         var nextLevelGifts: [Reward]?
         var phase: String
@@ -256,7 +259,7 @@ public final class WebApp {
             profile: session.engine.profileReport(of: save, at: now, timeZone: timeZone),
             home: session.engine.homeReport(of: save, at: now),
             village: session.engine.villageReport(of: save, at: now, timeZone: timeZone),
-            finds: session.engine.findsReport(of: save, at: now, timeZone: timeZone), sky: session.engine.skyReport(of: save, at: now, timeZone: timeZone),
+            finds: session.engine.findsReport(of: save, at: now, timeZone: timeZone), sky: session.engine.skyReport(of: save, at: now, timeZone: timeZone), active: session.engine.activeReport(of: save, at: now, timeZone: timeZone),
             nextLevelGifts: save.pet.map { session.engine.levelGifts(session.engine.balance.levelInfo(totalXP: $0.totalXP).level + 1, save) },
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
@@ -638,7 +641,7 @@ public final class WebApp {
         case "gameStart":
             var generator = SystemRandomNumberGenerator()
             let seed = args["seed"].double.map { UInt64(max(1, $0)) } ?? generator.next()
-            guard let started = session.engine.startMiniGame(args["id"].string ?? RainGame.gameID, seed: seed, for: session.save.pet) else { return failure("badRequest") }
+            guard let started = session.engine.startMiniGame(args["id"].string ?? RainGame.gameID, seed: seed, in: session.save, at: session.now, timeZone: timeZone, pick: args["pick"].string) else { return failure("badRequest") }
             game = started
             return encode(Reply(extra: gameState()))
         case "gameStep":
@@ -664,7 +667,24 @@ public final class WebApp {
                 game = pulse
                 return encode(Reply(extra: pulseState(pulse, events: events)))
             }
-            return failure("noGame")
+            return stepActive(dt, args).map { encode(Reply(extra: $0)) } ?? failure("noGame")
+        case "gameDo":
+            return touchActive(args).map { encode(Reply(extra: $0)) } ?? failure("noGame")
+        case "careStart":
+            guard let kind = args["kind"].string.flatMap(HandCare.Kind.init(rawValue:)) else { return failure("badRequest") }
+            var generator = SystemRandomNumberGenerator()
+            guard let started = session.engine.startHandCare(kind, seed: args["seed"].double.map { UInt64(max(1, $0)) } ?? generator.next(), in: session.save, at: session.now), director.beginCare(kind.rawValue) else { return failure("notNeeded") }
+            care = started
+            return done(extra: careState([]))
+        case "careDo":
+            return touchCare(args).map { encode(Reply(extra: $0)) } ?? failure("noGame")
+        case "careEnd":
+            // Acabado, vale por hecho a mano; a medias, sigue ella sola con el cuidado de siempre.
+            guard let current = care else { return failure("noGame") }
+            care = nil
+            let reply = perform(current.phase == .done ? .handCare(current.kind) : current.kind == .bath ? .bath(quality: 1) : .brushTeeth)
+            director.endCare()
+            return reply
         case "gameTouch":
             guard var garden = game as? GardenGame else { return failure("noGame") }
             let cell = args["cell"].double.flatMap { Int(exactly: $0) } ?? -1
@@ -692,7 +712,7 @@ public final class WebApp {
         case "gameReport":
             guard let current = game, current.isFinished else { return failure("noGame") }
             game = nil
-            return perform(.completeMiniGame(gameID: type(of: current).gameID, score: current.score, durationSeconds: current.elapsed))
+            return perform(.completeMiniGame(gameID: type(of: current).gameID, score: current.score, durationSeconds: current.elapsed, haul: WebApp.haul(current)))
         default:
             return failure("unknownOp", [op])
         }
@@ -812,7 +832,7 @@ public final class WebApp {
         if let memory = game as? MemoryGame { return memoryState(memory, events: []) }
         if let garden = game as? GardenGame { return gardenState(garden, events: []) }
         if let pulse = game as? PulseGame { return pulseState(pulse, events: []) }
-        return .null
+        return activeState([]) ?? .null
     }
 
     private func pulseState(_ game: PulseGame, events: [PulseGame.Event]) -> J {

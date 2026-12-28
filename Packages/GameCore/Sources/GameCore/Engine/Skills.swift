@@ -11,7 +11,7 @@ public enum SkillID: String, Codable, CaseIterable, Sendable { case athletics, l
 
 /// Actividades que ejercitan una habilidad.
 public enum PracticeKind: String, Codable, CaseIterable, Sendable {
-    case play, rainGame, rhythm, puzzle, caress, bath, brush, checkup, treatment, clean, toilet, bedtime
+    case play, rainGame, rhythm, puzzle, fishing, cooking, choir, caress, bath, brush, checkup, treatment, clean, toilet, bedtime
 }
 
 /// Qué cambia un talento. `gardenMoves` suma; el resto multiplica.
@@ -190,6 +190,7 @@ extension GameEngine {
     }
 
     /// Partida de minijuego con los talentos de la criatura aplicados.
+    /// Los juegos que no dependen de cómo está la partida. Pesca, cocina y coro se empiezan en `Active.swift`.
     public func startMiniGame(_ id: String, seed: UInt64, for pet: Pet?) -> (any MiniGameSession)? {
         switch id {
         case RainGame.gameID: return RainGame(seed: seed, bowlScale: pet.map { talent(.rainBowl, $0) } ?? 1)

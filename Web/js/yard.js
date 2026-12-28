@@ -65,6 +65,13 @@ export class Yard {
   // ---------- Lo que manda el motor ----------
   /** Al cambiar de parcela sin cambiar de bioma, nada de lo que aparece es nuevo: ni polvo ni destellos. */
   forget() { for (const site of Object.values(this.sites)) site.phase = undefined; for (const bed of this.beds) { this.uproot(bed); bed.key = null; bed.stage = null; } this.keys = {}; }
+  /** Con el laúd toca las canciones que ha aprendido de las ranas; si aún no sabe ninguna, prueba notas. */
+  melody(dt) {
+    if (!this.songs?.length) { if (this.often('pluck', 2.5, dt)) this.fx.cue('pluck' + Math.floor(rand(0, 5))); return; }
+    const tune = this.tune ??= { notes: any(this.songs).notes, at: -.4, next: 0 }; tune.at += dt;
+    while (tune.next < tune.notes.length && tune.notes[tune.next][1] - tune.notes[0][1] <= tune.at) this.fx.cue('pluck' + tune.notes[tune.next++][0]);
+    if (tune.next >= tune.notes.length && tune.at > tune.notes.at(-1)[1] - tune.notes[0][1] + 1.6) this.tune = null;
+  }
   sync(life) { this.life = life || null; this.refresh(); }
   refresh() {
     const { life } = this; if (!life) { return; }
@@ -216,7 +223,7 @@ export class Yard {
     else if (hit && beat[1] === 'swish') { this.murmur('swish'); if (job.id === 'birds') for (let i = 0; i < 9; i++) fx.sprites.add('crumb', fx_, pet.height * .8, fz_, { vx: Math.sin(pet.yaw) * rand(.4, 1.6) + rand(-.4, .4), vz: Math.cos(pet.yaw) * rand(.4, 1.6) + rand(-.4, .4), vy: rand(.6, 1.6), gravity: 5, size: rand(.025, .045), life: 2.4, floor: .03, land: p => { p.vx = p.vy = p.vz = p.gravity = 0; p.y = .03; }, color: any(['#f0d27a', '#c99a52']) }); else fx.sparkles(fx_, pet.height, fz_, 3, .25); }
     if (clip === 'Stir') { for (let i = this.often('steam', 3.4 * calm, dt); i--;) fx.steam(look.x + rand(-.1, .1), 1.02, look.z + rand(-.05, .05), .3); if (this.often('bubbling', .8, dt)) this.murmur('simmer'); if (this.often('scent', .7 * calm, dt)) fx.sprites.add(any(['heart', 'sparkle']), look.x, 1.1, look.z, { vy: .4, size: .12, life: 1.4, sway: .2, color: '#ffc08a' }); }
     if (clip === 'Paint' && this.prop) for (let i = this.often('dab', 2.2, dt); i--;) fx.sprites.add('glow', look.x + rand(-.18, .18), rand(.5, .75), look.z + .05, { vy: -.05, size: rand(.05, .09), life: .7, color: any(['#ff7a6b', '#ffc94d', '#5bb7e8', '#7cc46a']) });
-    if (clip === 'Strum' && job.hold === 'lute') { for (let i = this.often('tune', 2.1, dt); i--;) fx.notes(pet.top.x, pet.top.y, pet.top.z); if (this.often('pluck', 2.5, dt)) fx.cue('pluck' + Math.floor(rand(0, 5))); }
+    if (clip === 'Strum' && job.hold === 'lute') { for (let i = this.often('tune', 2.1, dt); i--;) fx.notes(pet.top.x, pet.top.y, pet.top.z); this.melody(dt); } else this.tune = null;
     if (clip === 'Fish' && this.held && job.hold === 'rod') { this.held.localToWorld(tip.set(0, -.5, .8)); for (let i = this.often('float', 1.3, dt); i--;) fx.rings.add(tip.x, Math.max(.05, Math.min(.14, tip.y)), tip.z, rand(.12, .2), 1.2); if (phase > .62 && phase < .7 && this.often('bite', 14, dt)) fx.drops(tip.x, .14, tip.z, 4, 1.3, .1); }
     if (clip === 'Tinker' && job.id === 'write') for (let i = this.often('words', 1.1, dt); i--;) fx.sprites.add(any(['star', 'heart', 'swirl']), fx_, pet.y + pet.height * .5, fz_, { vy: .35, size: .09, life: 1.3, sway: .25, color: any(['#8fb7f0', '#ffd65c', '#ff9aa8']) });
     if (clip === 'Sip' && job.hold === 'wand' && phase > .3 && phase < .62) for (let i = this.often('blow', 9, dt); i--;) { fx.bubble(fx_ + rand(-.05, .05), pet.y + pet.height * .72, fz_, 1.1); if (Math.random() < .2) fx.cue('pop'); }

@@ -56,9 +56,10 @@ extension GameEngine {
         case .sleeps:
             let bedtime = GameEngine.nextTimeOfDay(save.settings.bedtimeMinutes, after: now, tz)
             return open(isNight(now, tz, save.settings) || bedtime.timeIntervalSince(now) <= balance.sleep.earlyNightWindowMinutes * 60)
-        case .games, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord:
+        case .games, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .fishRecord, .cookRecord, .choirRecord, .fishKinds, .songs, .perfectSongs:
             return open(catalog.miniGames.contains { pet.stage >= $0.minStage } && pet.needs.energy >= balance.play.minEnergy)
         case .checkups: return open(pet.stage >= .baby && (pet.clinic?.checkupAt.map { GameEngine.dayIndex($0, tz) != GameEngine.dayIndex(now, tz) } ?? true))
+        case .handCares: return open(pet.needs.hygiene < balance.hygiene.bathMeaningfulBelow || canBrushTeeth(save, at: now))
         case .brushings: return open(clinicReport(of: save, at: now, timeZone: tz)?.canBrush ?? false)
         case .foods:
             return open(pet.needs.satiety < balance.feeding.fullThreshold && catalog.foods.contains { food in

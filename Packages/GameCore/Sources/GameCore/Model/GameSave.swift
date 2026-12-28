@@ -323,6 +323,9 @@ public struct GameSave: Codable, Equatable, Sendable {
     public var village: VillageState?
     /// Hallazgos: la colección es de la casa y pasa de una criatura a la siguiente.
     public var finds: FindsState?
+    /// Cuaderno de pesca y canciones aprendidas con las ranas.
+    public var fishBook: [String: FishRecord]?
+    public var songs: [Song]?
     /// Última vez que había alguien mirando la pantalla.
     public var watchedAt: Date?
     /// Bioma donde vive: de él depende el tiempo. Las partidas anteriores lo reciben al abrirse.

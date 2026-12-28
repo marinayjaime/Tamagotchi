@@ -379,6 +379,7 @@ public struct Balance: Codable, Sendable {
     public var village: VillageRules
     public var finds: FindRules
     public var sky: SkyRules
+    public var active: ActiveRules
     public var levelGifts: LevelGifts
     public var stages: StageRules
     public var incubation: IncubationRules
@@ -469,7 +470,7 @@ public struct Balance: Codable, Sendable {
     // MARK: Validación
 
     public func validate() -> [String] {
-        var problems: [String] = []
+        var problems: [String] = active.validate()
         for kind in NeedKind.allCases where needs.decayPerHour[kind.rawValue] == nil {
             problems.append("needs.decayPerHour sin \(kind.rawValue)")
         }

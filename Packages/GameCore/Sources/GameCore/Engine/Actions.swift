@@ -414,8 +414,9 @@ extension GameEngine {
             _ = try hatchedPet(save)
             try chooseTalent(talentID, &save, at: now, events: &events)
 
-        case let .completeMiniGame(gameID, score, duration):
+        case let .completeMiniGame(gameID, score, duration, haul):
             var pet = try carePet(save)
+            try check(haul, of: gameID, during: duration, save, at: now, tz: tz)
             guard let game = catalog.miniGame(gameID) else { throw GameError.unknownItem(gameID) }
             guard pet.stage >= game.minStage else { throw GameError.stageTooYoung(required: game.minStage) }
             guard duration.isFinite, duration >= game.minDurationSeconds, duration <= game.maxDurationSeconds,
@@ -456,7 +457,8 @@ extension GameEngine {
             grantBond(game.bondXP * factor, &save, at: now, events: &events)
             grantXP(xp, &save, at: now, events: &events)
             // Salir perdiendo también es practicar; dejar el juego quieto, no.
-            if score > 0 { train(gameID == RainGame.gameID ? .rainGame : gameID == PulseGame.gameID ? .rhythm : .puzzle, by: factor, &save, at: now, tz: tz, events: &events) }
+            if score > 0 { train(practiceKind(of: gameID), by: factor, &save, at: now, tz: tz, events: &events) }
+            keep(haul, &save, at: now, tz: tz, events: &events)
             firstTime(&save, "games", journalKind: "firstGame", now: now)
 
         case let .buy(itemID, quantity):
@@ -551,6 +553,14 @@ extension GameEngine {
 
         case .examine, .treat, .brushTeeth, .clinicCare:
             try applyClinic(command, now: now, tz: tz, &save, &events)
+
+        case let .handCare(kind):
+            try apply(kind == .bath ? .bath(quality: 1) : .brushTeeth, id: id, now: now, tz: tz, &save, &events)
+            // El cariño de más cuenta lo mismo que el cuidado: si no hacía falta, tampoco suma.
+            let useful = events.contains { if case .xpGained = $0 { return true } else { return false } }
+            save.pet?.needs.comfort += balance.active.handComfort
+            if useful { grantBond(balance.active.handBondXP, &save, at: now, events: &events) }
+            events.append(.handCared(kind))
 
         case .intensiveCare: try intensiveCare(&save, now: now, tz: tz, events: &events)
         case .sayGoodbye: try sayGoodbye(&save, events: &events)

@@ -133,6 +133,13 @@ final class GoalTests: XCTestCase {
         h.save.pet?.clinic?.sweetsSinceBrushing = 2
         try h.run(.brushTeeth)
         for game in [RainGame.gameID, MemoryGame.gameID, GardenGame.gameID, PulseGame.gameID] { try h.run(.completeMiniGame(gameID: game, score: 90, durationSeconds: 60)) }
+        // Los juegos con botín y el cuidado con el dedo suben sus propias cuentas.
+        try h.run(.completeMiniGame(gameID: FishingGame.gameID, score: 30, durationSeconds: 90, haul: GameHaul(fish: [FishCatch(species: "gota", size: 9)])))
+        try h.run(.completeMiniGame(gameID: CookGame.gameID, score: 40, durationSeconds: 60))
+        try h.run(.completeMiniGame(gameID: ChoirGame.gameID, score: 60, durationSeconds: 90, haul: GameHaul(song: SongHaul(seed: 3, stars: 3))))
+        h.save.pet?.needs[.hygiene] = 30
+        try h.run(.handCare(.bath))
+        for metric in [GoalMetric.fishRecord, .cookRecord, .choirRecord, .fishKinds, .songs, .perfectSongs] { XCTAssertGreaterThan(h.engine.value(metric, h.save, h.save.goals!), 0, metric.rawValue) }
         h.save.pet?.needs[.energy] = 10
         try h.run(.startSleep)
         if let quest = report(h).starter.first(where: { $0.completed && !$0.claimed }) { try h.run(.claimQuest(quest.id)) }
@@ -147,7 +154,7 @@ final class GoalTests: XCTestCase {
         let counts = h.save.goals!.counts
         for metric in GoalMetric.allCases {
             switch metric {
-            case .foods, .habits, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .skill: break
+            case .foods, .habits, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .skill, .fishRecord, .cookRecord, .choirRecord, .fishKinds, .songs, .perfectSongs: break
             // Lo del huerto y los oficios se comprueba en LifeTests, con la vida propia en marcha.
             case .tending, .harvests, .crops, .dishes, .recipes, .artworks, .projects, .craft, .mastery: break
             // Vecinos, casa y colección: VillageTests, HomeTests y FindsTests.

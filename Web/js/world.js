@@ -119,6 +119,9 @@ export const looseMaterial = (shared, nook = false) => toyMaterial(shared, true,
 /** Lo que lleva en la mano o acaba de sacar: ni le nieva encima ni se moja. */
 export const heldMaterial = shared => toyMaterial(shared, true, false, false, true);
 
+/** Contorno suelto, para piezas que se montan fuera de aquí. */
+export const inkMaterial = width => outline(width);
+
 export function waterMaterial(shared, afar = 0) {
   return patch(new THREE.MeshLambertMaterial({ vertexColors: true, transparent: true }), 'water', shared,
     'attribute vec4 _detail; uniform float uTime; varying vec4 vDetail; varying vec2 vFlow;',
@@ -189,6 +192,25 @@ export function dressValley(gltf, uniforms) {
       node.material = toy; node.castShadow = node.receiveShadow = true; const line = new THREE.Mesh(node.geometry, ink); line.scale.copy(node.scale); line.name = 'ink'; root.add(line); inks.push(line);
     }
     out.push({ name: root.name.slice(5), root, inks, sky: root.userData.sky });
+  }
+  return out;
+}
+
+/** Estanque o cocina de cerca: lo quieto se pinta una vez, con su contorno. `indoors`: ni llueve ni nieva dentro. */
+export function dressPlay(gltf, uniforms, indoors) {
+  const root = gltf.scene.children[0], toy = toyMaterial(uniforms, false, false, !indoors, indoors), water = waterMaterial(uniforms), ink = outline(.011);
+  for (const node of [...root.children]) {
+    if (node.name.startsWith('water')) { node.material = water; node.renderOrder = 1; root.userData.water = node; continue; }
+    node.material = toy; node.castShadow = node.receiveShadow = true; const line = new THREE.Mesh(node.geometry, ink); line.scale.copy(node.scale); line.name = 'ink'; root.add(line);
+  }
+  return root;
+}
+/** Piezas sueltas de los juegos: { nombre: grupo }, cada una con su contorno. */
+export function dressPieces(gltf, uniforms) {
+  const toy = toyMaterial(uniforms, true, false, false, true), ink = outline(.009), out = {};
+  for (const node of [...gltf.scene.children[0].children]) {
+    const group = new THREE.Group(), line = new THREE.Mesh(node.geometry, ink); node.material = toy; node.castShadow = node.receiveShadow = true; line.scale.copy(node.scale); line.name = 'ink';
+    Object.assign(group.userData, node.userData); group.name = node.name; group.add(node, line); out[node.name] = group;
   }
   return out;
 }

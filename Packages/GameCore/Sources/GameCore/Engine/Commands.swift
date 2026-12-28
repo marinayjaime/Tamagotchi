@@ -26,7 +26,10 @@ public enum GameCommand: Equatable, Sendable {
     case wake
     case setLamp(on: Bool)
     case moveToRoom(RoomID)
-    case completeMiniGame(gameID: String, score: Int, durationSeconds: Double)
+    /// `haul`: lo que se saca además del premio (peces, plato o canción).
+    case completeMiniGame(gameID: String, score: Int, durationSeconds: Double, haul: GameHaul = GameHaul())
+    /// Bañarla o cepillarla con el dedo, hasta el final.
+    case handCare(HandCare.Kind)
     case buy(itemID: String, quantity: Int)
     case setCareMode(CareMode)
     case setSleepSchedule(bedtimeMinutes: Int, wakeMinutes: Int)
@@ -168,6 +171,10 @@ public enum GameEvent: Equatable, Sendable {
     case lampChanged(on: Bool)
     case movedRoom(RoomID)
     case miniGameRewarded(gameID: String, seeds: Int, xp: Int, newRecord: Bool)
+    case fishNoted(species: String, size: Double, new: Bool)
+    case songLearned(stars: Int, new: Bool)
+    case dishMade(food: String, stars: Int, amount: Int)
+    case handCared(HandCare.Kind)
     case bought(itemID: String, quantity: Int, cost: Int)
     case xpGained(Int)
     case leveledUp(level: Int)

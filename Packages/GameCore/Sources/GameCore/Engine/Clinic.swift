@@ -304,6 +304,8 @@ extension GameEngine {
         }
     }
 
+    func canBrushTeeth(_ save: GameSave, at now: Date) -> Bool { canBrush(save.pet?.clinic ?? ClinicState(), at: now) }
+
     private func canBrush(_ clinic: ClinicState, at now: Date) -> Bool {
         clinic.sweetsSinceBrushing > 0
             || (clinic.brushedAt.map { now.timeIntervalSince($0) >= balance.clinic.brushEveryHours * 3600 } ?? true)

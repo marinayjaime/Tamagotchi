@@ -221,7 +221,7 @@ export class Effects {
   signal(name) {
     const { x, z, top } = this.pet, [kind, what] = name.split(':');
     if (kind === 'friend') return this.friend(what);
-    if (name === 'bath:on') { this.flags.bath = true; this.level.foam = 0; this.cue('shower:on'); this.drops(x, .5, z, 26, 2.2, 0); }
+    if (name === 'bath:on') { this.flags.bath = true; this.level.foam = 0; if (!this.byHand) this.cue('shower:on'); this.drops(x, .5, z, 26, 2.2, 0); }
     else if (name === 'bath:off') { this.flags.bath = false; this.cue('shower:off'); this.drops(top.x, top.y - .2, top.z, 34, 2.6, 0); this.cue('shake'); }
     else if (name === 'ball:on') { this.flags.ball = true; this.cue('boing'); }
     else if (name === 'ball:off') this.flags.ball = false;
@@ -265,7 +265,7 @@ export class Effects {
 
     // ---------- Baño ----------
     const washing = seen && clip === 'Bathe', shaking = washing && time % 4.6 > 3.1;
-    ease('shower', flags.bath ? 1 : 0, flags.bath ? 2.2 : 4); ease('foam', flags.bath ? 1 : 0, flags.bath ? .55 : 1.1); ease('hat', washing && !shaking ? 1 : 0, washing ? .8 : 5); level.wet = flags.bath ? Math.min(1, level.wet + dt * .7) : Math.max(0, level.wet - dt / 16);
+    ease('shower', flags.bath && !this.byHand ? 1 : 0, flags.bath ? 2.2 : 4); ease('foam', flags.bath ? 1 : 0, flags.bath ? .55 : 1.1); ease('hat', washing && !shaking ? 1 : 0, washing ? .8 : 5); level.wet = flags.bath ? Math.min(1, level.wet + dt * .7) : Math.max(0, level.wet - dt / 16);
     this.shower.visible = level.shower > .01; this.shower.material.uniforms.uOn.value = level.shower;
     const tub = anchor.bath;
     if (this.shower.visible && tub) {

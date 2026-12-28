@@ -8,10 +8,12 @@ import { Prologue } from './prologue.js';
 import { MemoryBoard } from './memory.js';
 import { GardenBoard } from './garden.js';
 import { PulseBoard } from './pulse.js';
+import { Active, ACTIVE } from './active.js';
 import { fillScreen, tall } from './screen.js';
 import { t, h, icon, drawing, pic, usePictures, setTexts, duration, clock, minutesOf, formName } from './ui.js';
 import { Chores } from './chores.js';
 import { Decor } from './decor.js';
+import { Groom } from './groom.js';
 import { Profile } from './profile.js';
 import { LifeSheet, lifeToast, lifeLines, foodPic, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART, skyArt } from './life.js';
 import { Menus } from './menus.js';
@@ -62,13 +64,14 @@ const EVENT_SOUNDS = {
 
 /** Lo que suena mientras la escena ocurre: pasos, mordiscos, agua, pompas. */
 const CUES = { 'shower:on': () => sound.water(1), 'shower:off': () => sound.water(0) };
-const cue = (name, force) => { if (name === 'birth' && acting) acting = performance.now() + 3800; if (CUES[name]) CUES[name](); else if (force !== undefined) sound.play(name, sound.settings.effectsVolume * Math.min(1, .25 + force * .75)); else sound.play(name); };
+const cue = (name, force) => { if (active?.on) return; if (name === 'birth' && acting) acting = performance.now() + 3800; if (CUES[name]) CUES[name](); else if (force !== undefined) sound.play(name, sound.settings.effectsVolume * Math.min(1, .25 + force * .75)); else sound.play(name); };
 
 /** Cuidados que se ven hacer. Lo que diga sobre ellos espera a que termine y dé las gracias. */
 const BIG = new Set(['hatched', 'evolved']);
 const DEEDS = new Set(['ate', 'drank', 'played', 'bathed', 'usedToilet']);
 let owed = null, acting = 0;       // mientras actúa, las tarjetas de nivel y premios esperan
 function thank(signals) {
+  for (const name of signals) groom?.signal(name);
   if (acting && signals.some(name => name.startsWith('swap:'))) acting = performance.now() + 4200;
   if (!signals.some(name => name.startsWith('thanks:'))) return;
   if (acting) acting = performance.now() + 2600;
@@ -202,12 +205,14 @@ function talk(kind, extra = {}) {
 
 const SUGGESTIONS = {
   feed: () => openSheet('food'), water: () => command('giveWater'), caress: () => command('caress'), play: () => openTray('play'),
-  bath: () => command('bath'), toilet: () => command('useToilet'), sleep: () => command('startSleep'), rest: () => command('startSleep'),
+  bath: () => bathe(), toilet: () => command('useToilet'), sleep: () => command('startSleep'), rest: () => command('startSleep'),
   clean: () => tidy(), clinic: () => openSheet('clinic'), journal: () => { menus.album = 'diary'; openSheet('album'); },
 };
 const suggestionLabel = { feed: 'action.feed', water: 'action.water', caress: 'action.caress', play: 'action.play', bath: 'action.bath', toilet: 'action.toilet',
   sleep: 'action.sleep', rest: 'action.sleep', clean: 'action.clean', clinic: 'clinic.title', journal: 'journal.title' };
 
+/** Baño con el dedo; si ahora no puede ser así, el de siempre. */
+const bathe = () => groom?.start('bath') || command('bath');
 /** Limpia la casa: la cámara va de una cosa a otra, recoge o frota, y al final pasa el polvo. */
 let tidying = false;
 async function tidy() {
@@ -329,7 +334,7 @@ function shield() {
 
 function render() {
   if (!state) return;
-  stage.yard.sync(village.away && state.life ? { ...state.life, plots: state.village.plots, projects: state.life.projects.map(item => ({ ...item, phase: state.village.works.includes(item.id) ? 3 : 0 })), artworks: [] } : state.life); chores?.sync(); decor?.sync();
+  stage.yard.sync(village.away && state.life ? { ...state.life, plots: state.village.plots, projects: state.life.projects.map(item => ({ ...item, phase: state.village.works.includes(item.id) ? 3 : 0 })), artworks: [] } : state.life); stage.yard.songs = state.active?.songs; chores?.sync(); decor?.sync();
   if (document.body.classList.contains('still') !== state.save.settings.reduceMotion) { document.body.classList.toggle('still', state.save.settings.reduceMotion); stage.applyMotes(); }
   sound.apply(state.save.settings);
   atmosphere();
@@ -496,7 +501,7 @@ function renderDock() {
         pick('do-game', 'cards', t('game.list'), () => openSheet('games'), !canPlay ? { disabled: true, hint: t('dock.game.locked', t('stage.' + gameMinStage)) } : asleep() ? { disabled: true, hint: t('mood.asleep') } : state.save.pause ? { disabled: true, hint: t('settings.pause') } : {}),
       ],
       care: () => [
-        pick('do-caress', 'hand', t('action.caress'), () => command('caress')), pick('do-bath', 'bath', t('action.bath'), () => command('bath')),
+        pick('do-caress', 'hand', t('action.caress'), () => command('caress')), pick('do-bath', 'bath', t('action.bath'), () => bathe()),
         pick('do-toilet', 'toilet', t('action.toilet'), () => command('useToilet')),
         pick('do-clinic', 'clinic', t('clinic.title'), () => openSheet('clinic'), { class: state.snapshot?.suggestion === 'clinic' ? 'wish' : '' }),
         pick('do-lamp', 'lamp', t('action.lamp'), () => command('setLamp', { on: !state.save.home.lampOn })),
@@ -524,7 +529,7 @@ function closeSheet() { sheetName = null; stage.hidePreview(); $('sheet').hidden
 /** A dónde lleva cada tarea: la acción si es una sola cosa; si no, la pantalla donde se hace. */
 const LEADS = {
   meals: () => openSheet('food'), foods: () => openSheet('food'), purchases: () => openSheet('food'), drinks: () => command('giveWater'), caresses: () => command('caress'), plays: () => command('playWithToy', { toyID: state.basicToy }),
-  baths: () => command('bath'), tidies: () => tidy(), sleeps: () => command('startSleep'), games: () => openSheet('games'), checkups: () => openSheet('clinic'), brushings: () => openSheet('clinic'),
+  baths: () => bathe(), tidies: () => tidy(), sleeps: () => command('startSleep'), games: () => openSheet('games'), ...Object.fromEntries(['fishRecord', 'fishKinds', 'cookRecord', 'choirRecord', 'songs', 'perfectSongs'].map(id => [id, () => openSheet('games')])), handCares: () => bathe(), checkups: () => openSheet('clinic'), brushings: () => openSheet('clinic'),
   tending: () => openLife('garden'), harvests: () => openLife('garden'), crops: () => openLife('garden'), dishes: () => openLife('kitchen'), recipes: () => openLife('kitchen'),
   artworks: () => openLife('art'), projects: () => openLife('works'), craft: () => openSkills(), mastery: () => openSkills(), skill: () => openSkills(), habits: () => openSkills(),
   friendActs: () => village.here ? village.show() : openVillage(), errands: () => openVillage(), trips: () => openVillage(), finds: () => openVillage(), friends: () => openVillage(), hearts: () => openVillage(), chapters: () => openVillage(),
@@ -606,7 +611,7 @@ const tabs = (items, current, choose) => h('div', { class: 'tabs', role: 'tablis
   h('button', { role: 'tab', id: 'tab-' + id, class: news ? 'news' : '', 'aria-selected': String(current === id), onclick: () => { choose(id); sound.play('tap'); renderSheet(); $('sheet').querySelector('.body').scrollTop = 0; } }, t(label))));
 
 const quests = () => state.goals ? [...state.goals.starter, ...state.goals.daily, ...state.goals.weekly] : [];
-const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower', friendActs: 'hand', errands: 'letter', trips: 'bag', finds: 'magnifier', friends: 'social', hearts: 'care', chapters: 'letter', homeLevel: 'home', homeStars: 'home', collected: '*find_shell_fan', findGroups: '*find_tiny_crown',
+const GOAL_ART = { fishRecord: 'fish_rayado', fishKinds: 'fish_luna', cookRecord: 'pot', choirRecord: 'frog', songs: 'frog', perfectSongs: 'frog', handCares: 'bath', meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower', friendActs: 'hand', errands: 'letter', trips: 'bag', finds: 'magnifier', friends: 'social', hearts: 'care', chapters: 'letter', homeLevel: 'home', homeStars: 'home', collected: '*find_shell_fan', findGroups: '*find_tiny_crown',
   evolutions: 'sow', quests: 'book', foods: 'meal', habits: 'toilet', skill: 'magnifier', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed', pulseRecord: 'lamp',
   tending: '*tool_can', harvests: '*tool_basket', crops: '*food_huerto_zanahoria', dishes: '*food_casero_crema_zanahoria', recipes: '*tool_book', artworks: '*set_easel', projects: '*tool_hammer', craft: '*tool_brush', mastery: '*project_statue' };
 const goalArt = (metric, size) => GOAL_ART[metric]?.[0] === '*' ? pic(GOAL_ART[metric].slice(1), size, 'leaf') : drawing(GOAL_ART[metric], size);
@@ -659,7 +664,7 @@ function clinicBody() {
     c.watch.length > 0 && h('h3', {}, t('clinic.watch')),
     ...c.watch.map(id => h('div', { class: 'row' }, drawing(WATCH_ART[id] || 'clinic', 34), h('span', { class: 'grow' }, t('ailment.' + id), h('small', {}, t('ailment.' + id + '.cause'))))),
     h('h3', {}, t('clinic.prevention')),
-    h('button', { class: 'row', id: 'brush', disabled: resting || !c.canBrush, onclick: () => command('brushTeeth') }, drawing('brush', 38), h('span', { class: 'grow' }, t(c.canBrush ? 'clinic.brush' : 'clinic.brush.done'))),
+    h('button', { class: 'row', id: 'brush', disabled: resting || !c.canBrush, onclick: () => { closeSheet(); if (!groom.start('teeth')) command('brushTeeth'); } }, drawing('brush', 38), h('span', { class: 'grow' }, t(c.canBrush ? 'clinic.brush' : 'clinic.brush.done'))),
     c.canCare && h('button', { class: 'row', id: 'clinic-care', disabled: resting, onclick: () => command('clinicCare') }, drawing('care', 38), h('span', { class: 'grow' }, t('clinic.care'), h('small', {}, t('clinic.care.detail')))),
     past.length > 0 && h('h3', {}, t('clinic.history')), ...past,
   ];
@@ -915,16 +920,21 @@ function renderOverlay() {
 
 // ---------- Minijuego ----------
 
-let game = null, prologue = null;
+let game = null, prologue = null, active = null;
 // Dibujo y textos de cada juego del catálogo. Los que no estén aquí no se ofrecen.
 const GAMES = {
   rocio_veloz: { art: 'rain', text: 'rain' },
   bosque_memoria: { art: 'cards', text: 'memory', board: act => new MemoryBoard(card => act('gameTap', { card })), status: view => t('game.level', view.level, view.levels) + ' · ' + Math.ceil(view.remaining) + ' s' },
   jardin_colores: { art: 'flower', text: 'garden', board: act => new GardenBoard((kind, cell) => act('gameTouch', { kind, cell })), status: view => t('game.moves', view.moves) },
+  ...ACTIVE,
   latidos_luz: { art: 'lamp', text: 'pulse', board: act => new PulseBoard(lane => act('gameTap', { lane })), status: view => t('game.level', view.level, view.levels) + ' · ' + Math.ceil(view.remaining) + ' s' },
 };
 function startGame(id) {
   hideBubble();
+  if (ACTIVE[id]) {
+    game = { active: true }; const root = active.start(id);
+    $('overlay').dataset.key = 'game'; $('overlay').replaceChildren(root); return render();
+  }
   game = { id, view: engine.call('gameStart', { id }).extra, started: false, bowl: .5 };
   const canvas = h('canvas'), score = h('span', {}, '0'), left = h('span', {}, '');
   const root = h('div', { class: 'game', style: `background-image:url("illustrations/${biome || 'mistwood'}.webp")` }, canvas, h('header', {}, score, left, h('button', { class: 'close', id: 'game-close', 'aria-label': t('common.close'), onclick: endGame }, icon('close'))));
@@ -946,7 +956,7 @@ function gameCard(title, detail, label, action) {
   game.card = h('div', { class: 'moment' }, h('div', {}, h('h2', {}, title), h('p', {}, detail), h('button', { class: 'primary', id: 'game-main', onclick: action }, label)));
   game.root.append(game.card);
 }
-function endGame() { game = null; $('overlay').dataset.key = ''; render(); }
+function endGame() { game = null; $('overlay').dataset.key = ''; $('overlay').replaceChildren(); render(); }
 
 const GAME_SOUNDS = { flipped: 'tap', matched: 'pop', missed: 'soft', cleared: 'sparkle', linked: 'tap', harvested: 'pop', seedGrown: 'chirp', orderDone: 'sparkle', shuffled: 'soft', beat: 'beat', stray: 'soft', level: 'chime' };
 function gameEvents() {
@@ -961,6 +971,7 @@ function gameEvents() {
 
 function stepGame(dt) {
   if (!game) return;
+  if (game.active) return active.step(dt);
   if (game.started && !game.view.finished) {
     game.view = engine.call('gameStep', { dt, bowl: game.bowl }).extra;
     gameEvents();
@@ -1118,7 +1129,7 @@ function tapPlot(index, event) {
 }
 
 /** Con el dedo se trabaja de verdad (`chores.js`). Con teclado, con lector de pantalla o con la escena en calma, la orden va directa. */
-let chores = null, decor = null;
+let chores = null, decor = null, groom = null;
 function tend(event, plot, action, extra = {}) {
   const byHand = !event || event.detail > 0;
   if (byHand && !asleep()) { if (sheetName) closeSheet(); hideBubble(); if (chores.start(plot, action, extra)) return render(); }
@@ -1197,11 +1208,13 @@ async function main() {
   stage.house.setRules(JSON.parse(home)); stage.onMissing = needModel;
   stage.onSignals = thank;
   stage.onCue = cue;
+  active = new Active({ stage, engine, sound, biome: () => biome || 'mistwood', state: () => state, buzz: () => haptic(state.save.settings.hapticsEnabled), report: () => send('gameReport', {}, { silent: true }), errorText, close: () => endGame() });
   chores = new Chores({ stage, sound, root: $('chore'), haptic: () => haptic(state.save.settings.hapticsEnabled), command: (...args) => command(...args), closed: () => render() });
+  groom = new Groom({ stage, engine, sound, root: $('groom'), haptic: () => haptic(state.save.settings.hapticsEnabled), send: name => send(name), closed: () => render() });
   const houseRules = JSON.parse(home);
   decor = new Decor({ stage, sound, root: $('decor'), haptic: () => haptic(state.save.settings.hapticsEnabled), state: () => state, command: (...args) => command(...args), ask, toast, closed: () => render(),
     check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z) => engine.call('homeSpot', { plan, kind, x, z }).extra, covers: tab => houseRules[tab === 'floor' ? 'floors' : 'papers'] });
-  stage.onWork = dt => { chores.update(dt); decor.tick(dt); };
+  stage.onWork = dt => { groom.update(dt); chores.update(dt); decor.tick(dt); };
   await dress();
   prologue = new Prologue($('overlay'), { stage, cue: name => sound.play(name), worlds, ambience, art, draft, step, createEgg, importBackup, earlier, toast, neonatal: Object.fromEntries(JSON.parse(forms).forms.filter(form => form.tier === 'neonatal').map(form => [form.lineage, form.id])),
     preview: id => sound.setBiome(ambience.biomes[id], id === 'starlitgrove', id) });
@@ -1302,7 +1315,7 @@ async function saveEverything() {
   renderSheet();
 }
 
-if (DEBUG) window.nido = { get decor() { return decor; }, openSheet: name => openSheet(name), get state() { return state; }, get waiting() { return acting > 0; }, get stage() { return stage; }, get chores() { return chores; }, send: (...args) => send(...args), command: (...args) => command(...args), travel, speak, rehearse: scene => send('rehearse', scene) };
+if (DEBUG) window.nido = { get decor() { return decor; }, openSheet: name => openSheet(name), get state() { return state; }, get waiting() { return acting > 0; }, get stage() { return stage; }, get chores() { return chores; }, get active() { return active; }, get groom() { return groom; }, startGame: id => startGame(id), send: (...args) => send(...args), command: (...args) => command(...args), travel, speak, rehearse: scene => send('rehearse', scene) };
 
 main().catch(error => {
   console.error(error);

@@ -556,6 +556,11 @@ public enum PetChoreography {
         case .bathed:
             return [.move(to: layout.bathApproach, run: false), .hop(to: layout.bath), .faceCamera, .signal("bath:on"),
                     .play(.bathe, seconds: 9.2), .signal("bath:off"), .hop(to: layout.bathApproach)] + thanks("bath")
+        // Ya está en la bañera, con su espuma: solo le queda salir.
+        case .handCared(.bath):
+            return [.play(.bathe, seconds: 2.4), .signal("bath:off"), .hop(to: layout.bathApproach)] + thanks("bath")
+        case .handCared(.teeth):
+            return [.signal("teeth:off")] + thanks("clinic")
         case .usedToilet:
             return [.move(to: layout.toiletApproach, run: true), .hop(to: layout.toilet), .faceCamera, .play(.sit, seconds: nil), .signal("flush"),
                     .hop(to: layout.toiletApproach)] + thanks("toilet")

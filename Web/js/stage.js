@@ -99,7 +99,7 @@ export class Stage {
     this.lighting = { phase: 'day', lampOn: true };
     this.light = null;
     // Mientras hay cine manda su cámara; `trial` es el hogar que se enseña antes de que haya partida.
-    this.cine = null; this.trial = null;
+    this.cine = null; this.trial = null; this.play = null;
     this.stats = { fps: 0, calls: 0, triangles: 0, loadMs: 0 };
     this.frames = 0; this.fpsFrom = performance.now(); this.slow = 0;
     const asked = new URLSearchParams(location.search).get('calidad');
@@ -370,12 +370,14 @@ export class Stage {
     if (!f) return;
     if (f[0] !== this.revision || f[14] > 0 !== this.missingFlag) { this.revision = f[0]; this.missingFlag = f[14] > 0; this.applyStage(this.engine.call('poll').stage); }
     if (f[12] !== this.signalCount) { this.signalCount = f[12]; const stage = this.engine.call('poll').stage, { signals } = stage; this.applyStage(stage); for (const name of signals) { this.fx.signal(name); if (name === 'friend:snack') this.servedGuest(true); if (name.startsWith('thanks')) this.careUntil = this.clock + 2.4; } if (signals.length) this.onSignals?.(signals); }
+    // Un juego con sitio propio (estanque o cocina) dibuja su escena con esta misma criatura.
+    if (this.play) return this.play.tick(dt, time);
     if (this.cine) return this.cine.tick(dt, time);
     if (this.covered) return;
     const pet = this.shown, clip = this.clipNames[f[7]], visible = f[1] > 0 && !!pet && !this.decor && !this.preview && !this.away && !(this.egg?.opening > 0);
     if (this.egg) this.tickEgg(dt, time);
     // Trabajando un bancal, si la criatura queda entre la cámara y la tierra se aparta de la vista.
-    this.petHolder.visible = visible && !(this.close && Math.abs(f[2] - this.close.x) < 1.25 && f[4] > this.close.z - .55 && f[4] < this.close.z + 2.6);
+    this.petHolder.visible = visible && !(this.close && !this.close.keep && Math.abs(f[2] - this.close.x) < 1.25 && f[4] > this.close.z - .55 && f[4] < this.close.z + 2.6);
     if (pet && f[1] > 0) {
       this.petHolder.position.set(f[2], f[3], f[4]);
       this.petHolder.rotation.order = 'XYZ'; this.petHolder.rotation.y = f[5];
@@ -389,7 +391,7 @@ export class Stage {
       // Sentada en el columpio, va con él.
       const swing = this.fx.swing, seat = this.fx.anchor.bench_seat, on = seat && f[3] > .3 && Math.hypot(f[2] - seat.x, f[4] - seat.z) < .12; if (swing) { swing.busy = !!on; this.sway = (this.sway || 0) + ((on ? 1 : 0) - (this.sway || 0)) * Math.min(1, dt * 5); }
       if (swing && this.sway > .01) { this.petHolder.position.z -= Math.sin(swing.a) * swing.long * this.sway; this.petHolder.position.y += (1 - Math.cos(swing.a)) * swing.long * this.sway; this.petHolder.rotation.x = swing.a * this.sway; } else this.petHolder.rotation.x = 0;
-      this.follow(pet, clip, f[8], f[15] > 0, this.clipNames[f[10]] === 'Blink', dt);
+      const own = this.groom?.posed ? this.groom : null; this.follow(pet, own ? own.clip : clip, own ? own.time : f[8], own ? true : f[15] > 0, this.clipNames[f[10]] === 'Blink', dt);
       const at = this.fx.pet; Object.assign(at, { x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, height: pet.height * size, girth: pet.girth * size });
       this.petHolder.updateMatrixWorld(true);
       if (pet.crown) pet.crown.getWorldPosition(at.top); else at.top.set(f[2], f[3] + at.height, f[4]);
@@ -398,7 +400,7 @@ export class Stage {
     this.tickGuest(f, dt);
     this.yard.update(dt, { clip: visible ? clip : null, time: f[8], length: pet?.actions.get(clip)?.getClip().duration, working: f[19] > 0 && visible, hand: pet?.hand, pet: this.fx.pet, night: this.lighting.phase === 'night' || this.lighting.phase === 'dusk', still: this.fx.still });
     this.onWork?.(dt);
-    this.fx.update(dt, visible ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
+    this.fx.update(dt, visible && !this.groom ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
     if (pet) { const s = pet.dress.shared; s.uWet.value = this.fx.level.wet; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2); }
     this.uniforms.uTime.value = this.clock; this.sky.update(dt, this.fx.still, this.lighting.phase);
     this.glide(Math.min(1, dt * 1.8));
@@ -446,8 +448,8 @@ export class Stage {
     this.near += ((caring ? 1 : 0) - this.near) * k(1.6);
     const wanted = this.decor ? this.decor.span : this.preview ? 2.3 : this.zoom + (Math.min(this.zoom, egg || big ? 3.1 : CLOSE) - this.zoom) * this.near;
     const work = this.close && !this.preview, narrow = Math.min(1, this.size.width / this.size.height / WIDE);
-    this.span += ((work ? CHORE * (narrow < 1 ? 1 : .86) : wanted) - this.span) * k(work || this.tilt > PITCH + .02 ? 4.5 : this.span > wanted + 4 ? 1.5 : 3.2);
-    this.tilt += ((work || this.decor ? 1.02 : PITCH) - this.tilt) * k(4.5); if (work) this.orbit *= 1 - k(5);
+    this.span += ((work ? (this.close.span ?? CHORE) * (narrow < 1 ? 1 : .86) : wanted) - this.span) * k(work || this.tilt > PITCH + .02 ? 4.5 : this.span > wanted + 4 ? 1.5 : 3.2);
+    this.tilt += ((work ? this.close.tilt ?? 1.02 : this.decor ? 1.02 : PITCH) - this.tilt) * k(4.5); if (work) this.orbit *= 1 - k(5);
     if (performance.now() - this.touched > 9000 || caring) { this.pan.multiplyScalar(1 - k(1.4)); this.orbit *= 1 - k(1.4); }
     if (this.looking && (caring || performance.now() > this.looking.until)) this.looking = null;
     // Lejos se encuadra la parcela entera; cerca manda la criatura.
@@ -464,6 +466,8 @@ export class Stage {
     const { width, height } = this.size, yaw = YAW + this.turn, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(this.tilt) * distance;
     this.camera.position.set(this.focus.x + Math.sin(yaw) * flat, this.focus.y + Math.sin(this.tilt) * distance, this.focus.z + Math.cos(yaw) * flat);
     this.camera.lookAt(this.focus);
+    // De muy cerca y casi de frente, lo que quede entre la cámara y ella no se dibuja.
+    this.camera.near = work && this.close.clear ? Math.max(.5, distance - this.close.clear - Math.max(0, this.span - this.close.span) * 2) : .5;
     this.sink += (this.sinkGoal - this.sink) * k(5);
     this.camera.setViewOffset(width, height, 0, height * .03 - this.sink, width, height);
     this.camera.updateMatrixWorld(true);
@@ -494,14 +498,16 @@ export class Stage {
     record.mixer.update(dt);
     for (const item of Object.values(record.bones)) item.rest.copy(item.bone.quaternion);
     record.dress.face(clip, dt, blink, who.gaze.fond > this.clock && clip !== 'Sleep' ? ['happy', 'smile'] : who.mood);
-    if (dt <= 0) return;
+    if (dt <= 0) { record.bones.head?.bone.rotateY(who.gaze.yaw).rotateX(who.gaze.pitch); return; }
     const p = who.petHolder.position, turn = who.petHolder.rotation.y, s = who.spring, gaze = who.gaze;
     // Mirada: hacia el dedo; si no hay, hacia quien la mira.
     const free = { Idle: 1, Sit: .9, LookAround: .5, Walk: .5, Curious: .5, Talk: .9, Wave: .8, Happy: .7, Dance: .6, Pet: .6, Sad: .4, Eat: 0 }[clip] ?? 0, near = gaze.until > this.clock && gaze.at, eye = near ? gaze.at : this.camera.position;
     let yaw = Math.atan2(eye.x - p.x, eye.z - p.z) - turn; yaw = Math.atan2(Math.sin(yaw), Math.cos(yaw));
     const drift = near ? 0 : .22 * Math.sin(this.clock * .43) * Math.sin(this.clock * .17 + 1), reach = Math.hypot(eye.x - p.x, eye.z - p.z), rise = near ? Math.atan2(eye.y - p.y - record.height * .8, reach) : .6;
     const k = Math.min(1, dt * (near ? 9 : 3.5)), away = Math.abs(yaw) > 2 ? 0 : 1;
-    gaze.yaw += (Math.max(-.72, Math.min(.72, (yaw + drift) * away)) * free - gaze.yaw) * k; gaze.pitch += (-Math.max(-.35, Math.min(.6, rise)) * free * away - gaze.pitch) * k;
+    if (!(who === this && this.groom?.posed)) { gaze.yaw += (Math.max(-.72, Math.min(.72, (yaw + drift) * away)) * free - gaze.yaw) * k; gaze.pitch += (-Math.max(-.35, Math.min(.6, rise)) * free * away - gaze.pitch) * k; }
+    // Mientras se la asea, de frente y quieta.
+    if (who === this && this.groom?.posed) { gaze.yaw *= Math.exp(-dt * 6); gaze.pitch *= Math.exp(-dt * 6); }
     record.bones.head?.bone.rotateY(gaze.yaw).rotateX(gaze.pitch);
     // Muelle de orejas y cola: se retrasan al arrancar, frenar, saltar y girar.
     const lift = (p.y - s.lastY) / dt; let spin = turn - s.lastYaw; spin = Math.atan2(Math.sin(spin), Math.cos(spin)) / dt;
