@@ -8,8 +8,8 @@
 import {PainterStage} from './painter.js';
 import {SCENES} from './scenes.js';
 import {resolveForm} from './catalog.js';
-export function createArtAdapter(canvas,{onIntent,clipNames= [],onError=console.error}={}){
- const stage=new PainterStage(canvas,{preview:false,onIntent,onError});
+export function createArtAdapter(canvas,{onIntent,clipNames= [],onError=console.error,manual=false}={}){
+ const stage=new PainterStage(canvas,{preview:false,onIntent,onError,manual});
  let lastScene=null,lastForm=null,lastPhase='day',generation=0;
  return {
   stage,

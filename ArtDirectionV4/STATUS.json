@@ -1,10 +1,32 @@
 {
-  "version": "4.0.0",
-  "status": "runnable_art_package",
+  "version": "5.0.0",
+  "status": "art_package_ready_for_integration",
   "productionIntegrated": false,
-  "originalAssets": {"homeIllustrations": 3, "emptyArchitectures": 3, "creatureForms": 12, "furnitureSprites": 12},
+  "originalAssets": {
+    "homeIllustrations": 3,
+    "emptyArchitectures": 3,
+    "creatureForms": 12,
+    "furnitureSprites": 12
+  },
   "canonicalLineages": 3,
-  "tests": {"geometryAndAssets": "passed", "nativeCanvasRender": "passed", "safariIOS": "not_run"},
+  "tests": {
+    "geometryAndAssets": "passed",
+    "nativeCanvasRender": "passed",
+    "safariIOS": "not_run",
+    "pilotBridge": "passed",
+    "fullWasmBrowser": "not_run",
+    "fullArt": "passed",
+    "count": 12
+  },
   "changesOutsideArtDirectionV4": false,
-  "scope": "demo renderer and art integration adapter only"
+  "scope": "V5 extends V4 pilot only under ArtDirectionV4; no changes to Claude branch or game state",
+  "pilotIntegratedInSeparateBranch": true,
+  "fullArt": {
+    "completeHomes": 3,
+    "gardens": 3,
+    "catalogueObjects": 150,
+    "surfaces": 20,
+    "sourceCommit": "757e14591937ee63d24f5b47b16f29ec79925dc0",
+    "productionCatalogueIntegrated": false
+  }
 }

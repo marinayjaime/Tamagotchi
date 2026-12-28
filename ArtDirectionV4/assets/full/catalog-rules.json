@@ -1,0 +1,3167 @@
+{
+  "sourceCommit": "757e14591937ee63d24f5b47b16f29ec79925dc0",
+  "items": [
+    {
+      "id": "bed_bear",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 1,
+      "price": 120,
+      "charm": 9,
+      "w": 6,
+      "d": 7,
+      "y0": 0,
+      "y1": 1.68,
+      "uses": [
+        {
+          "role": "bed",
+          "side": "around",
+          "seat": [
+            0,
+            0.72,
+            0.12
+          ]
+        }
+      ],
+      "name": "Cama del hogar",
+      "atlas": 1,
+      "cell": 0
+    },
+    {
+      "id": "bed_cloud",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 4,
+      "price": 340,
+      "charm": 16,
+      "w": 6,
+      "d": 6,
+      "y0": 0,
+      "y1": 1.34,
+      "uses": [
+        {
+          "role": "bed",
+          "side": "around",
+          "seat": [
+            0,
+            0.72,
+            0.12
+          ]
+        }
+      ],
+      "name": "Cama de nube",
+      "atlas": 1,
+      "cell": 1
+    },
+    {
+      "id": "bed_nest",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 8,
+      "price": 620,
+      "charm": 24,
+      "w": 7,
+      "d": 6,
+      "y0": 0,
+      "y1": 0.66,
+      "uses": [
+        {
+          "role": "bed",
+          "side": "around",
+          "seat": [
+            0,
+            0.5,
+            0.1
+          ]
+        }
+      ],
+      "name": "Cama nido",
+      "atlas": 1,
+      "cell": 2
+    },
+    {
+      "id": "bed_canopy",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 13,
+      "price": 1400,
+      "charm": 40,
+      "w": 6,
+      "d": 7,
+      "y0": 0,
+      "y1": 2.17,
+      "uses": [
+        {
+          "role": "bed",
+          "side": "around",
+          "seat": [
+            0,
+            0.72,
+            0.1
+          ]
+        }
+      ],
+      "name": "Cama con dosel",
+      "atlas": 1,
+      "cell": 3
+    },
+    {
+      "id": "nightstand",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 1,
+      "price": 30,
+      "charm": 3,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.53,
+      "uses": [],
+      "tops": [
+        [
+          0,
+          0.526,
+          0
+        ]
+      ],
+      "name": "Mesilla de tronco",
+      "atlas": 1,
+      "cell": 4
+    },
+    {
+      "id": "wardrobe",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 1,
+      "price": 90,
+      "charm": 7,
+      "w": 4,
+      "d": 3,
+      "y0": 0.04,
+      "y1": 1.93,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Armario",
+      "atlas": 1,
+      "cell": 5
+    },
+    {
+      "id": "dresser",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 2,
+      "price": 80,
+      "charm": 6,
+      "w": 4,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.92,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "tops": [
+        [
+          -0.36,
+          0.92,
+          -0.017
+        ],
+        [
+          0,
+          0.92,
+          -0.017
+        ],
+        [
+          0.36,
+          0.92,
+          -0.017
+        ]
+      ],
+      "name": "Cómoda",
+      "atlas": 1,
+      "cell": 6
+    },
+    {
+      "id": "vanity",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 5,
+      "price": 190,
+      "charm": 11,
+      "w": 4,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.66,
+      "uses": [
+        {
+          "role": "mirror",
+          "side": "front"
+        }
+      ],
+      "name": "Tocador",
+      "atlas": 1,
+      "cell": 7
+    },
+    {
+      "id": "screen",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 6,
+      "price": 150,
+      "charm": 9,
+      "w": 5,
+      "d": 1,
+      "y0": 0.08,
+      "y1": 1.43,
+      "uses": [],
+      "name": "Biombo",
+      "atlas": 1,
+      "cell": 8
+    },
+    {
+      "id": "mirror_tall",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 3,
+      "price": 90,
+      "charm": 6,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.61,
+      "uses": [
+        {
+          "role": "mirror",
+          "side": "front"
+        }
+      ],
+      "name": "Espejo de pie",
+      "atlas": 1,
+      "cell": 9
+    },
+    {
+      "id": "coat_rack",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 2,
+      "price": 45,
+      "charm": 4,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.68,
+      "uses": [],
+      "name": "Perchero",
+      "atlas": 1,
+      "cell": 10
+    },
+    {
+      "id": "tent",
+      "cat": "sleep",
+      "slot": "floor",
+      "level": 9,
+      "price": 520,
+      "charm": 22,
+      "w": 5,
+      "d": 4,
+      "y0": 0,
+      "y1": 2.03,
+      "uses": [
+        {
+          "role": "sofa",
+          "side": "front",
+          "seat": [
+            0,
+            0.06,
+            0.1
+          ]
+        }
+      ],
+      "name": "Tipi",
+      "atlas": 1,
+      "cell": 11
+    },
+    {
+      "id": "sofa_cloud",
+      "cat": "living",
+      "slot": "floor",
+      "level": 1,
+      "price": 130,
+      "charm": 9,
+      "w": 6,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.26,
+      "uses": [
+        {
+          "role": "sofa",
+          "side": "front",
+          "seat": [
+            0,
+            0.58,
+            0.05
+          ]
+        }
+      ],
+      "name": "Sofá",
+      "atlas": 1,
+      "cell": 12
+    },
+    {
+      "id": "armchair",
+      "cat": "living",
+      "slot": "floor",
+      "level": 2,
+      "price": 90,
+      "charm": 7,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.14,
+      "uses": [
+        {
+          "role": "sofa",
+          "side": "front",
+          "seat": [
+            0,
+            0.5,
+            0.05
+          ]
+        }
+      ],
+      "name": "Butaca",
+      "atlas": 1,
+      "cell": 13
+    },
+    {
+      "id": "rocker",
+      "cat": "living",
+      "slot": "floor",
+      "level": 4,
+      "price": 140,
+      "charm": 9,
+      "w": 3,
+      "d": 4,
+      "y0": 0.01,
+      "y1": 1.13,
+      "uses": [
+        {
+          "role": "sofa",
+          "side": "front",
+          "seat": [
+            0,
+            0.56,
+            0.05
+          ]
+        }
+      ],
+      "name": "Mecedora",
+      "atlas": 1,
+      "cell": 14
+    },
+    {
+      "id": "pouf",
+      "cat": "living",
+      "slot": "floor",
+      "level": 1,
+      "price": 35,
+      "charm": 3,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.39,
+      "uses": [
+        {
+          "role": "sofa",
+          "side": "front",
+          "seat": [
+            0,
+            0.36,
+            0
+          ]
+        }
+      ],
+      "name": "Puf calabaza",
+      "atlas": 2,
+      "cell": 0
+    },
+    {
+      "id": "egg_chair",
+      "cat": "living",
+      "slot": "floor",
+      "level": 7,
+      "price": 380,
+      "charm": 18,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.92,
+      "uses": [
+        {
+          "role": "sofa",
+          "side": "front",
+          "seat": [
+            0,
+            0.62,
+            0.05
+          ]
+        }
+      ],
+      "name": "Silla nido",
+      "atlas": 2,
+      "cell": 1
+    },
+    {
+      "id": "hammock",
+      "cat": "living",
+      "slot": "floor",
+      "level": 6,
+      "price": 260,
+      "charm": 14,
+      "w": 6,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.14,
+      "uses": [
+        {
+          "role": "sofa",
+          "side": "front",
+          "seat": [
+            0,
+            0.5,
+            0
+          ]
+        }
+      ],
+      "name": "Hamaca",
+      "atlas": 2,
+      "cell": 2
+    },
+    {
+      "id": "fireplace",
+      "cat": "living",
+      "slot": "floor",
+      "level": 1,
+      "price": 160,
+      "charm": 12,
+      "w": 5,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.47,
+      "uses": [
+        {
+          "role": "fire",
+          "side": "front"
+        }
+      ],
+      "tops": [
+        [
+          -0.487,
+          1.456,
+          -0.08
+        ],
+        [
+          -0.037,
+          1.135,
+          -0.08
+        ],
+        [
+          0.413,
+          1.398,
+          -0.08
+        ]
+      ],
+      "lamp": [
+        -0.037,
+        0.45,
+        0.8,
+        2.2
+      ],
+      "name": "Chimenea",
+      "atlas": 2,
+      "cell": 3
+    },
+    {
+      "id": "coffee_table",
+      "cat": "living",
+      "slot": "floor",
+      "level": 1,
+      "price": 55,
+      "charm": 4,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 0.43,
+      "uses": [],
+      "tops": [
+        [
+          -0.3,
+          0.423,
+          0
+        ],
+        [
+          0.1,
+          0.427,
+          0.08
+        ]
+      ],
+      "name": "Mesa baja",
+      "atlas": 2,
+      "cell": 4
+    },
+    {
+      "id": "gramophone",
+      "cat": "living",
+      "slot": "floor",
+      "level": 1,
+      "price": 110,
+      "charm": 8,
+      "w": 4,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.23,
+      "uses": [
+        {
+          "role": "radio",
+          "side": "front"
+        }
+      ],
+      "name": "Gramófono",
+      "atlas": 2,
+      "cell": 5
+    },
+    {
+      "id": "piano",
+      "cat": "living",
+      "slot": "floor",
+      "level": 10,
+      "price": 900,
+      "charm": 30,
+      "w": 5,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.4,
+      "uses": [
+        {
+          "role": "radio",
+          "side": "front"
+        }
+      ],
+      "name": "Piano",
+      "atlas": 2,
+      "cell": 6
+    },
+    {
+      "id": "guitar",
+      "cat": "living",
+      "slot": "floor",
+      "level": 5,
+      "price": 160,
+      "charm": 9,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.16,
+      "uses": [
+        {
+          "role": "radio",
+          "side": "front"
+        }
+      ],
+      "name": "Guitarra",
+      "atlas": 2,
+      "cell": 7
+    },
+    {
+      "id": "drums",
+      "cat": "living",
+      "slot": "floor",
+      "level": 8,
+      "price": 420,
+      "charm": 18,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 0.89,
+      "uses": [
+        {
+          "role": "radio",
+          "side": "front"
+        }
+      ],
+      "name": "Batería",
+      "atlas": 2,
+      "cell": 8
+    },
+    {
+      "id": "lamp_mushroom",
+      "cat": "living",
+      "slot": "floor",
+      "level": 1,
+      "price": 60,
+      "charm": 5,
+      "w": 3,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.51,
+      "uses": [],
+      "lamp": [
+        0,
+        1,
+        0.3,
+        1.5
+      ],
+      "name": "Lámpara del hogar",
+      "atlas": 2,
+      "cell": 9
+    },
+    {
+      "id": "lamp_moon",
+      "cat": "living",
+      "slot": "floor",
+      "level": 4,
+      "price": 150,
+      "charm": 9,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.46,
+      "uses": [],
+      "lamp": [
+        0.065,
+        1.2,
+        0.3,
+        1.4
+      ],
+      "name": "Lámpara luna",
+      "atlas": 2,
+      "cell": 10
+    },
+    {
+      "id": "lamp_crystal",
+      "cat": "living",
+      "slot": "floor",
+      "level": 7,
+      "price": 240,
+      "charm": 13,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.1,
+      "uses": [],
+      "lamp": [
+        -0.002,
+        0.8,
+        0.3,
+        1.4
+      ],
+      "name": "Lámpara de cristal",
+      "atlas": 2,
+      "cell": 11
+    },
+    {
+      "id": "bookcase",
+      "cat": "study",
+      "slot": "floor",
+      "level": 2,
+      "price": 140,
+      "charm": 9,
+      "w": 4,
+      "d": 2,
+      "y0": 0.06,
+      "y1": 1.95,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Librería alta",
+      "atlas": 2,
+      "cell": 12
+    },
+    {
+      "id": "bookcase_low",
+      "cat": "study",
+      "slot": "floor",
+      "level": 1,
+      "price": 80,
+      "charm": 6,
+      "w": 4,
+      "d": 2,
+      "y0": 0.07,
+      "y1": 0.95,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "tops": [
+        [
+          -0.32,
+          0.95,
+          0
+        ],
+        [
+          0.32,
+          0.95,
+          0
+        ]
+      ],
+      "name": "Librería baja",
+      "atlas": 2,
+      "cell": 13
+    },
+    {
+      "id": "clock_tall",
+      "cat": "living",
+      "slot": "floor",
+      "level": 6,
+      "price": 300,
+      "charm": 15,
+      "w": 3,
+      "d": 2,
+      "y0": 0.03,
+      "y1": 1.96,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Reloj de pie",
+      "atlas": 2,
+      "cell": 14
+    },
+    {
+      "id": "aquarium",
+      "cat": "living",
+      "slot": "floor",
+      "level": 9,
+      "price": 560,
+      "charm": 24,
+      "w": 4,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.16,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Acuario",
+      "atlas": 3,
+      "cell": 0
+    },
+    {
+      "id": "screen_photo",
+      "cat": "living",
+      "slot": "floor",
+      "level": 5,
+      "price": 170,
+      "charm": 9,
+      "w": 3,
+      "d": 2,
+      "y0": 0.08,
+      "y1": 1.81,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Vitrina de trofeos",
+      "atlas": 3,
+      "cell": 1
+    },
+    {
+      "id": "statue_snail",
+      "cat": "living",
+      "slot": "floor",
+      "level": 11,
+      "price": 650,
+      "charm": 25,
+      "w": 3,
+      "d": 3,
+      "y0": 0.02,
+      "y1": 0.92,
+      "uses": [],
+      "name": "Caracol de piedra",
+      "atlas": 3,
+      "cell": 2
+    },
+    {
+      "id": "chest",
+      "cat": "living",
+      "slot": "floor",
+      "level": 3,
+      "price": 100,
+      "charm": 6,
+      "w": 3,
+      "d": 2,
+      "y0": 0.02,
+      "y1": 0.59,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "tops": [
+        [
+          0,
+          0.57,
+          -0.012
+        ]
+      ],
+      "name": "Cofre",
+      "atlas": 3,
+      "cell": 3
+    },
+    {
+      "id": "desk",
+      "cat": "study",
+      "slot": "floor",
+      "level": 3,
+      "price": 150,
+      "charm": 8,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 0.74,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "tops": [
+        [
+          -0.36,
+          0.7,
+          -0.054
+        ]
+      ],
+      "name": "Escritorio",
+      "atlas": 3,
+      "cell": 4
+    },
+    {
+      "id": "globe",
+      "cat": "study",
+      "slot": "floor",
+      "level": 4,
+      "price": 130,
+      "charm": 8,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.95,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Globo terráqueo",
+      "atlas": 3,
+      "cell": 5
+    },
+    {
+      "id": "telescope",
+      "cat": "study",
+      "slot": "floor",
+      "level": 7,
+      "price": 460,
+      "charm": 20,
+      "w": 2,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.35,
+      "uses": [
+        {
+          "role": "window",
+          "side": "front"
+        }
+      ],
+      "name": "Telescopio",
+      "atlas": 3,
+      "cell": 6
+    },
+    {
+      "id": "easel",
+      "cat": "study",
+      "slot": "floor",
+      "level": 5,
+      "price": 160,
+      "charm": 9,
+      "w": 3,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.39,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Caballete",
+      "atlas": 3,
+      "cell": 7
+    },
+    {
+      "id": "workbench",
+      "cat": "study",
+      "slot": "floor",
+      "level": 6,
+      "price": 280,
+      "charm": 13,
+      "w": 5,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.33,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Banco de taller",
+      "atlas": 3,
+      "cell": 8
+    },
+    {
+      "id": "sewing",
+      "cat": "study",
+      "slot": "floor",
+      "level": 8,
+      "price": 390,
+      "charm": 17,
+      "w": 4,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.12,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Máquina de coser",
+      "atlas": 3,
+      "cell": 9
+    },
+    {
+      "id": "loom",
+      "cat": "study",
+      "slot": "floor",
+      "level": 10,
+      "price": 640,
+      "charm": 25,
+      "w": 4,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.46,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Telar",
+      "atlas": 3,
+      "cell": 10
+    },
+    {
+      "id": "potter",
+      "cat": "study",
+      "slot": "floor",
+      "level": 9,
+      "price": 480,
+      "charm": 20,
+      "w": 3,
+      "d": 3,
+      "y0": 0,
+      "y1": 0.77,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Torno de barro",
+      "atlas": 3,
+      "cell": 11
+    },
+    {
+      "id": "counter",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 1,
+      "price": 45,
+      "charm": 3,
+      "w": 3,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.86,
+      "uses": [],
+      "tops": [
+        [
+          -0.2,
+          0.86,
+          -0.012
+        ],
+        [
+          0.22,
+          0.86,
+          -0.012
+        ]
+      ],
+      "name": "Encimera",
+      "atlas": 3,
+      "cell": 12
+    },
+    {
+      "id": "sink",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 1,
+      "price": 80,
+      "charm": 5,
+      "w": 3,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.2,
+      "uses": [],
+      "name": "Fregadero",
+      "atlas": 3,
+      "cell": 13
+    },
+    {
+      "id": "stove",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 1,
+      "price": 110,
+      "charm": 7,
+      "w": 3,
+      "d": 2,
+      "y0": 0.07,
+      "y1": 1.28,
+      "uses": [
+        {
+          "role": "stove",
+          "side": "front"
+        }
+      ],
+      "lamp": [
+        0,
+        1.5,
+        0.485,
+        1.1
+      ],
+      "name": "Cocina",
+      "atlas": 3,
+      "cell": 14
+    },
+    {
+      "id": "fridge",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 1,
+      "price": 120,
+      "charm": 7,
+      "w": 3,
+      "d": 3,
+      "y0": 0,
+      "y1": 2.01,
+      "uses": [
+        {
+          "role": "fridge",
+          "side": "front"
+        }
+      ],
+      "name": "Nevera",
+      "atlas": 4,
+      "cell": 0
+    },
+    {
+      "id": "pantry",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 3,
+      "price": 180,
+      "charm": 10,
+      "w": 4,
+      "d": 2,
+      "y0": 0.06,
+      "y1": 1.93,
+      "uses": [
+        {
+          "role": "fridge",
+          "side": "front"
+        }
+      ],
+      "name": "Despensa",
+      "atlas": 4,
+      "cell": 1
+    },
+    {
+      "id": "island",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 6,
+      "price": 320,
+      "charm": 14,
+      "w": 5,
+      "d": 3,
+      "y0": 0,
+      "y1": 0.86,
+      "uses": [],
+      "tops": [
+        [
+          -0.45,
+          0.86,
+          -0.018
+        ],
+        [
+          0,
+          0.86,
+          -0.018
+        ],
+        [
+          0.45,
+          0.86,
+          -0.018
+        ]
+      ],
+      "name": "Isla de cocina",
+      "atlas": 4,
+      "cell": 2
+    },
+    {
+      "id": "oven_clay",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 10,
+      "price": 720,
+      "charm": 27,
+      "w": 4,
+      "d": 4,
+      "y0": 0,
+      "y1": 1.5,
+      "uses": [
+        {
+          "role": "stove",
+          "side": "front"
+        }
+      ],
+      "name": "Horno de barro",
+      "atlas": 4,
+      "cell": 3
+    },
+    {
+      "id": "tea_cart",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 5,
+      "price": 190,
+      "charm": 11,
+      "w": 3,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.91,
+      "uses": [],
+      "name": "Carrito del té",
+      "atlas": 4,
+      "cell": 4
+    },
+    {
+      "id": "table_round",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 1,
+      "price": 90,
+      "charm": 7,
+      "w": 4,
+      "d": 4,
+      "y0": 0,
+      "y1": 0.69,
+      "uses": [
+        {
+          "role": "food",
+          "side": "around",
+          "seat": [
+            0.27,
+            0.605,
+            0
+          ]
+        }
+      ],
+      "name": "Mesa redonda",
+      "atlas": 4,
+      "cell": 5
+    },
+    {
+      "id": "table_long",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 6,
+      "price": 260,
+      "charm": 14,
+      "w": 6,
+      "d": 3,
+      "y0": 0,
+      "y1": 0.73,
+      "uses": [
+        {
+          "role": "food",
+          "side": "left",
+          "seat": [
+            0.55,
+            0.65,
+            0.12
+          ]
+        }
+      ],
+      "tops": [
+        [
+          0.181,
+          0.612,
+          0
+        ]
+      ],
+      "name": "Mesa larga",
+      "atlas": 4,
+      "cell": 6
+    },
+    {
+      "id": "stool",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 1,
+      "price": 25,
+      "charm": 2,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.47,
+      "uses": [
+        {
+          "role": "stool",
+          "side": "around",
+          "seat": [
+            0,
+            0.39,
+            0
+          ]
+        }
+      ],
+      "name": "Taburete",
+      "atlas": 4,
+      "cell": 7
+    },
+    {
+      "id": "chair",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 2,
+      "price": 40,
+      "charm": 3,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.95,
+      "uses": [
+        {
+          "role": "stool",
+          "side": "front",
+          "seat": [
+            0,
+            0.45,
+            0.04
+          ]
+        }
+      ],
+      "name": "Silla",
+      "atlas": 4,
+      "cell": 8
+    },
+    {
+      "id": "bench",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 3,
+      "price": 60,
+      "charm": 4,
+      "w": 5,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.46,
+      "uses": [
+        {
+          "role": "stool",
+          "side": "front",
+          "seat": [
+            0,
+            0.46,
+            0
+          ]
+        }
+      ],
+      "name": "Banco",
+      "atlas": 4,
+      "cell": 9
+    },
+    {
+      "id": "bowl",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 1,
+      "price": 25,
+      "charm": 3,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.19,
+      "uses": [
+        {
+          "role": "water",
+          "side": "around"
+        }
+      ],
+      "name": "Cuenco de agua",
+      "atlas": 4,
+      "cell": 10
+    },
+    {
+      "id": "fountain",
+      "cat": "kitchen",
+      "slot": "floor",
+      "level": 12,
+      "price": 980,
+      "charm": 34,
+      "w": 4,
+      "d": 4,
+      "y0": 0,
+      "y1": 0.95,
+      "uses": [
+        {
+          "role": "water",
+          "side": "around"
+        }
+      ],
+      "name": "Fuente",
+      "atlas": 4,
+      "cell": 11
+    },
+    {
+      "id": "tub_sunflower",
+      "cat": "bath",
+      "slot": "floor",
+      "level": 1,
+      "price": 170,
+      "charm": 11,
+      "w": 6,
+      "d": 4,
+      "y0": 0,
+      "y1": 2.21,
+      "uses": [
+        {
+          "role": "bath",
+          "side": "front",
+          "seat": [
+            0.05,
+            0.32,
+            0.02
+          ]
+        }
+      ],
+      "lamp": [
+        0,
+        1.9,
+        0.392,
+        1.1
+      ],
+      "shower": [
+        -0.484,
+        1.95,
+        0.02
+      ],
+      "name": "Bañera",
+      "atlas": 4,
+      "cell": 12
+    },
+    {
+      "id": "tub_barrel",
+      "cat": "bath",
+      "slot": "floor",
+      "level": 7,
+      "price": 520,
+      "charm": 22,
+      "w": 5,
+      "d": 5,
+      "y0": 0,
+      "y1": 2.21,
+      "uses": [
+        {
+          "role": "bath",
+          "side": "front",
+          "seat": [
+            0,
+            0.32,
+            0.02
+          ]
+        }
+      ],
+      "lamp": [
+        0,
+        1.9,
+        0.371,
+        1.1
+      ],
+      "shower": [
+        0,
+        1.95,
+        -0.258
+      ],
+      "name": "Bañera de barril",
+      "atlas": 4,
+      "cell": 13
+    },
+    {
+      "id": "toilet",
+      "cat": "bath",
+      "slot": "floor",
+      "level": 1,
+      "price": 90,
+      "charm": 5,
+      "w": 3,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.22,
+      "uses": [
+        {
+          "role": "toilet",
+          "side": "front",
+          "seat": [
+            0,
+            0.5,
+            0.1
+          ]
+        }
+      ],
+      "name": "Váter",
+      "atlas": 4,
+      "cell": 14
+    },
+    {
+      "id": "basin",
+      "cat": "bath",
+      "slot": "floor",
+      "level": 1,
+      "price": 70,
+      "charm": 5,
+      "w": 3,
+      "d": 2,
+      "y0": 0,
+      "y1": 1.01,
+      "uses": [
+        {
+          "role": "mirror",
+          "side": "front"
+        }
+      ],
+      "name": "Lavabo",
+      "atlas": 5,
+      "cell": 0
+    },
+    {
+      "id": "hamper",
+      "cat": "bath",
+      "slot": "floor",
+      "level": 2,
+      "price": 45,
+      "charm": 4,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.46,
+      "uses": [],
+      "name": "Cesto de ropa",
+      "atlas": 5,
+      "cell": 1
+    },
+    {
+      "id": "washer",
+      "cat": "bath",
+      "slot": "floor",
+      "level": 5,
+      "price": 260,
+      "charm": 12,
+      "w": 3,
+      "d": 3,
+      "y0": 0.07,
+      "y1": 0.92,
+      "uses": [],
+      "tops": [
+        [
+          0,
+          0.92,
+          -0.027
+        ]
+      ],
+      "name": "Lavadora",
+      "atlas": 5,
+      "cell": 2
+    },
+    {
+      "id": "drying_rack",
+      "cat": "bath",
+      "slot": "floor",
+      "level": 4,
+      "price": 70,
+      "charm": 5,
+      "w": 4,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.94,
+      "uses": [],
+      "name": "Tendedero",
+      "atlas": 5,
+      "cell": 3
+    },
+    {
+      "id": "toy_box",
+      "cat": "play",
+      "slot": "floor",
+      "level": 2,
+      "price": 90,
+      "charm": 7,
+      "w": 3,
+      "d": 2,
+      "y0": 0.04,
+      "y1": 0.63,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Caja de juguetes",
+      "atlas": 5,
+      "cell": 4
+    },
+    {
+      "id": "rocking_horse",
+      "cat": "play",
+      "slot": "floor",
+      "level": 5,
+      "price": 210,
+      "charm": 12,
+      "w": 2,
+      "d": 4,
+      "y0": 0.01,
+      "y1": 1.07,
+      "uses": [],
+      "name": "Caballito",
+      "atlas": 5,
+      "cell": 5
+    },
+    {
+      "id": "dollhouse",
+      "cat": "play",
+      "slot": "floor",
+      "level": 8,
+      "price": 440,
+      "charm": 19,
+      "w": 4,
+      "d": 2,
+      "y0": 0.08,
+      "y1": 1.19,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Casita",
+      "atlas": 5,
+      "cell": 6
+    },
+    {
+      "id": "trampoline",
+      "cat": "play",
+      "slot": "floor",
+      "level": 9,
+      "price": 520,
+      "charm": 21,
+      "w": 5,
+      "d": 5,
+      "y0": 0,
+      "y1": 0.38,
+      "uses": [],
+      "name": "Cama elástica",
+      "atlas": 5,
+      "cell": 7
+    },
+    {
+      "id": "train",
+      "cat": "play",
+      "slot": "floor",
+      "level": 11,
+      "price": 780,
+      "charm": 29,
+      "w": 5,
+      "d": 4,
+      "y0": 0,
+      "y1": 0.34,
+      "uses": [],
+      "name": "Tren",
+      "atlas": 5,
+      "cell": 8
+    },
+    {
+      "id": "ball_pit",
+      "cat": "play",
+      "slot": "floor",
+      "level": 14,
+      "price": 1300,
+      "charm": 38,
+      "w": 6,
+      "d": 6,
+      "y0": 0,
+      "y1": 0.46,
+      "uses": [],
+      "name": "Piscina de bolas",
+      "atlas": 5,
+      "cell": 9
+    },
+    {
+      "id": "nest_perch",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 99,
+      "price": 400,
+      "charm": 26,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.7,
+      "uses": [],
+      "name": "Árbol de los nidos",
+      "atlas": 5,
+      "cell": 10
+    },
+    {
+      "id": "fairy_ring",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 99,
+      "price": 480,
+      "charm": 30,
+      "w": 4,
+      "d": 4,
+      "y0": 0,
+      "y1": 0.78,
+      "uses": [],
+      "lamp": [
+        0,
+        0.5,
+        0.093,
+        1.1
+      ],
+      "name": "Claro en miniatura",
+      "atlas": 5,
+      "cell": 11
+    },
+    {
+      "id": "flower_cart",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 99,
+      "price": 420,
+      "charm": 28,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.33,
+      "uses": [],
+      "name": "Carro de flores",
+      "atlas": 5,
+      "cell": 12
+    },
+    {
+      "id": "little_lighthouse",
+      "cat": "living",
+      "slot": "floor",
+      "level": 99,
+      "price": 440,
+      "charm": 28,
+      "w": 3,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.57,
+      "uses": [],
+      "lamp": [
+        -0.021,
+        1.3,
+        0.096,
+        1.5
+      ],
+      "name": "Faro en miniatura",
+      "atlas": 5,
+      "cell": 13
+    },
+    {
+      "id": "turtle_pool",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 99,
+      "price": 500,
+      "charm": 32,
+      "w": 5,
+      "d": 4,
+      "y0": 0,
+      "y1": 0.55,
+      "uses": [],
+      "name": "Poza de tortugas",
+      "atlas": 5,
+      "cell": 14
+    },
+    {
+      "id": "music_carousel",
+      "cat": "play",
+      "slot": "floor",
+      "level": 99,
+      "price": 560,
+      "charm": 36,
+      "w": 4,
+      "d": 4,
+      "y0": 0,
+      "y1": 1.29,
+      "uses": [],
+      "lamp": [
+        -0.07,
+        0.9,
+        0.5,
+        0.9
+      ],
+      "name": "Tiovivo de música",
+      "atlas": 6,
+      "cell": 0
+    },
+    {
+      "id": "blossom_tree",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 9,
+      "price": 880,
+      "charm": 30,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 2.03,
+      "uses": [],
+      "name": "Cerezo en maceta",
+      "atlas": 6,
+      "cell": 1
+    },
+    {
+      "id": "winter_fir",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 9,
+      "price": 880,
+      "charm": 30,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 2.09,
+      "uses": [],
+      "name": "Abeto de invierno",
+      "atlas": 6,
+      "cell": 2
+    },
+    {
+      "id": "harvest_cart",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 9,
+      "price": 820,
+      "charm": 28,
+      "w": 5,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.54,
+      "uses": [],
+      "name": "Carro de la cosecha",
+      "atlas": 6,
+      "cell": 3
+    },
+    {
+      "id": "deck_chair",
+      "cat": "living",
+      "slot": "floor",
+      "level": 9,
+      "price": 820,
+      "charm": 28,
+      "w": 5,
+      "d": 5,
+      "y0": 0,
+      "y1": 1.98,
+      "uses": [
+        {
+          "role": "sofa",
+          "side": "front",
+          "seat": [
+            0,
+            0.44,
+            0.1
+          ]
+        }
+      ],
+      "name": "Tumbona",
+      "atlas": 6,
+      "cell": 4
+    },
+    {
+      "id": "plant_bloom",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 1,
+      "price": 30,
+      "charm": 4,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.68,
+      "uses": [],
+      "name": "Maceta con flor",
+      "atlas": 6,
+      "cell": 5
+    },
+    {
+      "id": "plant_leaf",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 1,
+      "price": 35,
+      "charm": 4,
+      "w": 3,
+      "d": 3,
+      "y0": 0,
+      "y1": 0.46,
+      "uses": [],
+      "name": "Planta verde",
+      "atlas": 6,
+      "cell": 6
+    },
+    {
+      "id": "plant_topiary",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 3,
+      "price": 70,
+      "charm": 6,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.8,
+      "uses": [],
+      "name": "Arbolito podado",
+      "atlas": 6,
+      "cell": 7
+    },
+    {
+      "id": "cactus",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 4,
+      "price": 80,
+      "charm": 6,
+      "w": 2,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.83,
+      "uses": [],
+      "name": "Cactus",
+      "atlas": 6,
+      "cell": 8
+    },
+    {
+      "id": "plant_big",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 5,
+      "price": 120,
+      "charm": 8,
+      "w": 3,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.41,
+      "uses": [],
+      "name": "Planta grande",
+      "atlas": 6,
+      "cell": 9
+    },
+    {
+      "id": "plant_stand",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 7,
+      "price": 260,
+      "charm": 14,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 1.19,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Escalera de plantas",
+      "atlas": 6,
+      "cell": 10
+    },
+    {
+      "id": "tree_indoor",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 12,
+      "price": 800,
+      "charm": 28,
+      "w": 4,
+      "d": 3,
+      "y0": 0.04,
+      "y1": 2.12,
+      "uses": [],
+      "name": "Árbol de interior",
+      "atlas": 6,
+      "cell": 11
+    },
+    {
+      "id": "sprouts",
+      "cat": "plants",
+      "slot": "floor",
+      "level": 6,
+      "price": 180,
+      "charm": 10,
+      "w": 5,
+      "d": 2,
+      "y0": 0,
+      "y1": 0.7,
+      "uses": [
+        {
+          "role": "shelf",
+          "side": "front"
+        }
+      ],
+      "name": "Semillero",
+      "atlas": 6,
+      "cell": 12
+    },
+    {
+      "id": "rug_round",
+      "cat": "rugs",
+      "slot": "rug",
+      "level": 1,
+      "price": 60,
+      "charm": 5,
+      "w": 7,
+      "d": 7,
+      "y0": 0,
+      "y1": 0.06,
+      "uses": [],
+      "name": "Alfombra redonda",
+      "atlas": 6,
+      "cell": 13
+    },
+    {
+      "id": "rug_small",
+      "cat": "rugs",
+      "slot": "rug",
+      "level": 1,
+      "price": 40,
+      "charm": 3,
+      "w": 5,
+      "d": 5,
+      "y0": 0,
+      "y1": 0.05,
+      "uses": [],
+      "name": "Alfombrita",
+      "atlas": 6,
+      "cell": 14
+    },
+    {
+      "id": "rug_flower",
+      "cat": "rugs",
+      "slot": "rug",
+      "level": 4,
+      "price": 110,
+      "charm": 8,
+      "w": 7,
+      "d": 7,
+      "y0": 0,
+      "y1": 0.03,
+      "uses": [],
+      "name": "Alfombra flor",
+      "atlas": 7,
+      "cell": 0
+    },
+    {
+      "id": "runner",
+      "cat": "rugs",
+      "slot": "rug",
+      "level": 1,
+      "price": 35,
+      "charm": 3,
+      "w": 6,
+      "d": 2,
+      "y0": 0.02,
+      "y1": 0.02,
+      "uses": [],
+      "name": "Alfombra de paso",
+      "atlas": 7,
+      "cell": 1
+    },
+    {
+      "id": "rug_long",
+      "cat": "rugs",
+      "slot": "rug",
+      "level": 3,
+      "price": 80,
+      "charm": 6,
+      "w": 4,
+      "d": 8,
+      "y0": 0.02,
+      "y1": 0.02,
+      "uses": [],
+      "name": "Alfombra larga",
+      "atlas": 7,
+      "cell": 2
+    },
+    {
+      "id": "rug_big",
+      "cat": "rugs",
+      "slot": "rug",
+      "level": 6,
+      "price": 220,
+      "charm": 12,
+      "w": 9,
+      "d": 6,
+      "y0": 0.02,
+      "y1": 0.04,
+      "uses": [],
+      "name": "Alfombra grande",
+      "atlas": 7,
+      "cell": 3
+    },
+    {
+      "id": "rug_star",
+      "cat": "rugs",
+      "slot": "rug",
+      "level": 5,
+      "price": 140,
+      "charm": 9,
+      "w": 5,
+      "d": 5,
+      "y0": 0.01,
+      "y1": 0.04,
+      "uses": [],
+      "name": "Alfombra estrella",
+      "atlas": 7,
+      "cell": 4
+    },
+    {
+      "id": "rug_bear",
+      "cat": "rugs",
+      "slot": "rug",
+      "level": 9,
+      "price": 380,
+      "charm": 16,
+      "w": 6,
+      "d": 5,
+      "y0": 0.01,
+      "y1": 0.03,
+      "uses": [],
+      "name": "Alfombra oso",
+      "atlas": 7,
+      "cell": 5
+    },
+    {
+      "id": "bath_mat",
+      "cat": "rugs",
+      "slot": "rug",
+      "level": 1,
+      "price": 25,
+      "charm": 2,
+      "w": 4,
+      "d": 3,
+      "y0": 0,
+      "y1": 0.05,
+      "uses": [],
+      "name": "Alfombrilla",
+      "atlas": 7,
+      "cell": 6
+    },
+    {
+      "id": "window_round",
+      "cat": "wall",
+      "slot": "window",
+      "level": 1,
+      "price": 80,
+      "charm": 6,
+      "w": 5,
+      "d": 1,
+      "y0": 1.1,
+      "y1": 2.31,
+      "uses": [
+        {
+          "role": "window",
+          "side": "front"
+        }
+      ],
+      "name": "Ventana redonda",
+      "atlas": 7,
+      "cell": 7
+    },
+    {
+      "id": "window_square",
+      "cat": "wall",
+      "slot": "window",
+      "level": 1,
+      "price": 90,
+      "charm": 6,
+      "w": 6,
+      "d": 1,
+      "y0": 1,
+      "y1": 2.35,
+      "uses": [
+        {
+          "role": "window",
+          "side": "front"
+        }
+      ],
+      "name": "Ventana",
+      "atlas": 7,
+      "cell": 8
+    },
+    {
+      "id": "window_big",
+      "cat": "wall",
+      "slot": "window",
+      "level": 6,
+      "price": 260,
+      "charm": 13,
+      "w": 8,
+      "d": 1,
+      "y0": 1,
+      "y1": 2.35,
+      "uses": [
+        {
+          "role": "window",
+          "side": "front"
+        }
+      ],
+      "name": "Ventanal",
+      "atlas": 7,
+      "cell": 9
+    },
+    {
+      "id": "shelf",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 1,
+      "price": 45,
+      "charm": 4,
+      "w": 4,
+      "d": 1,
+      "y0": 1.22,
+      "y1": 1.71,
+      "uses": [],
+      "name": "Estante",
+      "atlas": 7,
+      "cell": 10
+    },
+    {
+      "id": "shelf_bath",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 2,
+      "price": 40,
+      "charm": 3,
+      "w": 3,
+      "d": 1,
+      "y0": 1.85,
+      "y1": 2.15,
+      "uses": [],
+      "name": "Estante de baño",
+      "atlas": 7,
+      "cell": 11
+    },
+    {
+      "id": "shelf_spice",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 3,
+      "price": 60,
+      "charm": 5,
+      "w": 3,
+      "d": 1,
+      "y0": 1.06,
+      "y1": 1.37,
+      "uses": [],
+      "name": "Especiero",
+      "atlas": 7,
+      "cell": 12
+    },
+    {
+      "id": "frame_face",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 1,
+      "price": 20,
+      "charm": 2,
+      "w": 2,
+      "d": 1,
+      "y0": 1.46,
+      "y1": 1.87,
+      "uses": [],
+      "name": "Retrato",
+      "atlas": 7,
+      "cell": 13
+    },
+    {
+      "id": "frame_print",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 1,
+      "price": 20,
+      "charm": 2,
+      "w": 2,
+      "d": 1,
+      "y0": 1.46,
+      "y1": 1.83,
+      "uses": [],
+      "name": "Lámina",
+      "atlas": 7,
+      "cell": 14
+    },
+    {
+      "id": "frames_trio",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 2,
+      "price": 55,
+      "charm": 5,
+      "w": 4,
+      "d": 1,
+      "y0": 1.31,
+      "y1": 1.95,
+      "uses": [],
+      "name": "Tres láminas",
+      "atlas": 8,
+      "cell": 0
+    },
+    {
+      "id": "painting",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 4,
+      "price": 130,
+      "charm": 8,
+      "w": 4,
+      "d": 1,
+      "y0": 1.25,
+      "y1": 2.04,
+      "uses": [],
+      "name": "Cuadro",
+      "atlas": 8,
+      "cell": 1
+    },
+    {
+      "id": "map",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 5,
+      "price": 140,
+      "charm": 8,
+      "w": 4,
+      "d": 1,
+      "y0": 1.13,
+      "y1": 1.93,
+      "uses": [],
+      "name": "Mapa",
+      "atlas": 8,
+      "cell": 2
+    },
+    {
+      "id": "clock_wall",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 1,
+      "price": 40,
+      "charm": 3,
+      "w": 2,
+      "d": 1,
+      "y0": 1.48,
+      "y1": 1.92,
+      "uses": [],
+      "name": "Reloj",
+      "atlas": 8,
+      "cell": 3
+    },
+    {
+      "id": "cuckoo",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 7,
+      "price": 320,
+      "charm": 15,
+      "w": 2,
+      "d": 1,
+      "y0": 0.95,
+      "y1": 2.08,
+      "uses": [],
+      "name": "Reloj de cuco",
+      "atlas": 8,
+      "cell": 4
+    },
+    {
+      "id": "mirror_flower",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 1,
+      "price": 60,
+      "charm": 5,
+      "w": 3,
+      "d": 1,
+      "y0": 1.13,
+      "y1": 2.14,
+      "uses": [
+        {
+          "role": "mirror",
+          "side": "front"
+        }
+      ],
+      "name": "Espejo",
+      "atlas": 8,
+      "cell": 5
+    },
+    {
+      "id": "lights",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 2,
+      "price": 70,
+      "charm": 6,
+      "w": 11,
+      "d": 1,
+      "y0": 2.08,
+      "y1": 2.43,
+      "uses": [],
+      "lamp": [
+        -0.001,
+        2,
+        0.659,
+        1.6
+      ],
+      "name": "Luces",
+      "atlas": 8,
+      "cell": 6
+    },
+    {
+      "id": "bunting",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 1,
+      "price": 35,
+      "charm": 4,
+      "w": 11,
+      "d": 1,
+      "y0": 1.97,
+      "y1": 2.43,
+      "uses": [],
+      "name": "Banderines",
+      "atlas": 8,
+      "cell": 7
+    },
+    {
+      "id": "garland",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 3,
+      "price": 90,
+      "charm": 7,
+      "w": 9,
+      "d": 1,
+      "y0": 2.04,
+      "y1": 2.41,
+      "uses": [],
+      "name": "Guirnalda",
+      "atlas": 8,
+      "cell": 8
+    },
+    {
+      "id": "towels",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 1,
+      "price": 25,
+      "charm": 2,
+      "w": 3,
+      "d": 1,
+      "y0": 1.09,
+      "y1": 1.65,
+      "uses": [],
+      "name": "Toallero",
+      "atlas": 8,
+      "cell": 9
+    },
+    {
+      "id": "paper_roll",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 1,
+      "price": 10,
+      "charm": 1,
+      "w": 1,
+      "d": 1,
+      "y0": 1.39,
+      "y1": 1.59,
+      "uses": [],
+      "name": "Papel higiénico",
+      "atlas": 8,
+      "cell": 10
+    },
+    {
+      "id": "pans",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 2,
+      "price": 45,
+      "charm": 4,
+      "w": 4,
+      "d": 1,
+      "y0": 1.22,
+      "y1": 1.72,
+      "uses": [],
+      "name": "Sartenes",
+      "atlas": 8,
+      "cell": 11
+    },
+    {
+      "id": "hanging_plant",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 3,
+      "price": 60,
+      "charm": 5,
+      "w": 2,
+      "d": 1,
+      "y0": 1.16,
+      "y1": 2.02,
+      "uses": [],
+      "name": "Planta colgante",
+      "atlas": 8,
+      "cell": 12
+    },
+    {
+      "id": "star_lamp",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 4,
+      "price": 110,
+      "charm": 7,
+      "w": 2,
+      "d": 1,
+      "y0": 1.5,
+      "y1": 1.95,
+      "uses": [],
+      "lamp": [
+        0,
+        1.7,
+        0.4,
+        1.2
+      ],
+      "name": "Aplique estrella",
+      "atlas": 8,
+      "cell": 13
+    },
+    {
+      "id": "cloud_lamp",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 6,
+      "price": 190,
+      "charm": 11,
+      "w": 3,
+      "d": 1,
+      "y0": 1.38,
+      "y1": 2.06,
+      "uses": [],
+      "lamp": [
+        -0.005,
+        1.7,
+        0.4,
+        1.4
+      ],
+      "name": "Aplique nube",
+      "atlas": 8,
+      "cell": 14
+    },
+    {
+      "id": "kite",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 5,
+      "price": 90,
+      "charm": 6,
+      "w": 2,
+      "d": 1,
+      "y0": 1.16,
+      "y1": 2.2,
+      "uses": [],
+      "name": "Cometa",
+      "atlas": 9,
+      "cell": 0
+    },
+    {
+      "id": "tapestry",
+      "cat": "wall",
+      "slot": "wall",
+      "level": 8,
+      "price": 340,
+      "charm": 15,
+      "w": 4,
+      "d": 1,
+      "y0": 1.04,
+      "y1": 2.17,
+      "uses": [],
+      "name": "Tapiz",
+      "atlas": 9,
+      "cell": 1
+    },
+    {
+      "id": "lamp_table",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 35,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.47,
+      "uses": [],
+      "lamp": [
+        0,
+        0.35,
+        0.1,
+        1
+      ],
+      "name": "Lamparita",
+      "atlas": 9,
+      "cell": 2
+    },
+    {
+      "id": "vase",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 25,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.43,
+      "uses": [],
+      "name": "Jarrón",
+      "atlas": 9,
+      "cell": 3
+    },
+    {
+      "id": "books",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 20,
+      "charm": 2,
+      "w": 1,
+      "d": 1,
+      "y0": 0.01,
+      "y1": 0.26,
+      "uses": [],
+      "name": "Libros",
+      "atlas": 9,
+      "cell": 4
+    },
+    {
+      "id": "teapot",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 30,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.25,
+      "uses": [],
+      "name": "Tetera",
+      "atlas": 9,
+      "cell": 5
+    },
+    {
+      "id": "bread",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 20,
+      "charm": 2,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.23,
+      "uses": [],
+      "name": "Pan",
+      "atlas": 9,
+      "cell": 6
+    },
+    {
+      "id": "fruit",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 30,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.39,
+      "uses": [],
+      "name": "Frutero",
+      "atlas": 9,
+      "cell": 7
+    },
+    {
+      "id": "spices",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 30,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.2,
+      "uses": [],
+      "name": "Especias",
+      "atlas": 9,
+      "cell": 8
+    },
+    {
+      "id": "mug",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 15,
+      "charm": 1,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.17,
+      "uses": [],
+      "name": "Taza",
+      "atlas": 9,
+      "cell": 9
+    },
+    {
+      "id": "cupcake",
+      "cat": "small",
+      "slot": "top",
+      "level": 3,
+      "price": 45,
+      "charm": 4,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.44,
+      "uses": [],
+      "name": "Magdalena",
+      "atlas": 9,
+      "cell": 10
+    },
+    {
+      "id": "plush",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 30,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.34,
+      "uses": [],
+      "name": "Peluchito",
+      "atlas": 9,
+      "cell": 11
+    },
+    {
+      "id": "snack",
+      "cat": "small",
+      "slot": "top",
+      "level": 2,
+      "price": 35,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.34,
+      "uses": [],
+      "name": "Merienda",
+      "atlas": 9,
+      "cell": 12
+    },
+    {
+      "id": "photo",
+      "cat": "small",
+      "slot": "top",
+      "level": 1,
+      "price": 20,
+      "charm": 2,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.25,
+      "uses": [],
+      "name": "Foto",
+      "atlas": 9,
+      "cell": 13
+    },
+    {
+      "id": "candle",
+      "cat": "small",
+      "slot": "top",
+      "level": 2,
+      "price": 30,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.25,
+      "uses": [],
+      "lamp": [
+        0,
+        0.3,
+        0.1,
+        0.7
+      ],
+      "name": "Vela",
+      "atlas": 9,
+      "cell": 14
+    },
+    {
+      "id": "candy",
+      "cat": "small",
+      "slot": "top",
+      "level": 3,
+      "price": 45,
+      "charm": 4,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.28,
+      "uses": [],
+      "name": "Caramelos",
+      "atlas": 10,
+      "cell": 0
+    },
+    {
+      "id": "radio",
+      "cat": "small",
+      "slot": "top",
+      "level": 4,
+      "price": 120,
+      "charm": 7,
+      "w": 1,
+      "d": 1,
+      "y0": 0.03,
+      "y1": 0.31,
+      "uses": [],
+      "name": "Radio",
+      "atlas": 10,
+      "cell": 1
+    },
+    {
+      "id": "cake",
+      "cat": "small",
+      "slot": "top",
+      "level": 5,
+      "price": 90,
+      "charm": 6,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.28,
+      "uses": [],
+      "name": "Tarta",
+      "atlas": 10,
+      "cell": 2
+    },
+    {
+      "id": "terrarium",
+      "cat": "small",
+      "slot": "top",
+      "level": 6,
+      "price": 150,
+      "charm": 9,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.43,
+      "uses": [],
+      "name": "Terrario",
+      "atlas": 10,
+      "cell": 3
+    },
+    {
+      "id": "fireflies",
+      "cat": "small",
+      "slot": "top",
+      "level": 7,
+      "price": 170,
+      "charm": 10,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.31,
+      "uses": [],
+      "lamp": [
+        0,
+        0.15,
+        0.1,
+        0.7
+      ],
+      "name": "Tarro de luciérnagas",
+      "atlas": 10,
+      "cell": 4
+    },
+    {
+      "id": "crystal_ball",
+      "cat": "small",
+      "slot": "top",
+      "level": 9,
+      "price": 260,
+      "charm": 13,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.29,
+      "uses": [],
+      "name": "Bola de cristal",
+      "atlas": 10,
+      "cell": 5
+    },
+    {
+      "id": "microscope",
+      "cat": "small",
+      "slot": "top",
+      "level": 8,
+      "price": 240,
+      "charm": 12,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.35,
+      "uses": [],
+      "name": "Microscopio",
+      "atlas": 10,
+      "cell": 6
+    },
+    {
+      "id": "music_box",
+      "cat": "small",
+      "slot": "top",
+      "level": 10,
+      "price": 320,
+      "charm": 15,
+      "w": 1,
+      "d": 1,
+      "y0": 0.01,
+      "y1": 0.27,
+      "uses": [],
+      "name": "Caja de música",
+      "atlas": 10,
+      "cell": 7
+    },
+    {
+      "id": "giftbox",
+      "cat": "small",
+      "slot": "top",
+      "level": 2,
+      "price": 40,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.37,
+      "uses": [],
+      "name": "Regalo",
+      "atlas": 10,
+      "cell": 8
+    },
+    {
+      "id": "toy_ball",
+      "cat": "play",
+      "slot": "toy",
+      "level": 1,
+      "price": 20,
+      "charm": 2,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.4,
+      "uses": [],
+      "name": "Pelota",
+      "atlas": 10,
+      "cell": 9
+    },
+    {
+      "id": "toy_yarn",
+      "cat": "play",
+      "slot": "toy",
+      "level": 1,
+      "price": 15,
+      "charm": 2,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.14,
+      "uses": [],
+      "name": "Ovillo",
+      "atlas": 10,
+      "cell": 10
+    },
+    {
+      "id": "toy_plush",
+      "cat": "play",
+      "slot": "toy",
+      "level": 1,
+      "price": 30,
+      "charm": 3,
+      "w": 1,
+      "d": 1,
+      "y0": 0.01,
+      "y1": 0.61,
+      "uses": [],
+      "name": "Peluche",
+      "atlas": 10,
+      "cell": 11
+    },
+    {
+      "id": "toy_block_1",
+      "cat": "play",
+      "slot": "toy",
+      "level": 1,
+      "price": 12,
+      "charm": 1,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.22,
+      "uses": [],
+      "name": "Bloque rojo",
+      "atlas": 10,
+      "cell": 12
+    },
+    {
+      "id": "toy_block_2",
+      "cat": "play",
+      "slot": "toy",
+      "level": 1,
+      "price": 12,
+      "charm": 1,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.22,
+      "uses": [],
+      "name": "Bloque verde",
+      "atlas": 10,
+      "cell": 13
+    },
+    {
+      "id": "toy_block_3",
+      "cat": "play",
+      "slot": "toy",
+      "level": 1,
+      "price": 12,
+      "charm": 1,
+      "w": 1,
+      "d": 1,
+      "y0": 0,
+      "y1": 0.22,
+      "uses": [],
+      "name": "Bloque amarillo",
+      "atlas": 10,
+      "cell": 14
+    }
+  ],
+  "floors": [
+    {
+      "id": "planks",
+      "level": 1,
+      "price": 0,
+      "index": 0,
+      "name": "Tablas"
+    },
+    {
+      "id": "checks",
+      "level": 1,
+      "price": 0,
+      "index": 1,
+      "name": "Damero"
+    },
+    {
+      "id": "tiles",
+      "level": 1,
+      "price": 0,
+      "index": 2,
+      "name": "Azulejos"
+    },
+    {
+      "id": "boards",
+      "level": 2,
+      "price": 60,
+      "index": 3,
+      "name": "Tablón ancho"
+    },
+    {
+      "id": "hex",
+      "level": 3,
+      "price": 90,
+      "index": 4,
+      "name": "Hexágonos"
+    },
+    {
+      "id": "parquet",
+      "level": 4,
+      "price": 120,
+      "index": 5,
+      "name": "Espiga"
+    },
+    {
+      "id": "carpet",
+      "level": 5,
+      "price": 150,
+      "index": 6,
+      "name": "Moqueta"
+    },
+    {
+      "id": "stone",
+      "level": 7,
+      "price": 180,
+      "index": 7,
+      "name": "Piedra"
+    },
+    {
+      "id": "petals",
+      "level": 9,
+      "price": 240,
+      "index": 8,
+      "name": "Pétalos"
+    },
+    {
+      "id": "cloud",
+      "level": 12,
+      "price": 320,
+      "index": 9,
+      "name": "Nubes"
+    }
+  ],
+  "papers": [
+    {
+      "id": "motif",
+      "level": 1,
+      "price": 0,
+      "index": 0,
+      "name": "Flores"
+    },
+    {
+      "id": "bath",
+      "level": 1,
+      "price": 0,
+      "index": 1,
+      "name": "Lunares claros"
+    },
+    {
+      "id": "stripes",
+      "level": 2,
+      "price": 60,
+      "index": 2,
+      "name": "Rayas"
+    },
+    {
+      "id": "plain",
+      "level": 2,
+      "price": 40,
+      "index": 3,
+      "name": "Liso"
+    },
+    {
+      "id": "gingham",
+      "level": 4,
+      "price": 110,
+      "index": 4,
+      "name": "Vichy"
+    },
+    {
+      "id": "panel",
+      "level": 5,
+      "price": 140,
+      "index": 5,
+      "name": "Paneles"
+    },
+    {
+      "id": "dots",
+      "level": 6,
+      "price": 160,
+      "index": 6,
+      "name": "Topos"
+    },
+    {
+      "id": "brick",
+      "level": 8,
+      "price": 220,
+      "index": 7,
+      "name": "Ladrillo"
+    },
+    {
+      "id": "scallop",
+      "level": 10,
+      "price": 280,
+      "index": 8,
+      "name": "Escamas"
+    },
+    {
+      "id": "night",
+      "level": 13,
+      "price": 360,
+      "index": 9,
+      "name": "Noche"
+    }
+  ]
+}

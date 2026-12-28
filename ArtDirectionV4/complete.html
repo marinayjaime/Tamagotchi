@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#eae6d4"><title>NIDO · Hogares</title><link rel="stylesheet" href="complete.css"></head>
+<body><main><header><a href="./index.html" class="brand">NIDO</a><p>El lugar al que siempre vuelves.</p></header>
+<nav class="homes" id="homes" aria-label="Elegir hogar"></nav>
+<section class="workspace"><div class="top"><div><h1 id="title"></h1><p id="subtitle"></p></div><div class="tabs" role="group" aria-label="Vista"><button data-view="complete">Casa ilustrada</button><button data-view="plan">Plano editable</button><button data-view="garden">Jardín</button><button data-view="catalog">Catálogo</button></div></div>
+<div class="scene" id="scene"><img id="illustration" alt="Casa ilustrada original"><canvas id="canvas" aria-label="Plano isométrico de la casa" hidden></canvas></div>
+<div class="tools" id="tools" hidden><button id="add">+ Añadir mueble</button><button id="rotate" disabled>Girar</button><button id="move" disabled>Mover</button><button id="remove" disabled>Quitar</button><label>Suelo <select id="floor"></select></label><label>Pared <select id="paper"></select></label><button id="reset">Restaurar</button></div>
+<section id="catalog" hidden><div class="filters"><label>Buscar objeto <input id="search" placeholder="Cama, lámpara, bañera…"></label><label>Categoría <select id="category"></select></label></div><div id="grid" class="grid"></div></section>
+<p id="status" role="status" class="status"></p></section>
+<footer>Demostración artística · los cambios del plano no modifican tu partida.</footer></main>
+<script type="module" src="src/complete-demo.js"></script></body></html>
