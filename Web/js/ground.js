@@ -4,7 +4,7 @@
 // Cómo se usa, en cualquier escena (la parcela, un juego, el interior de una tienda):
 //   const suelo = new Ground(scene, kit, () => ({ biome, phase, weather, snow }));
 //   suelo.floor('tienda', { material: 'wood', level: 0 }); suelo.show('tienda');
-//   const pie = suelo.anchor(dibujo, { x, z, h, material, kind, feet, level, lift, cast, contact, strength });  …  suelo.release(pie);
+//   const pie = suelo.anchor(dibujo, { x, z, h, kind, feet, level, lift, cast, contact, strength });  …  suelo.release(pie);
 // No hay que llamar a nada más: se pone al día solo cada vez que se dibuja la escena.
 import * as THREE from '../vendor/three.module.min.js';
 import { paint, underfoot, SHADE } from './paint.js';
@@ -144,7 +144,7 @@ export class Ground {
   // ---------- Cosas ----------
   /** Apoya un dibujo en el suelo. Vale cualquier objeto de la escena hecho con `card`, `picture`, una criatura o una hoja de muebles; se le sigue allá donde vaya.
    *  `x`, `z`, `h`: dónde se apoya, si aún no está colocado · `kind`: con qué nombre se busca su medida · `feet`: apoyos [x, z, medio ancho, medio fondo] en metros · `level`: altura del suelo que pisa (número o función)
-   *  · `lift()`: lo que está en el aire · `loose`: se suelta solo al quitarlo de la escena · `cast`, `contact`: qué sombras echa · `strength`: cuánta (número o función) · `material`: terreno, si no es el del bioma · `bodies`: manchas anchas, además de las de los pies; `body: false`, ninguna · `spot(out)`: dónde pisa, si no es su origen · `blob`: la mancha de antes [ancho, fondo, fuerza], por si el motor no carga. */
+   *  · `lift()`: lo que está en el aire · `loose`: se suelta solo al quitarlo de la escena · `cast`, `contact`: qué sombras echa · `strength`: cuánta (número o función) · `bodies`: manchas anchas, además de las de los pies; `body: false`, ninguna · `spot(out)`: dónde pisa, si no es su origen · `blob`: la mancha de antes [ancho, fondo, fuerza], por si el motor no carga. */
   anchor(sprite, options = {}) {
     const { x, z, h } = options; if (x !== undefined) sprite.position.set(x, h ?? sprite.position.y, z ?? sprite.position.z); const pie = { sprite, cast: true, contact: true, strength: 1, level: 0, shades: new Map(), ...options }; this.anchors.add(pie); if (this.kit.ok === false) this.patch(pie); return pie;
   }
