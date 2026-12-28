@@ -8,7 +8,7 @@ await L.onboard(p,{});await st(()=>nido.travel(400));await p.waitForTimeout(1500
 ok(await st(()=>nido.state.finds.total)===48,'cuarenta y ocho por encontrar');const purse=await st(()=>nido.state.save.wallet.seeds);
 const one=await find('fish');ok(one.ok&&one.events.some(e=>e.t==='found'&&e.first),'encuentra algo pescando');await p.waitForTimeout(150);ok(await p.locator('#toast.on .pic').count()===1,'se avisa con su dibujo: '+await p.textContent('#toast'));await shot('aviso');
 ok(await st(()=>nido.state.save.wallet.seeds)>purse,'y deja unas semillas');await L.clear(p);
-await album();ok(await p.locator('.case').count()===48,'el álbum tiene todos los huecos');ok(await p.locator('.case.got').count()===1,'solo se ve lo encontrado');await shot('coleccion');await wide('Colección');
+await album();ok(await p.locator('.case').count()===48,'el álbum tiene todos los huecos');ok(await p.locator('.case.got').count()===await st(()=>Object.keys(nido.state.save.finds.got).length),'solo se ve lo encontrado');await shot('coleccion');await wide('Colección');
 await p.click('.case.got');ok(await p.isVisible('.reveal h2'),'al tocarlo se ve grande: '+await p.textContent('.reveal h2'));await shot('grande');await p.click('#ask-no');await st(()=>document.querySelector('.panel .close')?.click());
 // Completar una serie
 let tries=0;while(!await st(()=>nido.state.finds.groups.find(g=>g.id==='forest').done)&&tries++<4000)await st(()=>{for(let i=0;i<40&&!nido.state.finds.groups.find(g=>g.id==='forest').done;i++)nido.command('debugFind',{from:'gather'})});

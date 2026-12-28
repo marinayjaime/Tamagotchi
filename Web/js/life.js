@@ -4,7 +4,7 @@ import { paintArt } from './atelier.js';
 
 export const CRAFT_ART = { garden: 'ui_garden', build: 'tool_hammer', cook: 'tool_spoon', art: 'set_easel', music: 'tool_lute', letters: 'tool_quill', nature: 'tool_net', home: 'tool_broom' };
 export const DOING_ART = { water: 'ui_pour', till: 'ui_till', sow: 'ui_sow', weed: 'ui_weed', harvest: 'ui_harvest', compost: 'mat_compost', gather: 'tool_basket', build: 'tool_hammer', cook: 'tool_spoon', paint: 'tool_brush', sweep: 'tool_broom', read: 'tool_book', music: 'tool_lute',
-  fish: 'tool_rod', knit: 'tool_needles', write: 'tool_quill', blocks: 'set_blocks', bubbles: 'tool_wand', butterflies: 'tool_net', tea: 'tool_cup', stars: 'tool_spyglass', flowers: 'tool_flowers', dust: 'tool_duster', birds: 'tool_pouch', juggle: 'bit_ball' };
+  fish: 'tool_rod', knit: 'tool_needles', write: 'tool_quill', blocks: 'set_blocks', bubbles: 'tool_wand', butterflies: 'tool_net', tea: 'tool_cup', stars: 'tool_spyglass', flowers: 'tool_flowers', dust: 'tool_duster', birds: 'tool_pouch', juggle: 'bit_ball', gym: 'skill_athletics' };
 const MATERIALS = ['wood', 'stone', 'fibre', 'clay'];
 /** Orden en el resumen de una ausencia: primero lo que deja algo hecho. */
 const FIRST = ['build', 'harvest', 'cook', 'paint', 'gather', 'sow', 'water', 'weed', 'till', 'compost'];

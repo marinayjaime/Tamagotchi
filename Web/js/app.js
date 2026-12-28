@@ -209,7 +209,10 @@ async function tidy() {
   tidying = true;
   const wait = ms => new Promise(done => setTimeout(done, document.body.classList.contains('still') ? 60 : ms));
   try {
-    for (let turn = 0; turn < 24 && !sheetName && !overlayName; turn++) {
+    for (let turn = 0; turn < 24; turn++) {
+      // Si salta una tarjeta o se abre un menú, espera; no se deja la casa a medias.
+      for (let i = 0; i < 400 && (sheetName || overlayName); i++) await wait(300);
+      if (sheetName || overlayName) break;
       const mess = [...stage.fx.messes.items.values()][0];
       if (!mess) break;
       stage.lookAt(mess.x, mess.z, 2.5); await wait(420);

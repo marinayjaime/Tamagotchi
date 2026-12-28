@@ -97,7 +97,7 @@ export async function adopt(record) { shelve(); await keep(record.slots, true); 
 export const settled = () => line.catch(() => {});
 
 /** Estreno: las partidas empezadas antes de esta fecha se retiran una sola vez, con todas sus copias. Lo pidió Jaime al cerrar esta versión. */
-const PREMIERE = Date.UTC(2026, 11, 28, 12), MARK = 'nido:estreno-' + (DEBUG ? 'd' : 'p');
+const PREMIERE = Date.UTC(2026, 11, 28, 5), MARK = 'nido:estreno-' + (DEBUG ? 'd' : 'p');
 function born(record) {
   for (const [name, text] of Object.entries(record.slots || {})) {
     if (!name.startsWith('partida')) continue;

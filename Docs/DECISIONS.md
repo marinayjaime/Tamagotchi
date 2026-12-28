@@ -177,5 +177,5 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 
 ## Estreno: partida nueva (28-12-2026)
 
-- Jaime: «cuando hayas acabado de aplicar todos los cambios elimina la partida que tengo en curso». La partida vive en su móvil, así que la retira la propia app al abrirse (`vault.premiere`): borra las tres copias y el historial de lo empezado antes del 28-12-2026 a las 12:00 UTC.
+- Jaime: «cuando hayas acabado de aplicar todos los cambios elimina la partida que tengo en curso». La partida vive en su móvil, así que la retira la propia app al abrirse (`vault.premiere`): borra las tres copias y el historial de lo empezado antes del 28-12-2026 a las 05:00 UTC.
 - Ocurre una sola vez por navegador, y nunca toca una partida posterior.
