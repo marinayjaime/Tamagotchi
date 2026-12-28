@@ -35,8 +35,10 @@ export class Outdoors extends Playset {
       const base = this.place.children.find(other => other.name === `base_${key.endsWith('old') ? 'old' : 'new'}`); if (key.startsWith('wheel') && base) (one.base = base).visible = false;
     }
     paint.uLamps.value.forEach((lamp, i) => lamp.set(...(info.lamps[i] || [0, -50, 0, 0])));
-    this.survey(); this.seat(); this.stand = this.nearest(0, 2.9); this.pan.set(0, 0, 0); this.sync(true); this.ready = true;
+    this.survey(); this.stand = this.nearest(0, 2.9); this.settle(); for (const [key, one] of Object.entries(this.movers)) if (one.skin.views) this.ground.anchor(one.node, { phases: () => one.skin.views }); else if (key !== 'boat' && !key.startsWith('wheel')) this.ground.anchor(one.node, { kind: one.skin.name }); this.seat(); this.pan.set(0, 0, 0); this.sync(true); this.ready = true;
   }
+  /** El suelo y las tablas del muelle. */
+  levels() { return [0, ...new Set((this.info.decks ?? []).map(deck => deck[4]))]; }
   close() { this.stage.yard.drop(); super.close(); this.stage.relight(); }
 
   // ---------- Historias ----------

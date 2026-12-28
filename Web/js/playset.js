@@ -4,9 +4,10 @@ import * as THREE from '../vendor/three.module.min.js';
 import { fetchModel } from './models.js';
 import { worldUniforms } from './world.js';
 import { dressScene } from './scene.js';
-import { card, doodle, blob, above, Ribbon, openCards, tickCards, sizeOf } from './cards.js';
+import { card, doodle, above, Ribbon, openCards, tickCards, sizeOf } from './cards.js';
 import { Sprites } from './fx.js';
 import { PITCH } from './paper.js';
+import { Ground } from './ground.js';
 import { paint, FOV, HALF } from './paint.js';
 export { HALF };
 import { edgeTone } from './screen.js';
@@ -29,7 +30,7 @@ export class Playset {
     Object.assign(this, { stage, kind, biome, pond: kind !== 'cook', view: null, clock: 0, clip: 'Idle', clipTime: 0, then: null, ready: false, over: false, shake: 0, zoom: 0, moods: null });
     this.scene = new THREE.Scene(); this.scene.background = new THREE.Color('#dfe6cf'); this.uniforms = worldUniforms();
     const u = this.uniforms, from = stage.uniforms; u.uHome.value.set(-99, 0, 0, 0); if (this.pond) for (const name of ['uSnow', 'uWet', 'uRain', 'uCloud', 'uMist', 'uWind']) u[name].value = from[name].value; u.uTurn.value.copy(from.uTurn.value);
-    this.sprites = new Sprites(this.scene, 300); this.shade = blob(.3, undefined, .32); this.scene.add(this.shade);
+    this.sprites = new Sprites(this.scene, 300); this.ground = new Ground(this.scene, stage.soil, () => stage.sense(biome));
     this.camera = new THREE.PerspectiveCamera(FOV, 1, .3, 90); this.at = null; this.ray = new THREE.Raycaster(); this.finger = { down: false, x: 0, y: 0 };
   }
   async load() {
@@ -40,16 +41,18 @@ export class Playset {
     this.scene.background.set(this.place.userData.sky); this.goalBack = this.stage.goal?.back;
     this.seat(); const pet = this.stage.shown;
     // En la cocina se sube a un taburete: la barbilla queda siempre a la altura de la encimera.
-    const tall = (pet?.height ?? 1) * this.size * this.grown; if (!this.pond) this.stand.y = Math.min(-.12, .62 - tall); this.tall = tall;
+    const tall = (pet?.height ?? 1) * this.size * this.grown; if (!this.pond) this.stand.y = Math.min(-.12, .62 - tall); this.tall = tall; this.settle();
     this[this.kind === 'fish' ? 'setPond' : this.kind === 'choir' ? 'setChoir' : 'setKitchen'](); this.ready = true;
   }
+  /** El suelo de este sitio: las sombras caen donde la lámina no es agua. */
+  settle() { this.ground.floor('aqui', { scene: this.place.sheet, inside: !this.pond, levels: this.levels?.() ?? [this.stand.y] }); this.ground.show('aqui'); this.stage.stepIn(this.ground, this.stage.petHolder, { level: () => this.stand.y, ...(this.kind === 'cook' ? { cast: false } : { blob: [.3, undefined, .32] }) }); }
   /** La criatura cambia de casa mientras dura esto. */
   seat() {
     const { petHolder } = this.stage; this.home = petHolder.parent; this.scene.add(petHolder); const pet = this.stage.shown; this.size = pet ? this.stage.presence(pet) : 1; this.grown = this.stage.fx.pet.height / Math.max(.01, (pet?.height ?? 1) * this.size) || 1;
   }
   /** Devuelve la criatura a su casa y suelta la memoria. */
   close() {
-    this.over = true; this.tool?.removeFromParent(); if (this.home) { this.home.add(this.stage.petHolder); this.stage.petHolder.rotation.set(0, 0, 0); }
+    this.over = true; this.ground.drop(); this.tool?.removeFromParent(); if (this.home) { this.home.add(this.stage.petHolder); this.stage.petHolder.rotation.set(0, 0, 0); }
     this.place?.removeFromParent(); this.place?.dispose(); this.scene.traverse(node => { if (!node.isMesh && !node.isPoints || node.userData.shared) return; node.geometry.dispose(); for (const m of [].concat(node.material)) m.dispose(); });
     if (this.stage.play === this) this.stage.play = null;
     this.stage.lastAt = null; edgeTone('#' + this.stage.scene.background.getHexString());
@@ -76,7 +79,7 @@ export class Playset {
     this.afterPet?.(dt);
     if (this.pond) this.weather(dt);
     this.sprites.uniforms.uScale.value = size.height * renderer.getPixelRatio() / (2 * HALF); this.sprites.update(dt); this.frame(dt, size);
-    tickCards(stage.clock); const r = (pet?.girth ?? .4) * this.size * this.grown, up = this.lift ?? 0; this.shade.visible = !!pet && this.kind !== 'cook'; this.shade.position.set(this.stand.x, this.stand.y + .012, this.stand.z); this.shade.scale.set(r * (1.05 + up * .3), 1, r * (.62 + up * .2)); this.shade.material.uniforms.uDark.value = .34 * Math.max(0, 1 - up);
+    tickCards(stage.clock);
     renderer.render(this.scene, this.camera); stage.measure(time);
   }
   /** Al aire libre, el fondo es el mismo cielo que en casa. */

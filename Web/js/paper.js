@@ -147,6 +147,8 @@ export class Paper {
     this.cuts = mask ? garden.front.map(front => new Cutout(this.garden, front, mask, garden.unit)) : []; for (const cut of this.cuts) this.extra.add(cut.mesh);
     if (garden.glow.length) { this.glow = glows(garden.glow, this.uniforms); this.extra.add(this.glow); }
   }
+  /** Con las capas puestas, el arco ya tapa por sí mismo. */
+  set layered(on) { for (const cut of this.cuts) cut.mesh.visible = !on; }
   /** Qué se ve: 'home', 'garden' o 'meadow'. */
   enter(place) { this.place = place; const home = place === 'home'; this.home.mesh.visible = this.field.mesh.visible = home; this.garden.mesh.visible = this.extra.visible = place === 'garden'; this.meadow.mesh.visible = place === 'meadow'; }
   /** Cuánto cabe de alto, en metros de pantalla, sin salirse del dibujo. */

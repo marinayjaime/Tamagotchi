@@ -1,7 +1,7 @@
 // Las ilustraciones de Paperwood V5, listas para la escena. De los atlas de Codex se copia a una sola hoja lo que hay ahora en la casa:
 // así la casa entera se dibuja de una vez y en la memoria del móvil no hay diez láminas, hay una.
 import * as THREE from '../vendor/three.module.min.js';
-import { paint, underfoot } from './paint.js';
+import { paint, underfoot, SHADE, CUTOUT } from './paint.js';
 
 const HOME = '../Art/paper/v5/', SIDE = 2048, GAP = 4;
 let data = null, about = null; const images = new Map();
@@ -53,14 +53,20 @@ export async function portray(name, canvas) {
   const k = Math.min((side - 16) / w, (side - 16) / h); g.drawImage(image, x, y, w, h, (side - w * k) / 2, (side - h * k) / 2, w * k, h * k); return true;
 }
 
-const VERTEX = `attribute vec4 tint; attribute vec2 sway; uniform float uTime; uniform vec3 uRight; varying vec2 vAt; varying vec4 vTint;
-  void main() { vAt = uv; vTint = tint; vec3 p = position + uRight * sin(uTime * 1.25 + sway.y) * sway.x * (.7 + .3 * sin(uTime * .37 + sway.y * 2.)); gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.); }`;
+const VERTEX = `attribute vec4 tint; attribute vec2 sway; uniform float uTime; uniform vec3 uRight; varying vec2 vAt; varying vec4 vTint; ${SHADE}
+  void main() { vAt = uv; vTint = tint; vec3 p = position + uRight * sin(uTime * 1.25 + sway.y) * sway.x * (.7 + .3 * sin(uTime * .37 + sway.y * 2.));
+    #ifdef SHADE
+    gl_Position = settle((modelMatrix * vec4(p, 1.)).xyz);
+    #else
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
+    #endif
+  }`;
 const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uIndoor; uniform float uCut; varying vec2 vAt; varying vec4 vTint;
   void main() { vec4 c = texture2D(uMap, vAt); float a = mix(c.a, clamp((c.a - .5) / max(fwidth(c.a), .02) + .5, 0., 1.), uCut) * vTint.a; if (a < .02) discard; vec3 s = c.rgb / max(c.a, .004) * vTint.rgb;
     vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.86, uLampOn * .62) * uIndoor); gl_FragColor = vec4(pow(min(s, 1.), vec3(2.2)) * light, a);\n#include <colorspace_fragment>\n }`;
 /** El papel del que está hecho todo lo de la casa. `cut`: se recorta y tapa lo de detrás; si no, se funde con el suelo. */
 export function paperMaterial(map, uniforms, { cut = true, indoor = .94 } = {}) {
-  const material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: map }, uLight: paint.uLight, uLampOn: paint.uLampOn, uIndoor: { value: indoor }, uCut: { value: cut ? 1 : 0 }, uTime: uniforms.uTime || { value: 0 }, uRight: { value: new THREE.Vector3(1, 0, 0) } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...(cut ? { alphaToCoverage: true } : {}) }); return cut ? material : underfoot(material);
+  const material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: map }, uLight: paint.uLight, uLampOn: paint.uLampOn, uIndoor: { value: indoor }, uCut: { value: cut ? 1 : 0 }, uTime: uniforms.uTime || { value: 0 }, uRight: { value: new THREE.Vector3(1, 0, 0) } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...(cut ? CUTOUT : {}) }); return cut ? material : underfoot(material);
 }
 const GLOW = 'varying vec2 vAt; varying float vK; uniform float uLampOn; uniform float uTime; void main() { float r = length(vAt - .5) * 2.; float a = pow(max(0., 1. - r), 2.2) * vK * min(1., uLampOn * .8) * (.94 + .06 * sin(uTime * 5.3 + vK * 40.)); if (a < .004) discard; gl_FragColor = vec4(vec3(1., .66, .30) * a, 1.);\n#include <colorspace_fragment>\n }';
 export function glowMaterial(uniforms) { return new THREE.ShaderMaterial({ uniforms: { uLampOn: paint.uLampOn, uTime: uniforms.uTime || { value: 0 } }, vertexShader: 'attribute vec4 tint; varying vec2 vAt; varying float vK; void main() { vAt = uv; vK = tint.a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: GLOW, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false }); }
