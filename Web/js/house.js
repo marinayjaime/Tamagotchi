@@ -8,7 +8,7 @@ const U = .3, COLS = 19, ROWS = 17, TALL = 2.5, LOW = .8, HEDGE = .62, STEP = .1
 /** Del dibujo de Codex a la escena: sus ejes miden cos 30° en horizontal y los nuestros cos 45°. */
 const SCALE = Math.SQRT1_2 / Math.cos(Math.PI / 6);
 /** El suelo que ya trae pintado la lámina de cada hogar. */
-const OWN_FLOOR = 'planks', BLANK = new THREE.MeshBasicMaterial({ visible: false });
+const OWN_FLOOR = 'planks', OWN_PAPER = 'motif', BLANK = new THREE.MeshBasicMaterial({ visible: false });
 /** Maderas de Codex: remate, canto, línea y paso de puerta. */
 const hex = value => { const c = new THREE.Color(value).convertLinearToSRGB(); return [c.r, c.g, c.b, 1]; }, CAP = hex('#b48a60'), EDGE = hex('#8d6849'), LINE = hex('#71543c'), DOOR = hex('#ae875d'), RAIL = hex('#98704a');
 const letter = (text, c, r) => text.charCodeAt(r * COLS + c) - A, V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -96,13 +96,14 @@ export class House {
   }
   /** Papel elegido, en friso sobre el muro de la lámina, y las medianeras con su papel por los dos lados. */
   walls(stand, ground, first, last) {
-    const { plan, back, width: W, corner } = this, tile = (c, r) => this.sprites.at('paper_' + this.papers[letter(plan.paper, c, r)]) || this.white;
+    const { plan, back, width: W, corner } = this, tile = (c, r) => this.sprites.at('paper_' + this.papers[letter(plan.paper, c, r)]) || this.white, own = (c, r) => (this.papers[letter(plan.paper, c, r)] || OWN_PAPER) === OWN_PAPER;
+    // El papel de serie es el muro de la propia lámina: no se tapa con nada.
     // Muros del fondo con su papel, a la altura de Codex: el de atrás entero y el lateral bajando hacia delante para poder mirar dentro.
     const sideAt = z => LOW + (TALL - LOW) * Math.min(1, Math.max(0, (.9 - z) / 3)), slope = (a, b, ha, hb, q, shade) => { const top = Math.max(ha, hb); for (let k = 0; k * .6 < top - .01; k++) { const y0 = k * .6, ya = Math.min(ha, y0 + .6), yb = Math.min(hb, y0 + .6); if (ya <= y0 && yb <= y0) continue; const n = (y, u, x) => stand.point(V(x[0], y, x[1]), u, q.v1 + (q.v0 - q.v1) * (Math.max(y, y0) - y0) / .6, [shade, shade * .985, shade * .97, 1]), i = [n(Math.max(y0, ya), q.u0, a), n(Math.max(y0, yb), q.u1, b), n(y0, q.u1, b), n(y0, q.u0, a)]; stand.i.push(i[0], i[2], i[1], i[0], i[3], i[2]); } };
     const beam = (a, b, ha, hb, n) => { const w = .09, t = .07; this.flatQuad(stand, [[a[0], ha + t, a[1]], [b[0], hb + t, b[1]], [b[0] + n[0] * w, hb + t, b[1] + n[1] * w], [a[0] + n[0] * w, ha + t, a[1] + n[1] * w]], CAP); this.flatQuad(stand, [[a[0] + n[0] * w, ha + t, a[1] + n[1] * w], [b[0] + n[0] * w, hb + t, b[1] + n[1] * w], [b[0] + n[0] * w, hb - .03, b[1] + n[1] * w], [a[0] + n[0] * w, ha - .03, a[1] + n[1] * w]], EDGE); const s = .02; this.flatQuad(stand, [[a[0] + n[0] * s, .16, a[1] + n[1] * s], [b[0] + n[0] * s, .16, b[1] + n[1] * s], [b[0] + n[0] * s, 0, b[1] + n[1] * s], [a[0] + n[0] * s, 0, a[1] + n[1] * s]], CAP); this.flatQuad(stand, [[a[0] + n[0] * s * 1.2, .185, a[1] + n[1] * s], [b[0] + n[0] * s * 1.2, .185, b[1] + n[1] * s], [b[0] + n[0] * s * 1.2, .155, b[1] + n[1] * s], [a[0] + n[0] * s * 1.2, .155, a[1] + n[1] * s]], EDGE); };
-    for (let c = first; c <= last; c++) { const x = (2 * c - 19) * U, a = [x, back + .005], b = [x + .6, back + .005]; slope(a, b, TALL, TALL, tile(c, plan.rows - 1), 1); beam(a, b, TALL, TALL, [0, 1]); }
-    const side = -corner, edge = side > 0 ? last : first; for (let r = 0; r < plan.rows; r++) { const z = (2 - 2 * r) * U, x = side * (W - .005), a = side < 0 ? [x, z + .6] : [x, z], b = side < 0 ? [x, z] : [x, z + .6], ha = sideAt(a[1]), hb = sideAt(b[1]); slope(a, b, ha, hb, tile(edge, r), .93); beam(a, b, ha, hb, [-side, 0]); }
-    { const x = side * W, h = sideAt(1.2); this.flatQuad(stand, [[x - .06, h + .07, 1.2], [x + .06, h + .07, 1.2], [x + .06, 0, 1.2], [x - .06, 0, 1.2]], EDGE); const z = back; this.flatQuad(stand, corner > 0 ? [[W, TALL + .07, z + .07], [W, TALL + .07, z - .05], [W, 0, z - .05], [W, 0, z + .07]] : [[-W, TALL + .07, z - .05], [-W, TALL + .07, z + .07], [-W, 0, z + .07], [-W, 0, z - .05]], EDGE); }
+    for (let c = first; c <= last; c++) { if (own(c, plan.rows - 1)) continue; const x = (2 * c - 19) * U, a = [x, back + .005], b = [x + .6, back + .005]; slope(a, b, TALL, TALL, tile(c, plan.rows - 1), 1); beam(a, b, TALL, TALL, [0, 1]); }
+    const side = -corner, edge = side > 0 ? last : first; for (let r = 0; r < plan.rows; r++) { if (own(edge, r)) continue; const z = (2 - 2 * r) * U, x = side * (W - .005), a = side < 0 ? [x, z + .6] : [x, z], b = side < 0 ? [x, z] : [x, z + .6], ha = sideAt(a[1]), hb = sideAt(b[1]); slope(a, b, ha, hb, tile(edge, r), .93); beam(a, b, ha, hb, [-side, 0]); }
+    { const x = side * W, h = sideAt(1.2); if (!own(edge, 0)) this.flatQuad(stand, [[x - .06, h + .07, 1.2], [x + .06, h + .07, 1.2], [x + .06, 0, 1.2], [x - .06, 0, 1.2]], EDGE); const z = back; if (!own(edge === last ? first : last, plan.rows - 1)) this.flatQuad(stand, corner > 0 ? [[W, TALL + .07, z + .07], [W, TALL + .07, z - .05], [W, 0, z - .05], [W, 0, z + .07]] : [[-W, TALL + .07, z - .05], [-W, TALL + .07, z + .07], [-W, 0, z + .07], [-W, 0, z - .05]], EDGE); }
     // Medianeras: a media altura para que se vea lo de detrás, y más altas donde nacen del muro del fondo.
     const T = .05, tallAt = (r, joined) => joined && r === plan.rows - 1 ? 1.8 : HEDGE, wall = (a, b, along, cs, ha, hb) => {
       // `along`: corre de lado a lado; si no, hacia el fondo. Se dibujan la cara que se ve, el remate y el canto.

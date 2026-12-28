@@ -4,7 +4,8 @@
 // Este archivo no interpreta la partida: solo la mueve, la numera y elige la copia más reciente.
 
 const DEBUG = new URLSearchParams(location.search).has('debug');
-const PREFIX = DEBUG ? 'nido:d:' : 'nido:p:', SEAL = 'sello.json', LOG = 'nido-partida', KEEP = 8, SPACING = 20 * 60e3;
+// La versión tranquila guarda con nombre propio (`c`). Las partidas de antes (`p`) se leen, pero nunca se escriben ni se borran.
+const PREFIX = DEBUG ? 'nido:cd:' : 'nido:c:', BEFORE = DEBUG ? 'nido:d:' : 'nido:p:', SEAL = 'sello.json', LOG = 'nido-partida', KEEP = 8, SPACING = 20 * 60e3;
 const soon = (promise, ms) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error('sin respuesta del almacén')), ms))]);
 const ask = request => new Promise((yes, no) => { request.onsuccess = () => yes(request.result); request.onerror = () => no(request.error); });
 
@@ -29,9 +30,9 @@ async function table(mode, work) {
 /** ¿Hay criatura en esta copia? */
 const holds = item => item.pet || Object.entries(item.slots).some(([name, text]) => name.startsWith('partida') && /"pet"\s*:\s*\{/.test(text));
 
-function local() {
+function local(prefix = PREFIX) {
   const slots = {};
-  try { for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (key.startsWith(PREFIX)) slots[key.slice(PREFIX.length)] = localStorage.getItem(key); } } catch { return null; }
+  try { for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i); if (key.startsWith(prefix)) slots[key.slice(prefix.length)] = localStorage.getItem(key); } } catch { return null; }
   let seal = null; try { seal = JSON.parse(slots[SEAL]); } catch { /* partida anterior al sello */ }
   delete slots[SEAL];
   return Object.keys(slots).length ? { n: 0, at: 0, pet: null, ...seal, slots, from: 'local' } : null;
@@ -44,7 +45,7 @@ function writeLocal(record) {
   for (let i = 0; i < localStorage.length; i++) { const key = localStorage.key(i), name = key.slice(PREFIX.length); if (key.startsWith(PREFIX) && name !== SEAL && !(name in record.slots)) stale.push(key); }
   stale.forEach(key => localStorage.removeItem(key));
 }
-const cacheKey = () => new URL('partida-' + (DEBUG ? 'd' : 'p') + '.json', location.href).href;
+const cacheKey = () => new URL('partida-' + (DEBUG ? 'cd' : 'c') + '.json', location.href).href;
 async function cached() { const hit = await (await caches.open(LOG)).match(cacheKey()); return hit ? { ...await hit.json(), from: 'cache' } : null; }
 
 async function spare(record) { await (await caches.open(LOG)).put(cacheKey(), new Response(JSON.stringify(record), { headers: { 'Content-Type': 'application/json' } })); }
@@ -96,32 +97,8 @@ export function shelve() {
 export async function adopt(record) { shelve(); await keep(record.slots, true); }
 export const settled = () => line.catch(() => {});
 
-/** Estreno: las partidas empezadas antes de esta fecha se retiran una sola vez, con todas sus copias. Lo pidió Jaime al cerrar esta versión. */
-const PREMIERE = Date.UTC(2026, 11, 28, 3, 20), MARK = 'nido:estreno-' + (DEBUG ? 'd' : 'p');
-function born(record) {
-  for (const [name, text] of Object.entries(record.slots || {})) {
-    if (!name.startsWith('partida')) continue;
-    try { const at = JSON.parse(text.slice(text.indexOf('\n') + 1)).createdAt; if (at) return at * 1000; } catch { /* ilegible: manda la fecha del guardado */ }
-  }
-  return record.at || 0;
-}
-export async function premiere() {
-  try { if (localStorage.getItem(MARK)) return false; } catch { return false; }
-  const old = record => record && born(record) < PREMIERE;
-  let gone = false;
-  if (old(local())) {
-    gone = true;
-    Object.keys(localStorage).filter(key => key.startsWith(PREFIX)).forEach(key => localStorage.removeItem(key));
-  }
-  // Si un almacén no responde se vuelve a intentar al abrir la próxima vez: la marca solo se pone con todo limpio.
-  try {
-    await table('readwrite', async store => {
-      const keys = await ask(store.getAllKeys(IDBKeyRange.bound(PREFIX, PREFIX + '~')));
-      for (const key of keys) if (old(await ask(store.get(key)))) { gone = true; store.delete(key); }
-    });
-    const third = await soon(cached(), 2500);
-    if (old(third)) { gone = true; await (await caches.open(LOG)).delete(cacheKey()); }
-    localStorage.setItem(MARK, String(Date.now()));
-  } catch { /* se repetirá */ }
-  return gone;
+/** La criatura de la versión anterior, si la hay en este aparato. Solo se lee: aquella partida se queda donde está. */
+export async function older() {
+  const deep = await table('readonly', store => ask(store.get(BEFORE + 'actual'))).catch(() => null);
+  return [local(BEFORE), deep].filter(item => item && holds(item)).sort((a, b) => b.n - a.n)[0] ?? null;
 }

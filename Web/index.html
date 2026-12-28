@@ -10,31 +10,24 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="NIDO">
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="cozy.css">
 </head>
 <body>
 <canvas id="stage" aria-hidden="true"></canvas>
 <div id="scene" role="button" tabindex="0" aria-label="NIDO"></div>
-<header id="hud" hidden></header>
-<div id="gauges" hidden></div>
-<div id="egg" hidden></div>
-<div id="bubble" role="status" aria-live="polite" hidden></div>
+<div id="film" hidden></div>
 <div id="marks" hidden></div>
-<button id="wish" hidden></button>
-<div id="guide" hidden></div>
-<nav id="dock" hidden></nav>
-<div id="visit" role="region" hidden></div>
-<div id="outing" class="loading" hidden></div>
-<button id="wish-guest" hidden></button>
-<div id="toast" role="status" aria-live="polite"></div>
-<div id="chore" hidden></div>
-<div id="groom" hidden></div>
+<div id="bubble" role="status" aria-live="polite" hidden></div>
+<header id="hud" hidden></header>
+<nav id="nav" hidden></nav>
 <div id="decor" hidden></div>
-<div id="stats" hidden></div>
-<div id="overlay" hidden></div>
 <div id="sheet" hidden></div>
+<div id="talk" tabindex="-1" role="dialog" aria-label="NIDO" hidden></div>
+<div id="overlay" hidden></div>
 <div id="ask" hidden></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="stats" hidden></div>
 <div id="loader"><p>NIDO</p><div class="bar"><i></i></div><small></small></div>
-<script type="module" src="js/app.js"></script>
+<script type="module" src="js/cozy/main.js"></script>
 </body>
 </html>

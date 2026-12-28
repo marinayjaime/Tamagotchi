@@ -1,9 +1,10 @@
 // Sin conexión: primero la red para el código y los datos; los modelos y el motor llevan versión en la URL
 // y se sirven desde la copia local.
-const CACHE = 'nido-1';
+// La versión anterior y esta comparten dominio: cada una limpia solo lo suyo.
+const CACHE = 'cozy-1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil((async () => {
-  for (const name of await caches.keys()) if (name.startsWith('nido-') && name !== CACHE && name !== 'nido-partida') await caches.delete(name);
+  for (const name of await caches.keys()) if (name.startsWith('cozy-') && name !== CACHE) await caches.delete(name);
   await self.clients.claim();
 })()));
 async function store(cache, url, request, response, versioned) {
