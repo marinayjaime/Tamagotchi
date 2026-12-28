@@ -60,8 +60,8 @@ export class Book {
     if (this.set) return this.shelf(this.set, all.filter(item => item.set === this.set), had, seen);
     out.push(h('div', { class: 'sides' }, side('pieces', t('c.album.pieces', all.filter(item => had.has(item.id)).length, all.length)), side('finds', t('c.album.finds', finds?.got ?? 0, finds?.total ?? 0))));
     if (this.side === 'pieces') out.push(h('div', { class: 'sets' }, SETS.map(id => {
-      const items = all.filter(item => item.set === id), got = items.filter(item => had.has(item.id)), face = got.at(-1) ?? items.find(item => seen.has(item.id));
-      return h('button', { class: 'album-set' + (got.length === items.length ? ' whole' : ''), id: 'set-' + id, onclick: () => { app.sound.play('page'); this.set = id; app.refresh(); } }, face ? app.piece(face.id, got.length ? '' : 'shade') : h('span', { class: 'shot blank' }, '?'), h('b', {}, t('set.' + id)), h('small', {}, `${got.length} / ${items.length}`));
+      const items = all.filter(item => item.set === id), got = items.filter(item => had.has(item.id)), face = got.at(-1) ?? items.find(item => seen.has(item.id)) ?? items[0];
+      return h('button', { class: 'album-set' + (got.length === items.length ? ' whole' : ''), id: 'set-' + id, onclick: () => { app.sound.play('page'); this.set = id; app.refresh(); } }, app.piece(face.id, got.length ? '' : 'shade'), h('b', {}, t('set.' + id)), h('small', {}, `${got.length} / ${items.length}`));
     })));
     else for (const group of finds?.groups ?? []) out.push(h('h3', {}, t('finds.' + group.id), h('small', {}, ` ${group.items.filter(item => item.count > 0).length} / ${group.items.length}`)), h('div', { class: 'finds' }, group.items.map(item => item.id && item.count > 0 ? h('span', { class: 'find', title: t('find.' + item.id) }, pic('find_' + item.id, 46), h('small', {}, t('find.' + item.id))) : h('span', { class: 'find blank' }, h('i', {}, '?')))));
     return out;
@@ -69,7 +69,7 @@ export class Book {
   shelf(set, items, had, seen) {
     const { app } = this;
     return [h('h3', {}, t('set.' + set)), h('div', { class: 'wares' }, items.map(item => had.has(item.id) ? h('button', { class: 'ware', onclick: () => { const text = app.texts().pieces?.[item.id]; if (text) app.toast(text); } }, app.piece(item.id), h('b', {}, t('thing.' + item.id)), h('small', {}, t('c.rare.' + item.rarity)))
-      : seen.has(item.id) ? h('div', { class: 'ware seen' }, app.piece(item.id, 'shade'), h('b', {}, t('thing.' + item.id)), h('small', {}, t('c.place.shop.' + item.shop))) : h('div', { class: 'ware unseen' }, h('span', { class: 'shot blank' }, '?'), h('b', {}, '· · ·'), h('small', {}, t('c.rare.' + item.rarity)))))];
+      : seen.has(item.id) ? h('div', { class: 'ware seen' }, app.piece(item.id, 'shade'), h('b', {}, t('thing.' + item.id)), h('small', {}, t('c.place.shop.' + item.shop))) : h('div', { class: 'ware unseen' }, app.piece(item.id, 'shade'), h('b', {}, '· · ·'), h('small', {}, t('c.rare.' + item.rarity)))))];
   }
 
   // ---------- Vecinos ----------

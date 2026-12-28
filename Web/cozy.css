@@ -42,6 +42,8 @@ h2, h3 { margin: 0; font-family: var(--story); font-weight: 600; line-height: 1.
 .edge { position: fixed; top: 50%; display: grid; justify-items: center; gap: 1px; padding: 12px 6px; background: var(--paper); border: 2px solid var(--line); font-size: 12.5px; font-weight: 700; } .edge span { writing-mode: vertical-rl; } .edge.left { left: calc(var(--left) - 2px); border-radius: 0 16px 16px 0; } .edge.left span { rotate: 180deg; } .edge.right { right: calc(var(--right) - 2px); border-radius: 16px 0 0 16px; } .edge svg.i { width: 20px; height: 20px; }
 body:is(.talking, .decorating, .filming) :is(#hud, #nav, #marks, #bubble) { visibility: hidden; }
 #toast { position: fixed; z-index: 60; left: 50%; top: calc(var(--top) + 98px); transform: translate(-50%, -8px); display: flex; align-items: center; gap: 9px; width: max-content; max-width: min(420px, calc(100% - 32px)); padding: 9px 17px; border-radius: 20px; background: #4a362b; border: 1.5px solid #2f211a; color: #fbf3e4; font-size: 15.5px; line-height: 1.3; opacity: 0; transition: .25s; pointer-events: none; } #toast.on { opacity: 1; transform: translate(-50%, 0); }
+/* Con una hoja abierta, el aviso va en la franja de arriba, que queda libre. */
+#sheet:not([hidden]) ~ #toast { top: calc(var(--top) + 10px); }
 .flying { position: fixed; z-index: 70; left: 0; top: 0; pointer-events: none; }
 
 /* ---------- Señales sobre la escena ---------- */

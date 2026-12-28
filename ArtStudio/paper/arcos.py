@@ -2,7 +2,7 @@
 
 Uso: python arcos.py   (después de `laminas.py`; si la lámina ya está rematada, no la toca)
 """
-import os
+import glob, os
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -19,5 +19,13 @@ def arch(name):
     rgb = im[..., :3] * (1 - shade[..., None]); rgb += (np.array(INK[name], np.float32) - rgb) * (near * .9)[..., None]
     out = np.dstack([rgb, im[..., 3] * inside]); Image.fromarray(np.clip(out, 0, 255).astype(np.uint8), 'RGBA').save(path, quality=90, method=6); print(name, x0, x1, os.path.getsize(path) // 1024, 'KB')
 
+def motes(path):
+    """Quita los restos del recorte que quedan sueltos alrededor de la casa."""
+    im = np.asarray(Image.open(path).convert('RGBA')).copy(); parts, n = nd.label(im[..., 3] > 20)
+    if n < 2: return
+    size = nd.sum(np.ones_like(parts), parts, range(1, n + 1)); loose = np.isin(parts, [i + 1 for i in range(n) if size[i] < size.max() * .01])
+    im[nd.binary_dilation(loose, iterations=2) & (parts != size.argmax() + 1)] = 0; Image.fromarray(im, 'RGBA').save(path, quality=90, method=6); print(os.path.basename(path), int(loose.sum()), 'píxeles sueltos')
+
 if __name__ == '__main__':
     for name in INK: arch(name)
+    for path in sorted(glob.glob(ART + 'home_*.webp')): motes(path)

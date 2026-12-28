@@ -199,6 +199,17 @@ extension GameEngine {
         for (n, i) in order.enumerated() {
             // Lo vendido deja su hueco.
             guard !state.offers[i].sold else { continue }
+            let kind = state.offers[i].piece
+            if let slot = pieces.item(kind)?.slot, slot == .wall || slot == .window {
+                var one = HomeItem(id: 1000 + i, kind: kind), hung = false
+                // Lo alto no llega tan arriba: se baja hasta que quepa.
+                for hook in shop.walls where !hung { for lift in stride(from: hook.lift, through: 0, by: -1) where !hung {
+                    (one.x, one.z, one.turn, one.lift) = (hook.x, hook.z, hook.turn, lift == 0 ? nil : lift)
+                    var trial = plan; trial.items.append(one)
+                    hung = !trial.problems(pieces).contains { $0.item == one.id && $0.code != .unreachable }
+                } }
+                if hung { plan.items.append(one); continue }
+            }
             let near = spots[n % spots.count]
             guard var item = plan.spot(for: state.offers[i].piece, nearX: near.0, z: near.1, pieces) ?? spots.lazy.compactMap({ plan.spot(for: state.offers[i].piece, nearX: $0.0, z: $0.1, pieces) }).first else { continue }
             item.id = 1000 + i

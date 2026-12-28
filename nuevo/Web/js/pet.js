@@ -72,13 +72,13 @@ const VERTEX = `uniform vec4 uBody; uniform vec4 uHead; uniform vec4 uMove; unif
     gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.);
     #endif
   }`;
-const FRAGMENT = `uniform sampler2D uMap; uniform sampler2D uFace; uniform vec4 uBox[3]; uniform vec4 uShow; uniform vec3 uLight; uniform vec4 uKind; uniform float uShift; uniform float uWet; uniform float uFade; varying vec2 vAt;
+const FRAGMENT = `uniform sampler2D uMap; uniform sampler2D uFace; uniform vec4 uBox[3]; uniform vec4 uShow; uniform vec3 uLight; uniform vec4 uKind; uniform float uShift; uniform float uWet; uniform float uFade; uniform float uLampOn; uniform float uIndoor; varying vec2 vAt;
   vec3 toHSV(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-5)),d/(q.x+1e-5),q.x); }
   vec3 toRGB(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
   void main() { vec4 c = texture2D(uMap, vAt); float a = clamp((c.a - .5) / max(fwidth(c.a), .02) + .5, 0., 1.); if (a < .02) discard; vec3 s = pow(c.rgb, vec3(1. / 2.2));
     { vec3 h = toHSV(s); float coat = smoothstep(.10, .24, h.y) * smoothstep(.30, .42, h.z) * (1. - smoothstep(.0, .015, h.x) * (1. - smoothstep(.105, .135, h.x))); vec3 k = vec3(fract(h.x + uKind.x + uShift), clamp(h.y * uKind.y, 0., 1.), min(1., h.z * uKind.z)); s = mix(s, toRGB(k), coat); }
     for (int i = 0; i < 3; i++) { vec2 q = (vAt - uBox[i].xy) / uBox[i].zw; if (max(abs(q.x), abs(q.y)) < .97) { float n = i < 2 ? uShow.x : uShow.y; vec4 f = texture2D(uFace, vec2((n + .5 + q.x * .5) / 8., 1. - (float(i) + .5 - q.y * .5) / 3.)); s = mix(s, pow(f.rgb, vec3(1. / 2.2)), f.a); } }
-    s *= mix(1., .86, uWet); gl_FragColor = vec4(pow(s, vec3(2.2)) * uLight, a * uFade);\n#include <colorspace_fragment>\n }`;
+    s *= mix(1., .86, uWet); gl_FragColor = vec4(pow(s, vec3(2.2)) * mix(uLight, vec3(1.03, .91, .76), min(.7, uLampOn * .55) * uIndoor), a * uFade);\n#include <colorspace_fragment>\n }`;
 
 let info = null; const about = () => info ??= fetch('../Art/paper/criaturas.json').then(r => r.json());
 /** Lo que dura cada clip, leído del archivo de ritmo que comparte con el motor. */
@@ -106,7 +106,7 @@ function footing(solid, spec, w) {
 export async function raisePet(buffer, form) {
   const kin = sheetOf(form); if (!kin) throw new Error('sin lámina para ' + form);
   const [name, turn, rich, glow] = kin, [map, face, all] = await Promise.all([sheet(`../Art/paper/pet_${name}.webp`), sheet(`../Art/paper/cara_${name}.webp`), about()]), spec = all[name], tall = TALL[name], height = tall * STRETCH, w = tall * spec.size[0] / spec.size[1];
-  const u = { uMap: { value: map }, uFace: { value: face }, uBox: { value: spec.face.map(b => new THREE.Vector4(...b)) }, uShow: { value: new THREE.Vector4() }, uLight: paint.uLight, uKind: { value: new THREE.Vector4(turn, rich, glow, 0) }, uShift: { value: 0 }, uWet: { value: 0 }, uFade: { value: 1 },
+  const u = { uMap: { value: map }, uFace: { value: face }, uBox: { value: spec.face.map(b => new THREE.Vector4(...b)) }, uShow: { value: new THREE.Vector4() }, uLight: paint.uLight, uKind: { value: new THREE.Vector4(turn, rich, glow, 0) }, uShift: { value: 0 }, uWet: { value: 0 }, uFade: { value: 1 }, uLampOn: paint.uLampOn, uIndoor: { value: 0 },
     uBody: { value: new THREE.Vector4(1, 1, 0, 0) }, uHead: { value: new THREE.Vector4() }, uMove: { value: new THREE.Vector4() }, uSize: { value: new THREE.Vector4(w, tall, spec.mid, 1 - spec.foot) }, uHop: { value: 0 } };
   const material = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...CUTOUT });
   // La malla en reposo también sirve para saber qué se toca con el dedo.
@@ -114,7 +114,7 @@ export async function raisePet(buffer, form) {
   const root = new THREE.Group(), card = new THREE.Group(), body = new THREE.Mesh(geometry, material), crown = new THREE.Object3D(), hand = new THREE.Object3D(), mouth = new THREE.Object3D(); body.name = 'body'; body.frustumCulled = false; body.renderOrder = 2; crown.name = 'socket_head'; hand.name = 'socket_hand_R'; mouth.name = 'socket_mouth';
   root.add(card); card.add(body, crown, hand, mouth); const place = (b, y = 0) => [(b[0] - spec.mid) * w, (b[1] - 1 + spec.foot) * height + y];
   const solid = await outline(name, map.image), eyes = place([(spec.face[0][0] + spec.face[1][0]) / 2, (spec.face[0][1] + spec.face[1][1]) / 2]), lips = place(spec.face[2]), top = spec.foot * height, clips = lengths(buffer);
-  const shared = { uTime: { value: 0 }, uShift: u.uShift, uWet: u.uWet, uDark: { value: 0 } }, actions = new Map(Object.entries(clips).map(([n, d]) => [n, new Beat(n, d)])), pose = {}, now = { hop: 0, rot: 0, lean: 0, sx: 1, sy: 1, hx: 0, hy: 0, step: 0, tail: 0, arm: 0, swing: 0 }, extra = { bend: 0, side: 0, gx: 0, gy: 0 };
+  const shared = { uTime: { value: 0 }, uShift: u.uShift, uWet: u.uWet, uIndoor: u.uIndoor, uDark: { value: 0 } }, actions = new Map(Object.entries(clips).map(([n, d]) => [n, new Beat(n, d)])), pose = {}, now = { hop: 0, rot: 0, lean: 0, sx: 1, sy: 1, hx: 0, hy: 0, step: 0, tail: 0, arm: 0, swing: 0 }, extra = { bend: 0, side: 0, gx: 0, gy: 0 };
   const record = {
     form, sheet: name, root, card, body, height, crown, hand, mouth, girth: .43, radius: .43, bones: {}, actions, current: null, tintRevision: -1, clips: Object.entries(clips).map(([n, duration]) => ({ name: n, duration })), side: 1, facing: 1,
     /** Hacia dónde mira en la lámina: 1, a la izquierda; -1, a la derecha. Se gira como una hoja. */

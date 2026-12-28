@@ -15,7 +15,7 @@ export class Walk extends Outdoors {
   /** Quien espera aquí: se queda junto a un sitio y mira a quien llega. */
   async host(form, near) {
     if (this.friend?.form === form || this.calling === form) return; this.calling = form; const record = await this.stage.raise(form); if (this.over || this.calling !== form) return;
-    const holder = new THREE.Group(), at = this.nearest(near ? near[0] : this.stand.x + 1.7, near ? near[2] : this.stand.z - .1); holder.add(record.root); holder.position.copy(at); this.scene.add(holder);
+    const holder = new THREE.Group(), at = this.roomy(near ? near[0] : this.stand.x + 1.7, near ? near[2] : this.stand.z - .1); holder.add(record.root); holder.position.copy(at); this.scene.add(holder);
     this.friend = { form, record, petHolder: holder, clip: 'Wave', time: 0, turn: .3, rest: 2, gaze: { yaw: 0, pitch: 0, at: null, until: 0 }, spring: { x: 0, vx: 0, z: 0, vz: 0, lastY: 0, lastYaw: 0, lastV: 0 }, mood: ['sparkle', 'open'] };
     const size = this.stage.presence(record); holder.scale.set(size, size * Math.cos(.6) / Math.cos(this.pitch), size);
   }

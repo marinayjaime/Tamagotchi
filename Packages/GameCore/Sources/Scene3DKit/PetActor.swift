@@ -253,6 +253,18 @@ public struct PetActor: Sendable {
     public var isBusy: Bool { !steps.isEmpty }
     public var pose: Pose { player.pose }
 
+    /// Si dos criaturas en esos puntos se ven enteras: ni una delante de la otra ni codo con codo. `yaw`: desde dónde se mira.
+    public static func apart(_ a: V3, _ b: V3, yaw: Float) -> Bool {
+        let dx = a.x - b.x, dz = a.z - b.z, c = cos(yaw), s = sin(yaw)
+        return abs(dx * c - dz * s) > 1.15 || abs(dx * s + dz * c) > 2.4
+    }
+
+    /// Cuánto se tapan: de 0, nada, a 1, una encima de la otra.
+    public static func hidden(_ a: V3, by b: V3, yaw: Float) -> Float {
+        let dx = a.x - b.x, dz = a.z - b.z, c = cos(yaw), s = sin(yaw)
+        return min(max(0, 1 - abs(dx * c - dz * s) / 1.3), max(0, 1 - abs(dx * s + dz * c) / 2.6))
+    }
+
     /// Cambia de modelo (evolución) sin perder posición ni cola.
     public mutating func setModel(_ model: Model3D) {
         player = ClipPlayer(model: model)
@@ -323,7 +335,7 @@ public struct PetActor: Sendable {
 
     /// Elige qué le apetece: nada de lo último que ha hecho y, entre dos ideas, la que le pilla más cerca.
     private mutating func pastime(inside: Bool = false) -> Spot? {
-        let fresh = layout.spots.filter { spot in !(inside && spot.zone == .garden) && !recent.contains(spot.id) && taken.map { $0.groundDistance(to: spot.stand) > 1.1 && $0.groundDistance(to: spot.seat ?? spot.stand) > 1.1 } ?? true }
+        let fresh = layout.spots.filter { spot in !(inside && spot.zone == .garden) && !recent.contains(spot.id) && taken.map { PetActor.apart($0, spot.stand, yaw: restYaw) && $0.groundDistance(to: spot.stand) > 1.1 && $0.groundDistance(to: spot.seat ?? spot.stand) > 1.1 } ?? true }
         guard !fresh.isEmpty else { return nil }
         let first = fresh[rng.nextInt(in: 0...(fresh.count - 1))], second = fresh[rng.nextInt(in: 0...(fresh.count - 1))]
         let chosen = first.stand.groundDistance(to: position) <= second.stand.groundDistance(to: position) ? first : second

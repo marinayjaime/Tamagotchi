@@ -126,6 +126,8 @@ public final class WebApp {
         /// Mismos papeles con el color de catálogo: sirve para teñir sin borrar el degradado del modelo.
         var reference: [String: [Float]]
         var signals: [String]
+        /// Sitio del muñeco de nieve.
+        var snowman: [Float]?
         var messes: [MessDTO]
         var toiletFull: Bool
         var urge: Float
@@ -296,6 +298,7 @@ public final class WebApp {
                            busy: director.actor?.isBusy ?? false, egg: director.showsEgg,
                            revision: director.appearanceRevision, scale: director.tint?.scale ?? 1, tint: tint, reference: reference,
                            signals: drainSignals ? signals : [],
+                           snowman: director.snowman.map { [$0.x, $0.y, $0.z] },
                            messes: director.messes.filter { !$0.hidden }.map {
                                MessDTO(id: $0.mess.id.uuidString, kind: $0.mess.kind.rawValue, stool: $0.mess.stool.rawValue, size: $0.mess.size,
                                        at: $0.mess.at.timeIntervalSince1970 * 1000, place: [$0.at.x, $0.at.y, $0.at.z])
@@ -388,7 +391,7 @@ public final class WebApp {
         }
         director.sync(pet: save.pet, snapshot: session.engine.snapshot(of: save, at: session.now, timeZone: timeZone),
                       catalog: session.engine.catalog, immediate: immediate, doing: doing, activity: activity(doing),
-                      homely: save.cozy.map { $0.intro != .done || session.now.timeIntervalSince($0.startedAt) < 300 } ?? false)
+                      homely: visiting != nil || save.cozy.map { $0.intro != .done || session.now.timeIntervalSince($0.startedAt) < 300 } ?? false)
     }
 
     /// Lo que hay por el suelo se coloca una vez y la partida recuerda el sitio.

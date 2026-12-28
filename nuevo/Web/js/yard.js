@@ -19,6 +19,8 @@ export const GRIP = { brush: 1.8, quill: 1.8, needles: 1.7, spoon: 1.7, wand: 1.
 const FRAMES = [[0, .6, .27, .36], [-.285, .59, .22, .3], [.285, .59, .22, .3]];
 
 /** Sitios libres del prado para lo que se saca del baúl, contados desde el arco. */
+/** El muñeco de nieve levanta como la criatura, no como la casa. */
+const SNOWMAN = .62;
 const SPOTS = [[1.25, 1.45], [-3.6, 5.75], [-1.0, 7.35], [-4.45, 2.35], [1.3, 7.05], [3.9, 3.35], [-3.4, -.6], [3.5, 7.1]];
 
 /** Un bancal pintado: cuatro esquinas en el suelo. Dentro se mide como siempre, con x entre -.56 y .56 y z entre -.34 y .34. */
@@ -170,10 +172,10 @@ export class Yard {
   /** El muñeco de nieve que ha hecho: se queda donde lo levantó hasta que se derrite. */
   setSnowman(on) { this.snowy = on; }
   keepSnowman(dt) {
-    const photo = this.fx.anchor.photo, at = photo && { x: photo.x - .74, z: photo.z + .44 }, doing = this.job?.id === 'snowman' && this.showing.name === 'snowman', want = this.snowy && !doing && !!at && !!this.kit;
-    if (want && !this.snowman) { this.snowman = this.rooted('set_snowman'); if (this.snowman) { this.snowman.position.set(at.x, 0, at.z); this.snowman.foot = this.ground?.anchor(this.snowman, { blob: [.42, undefined, .3] }); this.snowman.k = 0; this.plots.add(this.snowman); } }
+    const spot = this.snowSpot, at = spot && { x: spot[0], z: spot[2] }, doing = this.job?.id === 'snowman' && this.showing.name === 'snowman', want = this.snowy && !doing && !!at && !!this.kit;
+    if (want && !this.snowman) { this.snowman = this.rooted('set_snowman'); if (this.snowman) { this.snowman.position.set(at.x, 0, at.z); this.snowman.foot = this.ground?.anchor(this.snowman, { blob: [.42 * SNOWMAN, undefined, .3 * SNOWMAN] }); this.snowman.k = 0; this.plots.add(this.snowman); } }
     if (!this.snowman) return;
-    this.snowman.k = Math.max(0, Math.min(1, this.snowman.k + dt * (want ? 4 : -.6))); this.snowman.scale.set(1, Math.max(.01, this.snowman.k), 1).multiplyScalar(.6 + .4 * this.snowman.k);
+    this.snowman.k = Math.max(0, Math.min(1, this.snowman.k + dt * (want ? 4 : -.6))); this.snowman.scale.set(1, Math.max(.01, this.snowman.k), 1).multiplyScalar(SNOWMAN * (.6 + .4 * this.snowman.k));
     if (!want && (this.snowman.k <= 0 || doing)) { this.ground?.release(this.snowman.foot); this.plots.remove(this.snowman); this.snowman = null; }
   }
   drop() { if (this.held) { this.held.parent?.remove(this.held); this.held = null; this.holding = null; } }
@@ -211,7 +213,7 @@ export class Yard {
     const want = busy && this.job.set && this.job.look ? this.job.set : null;
     if (want && this.showing.name !== want) { this.ground?.release(this.prop?.foot); this.prop?.parent?.remove(this.prop); this.prop = this.rooted('set_' + want); this.showing = { name: want, k: 0 }; if (this.prop) { const { look } = this.job; this.prop.position.set(look[0], 0, look[2]); this.group.add(this.prop); if (want !== 'puddle') this.prop.foot = this.ground?.anchor(this.prop, { blob: [this.prop.wide * .42, undefined, .28] }); if (want === 'easel') this.prop.add(this.easel()); } }
     if (!this.prop) return;
-    this.showing.k = Math.max(0, Math.min(1, this.showing.k + dt * (want ? 2.6 : -2.2))); const k = this.showing.k; this.prop.scale.setScalar(Math.max(.01, k * (1 + .25 * Math.sin(k * Math.PI))));
+    this.showing.k = Math.max(0, Math.min(1, this.showing.k + dt * (want ? 2.6 : -2.2))); const k = this.showing.k; this.prop.scale.setScalar((this.showing.name === 'snowman' ? SNOWMAN : 1) * Math.max(.01, k * (1 + .25 * Math.sin(k * Math.PI))));
     if (!want && k <= 0) { this.ground?.release(this.prop.foot); this.prop.parent?.remove(this.prop); this.prop = null; this.showing = {}; }
     if (want === 'easel' && this.canvasArt && this.job.what) { const n = this.life?.artworks.length ? this.life.artworks[this.life.artworks.length - 1].number + 1 : 1, step = Math.min(24, Math.floor((this.clock - this.begun) / 1.6) + 1); if (this.canvasArt.done !== step) { this.canvasArt.done = step; paintArt(this.canvasArt.canvas, { number: n, seed: n * 7919, subject: this.job.what, skill: this.life?.crafts.find(c => c.id === 'art')?.level || 0 }, { size: 128, part: step / 24, skin: this.skin }); this.canvasArt.map.needsUpdate = true; } }
   }

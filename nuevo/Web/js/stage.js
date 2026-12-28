@@ -17,9 +17,11 @@ import { tickCards, card, outside } from './cards.js';
 import { Ground, GroundKit } from './ground.js';
 
 /** Vista de esquina: la casa se ve girada 45 grados, como una maqueta isométrica. */
-const NEAR = 3.4, FAR = 12.4, HOME_SPAN = 10.9, CLOSE = 7.4, WIDE = .8, CHORE = 2.8;
+const NEAR = 3.4, FAR = 12.4, HOME_SPAN = 12.3, CLOSE = 7.4, WIDE = .8, CHORE = 2.8;
 // La criatura es la protagonista: se dibuja algo más grande que los muebles, y más aún de pequeña.
 // Tamaño en el mundo: lo manda lo que ocupa a lo ancho, que crece con la edad y siempre cabe por los pasos de la casa.
+/** Fuera se la ve al tamaño de la puerta y de los bancales, no al de la habitación. */
+const OUTSIDE = { home: 1, garden: .6, meadow: .9 };
 const PRESENCE = (height, girth) => Math.min(1.45, (.4 + .08 * Math.max(0, Math.min(1, (height - .7) / .65))) / girth);
 const CENTER = new THREE.Vector3(0, .3, .1);
 /** Dónde mira la cámara al pedir una zona. */
@@ -156,7 +158,7 @@ export class Stage {
   /** Se va a ese sitio sin más. La lámina, lo que hay en él y la cámara cambian a la vez. */
   enter(place) {
     this.place = place; const home = place === 'home'; this.paper.enter(place); this.facing = home ? this.corner * YAW : 0; this.house.root.visible = this.shadow.visible = home; this.yard.group.visible = !home; this.yard.show(place); this.ground.show(place); this.fx.setPlace(place, this.world?.info, z => this.here(z)); this.sky.goOut(home ? null : this.focus);
-    this.settled = false; this.pan.set(0, 0, 0); this.onPlace?.(place);
+    if (home) { this.near = 0; this.careUntil = 0; this.span = this.zoom; } this.settled = false; this.looking = null; this.pan.set(0, 0, 0); this.onPlace?.(place);
   }
   /** Lo que decide la luz de las sombras: el hogar, la hora, el tiempo y la nieve. */
   sense(biome = this.world ? this.paper.biome : 'mistwood') { return { biome, phase: this.lighting?.phase ?? 'day', weather: this.sky?.kind ?? 'sunny', snow: this.uniforms.uSnow.value }; }
@@ -227,6 +229,19 @@ export class Stage {
   /** Suelo libre en celdas de 10 cm. Viene calculado con el escenario. */
   walkable() { return this.world.info.ground; }
 
+  /** El suelo despejado más cercano a un punto: `room` a la redonda, sin bancales, y lejos de cada punto de `away` ({ x, z, far }). */
+  clearing(x, z, room = .3, away = []) {
+    const map = this.place === 'home' ? this.houseGround : this.world?.info.ground; if (!map) return { x, z };
+    const { x0, z0, cell, cols, free } = map, rows = free.length / cols, n = Math.ceil(room / cell), reach = Math.ceil(4 / cell), on = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows && free[r * cols + c] === '1';
+    const c0 = Math.floor((x - x0) / cell), r0 = Math.floor((z - z0) / cell), out = this.place === 'garden', beds = out ? this.yard.beds : [], tall = out ? this.world.info.garden.front || [] : []; let best = null, least = Infinity;
+    for (let r = r0 - reach; r <= r0 + reach; r++) for (let c = c0 - reach; c <= c0 + reach; c++) {
+      const far = (c - c0) ** 2 + (r - r0) ** 2; if (far >= least || !on(c, r)) continue; let ok = true; for (let i = -n; i <= n && ok; i++) for (let j = -n; j <= n && ok; j++) ok = i * i + j * j > n * n || on(c + i, r + j);
+      const p = { x: x0 + (c + .5) * cell, z: z0 + (r + .5) * cell }; if (!ok || (out ? p.z < 2.4 || tall.some(one => p.x > one.x[0] - .4 && p.x < one.x[1] + .4 && p.z > one.z - 3.7 && p.z < one.z + .2) : p.z > 1.5) || beds.some(({ quad }) => p.x > Math.min(quad[0][0], quad[3][0]) - room - .1 && p.x < Math.max(quad[1][0], quad[2][0]) + room + .1 && p.z > Math.min(quad[0][1], quad[1][1]) - room && p.z < Math.max(quad[2][1], quad[3][1]) + room + .45) || away.some(one => Math.hypot(p.x - one.x, p.z - one.z) < one.far)) continue;
+      least = far; best = p;
+    }
+    return best ?? { x, z };
+  }
+
   /** Descarga un modelo de criatura, se lo enseña al director y lo deja listo para dibujar. */
   ensureCreature(form, immediate = false) {
     if (this.creatures.has(form)) return Promise.resolve(null);
@@ -267,7 +282,7 @@ export class Stage {
   /** Ajusta lo que se ve al estado que publica el director (forma mostrada, tinte, tamaño). */
   applyStage(stage) {
     if (!stage) return;
-    this.stageInfo = stage; this.yard.setJob(stage.job);
+    this.stageInfo = stage; this.yard.setJob(stage.job); this.yard.snowSpot = stage.snowman;
     this.syncThings();
     if (stage.missing) this.onMissing?.(stage.missing);
     // El motor recuerda el último modelo; aquí se suelta cuando nadie acompaña, así que puede tocar cargarlo otra vez.
@@ -379,7 +394,7 @@ export class Stage {
     if (pet && f[1] > 0) {
       this.petHolder.position.set(f[2], f[3], f[4]);
       this.petHolder.rotation.order = 'XYZ'; this.petHolder.rotation.y = f[5];
-      const size = f[6] * PRESENCE(pet.height, pet.girth);
+      const size = f[6] * PRESENCE(pet.height, pet.girth) * OUTSIDE[this.place];
       // Se aplasta un poco al caer y al frenar y vuelve a su forma como un muelle.
       const q = Math.max(-.12, Math.min(.12, this.spring.q || 0)); this.petHolder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
       // En la bañera se sienta a la altura que deja la cara y los brazos fuera del agua.
@@ -396,7 +411,7 @@ export class Stage {
     this.yard.update(dt, { clip: visible ? clip : null, time: f[8], length: pet?.actions.get(clip)?.getClip().duration, working: f[19] > 0 && visible, hand: pet?.hand, pet: this.fx.pet, night: this.lighting.phase === 'night' || this.lighting.phase === 'dusk', still: this.fx.still });
     this.onWork?.(dt);
     (this.fx.eye ??= new THREE.Vector3()).setFromMatrixColumn(this.camera.matrixWorld, 2); this.fx.update(dt, visible && !this.groom ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
-    if (pet) { const s = pet.dress.shared; s.uWet.value = this.fx.level.wet; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2); }
+    if (pet) { const s = pet.dress.shared; s.uWet.value = this.fx.level.wet; s.uIndoor.value = this.place === 'home' && f[4] < 1.5 ? .94 : 0; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2); }
     this.uniforms.uTime.value = this.clock; this.sky.update(dt, this.fx.still, this.lighting.phase);
     this.glide(Math.min(1, dt * 1.8));
     if (this.preview) { this.preview.mixer.update(dt); this.preview.dress.face(this.preview.clip, dt, false, null); }
@@ -413,7 +428,7 @@ export class Stage {
     if (!here) { if (record && !guest.loading && !guest.want) this.dropGuest(); return; }
     if (guest.dish && this.clock > guest.dishUntil) this.servedGuest(false);
     const clip = this.clipNames[f[25]], grow = guest.grown = Math.min(1, guest.grown + dt * 2.4), pop = grow < 1 ? grow * (1 + .3 * Math.sin(grow * Math.PI)) : 1;
-    const size = PRESENCE(record.height, record.girth) * Math.max(.02, pop), q = Math.max(-.12, Math.min(.12, guest.spring.q || 0));
+    const size = PRESENCE(record.height, record.girth) * OUTSIDE[this.place] * Math.max(.02, pop), q = Math.max(-.12, Math.min(.12, guest.spring.q || 0));
     holder.position.set(f[21], f[22], f[23]); if (this.house.perch(f[21], f[22], f[23], this.perchTo ??= new THREE.Vector3())) holder.position.add(this.perchTo); holder.rotation.y = f[24]; holder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
     const pet = this.fx.pet, near = pet.visible && Math.hypot(pet.x - at.x, pet.z - at.z) < 2.6, glance = Math.sin(this.clock * .7) > -.45;
     if (near && glance) { (guest.gaze.at ??= new THREE.Vector3()).copy(pet.top); guest.gaze.until = this.clock + .2; if (this.gaze.until < this.clock + .2) { (this.gaze.at ??= new THREE.Vector3()).copy(at.top); this.gaze.until = this.clock + .2; } }
@@ -421,7 +436,7 @@ export class Stage {
     Object.assign(at, { x: f[21], y: f[22], z: f[23], height: record.height * size, girth: record.girth * size });
     holder.updateMatrixWorld(true);
     if (record.crown) record.crown.getWorldPosition(at.top); else at.top.set(at.x, at.y + at.height, at.z);
-    const s = record.dress.shared; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2);
+    const s = record.dress.shared; s.uIndoor.value = this.place === 'home' && f[23] < 1.5 ? .94 : 0; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2);
   }
 
   tickEgg(dt, time) {
@@ -453,6 +468,8 @@ export class Stage {
     // Con visita, la cámara mira a las dos; si están lejos, a quien ha venido.
     const guest = this.company && this.fx.guest.visible && !this.preview && !this.decor && !this.looking ? this.fx.guest : null;
     if (guest) { const pet = this.fx.pet, w = pet.visible && Math.hypot(pet.x - guest.x, pet.z - guest.z) < 4.2 ? .5 : 0; goal.set(guest.x + (pet.x - guest.x) * w, .3, guest.z + (pet.z - guest.z) * w + 1); }
+    // En el prado manda el claro, no el seto de delante.
+    if (this.place === 'meadow' && !this.looking && !work) goal.z -= 1.1;
     goal.y = Math.max(.3, goal.y); goal.add(this.pan);
     if (out) { if (work) goal.copy(this.close); const tall_ = this.span / narrow_; this.paper.leash(this.place, goal, tall_ * aspect, tall_, (.03 - this.sink / this.size.height) * tall_, tall_ / 2 / HALF); if (!this.settled) this.focus.copy(goal); this.focus.lerp(goal, k(work ? 4.5 : 2.6)); }
     else {

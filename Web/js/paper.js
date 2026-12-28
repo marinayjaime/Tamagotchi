@@ -16,7 +16,7 @@ const START = 7.8 + 6.6, FIELD = 92 * 2048 / 2355;
 
 const VERTEX = 'uniform float uFlip; varying vec2 vAt; varying vec2 vReal; varying float vUp; void main() { vUp = 2.; vAt = uFlip > .5 ? vec2(1. - uv.x, uv.y) : uv; vReal = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 /** El tiempo sobre la lámina: las hojas se mecen, el mar ondula, los verdes cambian con la estación y la nieve cuaja en lo que no es cielo ni agua. */
-export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uInside; uniform float uVeil; uniform float uTime; uniform float uSnow; uniform float uWet; uniform float uCloud; uniform float uMist; uniform vec4 uTurn; uniform vec3 uHaze; uniform vec2 uSize; uniform float uShow; varying vec2 vAt; varying vec2 vReal; varying float vUp;
+export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uInside; uniform float uVeil; uniform float uTime; uniform float uSnow; uniform float uWet; uniform float uCloud; uniform float uMist; uniform vec4 uTurn; uniform vec3 uHaze; uniform vec2 uSize; uniform float uShow; uniform float uFirm; varying vec2 vAt; varying vec2 vReal; varying float vUp;
   #ifdef PIECE
   vec4 look(vec2 at) { vec4 c = texture2D(uMap, at); return vec4(pow(min(c.rgb / max(c.a, .004), 1.), vec3(2.2)), c.a); }
   #else
@@ -49,11 +49,14 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
     float cover = (1. - blue) * mix(mix(1., max(moss, smoothstep(.55, .74, l)) * .74 + .26, flat_), moss, uInside) * smoothstep(.30, .72, vUp) * smoothstep(1.02 - uSnow * mix(.80, .54, flat_), 1.10 - uSnow * mix(.56, .30, flat_), l * .95 + (cloud(px * .0065) - .5) * .34 + fine * .06 + .16);
 #ifdef SCENE
     cover *= 1. - .6 * (1. - moss) * smoothstep(.16, .36, max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b)));
+#else
+    cover *= 1. - uFirm * (1. - moss * .45) * smoothstep(.06, .24, max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b)));
 #endif
-    s = mix(s, mix(mix(vec3(.70, .77, .87), vec3(.80, .81, .82), flat_), vec3(.995, .985, .96), smoothstep(.10, .62, l + (fine - .5) * .16)), cover * mix(.86, .82, flat_) * step(.01, uSnow));
+    // La nieve toma la luz de lo que tapa: así se siguen viendo la hierba, las piedras y el trazo.
+    s = mix(s, mix(mix(vec3(.66, .73, .85), vec3(.62, .69, .80), flat_), vec3(.985, .982, .97), smoothstep(.16, .78, l + (fine - .5) * .16)), cover * mix(.86, .74, flat_) * step(.01, uSnow)); s *= mix(vec3(1.), vec3(.70, .76, .78), cover * step(.01, uSnow) * (1. - uInside * .4) * smoothstep(.8, 1.4, uLampOn));
     s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * .13 * (1. - uInside) * smoothstep(.40, .72, veil(px * .0024 + vec2(uTime * .012, uTime * .004)));
-    vec2 mid = (vAt - vec2(.5, .47)) * vec2(1.5, 1.35); vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.86, uLampOn * .62) * uInside * smoothstep(1.02, .30, length(mid)));
-    vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * uVeil * (1. - uInside) * (.05 + .27 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));
+    vec2 mid = (vAt - vec2(.5, .47)) * vec2(1.5, 1.35); vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.7, uLampOn * .55) * uInside * smoothstep(1.02, .30, length(mid)));
+    vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * uVeil * (1. - uInside) * (.04 + .19 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));
     // Por arriba la lámina acaba en hojas sueltas, no en un corte recto.
     c.a *= mix(1., smoothstep(.0, .012, 1. - vReal.y - .034 * cloud(px * .030) - .018 * cloud(px * .10)), uInside);
     gl_FragColor = vec4(tone, c.a * uShow);\n#include <colorspace_fragment>\n }`;
@@ -63,7 +66,7 @@ export class Plate {
   constructor(order = -20, shared = {}, inside = 0) {
     const one = (name, value) => shared[name] || { value };
     this.material = new THREE.ShaderMaterial({ blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, depthTest: false, depthWrite: false, toneMapped: false,
-      uniforms: { uMap: { value: null }, uFlip: { value: 0 }, uShow: { value: 1 }, uSize: { value: new THREE.Vector2(1, 1) }, uInside: { value: inside }, uVeil: { value: 1 }, uLight: paint.uLight, uLampOn: paint.uLampOn, uTime: one('uTime', 0), uSnow: one('uSnow', 0), uWet: one('uWet', 0), uCloud: one('uCloud', 0), uMist: one('uMist', 0), uTurn: one('uTurn', new THREE.Vector4()), uHaze: one('uSky', new THREE.Color()) }, vertexShader: VERTEX, fragmentShader: FRAGMENT });
+      uniforms: { uMap: { value: null }, uFlip: { value: 0 }, uShow: { value: 1 }, uFirm: { value: .7 }, uSize: { value: new THREE.Vector2(1, 1) }, uInside: { value: inside }, uVeil: { value: 1 }, uLight: paint.uLight, uLampOn: paint.uLampOn, uTime: one('uTime', 0), uSnow: one('uSnow', 0), uWet: one('uWet', 0), uCloud: one('uCloud', 0), uMist: one('uMist', 0), uTurn: one('uTurn', new THREE.Vector4()), uHaze: one('uSky', new THREE.Color()) }, vertexShader: VERTEX, fragmentShader: FRAGMENT });
     const plane = new THREE.PlaneGeometry(1, 1).translate(.5, -.5, 0); if (!inside) { const p = plane.attributes.position, q = plane.attributes.uv; for (let i = 0; i < 4; i++) { const x = q.getX(i) * 1.5 - .25, y = q.getY(i) * 1.5 - .25; q.setXY(i, x, y); p.setXY(i, x, y - 1); } }
     this.mesh = new THREE.Mesh(plane, this.material); this.mesh.renderOrder = order; this.mesh.frustumCulled = false; this.mesh.visible = false;
   }
@@ -90,7 +93,7 @@ export function glows(spots, uniforms, flat = false) {
   const at = [], q = [], look = [], index = []; for (const spot of spots) { const [x, y, z, r] = spot.length === 4 ? spot : [spot[0], flat ? spot[1] : 0, flat ? 0 : spot[1], spot[2]]; const n = at.length / 3; for (const [u, v] of [[0, 1], [1, 1], [1, 0], [0, 0]]) { at.push(x, y, z); q.push(u, v); look.push(r * 1.5, .9); } index.push(n, n + 2, n + 1, n, n + 3, n + 2); }
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(at, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(q, 2)); g.setAttribute('look', new THREE.Float32BufferAttribute(look, 2)); g.setIndex(index);
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uLampOn: paint.uLampOn, uK: { value: 1 }, uTime: uniforms.uTime || { value: 0 } }, vertexShader: 'attribute vec2 look; varying vec2 vAt; varying float vK; void main() { vAt = uv; vK = look.y; vec4 p = modelViewMatrix * vec4(position, 1.); p.xy += (uv - .5) * 2. * look.x * length(modelMatrix[0].xyz); gl_Position = projectionMatrix * p; }',
-    fragmentShader: 'varying vec2 vAt; varying float vK; uniform float uLampOn; uniform float uTime; uniform float uK; void main() { float r = length(vAt - .5) * 2.; float a = uK * pow(max(0., 1. - r), 2.2) * vK * .55 * smoothstep(.35, 1.2, uLampOn) * (.94 + .06 * sin(uTime * 5.3)); if (a < .004) discard; gl_FragColor = vec4(vec3(1., .66, .30) * a, 1.);\n#include <colorspace_fragment>\n }', transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false }));
+    fragmentShader: 'varying vec2 vAt; varying float vK; uniform float uLampOn; uniform float uTime; uniform float uK; void main() { float r = length(vAt - .5) * 2.; float a = uK * pow(max(0., 1. - r), 2.2) * vK * .22 * smoothstep(.35, 1.2, uLampOn) * (.94 + .06 * sin(uTime * 5.3)); if (a < .004) discard; gl_FragColor = vec4(vec3(1., .58, .22) * a, 1.);\n#include <colorspace_fragment>\n }', transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false }));
   mesh.frustumCulled = false; mesh.renderOrder = 7; return mesh;
 }
 

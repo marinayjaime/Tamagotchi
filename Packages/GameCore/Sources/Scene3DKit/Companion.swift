@@ -13,6 +13,8 @@ public struct Companion: Sendable {
     var fresh: Bool
     /// Segundos que llevan estorbándose: si no hay manera, se dejan pasar.
     var jam: Float = 0
+    /// Lo que falta para volver a mirar si se tapan.
+    var calm: Float = 0
 }
 
 extension StageDirector {
@@ -55,18 +57,39 @@ extension StageDirector {
         actor.restYaw = restYaw; actor.yaw = restYaw
         actor.nav = nav; actor.open = ground; actor.radius = guestModel.radius
         actor.taken = self.actor?.destination
+        actor.homely = now.host
         if now.host { actor.perform([.faceCamera, .play(.wave, seconds: nil), .play(.happy, seconds: nil)]) }
         else if now.fresh { actor.yaw = .pi; actor.perform([.move(to: door, run: false), .faceCamera, .play(.wave, seconds: nil), .play(.happy, seconds: nil), .move(to: layout.rest, run: false), .play(.lookAround, seconds: nil)]) }
         else { actor.setBase(.idle, immediate: true) }
         now.actor = actor
         companion = now
+        // Quien recibe ya está en su sitio: la nuestra aparece donde no lo tape.
+        if now.host, var pet = self.actor, !pet.isBusy, !PetActor.apart(pet.position, door, yaw: restYaw), let free = clear(of: door, for: pet, near: pet.position) { pet.position = free; self.actor = pet }
+    }
+
+    /// El suelo libre más cercano desde el que no se tapan; si con lo que ocupa no hay ninguno, donde menos se tapen.
+    private func clear(of other: V3, for one: PetActor, near: V3) -> V3? {
+        guard let nav else { return nil }
+        func hidden(_ p: V3) -> Float { PetActor.hidden(p, by: other, yaw: restYaw) }
+        var best: (at: V3, cost: Float)?
+        for i in 0..<17 { for j in 0..<17 {
+            let p = V3(other.x - 4 + Float(i) * 0.5, 0, other.z - 4 + Float(j) * 0.5)
+            guard p.z < 1.2, nav.isFree(p, radius: one.radius) else { continue }
+            let cost = hidden(p) * 20 + p.groundDistance(to: near)
+            if cost < best?.cost ?? .infinity { best = (p, cost) }
+        } }
+        guard let best, hidden(best.at) < hidden(near) - 0.1 else { return nil }
+        return one.stand(best.at)
     }
 
     /// Al llegar a casa de un vecino, entra andando por el jardín y saluda.
     public mutating func arrive() {
         guard var current = actor, let layout else { return }
         current.position = gate(current.radius); current.yaw = .pi
-        let door = nav?.settle(V3(-0.5, 0, 0.5), radius: current.radius) ?? layout.rest
+        var door = nav?.settle(V3(-0.5, 0, 0.5), radius: current.radius) ?? layout.rest
+        // Se queda donde no tape a quien recibe, que espera cerca de la puerta.
+        let host = companion?.actor?.position ?? nav?.settle(V3(0.6, 0, 0.3), radius: 0.4) ?? layout.rest
+        if !PetActor.apart(door, host, yaw: restYaw), let free = clear(of: host, for: current, near: door) { door = free }
         current.perform([.move(to: door, run: false), .faceCamera, .play(.wave, seconds: nil), .play(.happy, seconds: nil)], replacing: true)
         actor = current
     }
@@ -128,9 +151,13 @@ extension StageDirector {
         let signals = other.update(dt)
         if now.leaving, other.steps.isEmpty { companion = nil; return signals + ["friend:gone"] }
         if var pet = actor {
-            pet.taken = other.destination; other.taken = pet.destination
+            pet.taken = other.destination; other.taken = pet.destination; now.calm -= dt
+            // De visita, quien recibe no se mueve: es la nuestra la que busca otro sitio.
+            if now.host, !pet.isBusy, pet.base != .sleeping, pet.position.z < 1.6, now.calm <= 0, !PetActor.apart(pet.destination, other.destination, yaw: restYaw), let free = clear(of: other.destination, for: pet, near: pet.destination) {
+                now.calm = 4; pet.perform([.move(to: free, run: false), .faceCamera, .play(.lookAround, seconds: nil)], replacing: true, leisure: true)
+            }
             // Si a la nuestra le toca ponerse donde está la visita, la visita se aparta.
-            if other.leisure || !other.isBusy, !now.leaving, pet.destination.groundDistance(to: other.destination) < 0.85, let away = other.layout.spots.filter({ $0.stand.groundDistance(to: pet.destination) > 1.3 }).min(by: { $0.stand.groundDistance(to: other.position) < $1.stand.groundDistance(to: other.position) }) {
+            if !now.host, other.leisure || !other.isBusy, !now.leaving, pet.destination.groundDistance(to: other.destination) < 0.85, let away = other.layout.spots.filter({ $0.stand.groundDistance(to: pet.destination) > 1.3 }).min(by: { $0.stand.groundDistance(to: other.position) < $1.stand.groundDistance(to: other.position) }) {
                 other.perform([.move(to: away.stand, run: false), .faceCamera, .play(.lookAround, seconds: nil)], replacing: true, leisure: true)
             }
             // Al cruzarse se ceden el paso con un empujoncito.

@@ -300,18 +300,37 @@ public struct StageDirector: Sendable {
         let name = same[Int(abs(doing.startedAt.timeIntervalSince1970).truncatingRemainder(dividingBy: 9973)) % same.count], bits = name.split(separator: "~", maxSplits: 1)
         func part(_ suffix: String) -> V3? { layout.place(bits[0] + suffix + (bits.count > 1 ? "~" + bits[1] : "")) }
         guard let stand = layout.place(name) else { return nil }
-        return StageJob(id: doing.id, startedAt: doing.startedAt, stand: stand, look: activity.set.flatMap { StageDirector.ground(for: $0, at: stand) } ?? part("_look"),
+        return StageJob(id: doing.id, startedAt: doing.startedAt, stand: stand, look: activity.set.flatMap { ground(for: $0, at: stand) } ?? part("_look"),
                         seat: part("_seat"), beats: activity.beats, hold: activity.hold, set: activity.set)
     }
 
     /// Dónde va en el césped lo que saca para jugar: el charco y las hojas, bajo sus pies; el muñeco, a un lado; el mantel, delante.
-    static func ground(for set: String, at stand: V3) -> V3? {
+    func ground(for set: String, at stand: V3) -> V3? {
         switch set {
         case "puddle", "leaves": return V3(stand.x, stand.y, stand.z + 0.06)
-        case "snowman": return V3(stand.x - 0.74, stand.y, stand.z + 0.44)
+        case "snowman": return snowmanSpot(by: stand)
         case "picnic": return V3(stand.x, stand.y, stand.z + 0.62)
         default: return nil
         }
+    }
+
+    /// Dónde queda el muñeco de nieve.
+    public var snowman: V3? { layout?.place("photo").flatMap { snowmanSpot(by: $0) } }
+
+    /// Al lado de quien lo hace, en suelo libre y lo más lejos posible de los bancales.
+    private func snowmanSpot(by stand: V3) -> V3 {
+        let beds = (1...6).compactMap { layout?.place("garden_bed_\($0)_look") }
+        var best = (at: V3(stand.x - 0.6, stand.y, stand.z + 0.3), room: -Float.infinity)
+        for r: Float in [0.62, 0.8, 1.0, 1.25, 1.5] { for i in 0..<16 {
+            let a = Float(i) * .pi / 8, p = V3(stand.x + cos(a) * r, stand.y, stand.z + sin(a) * r)
+            guard ground?.isFree(p, radius: 0.24) ?? true else { continue }
+            // A metro y medio del centro del bancal ya sobra; a igualdad, cerca.
+            let room = min(1.6, beds.map { $0.groundDistance(to: p) }.min() ?? 1) - r * 0.12
+            // Ni delante ni detrás de quien lo hace: al lado.
+            guard abs(p.x - stand.x) > 0.5 else { continue }
+            if room > best.room { best = (p, room) }
+        } }
+        return best.at
     }
 
     /// Las obras empezadas ocupan su sitio: nadie las atraviesa.
@@ -334,7 +353,7 @@ public struct StageDirector: Sendable {
         guard let ground else { return }
         let solid: [(V3, Float)] = works.compactMap { id in
             // El muñeco de nieve se queda donde lo hizo.
-            if id == "snowman" { return layout?.place("photo").flatMap { StageDirector.ground(for: id, at: $0) }.map { ($0, 0.3) } }
+            if id == "snowman" { return snowman.map { ($0, 0.22) } }
             guard let layout, let at = layout.place("site_\(id)_look"), let edge = layout.place("site_\(id)_edge") else { return nil }
             return (at, at.groundDistance(to: edge))
         }

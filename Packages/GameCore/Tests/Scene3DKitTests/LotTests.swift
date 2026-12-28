@@ -136,6 +136,28 @@ final class LotTests: XCTestCase {
         XCTAssertLessThan(longest, 5, "nunca se queda parada mucho rato")
     }
 
+    /// De visita, la nuestra no se queda delante de quien recibe.
+    func testAVisitDoesNotHideTheHost() throws {
+        let pets = try grown()
+        var director = try director(pet: pets.born, form: pets.form)
+        director.setCompanion("moka", form: "orelia", host: true, fresh: true)
+        director.addCompanion(try Pack.creature("orelia"), formID: "orelia", radius: 0.4)
+        var hidden = 0, frames = 0
+        director.sync(pet: pets.born, snapshot: nil, catalog: try Catalog.load(), immediate: false, homely: true)
+        var out = 0
+        for _ in 0..<(5 * 60 * 15) {
+            _ = director.update(1 / 15)
+            let a = try XCTUnwrap(director.actor), b = try XCTUnwrap(director.companion?.actor)
+            if a.position.z > 1.8 || b.position.z > 1.8 { out += 1 }
+            guard !a.isBusy || a.leisure else { continue }
+            frames += 1
+            if !PetActor.apart(a.position, b.position, yaw: director.restYaw) { hidden += 1 }
+        }
+        XCTAssertGreaterThan(frames, 1000)
+        XCTAssertLessThan(Double(hidden) / Double(frames), 0.12, "solo de paso")
+        XCTAssertEqual(out, 0, "nadie se va al jardín, que desde aquí no se ve")
+    }
+
     /// Una visita entra por el jardín, saluda, pasa el rato sin meterse dentro de nadie y se marcha andando.
     func testAGuestComesSharesTheHouseAndLeaves() throws {
         let pets = try grown()

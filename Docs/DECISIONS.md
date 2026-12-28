@@ -264,3 +264,6 @@ Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El deta
 - **Solo español.** La historia está escrita en español; el inglés se oculta hasta que exista la traducción entera.
 - **La partida antigua no se toca.** La versión nueva guarda aparte y copia la anterior solo si quien juega lo pide.
 - **La versión anterior se retira** (28-12-2026, Jaime: «borremos la anterior y nos quedamos con esta»). La dirección principal abre el rediseño y `/nuevo/` sirve lo mismo. Las partidas antiguas guardadas en cada aparato no se borran: se ofrecen al llegar.
+- **Repaso visual del 28-12-2026.** La nieve toma la luz de lo que tapa y casi no cuaja en lo que tiene color: antes blanqueaba el dibujo. La cámara de casa enseña la casa entera. En el jardín la criatura va a 0,6 de su tamaño de sala, el de la puerta. De noche las lámparas alumbran la sala, los muebles y a quien esté dentro por igual.
+- **De visita, nadie tapa a quien recibe ni sale al jardín**, que desde una tienda no se ve. Lo que se vende para la pared se cuelga en los puntos de `shops.list[].walls`, donde la lámina tiene pared lisa.
+- **Regalos, hallazgos y muñeco de nieve van en suelo libre**, lejos de los bancales y del arco. Lo que falta en el álbum se ve en silueta, sin nombre hasta verlo en una tienda.

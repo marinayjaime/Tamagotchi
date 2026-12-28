@@ -35,7 +35,7 @@ export class Outdoors extends Playset {
       const base = this.place.children.find(other => other.name === `base_${key.endsWith('old') ? 'old' : 'new'}`); if (key.startsWith('wheel') && base) (one.base = base).visible = false;
     }
     paint.uLamps.value.forEach((lamp, i) => lamp.set(...(info.lamps[i] || [0, -50, 0, 0])));
-    this.survey(); this.stand = this.nearest(0, 2.9); this.settle(); for (const [key, one] of Object.entries(this.movers)) if (one.skin.views) this.ground.anchor(one.node, { phases: () => one.skin.views }); else if (key !== 'boat' && !key.startsWith('wheel')) this.ground.anchor(one.node, { kind: one.skin.name }); this.seat(); this.pan.set(0, 0, 0); this.sync(true); this.ready = true;
+    this.survey(); this.stand = this.roomy(0, 2.9); this.settle(); for (const [key, one] of Object.entries(this.movers)) if (one.skin.views) this.ground.anchor(one.node, { phases: () => one.skin.views }); else if (key !== 'boat' && !key.startsWith('wheel')) this.ground.anchor(one.node, { kind: one.skin.name }); this.seat(); this.pan.set(0, 0, 0); this.sync(true); this.ready = true;
   }
   /** El suelo y las tablas del muelle. */
   levels() { return [0, ...new Set((this.info.decks ?? []).map(deck => deck[4]))]; }
@@ -94,6 +94,12 @@ export class Outdoors extends Playset {
     group.forEach((g, i) => { seen[i] = g === best ? 1 : 0; }); this.land = seen;
   }
   centre(c, r) { const { x0, z0, cell } = this.info.ground; return V(x0 + (c + .5) * cell, 0, z0 + (r + .5) * cell); }
+  /** Un sitio donde pararse sin quedar encima de nada: hueco a los lados y por delante. */
+  roomy(x, z) {
+    const [c0, r0] = this.cell(x, z), { cell } = this.info.ground, side = Math.round(.75 / cell), fore = Math.round(.5 / cell), reach = Math.round(2.2 / cell); let best = null, far = 1e9;
+    for (let r = r0 - reach; r <= r0 + reach; r++) for (let c = c0 - reach; c <= c0 + reach; c++) { const d = (c - c0) ** 2 + (r - r0) ** 2; if (d >= far) continue; let ok = true; for (let i = -side; i <= side && ok; i++) for (let j = -2; j <= fore && ok; j++) ok = this.open(c + i, r + j); if (ok) { far = d; best = [c, r]; } }
+    return best ? this.centre(...best) : this.nearest(x, z);
+  }
   nearest(x, z) { const [c0, r0] = this.cell(x, z); let best = null, far = 1e9; for (let r = r0 - 9; r <= r0 + 9; r++) for (let c = c0 - 9; c <= c0 + 9; c++) if (this.open(c, r)) { const d = (c - c0) ** 2 + (r - r0) ** 2; if (d < far) { far = d; best = [c, r]; } } return best ? this.centre(...best) : V(x, 0, z); }
   /** Se ve de un punto al otro sin pisar nada. */
   clear(a, b) { const n = Math.ceil(a.distanceTo(b) / .07); for (let i = 1; i < n; i++) { const p = a.clone().lerp(b, i / n); if (!this.open(...this.cell(p.x, p.z))) return false; } return true; }
@@ -144,7 +150,7 @@ export class Outdoors extends Playset {
   /** Sin nada que hacer pasea, mira y se para donde quiere. */
   idle(dt) {
     this.rest -= dt; this.face(.25 * Math.sin(this.clock * .3), dt, 1.6); if (this.rest > 0) return; this.rest = rand(3.5, 7);
-    if (Math.random() < .55) { const site = this.sites[any(Object.keys(this.sites))].stand, way = this.route(site[0] + rand(-.5, .5), site[2] + rand(-.3, .5)); if (way) this.path = way; } else this.act(any(['LookAround', 'Curious', 'Happy', 'Gaze']), 'Idle', true);
+    if (Math.random() < .55) { const site = this.sites[any(Object.keys(this.sites))].stand, goal = this.roomy(site[0] + rand(-.8, .8), site[2] + rand(0, .7)), way = this.route(goal.x, goal.z); if (way) this.path = way; } else this.act(any(['LookAround', 'Curious', 'Happy', 'Gaze']), 'Idle', true);
   }
   often(key, rate, dt) { this.owed[key] = (this.owed[key] ?? 0) + rate * dt; if (this.owed[key] < 1) return false; this.owed[key] %= 1; return true; }
 

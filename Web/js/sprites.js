@@ -63,7 +63,7 @@ const VERTEX = `attribute vec4 tint; attribute vec2 sway; uniform float uTime; u
   }`;
 const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uIndoor; uniform float uCut; varying vec2 vAt; varying vec4 vTint;
   void main() { vec4 c = texture2D(uMap, vAt); float a = mix(c.a, clamp((c.a - .5) / max(fwidth(c.a), .02) + .5, 0., 1.), uCut) * vTint.a; if (a < .02) discard; vec3 s = c.rgb / max(c.a, .004) * vTint.rgb;
-    vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.86, uLampOn * .62) * uIndoor); gl_FragColor = vec4(pow(min(s, 1.), vec3(2.2)) * light, a);\n#include <colorspace_fragment>\n }`;
+    vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.7, uLampOn * .55) * uIndoor); gl_FragColor = vec4(pow(min(s, 1.), vec3(2.2)) * light, a);\n#include <colorspace_fragment>\n }`;
 /** El papel del que está hecho todo lo de la casa. `cut`: se recorta y tapa lo de detrás; si no, se funde con el suelo. */
 export function paperMaterial(map, uniforms, { cut = true, indoor = .94 } = {}) {
   const material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: map }, uLight: paint.uLight, uLampOn: paint.uLampOn, uIndoor: { value: indoor }, uCut: { value: cut ? 1 : 0 }, uTime: uniforms.uTime || { value: 0 }, uRight: { value: new THREE.Vector3(1, 0, 0) } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...(cut ? CUTOUT : {}) }); return cut ? material : underfoot(material);

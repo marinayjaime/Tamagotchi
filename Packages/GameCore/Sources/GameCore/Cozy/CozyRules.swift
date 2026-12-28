@@ -43,6 +43,9 @@ public struct CozyRules: Codable, Sendable {
         public var paper: String
         /// Lo que hay el día que se descubre.
         public var first: [String]
+        /// Dónde se cuelga lo que va en la pared, por orden: donde la lámina tiene pared lisa, no una ventana ni una cortina.
+        public struct Hook: Codable, Sendable { public var x: Int, z: Int, turn: Int, lift: Int }
+        public var walls: [Hook]
         /// Los muebles de la tienda: no se venden.
         public var fixtures: [Fixture]
     }
