@@ -10,7 +10,6 @@ import { Yard } from './yard.js';
 import { House } from './house.js';
 import { portray } from './sprites.js';
 import { Sky } from './sky.js';
-import { Drawing } from './drawing.js';
 import { paint, washed, FOV, HALF } from './paint.js';
 import { edgeTone, tall } from './screen.js';
 import { Paper, Page, YAW, PITCH, shadeFloor } from './paper.js';
@@ -51,20 +50,13 @@ export class Stage {
   constructor(canvas, engine, art, clipNames) {
     Object.assign(this, { canvas, engine, art, clipNames });
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-    this.renderer.toneMapping = THREE.NoToneMapping; this.drawing = new Drawing(this.renderer); this.drawing.on = false;
-    this.renderer.shadowMap.enabled = true;
-    this.renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    this.renderer.shadowMap.autoUpdate = false;
+    this.renderer.toneMapping = THREE.NoToneMapping;
     this.scene = new THREE.Scene();
     this.scene.background = new THREE.Color('#dfe6cf');
     this.camera = new THREE.PerspectiveCamera(FOV, 1, .5, 140);
     this.uniforms = worldUniforms();
     this.key = new THREE.DirectionalLight(0xffedd0, 2.7);
     this.key.position.set(-6.5, 15, 7.5);
-    this.key.castShadow = true;
-    this.key.shadow.mapSize.set(2048, 2048);
-    Object.assign(this.key.shadow.camera, { left: -9, right: 9, top: 10, bottom: -10, near: 1, far: 40 });
-    Object.assign(this.key.shadow, { bias: -.0006, normalBias: .05, radius: 4 });
     this.worldHolder = new THREE.Group();
     this.petHolder = new THREE.Group();
     this.petHolder.visible = false;
@@ -147,7 +139,6 @@ export class Stage {
     this.span = document.body.classList.contains('still') ? this.zoom : this.far;
     this.applyLighting(true);
     this.applyMotes();
-    this.renderer.shadowMap.needsUpdate = true;
     return ready.ok ? ready : reply;
   }
 
@@ -185,7 +176,6 @@ export class Stage {
     this.houseKey = planKey(plan); this.house.build(plan, anchors); this.houseGround = ground;
     this.fx.setHouse(this.house, anchors, ground);
     this.fitHouse(); this.syncThings(); this.placeEgg();
-    this.renderer.shadowMap.needsUpdate = true;
     return true;
   }
   /** Enseña un hogar con la casa con la que se empezaría en él, sin que haya partida. Con partida no hace nada: el hogar ya es el suyo. */
@@ -201,7 +191,7 @@ export class Stage {
       this.decor ??= { at: new THREE.Vector3(0, .3, (back + 1.2) / 2 + .2), span: Math.max(width * 2 + 1.1, 7) }; this.looking = null;
       this.house.build(plan, null, true); this.fx.physics.setWorld(this.houseGround, this.fx.yardMovers); this.fx.movers = this.fx.yardMovers;
     } else if (this.decor) { this.decor = null; this.sinkGoal = 0; this.house.editing = false; this.house.hold(null); this.raiseHouse(true); }
-    this.fx.messes.hide(!!plan); this.renderer.shadowMap.needsUpdate = true;
+    this.fx.messes.hide(!!plan);
   }
   /** Las lámparas donde estén ahora. */
   relight() { this.house.light(); const lamps = [...[], ...this.house.lamps].slice(0, 16); paint.uLamps.value.forEach((lamp, i) => lamp.set(...(lamps[i] || [0, -50, 0, 0]))); }
@@ -211,9 +201,8 @@ export class Stage {
     const { width, back } = this.house, lamps = [...[], ...this.house.lamps].slice(0, 16);
     paint.uLamps.value.forEach((lamp, i) => lamp.set(...(lamps[i] || [0, -50, 0, 0])));
     this.sky.setHouse(width, back); this.paper.fit(width, back);
-    const grown = Math.max(0, -5.4 - back), cam = this.key.shadow.camera, reach = 9 + Math.max(grown * .8, width - 3.9);
-    Object.assign(cam, { left: -reach, right: reach, top: 10 + grown, bottom: -10 }); cam.updateProjectionMatrix();
-    this.far = FAR * (width * 2 + 1.2 - back) / 14.4; CENTER.z = -2.3 - grown * .42; this.shadow.material.userData.house.value.set(width, back);
+    const grown = Math.max(0, -5.4 - back);
+    this.far = FAR * (width * 2 + 1.2 - back) / 14.4; CENTER.z = -2.3 - grown * .42; this.shadow.material.uniforms.uHouse.value.set(width, back);
   }
 
   /** Herramientas y cultivos. Si no llegan, la criatura sigue con sus gestos y se vuelve a intentar al cambiar de hogar. */
@@ -395,15 +384,14 @@ export class Stage {
     this.tickGuest(f, dt);
     this.yard.update(dt, { clip: visible ? clip : null, time: f[8], length: pet?.actions.get(clip)?.getClip().duration, working: f[19] > 0 && visible, hand: pet?.hand, pet: this.fx.pet, night: this.lighting.phase === 'night' || this.lighting.phase === 'dusk', still: this.fx.still });
     this.onWork?.(dt);
-    this.fx.update(dt, visible && !this.groom ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
+    (this.fx.eye ??= new THREE.Vector3()).setFromMatrixColumn(this.camera.matrixWorld, 2); this.fx.update(dt, visible && !this.groom ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
     if (pet) { const s = pet.dress.shared; s.uWet.value = this.fx.level.wet; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2); }
     this.uniforms.uTime.value = this.clock; this.sky.update(dt, this.fx.still, this.lighting.phase);
     this.glide(Math.min(1, dt * 1.8));
     if (this.preview) { this.preview.mixer.update(dt); this.preview.dress.face(this.preview.clip, dt, false, null); }
     this.frame(dt, f);
     this.beat = (this.beat || 0) + 1;
-    if (this.beat % [2, 3, 4][this.quality] === 0) this.renderer.shadowMap.needsUpdate = true;
-    this.drawing.render(this.scene, this.camera, this.reach); this.page.draw(this.renderer, dt || .016, this.camera.aspect);
+    this.renderer.render(this.scene, this.camera); this.page.draw(this.renderer, dt || .016, this.camera.aspect);
     this.measure(time);
   }
 
@@ -601,7 +589,7 @@ export class Stage {
     if (Math.abs(this.orbit) > .42 && !(this.turned > now - 900)) this.flip();
   }
   /** Se mira desde la otra esquina: aparece el muro que estaba escondido. */
-  flip() { this.corner *= -1; this.orbit = 0; this.turned = this.touched = performance.now(); this.paper.turn(this.corner); this.renderer.shadowMap.needsUpdate = true; this.onFlip?.(); }
+  flip() { this.corner *= -1; this.orbit = 0; this.turned = this.touched = performance.now(); this.paper.turn(this.corner); this.onFlip?.(); }
   /** Al decorar no se pierde la casa de vista. */
   leash() { const { at } = this.decor, { width, back } = this.house; at.x = Math.max(-width, Math.min(width, at.x)); at.z = Math.max(back, Math.min(1.6, at.z)); }
   setZoom(factor) {

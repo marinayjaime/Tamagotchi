@@ -30,6 +30,8 @@ function falling(count, uniforms, own, vertex, fragment, order = 7) {
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uTime: uniforms.uTime, uHome: uniforms.uHome, uOn: { value: 0 }, uSlant: { value: 0 }, uShine: { value: new THREE.Color(1, 1, 1) }, uOut: OUT, ...own }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
     vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec4 uHome; uniform float uOn; uniform float uSlant; uniform vec3 uOut; varying vec2 vQ; varying float vK; varying float vS;
       float open(vec2 p) { return uOut.z > .5 ? 1. : 1. - step(abs(p.x), uHome.x + .5) * step(uHome.y - .3, p.y) * step(p.y, uHome.z + .1); }
+      // La casa se ve abierta: lo que cae por delante de ella, tal como se mira, no se dibuja.
+      float before(vec3 p) { if (uOut.z > .5) return 1.; vec3 d = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]); float k = 1.; for (int i = 0; i < 3; i++) { vec3 g = p + d * ((float(i) * 1.25 - p.y) / max(d.y, .1)); k *= 1. - step(abs(g.x), uHome.x + .35) * step(uHome.y - .35, g.z) * step(g.z, uHome.z + .35); } return k; }
       void main() { vQ = position.xy; vS = seed.w; ${vertex} }`,
     fragmentShader: `varying vec2 vQ; varying float vK; varying float vS; uniform vec3 uShine; ${fragment}` }));
   mesh.frustumCulled = false; mesh.renderOrder = order; mesh.visible = false; mesh.count_ = count;
@@ -40,13 +42,13 @@ const buildRain = uniforms => falling(1100, uniforms, {}, `
   float speed = .95 + .35 * seed.w, t = fract(seed.z + uTime * speed), high = 6.2;
   vec3 way = vec3(uSlant, -1., .06); vec3 a = land - way * high * (1. - t), b = a - way * (.30 + .22 * seed.w);
   vec4 A = viewMatrix * vec4(a, 1.), B = viewMatrix * vec4(b, 1.); vec2 dir = normalize(A.xy - B.xy + vec2(1e-5)); vec4 p = mix(A, B, position.y * .5 + .5);
-  p.xy += vec2(-dir.y, dir.x) * position.x * (.0085 + .007 * seed.w); vK = step(seed.w * .97 + .03 * seed.z, uOn) * open(land.xz) * smoothstep(0., .08, t);
+  p.xy += vec2(-dir.y, dir.x) * position.x * (.0085 + .007 * seed.w); vK = step(seed.w * .97 + .03 * seed.z, uOn) * open(land.xz) * before(b) * smoothstep(0., .08, t);
   gl_Position = vK > 0. ? projectionMatrix * p : vec4(2., 2., 2., 1.);`,
   `void main() { float a = (1. - abs(vQ.x)) * smoothstep(1., -.6, vQ.y) * .8 * vK; if (a < .01) discard; gl_FragColor = vec4(mix(vec3(.72, .84, .96), vec3(1.), .4) * uShine, a); }`);
 const buildSnow = uniforms => falling(720, uniforms, {}, `
   vec3 land = uOut.z > .5 ? vec3(uOut.x + mix(-5., 5., seed.x), .04, uOut.y + mix(-6., 8., seed.y)) : vec3(mix(-10., 10., seed.x), .04, mix(uHome.y - 3., 8.6, seed.y)); float t = fract(seed.z + uTime * (.085 + .06 * seed.w)), k = 1. - t, high = 6.4, ph = seed.w * 40.;
   vec3 p = land + vec3(-uSlant * high * k, high * k, 0.); p.x += sin(uTime * .8 + ph) * .28 * k + sin(uTime * 1.9 + ph * 2.) * .07 * k; p.z += cos(uTime * .7 + ph * 1.3) * .24 * k;
-  vec4 v = viewMatrix * vec4(p, 1.); float turn = uTime * (seed.w - .5) * 1.6 + ph; vec2 q = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * position.xy; v.xy += q * mix(.028, .075, seed.w * seed.w); vK = step(fract(seed.w * 7.3), uOn) * open(land.xz) * smoothstep(0., .08, t) * smoothstep(1., .96, t);
+  vec4 v = viewMatrix * vec4(p, 1.); float turn = uTime * (seed.w - .5) * 1.6 + ph; vec2 q = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * position.xy; v.xy += q * mix(.028, .075, seed.w * seed.w); vK = step(fract(seed.w * 7.3), uOn) * open(land.xz) * before(p) * smoothstep(0., .08, t) * smoothstep(1., .96, t);
   gl_Position = vK > 0. ? projectionMatrix * v : vec4(2., 2., 2., 1.);`,
   `void main() { float d = length(vQ), a; if (vS > .72) { float s = abs(sin(atan(vQ.y, vQ.x) * 3.)); a = max(smoothstep(.30, .16, d), smoothstep(.34, .12, s * d * 2.2) * smoothstep(1., .8, d)); } else a = smoothstep(1., .45, d); a *= vK * .95; if (a < .02) discard; gl_FragColor = vec4(uShine, a); }`);
 /** Jirones de niebla a ras de suelo, siempre fuera de la casa. */

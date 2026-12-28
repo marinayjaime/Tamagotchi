@@ -1,7 +1,7 @@
 // El papel: las láminas ilustradas de cada hogar, puestas detrás de lo que se mueve.
 // La cámara mira siempre desde la misma altura y casi sin perspectiva, así que un punto del mundo cae siempre en el mismo punto del dibujo.
 import * as THREE from '../vendor/three.module.min.js';
-import { paint } from './paint.js';
+import { paint, underfoot } from './paint.js';
 
 /** La única mirada de la app: en esquina y desde media altura, la de las láminas. */
 export const YAW = Math.PI / 4, PITCH = .60;
@@ -14,7 +14,7 @@ export const PLATES = {
 export const plateOf = biome => PLATES[biome] ? biome : 'mistwood';
 const START = 7.8 + 6.6, FIELD = 92 * 2048 / 2355;
 
-const VERTEX = 'uniform float uFlip; varying vec2 vAt; varying vec2 vReal; varying float vUp; void main() { vUp = 1.; vAt = uFlip > .5 ? vec2(1. - uv.x, uv.y) : uv; vReal = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
+const VERTEX = 'uniform float uFlip; varying vec2 vAt; varying vec2 vReal; varying float vUp; void main() { vUp = 2.; vAt = uFlip > .5 ? vec2(1. - uv.x, uv.y) : uv; vReal = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 /** El tiempo sobre la lámina: las hojas se mecen, el mar ondula, los verdes cambian con la estación y la nieve cuaja en lo que no es cielo ni agua. */
 export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uInside; uniform float uTime; uniform float uSnow; uniform float uWet; uniform float uCloud; uniform float uMist; uniform vec4 uTurn; uniform vec3 uHaze; uniform vec2 uSize; uniform float uShow; varying vec2 vAt; varying vec2 vReal; varying float vUp;
   #ifdef PIECE
@@ -40,14 +40,17 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
     #ifdef CUT
     if (texture2D(uMask, (vAt - uBox.xy) / (uBox.zw - uBox.xy)).a < .5) discard;
     #endif
-    if (c.a < .01) discard; s = pow(c.rgb, vec3(1. / 2.2)); leaf = leafy(s);
+    if (c.a < .01) discard; s = pow(c.rgb, vec3(1. / 2.2)); leaf = leafy(s); vec3 base = s;
     float l = dot(s, vec3(.32, .56, .12)), spot = cloud(px * .011) * .6 + cloud(px * .034) * .4, fine = cloud(px * .16);
     vec3 fall = mix(vec3(.86, .52, .20), vec3(.80, .66, .28), smoothstep(.40, .62, spot)) * (.42 + l * 1.05), cold = mix(vec3(l), vec3(.62, .62, .52) * (.4 + l), .6);
     s += leaf * ((s * vec3(1.05, 1.03, .95) - s) * uTurn.x + (fall - s) * uTurn.z * mix(.45, .85, uInside) + (cold - s) * uTurn.w * .55);
-    float cover = (1. - blue) * mix(1., leaf, uInside) * smoothstep(.30, .72, vUp) * smoothstep(1.02 - uSnow * .80, 1.10 - uSnow * .56, l * .95 + (cloud(px * .0065) - .5) * .34 + fine * .06 + .16); s = mix(s, mix(vec3(.70, .77, .87), vec3(.995, .985, .96), smoothstep(.10, .62, l + (fine - .5) * .16)), cover * .86 * step(.01, uSnow));
+    float flat_ = step(1.5, vUp), moss = smoothstep(-.07, .02, base.g - max(base.r * .93, base.b * 1.05)) * smoothstep(.14, .28, base.g - base.b * 1.05);
+    float cover = (1. - blue) * mix(mix(1., max(moss, smoothstep(.55, .74, l)) * .74 + .26, flat_), moss, uInside) * smoothstep(.30, .72, vUp) * smoothstep(1.02 - uSnow * mix(.80, .54, flat_), 1.10 - uSnow * mix(.56, .30, flat_), l * .95 + (cloud(px * .0065) - .5) * .34 + fine * .06 + .16); s = mix(s, mix(mix(vec3(.70, .77, .87), vec3(.80, .81, .82), flat_), vec3(.995, .985, .96), smoothstep(.10, .62, l + (fine - .5) * .16)), cover * mix(.86, .82, flat_) * step(.01, uSnow));
     s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * .13 * (1. - uInside) * smoothstep(.45, .65, cloud(px * .0024 + vec2(uTime * .012, uTime * .004)));
     vec2 mid = (vAt - vec2(.5, .47)) * vec2(1.5, 1.35); vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.86, uLampOn * .62) * uInside * smoothstep(1.02, .30, length(mid)));
     vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * (1. - uInside) * (.05 + .27 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));
+    // Por arriba la lámina acaba en hojas sueltas, no en un corte recto.
+    c.a *= mix(1., smoothstep(.0, .012, 1. - vReal.y - .034 * cloud(px * .030) - .018 * cloud(px * .10)), uInside);
     gl_FragColor = vec4(tone, c.a * uShow);\n#include <colorspace_fragment>\n }`;
 
 /** Una lámina plana, de cara a la cámara. */
@@ -157,11 +160,9 @@ export class Paper {
   }
 }
 
-/** Suelo invisible que solo enseña sombras: las del sol y la penumbra al pie de los muebles. */
+/** La penumbra al pie de los muebles y en los rincones, pintada sobre el suelo de la casa. */
 export function shadeFloor(nook) {
-  const material = new THREE.ShadowMaterial({ color: '#3a2013', opacity: .26, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); material.userData.house = { value: new THREE.Vector2(3.9, -5.4) };
-  material.onBeforeCompile = shader => { shader.uniforms.uNook = { value: nook }; shader.uniforms.uHouse = material.userData.house;
-    shader.vertexShader = shader.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vSpot;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvSpot = (modelMatrix * vec4(position, 1.)).xyz;');
-    shader.fragmentShader = shader.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNook; uniform vec2 uHouse; varying vec3 vSpot;').replace('gl_FragColor = vec4( color, opacity * ( 1.0 - getShadowMask() ) );', 'if (vSpot.z < uHouse.y || vSpot.z < 1.2 && abs(vSpot.x) > uHouse.x) discard; float deep = texture2D(uNook, (vSpot.xz - vec2(-7., -10.4)) / vec2(14., 12.8)).r * step(vSpot.z, 1.2); gl_FragColor = vec4(color, max(opacity * (1. - getShadowMask()), .34 * deep));'); };
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 26).rotateX(-Math.PI / 2), material); mesh.position.set(0, .004, -.5); mesh.receiveShadow = true; mesh.renderOrder = -10; mesh.name = 'shade'; return mesh;
+  const material = underfoot(new THREE.ShaderMaterial({ uniforms: { uNook: { value: nook }, uHouse: { value: new THREE.Vector2(3.9, -5.4) } }, toneMapped: false, vertexShader: 'varying vec3 vSpot; void main() { vSpot = (modelMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }',
+    fragmentShader: 'uniform sampler2D uNook; uniform vec2 uHouse; varying vec3 vSpot; void main() { if (vSpot.z < uHouse.y || vSpot.z > 1.2 || abs(vSpot.x) > uHouse.x) discard; float deep = texture2D(uNook, (vSpot.xz - vec2(-7., -10.4)) / vec2(14., 12.8)).r; if (deep < .01) discard; gl_FragColor = vec4(.042, .014, .006, .36 * deep); }' }));
+  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(26, 26).rotateX(-Math.PI / 2), material); mesh.position.set(0, .012, -.5); mesh.renderOrder = -8; mesh.name = 'shade'; return mesh;
 }

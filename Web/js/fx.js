@@ -1,7 +1,8 @@
 // Todo lo que se mueve alrededor de la criatura: ducha, espuma, vapor, gotas, corazones, migas, mariposas.
 // Es puro dibujo: reacciona al clip y a los avisos que manda el director de escena, nunca decide nada del juego.
 import * as THREE from '../vendor/three.module.min.js';
-import { flat, CORNER } from './paint.js';
+import { CORNER } from './paint.js';
+import { Suds } from './cards.js';
 import { Messes } from './mess.js';
 import { Physics } from './physics.js';
 
@@ -96,17 +97,8 @@ function buildShower(uniforms) {
       void main() { float t = fract(seed.z + uTime * 1.55 * seed.w); vec4 a = modelViewMatrix * vec4(fall(t), 1.), b = modelViewMatrix * vec4(fall(max(0., t - .10 - .05 * seed.w)), 1.);
         vec2 way = normalize(a.xy - b.xy + vec2(1e-5)); vec4 p = mix(a, b, position.y); p.xy += vec2(-way.y, way.x) * position.x * .021 * seed.w * (1. - .55 * position.y);
         vQ = position.xy; vK = step(seed.z, uOn) * smoothstep(0., .06, t); gl_Position = projectionMatrix * p; }`,
-    fragmentShader: `varying vec2 vQ; varying float vK; void main() { float side = 1. - abs(vQ.x), a = smoothstep(0., .5, side) * (1. - vQ.y * .8) * vK; if (a < .01) discard; gl_FragColor = vec4(mix(vec3(.42, .76, .96), vec3(1.), smoothstep(.45, .95, side)), a * .95); }` });
+    fragmentShader: `varying vec2 vQ; varying float vK; void main() { float side = 1. - abs(vQ.x), a = smoothstep(0., .5, side) * (1. - vQ.y * .8) * vK; if (a < .01) discard; gl_FragColor = vec4(mix(vec3(.34, .60, .60), vec3(.93, .97, .93), smoothstep(.30, .55, side)), a * .92); }` });
   const mesh = new THREE.Mesh(g, material); mesh.frustumCulled = false; mesh.renderOrder = 5; mesh.visible = false;
-  return mesh;
-}
-
-/** Copos de espuma: bolitas mates que crecen y tiemblan. */
-function buildFoam(count) {
-  const material = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0xdff1ff, emissiveIntensity: .22 });
-  material.onBeforeCompile = shader => flat(shader, { soft: .3 }); material.customProgramCacheKey = () => 'foam';
-  const mesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 2), material, count);
-  mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); mesh.frustumCulled = false; mesh.visible = false; mesh.receiveShadow = true;
   return mesh;
 }
 
@@ -126,8 +118,9 @@ class Rings {
 
 function buildButterflies(count) {
   const canvas = document.createElement('canvas'), x = canvas.getContext('2d'); canvas.width = canvas.height = 128;
-  x.fillStyle = '#fff'; x.beginPath(); x.ellipse(62, 40, 54, 32, -.35, 0, 7); x.fill(); x.beginPath(); x.ellipse(46, 88, 36, 26, .5, 0, 7); x.fill();
-  x.fillStyle = 'rgba(70,40,40,.35)'; x.beginPath(); x.ellipse(94, 28, 14, 9, -.4, 0, 7); x.fill(); x.fillStyle = 'rgba(255,255,255,.9)'; x.beginPath(); x.ellipse(56, 44, 16, 9, -.4, 0, 7); x.fill();
+  x.strokeStyle = '#3b2115'; x.lineWidth = 7; x.lineJoin = x.lineCap = 'round';
+  for (const wing of [() => { x.moveTo(8, 66); x.bezierCurveTo(20, 20, 70, 2, 112, 14); x.bezierCurveTo(124, 40, 90, 68, 8, 66); }, () => { x.moveTo(8, 66); x.bezierCurveTo(60, 66, 88, 84, 78, 108); x.bezierCurveTo(56, 124, 22, 104, 8, 66); }]) { x.fillStyle = '#fff'; x.beginPath(); wing(); x.fill(); x.stroke(); }
+  x.lineWidth = 3; x.globalAlpha = .55; for (const [ax, ay] of [[92, 24], [80, 44], [62, 96]]) { x.beginPath(); x.moveTo(16, 64); x.quadraticCurveTo((16 + ax) / 2, (64 + ay) / 2 - 6, ax, ay); x.stroke(); } x.fillStyle = '#3b2115'; for (const [ax, ay, r] of [[98, 28, 6], [66, 98, 5]]) { x.beginPath(); x.ellipse(ax, ay, r, r, 0, 0, 7); x.fill(); } x.globalAlpha = 1;
   const map = new THREE.CanvasTexture(canvas), group = new THREE.Group(); group.items = [];
   for (let i = 0; i < count; i++) {
     const one = new THREE.Group(), wings = [1, -1].map(side => { const g = new THREE.PlaneGeometry(.11, .11); g.translate(.055, 0, 0); g.rotateX(-Math.PI / 2); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ map, transparent: true, side: THREE.DoubleSide, alphaTest: .3, toneMapped: false })); m.scale.x = side; one.add(m); return m; });
@@ -146,12 +139,12 @@ const AIR = {
 /** Sombra de contacto de lo que se mueve: une al suelo a la criatura, los juguetes y lo que haya que limpiar. */
 class Contacts {
   constructor(scene, max = 24) {
-    const material = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: THREE.MultiplyBlending, premultipliedAlpha: true, polygonOffset: true, polygonOffsetFactor: -2,
+    const material = new THREE.ShaderMaterial({ depthWrite: false, toneMapped: false, blending: THREE.MultiplyBlending, premultipliedAlpha: true, polygonOffset: true, polygonOffsetFactor: -2,
       vertexShader: 'attribute float force; varying vec2 vQ; varying float vF; void main() { vQ = position.xz; vF = force; gl_Position = projectionMatrix * modelViewMatrix * instanceMatrix * vec4(position, 1.); }',
       fragmentShader: `varying vec2 vQ; varying float vF; void main() { float a = smoothstep(1., .35, length(vQ)) * vF; gl_FragColor = vec4(mix(vec3(1.), vec3(${CORNER.join(',')}), a), 1.); }` });
     this.force = new THREE.InstancedBufferAttribute(new Float32Array(max), 1).setUsage(THREE.DynamicDrawUsage);
     const g = new THREE.PlaneGeometry(2, 2).rotateX(-Math.PI / 2); g.setAttribute('force', this.force);
-    this.mesh = new THREE.InstancedMesh(g, material, max); this.mesh.frustumCulled = false; this.mesh.renderOrder = 1; this.mesh.count = 0; this.max = max; this.m = new THREE.Matrix4(); scene.add(this.mesh);
+    this.mesh = new THREE.InstancedMesh(g, material, max); this.mesh.frustumCulled = false; this.mesh.renderOrder = -7; this.mesh.count = 0; this.max = max; this.m = new THREE.Matrix4(); scene.add(this.mesh);
   }
   /** `[x, suelo, z, radio, altura sobre el suelo]`: cuanto más alto, más ancha y más tenue. */
   draw(list) {
@@ -164,7 +157,7 @@ class Contacts {
 export class Effects {
   constructor(scene, uniforms) {
     this.scene = scene; this.uniforms = uniforms; this.sprites = new Sprites(scene); this.rings = new Rings(scene);
-    this.shower = buildShower(uniforms); this.foam = buildFoam(84); this.hat = buildFoam(13);
+    this.shower = buildShower(uniforms); this.foam = new Suds(84); this.hat = new Suds(13); this.foam.visible = this.hat.visible = false;
     this.butterflies = buildButterflies(4);
     scene.add(this.shower, this.foam, this.hat, this.butterflies);
     this.physics = new Physics(uniforms); this.physics.onHit = (name, force) => { if (this.clock - (this.knocked || 0) > .07) { this.knocked = this.clock; this.onCue?.(name, force); } };
@@ -173,7 +166,7 @@ export class Effects {
     this.clock = 0; this.owed = {}; this.anchor = {}; this.movers = {}; this.air = null; this.still = false; this.onCue = null; this.last = null; this.step = 0; this.place = 'home'; this.area = { x: [-4.5, 7], z: [-4.5, 6.5] };
     this.pet = { x: 0, y: 0, z: 0, height: 1, yaw: .785, top: new THREE.Vector3(), visible: false };
     this.guest = { x: 0, y: 0, z: 0, height: 1, girth: .3, top: new THREE.Vector3(), visible: false };
-    this.plan = Array.from({ length: 84 }, (_, i) => { const a = i * 2.39996, ring = i < 52, r = ring ? .84 + .1 * Math.sin(i * 7.3) : Math.sqrt((i - 52) / 32) * .72; return { x: Math.cos(a) * r * .86, z: Math.sin(a) * r * .5, y: ring ? .02 + .05 * ((i * .37) % 1) : 0, size: (ring ? .075 : .05) + .055 * ((i * .618) % 1), late: (i * .618034) % 1 * .7 }; });
+    this.plan = Array.from({ length: 84 }, (_, i) => { const a = i * 2.39996, ring = i < 52, r = ring ? .84 + .1 * Math.sin(i * 7.3) : Math.sqrt((i - 52) / 32) * .72; return { x: Math.cos(a) * r * .44, z: Math.sin(a) * r * .44, y: ring ? .02 + .05 * ((i * .37) % 1) : 0, size: (ring ? .055 : .045) + .055 * ((i * .618) % 1), late: (i * .618034) % 1 * .7 }; });
     this.cap = Array.from({ length: 13 }, (_, i) => { const a = i * 2.39996, r = Math.sqrt(i / 13) * .2; return { x: Math.cos(a) * r, z: Math.sin(a) * r, y: .10 - r * r * 2.2 + (i % 3) * .015, size: .062 + .045 * ((i * .618) % 1), late: i / 18 }; });
   }
 
@@ -279,7 +272,7 @@ export class Effects {
     }
     if (shaking) for (let i = this.often('shake', 60, dt); i--;) this.drops(top.x + rand(-.25, .25), top.y - rand(.1, .6), top.z + rand(-.25, .25), 1, 2.6, 0);
     else if (level.wet > .1 && seen && !flags.bath) for (let i = this.often('drip', 6 * level.wet, dt); i--;) this.drops(x + rand(-.22, .22), y + rand(.2, .7), z + rand(-.22, .22), 1, .15, 0);
-    this.pile(this.foam, this.plan, level.foam, tub ? [tub.x, .47, tub.z] : null);
+    this.pile(this.foam, this.plan, level.foam, tub ? [tub.x, .54, tub.z] : null);
     this.pile(this.hat, this.cap, seen ? level.hat : 0, [top.x, top.y - .1, top.z]);
 
     // ---------- Comer, beber, jugar ----------
@@ -343,7 +336,7 @@ export class Effects {
     // ---------- Vida del jardín ----------
     if (anchor.splash && home) { const s = anchor.splash; for (let i = this.often('mist', 2.4 * calm, dt); i--;) this.steam(s.x + rand(-.3, .3), .15, s.z + rand(-.1, .3), .13); for (let i = this.often('spray', 9 * calm, dt); i--;) this.drops(s.x + rand(-.3, .3), .06, s.z + rand(-.05, .25), 1, .9, .02); for (let i = this.often('pool', 2.5 * calm, dt); i--;) this.rings.add(s.x + rand(-.3, .3), .03, s.z + rand(0, .6), rand(.2, .4), 1.3); }
     const air = this.air;
-    if (air && !this.still) for (let i = this.often('air', 1.6, dt); i--;) { const falls = air.fall > 0; sprites.add(air.cell, rand(...this.area.x), falls ? rand(2.4, 4.2) : rand(.2, 2), rand(...this.area.z), { vy: -air.fall * rand(.7, 1.3), size: rand(...air.size), life: falls ? 7 : 5, sway: air.sway, spin: air.spin ? rand(-air.spin, air.spin) : 0, alpha: air.alpha, color: any(air.color), floor: .03, pop: .8, fade: .3 }); }
+    if (air && !this.still) for (let i = this.often('air', 1.6, dt); i--;) { const falls = air.fall > 0, ax = rand(...this.area.x), ay = falls ? rand(2.4, 4.2) : rand(.2, 2), az = rand(...this.area.z); if (home && !this.outside(ax, ay, az)) continue; sprites.add(air.cell, ax, ay, az, { vy: -air.fall * rand(.7, 1.3), size: rand(...air.size), life: falls ? 7 : 5, sway: air.sway, spin: air.spin ? rand(-air.spin, air.spin) : 0, alpha: air.alpha, color: any(air.color), floor: .03, pop: .8, fade: .3 }); }
     this.butterflies.visible = !home && !night && !this.still && !!this.butterflies.tones;
     if (this.butterflies.visible) for (const b of this.butterflies.items) {
       b.wait -= dt; if (b.wait < 0) { b.wait = rand(1.5, 4); b.to.set(rand(...this.area.x), rand(.4, 1.5), rand(...this.area.z)); }
@@ -355,6 +348,8 @@ export class Effects {
     sprites.update(dt);
   }
 
+  /** En casa: si algo que está o cae ahí quedaría, tal como se mira, por delante de las habitaciones. */
+  outside(x, y, z) { const { x: w, y: back, z: front } = this.uniforms.uHome.value, d = this.eye ??= new THREE.Vector3(.58, .56, .58); for (const at of [y, y * .5, 0]) for (const h of [0, 1.25, 2.5]) { const k = (h - at) / Math.max(.1, d.y), gx = x + d.x * k, gz = z + d.z * k; if (Math.abs(gx) < w + .35 && gz > back - .35 && gz < front + .35) return false; } return true; }
   /** Coloca un montón de espuma: crece copo a copo y al aclararse mengua igual. */
   pile(mesh, plan, level, at) {
     mesh.visible = level > .01 && !!at;

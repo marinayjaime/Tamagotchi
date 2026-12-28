@@ -93,7 +93,7 @@ export class Decor {
   }
   log(before) { this.undo.push(before); if (this.undo.length > 60) this.undo.shift(); this.redo = []; }
   step(from, to) { if (!from.length || this.trial) return; to.push(JSON.stringify(this.plan)); this.plan = JSON.parse(from.pop()); if (this.held != null && !this.item()) { this.held = null; this.mode = 'home'; this.wide(); } this.app.sound.play('tap'); this.verdict(); this.refresh(); }
-  rebuild() { this.app.stage.house.build(this.plan, null, true); this.app.stage.relight(); this.app.stage.renderer.shadowMap.needsUpdate = true; }
+  rebuild() { this.app.stage.house.build(this.plan, null, true); this.app.stage.relight(); }
   refresh() { this.rebuild(); this.mark(); this.draw(); }
   verdict() { this.report = this.judge(this.plan); }
   wrong() { return this.report.problems[0]; }

@@ -85,6 +85,12 @@ class Beat {
   getClip() { return this.clip; } reset() { this.time = 0; return this; } play() { this.on = true; return this; } stop() { this.on = false; return this; } fadeIn() { return this; } fadeOut() { return this; } setEffectiveWeight() { return this; } setLoop() { return this; } isRunning() { return this.on; }
 }
 
+const shapes = new Map();
+/** Silueta de una lámina, en pequeño: para saber dónde hay cuerpo. */
+async function outline(name, image) {
+  if (!shapes.has(name)) { const N = 72, c = document.createElement('canvas'); c.width = c.height = N; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(image, 0, 0, N, N); const d = g.getImageData(0, 0, N, N).data; shapes.set(name, (u, v) => { const x = Math.floor(u * N), y = Math.floor((1 - v) * N); return x >= 0 && y >= 0 && x < N && y < N && d[(y * N + x) * 4 + 3] > 200; }); }
+  return shapes.get(name);
+}
 /** Una criatura lista para la escena. `buffer`: su archivo de ritmo. */
 export async function raisePet(buffer, form) {
   const kin = sheetOf(form); if (!kin) throw new Error('sin lámina para ' + form);
@@ -96,7 +102,7 @@ export async function raisePet(buffer, form) {
   const geometry = new THREE.PlaneGeometry(1, 1, 16, 14), at = geometry.attributes.position; for (let i = 0; i < at.count; i++) at.setXY(i, (at.getX(i) + .5 - spec.mid) * w, (at.getY(i) + .5 - 1 + spec.foot) * height);
   const root = new THREE.Group(), card = new THREE.Group(), body = new THREE.Mesh(geometry, material), crown = new THREE.Object3D(), hand = new THREE.Object3D(), mouth = new THREE.Object3D(); body.name = 'body'; body.frustumCulled = false; body.renderOrder = 2; crown.name = 'socket_head'; hand.name = 'socket_hand_R'; mouth.name = 'socket_mouth';
   root.add(card); card.add(body, crown, hand, mouth); const place = (b, y = 0) => [(b[0] - spec.mid) * w, (b[1] - 1 + spec.foot) * height + y];
-  const eyes = place([(spec.face[0][0] + spec.face[1][0]) / 2, (spec.face[0][1] + spec.face[1][1]) / 2]), lips = place(spec.face[2]), top = spec.foot * height, clips = lengths(buffer);
+  const solid = await outline(name, map.image), eyes = place([(spec.face[0][0] + spec.face[1][0]) / 2, (spec.face[0][1] + spec.face[1][1]) / 2]), lips = place(spec.face[2]), top = spec.foot * height, clips = lengths(buffer);
   const shared = { uTime: { value: 0 }, uShift: u.uShift, uWet: u.uWet, uDark: { value: 0 } }, actions = new Map(Object.entries(clips).map(([n, d]) => [n, new Beat(n, d)])), pose = {}, now = { hop: 0, rot: 0, lean: 0, sx: 1, sy: 1, hx: 0, hy: 0, step: 0, tail: 0, arm: 0, swing: 0 }, extra = { bend: 0, side: 0, gx: 0, gy: 0 };
   const record = {
     form, sheet: name, root, card, body, height, crown, hand, mouth, girth: .43, radius: .43, bones: {}, actions, current: null, tintRevision: -1, clips: Object.entries(clips).map(([n, duration]) => ({ name: n, duration })), side: 1, facing: 1,
@@ -104,6 +110,9 @@ export async function raisePet(buffer, form) {
     face_(way) { if (abs(way) > .12) this.facing = way < 0 ? 1 : -1; },
     /** Pone la lámina de cara a la cámara. `yaw`: hacia dónde mira la cámara; `turn`: lo girado que está quien la lleva. */
     stand(yaw, turn = 0) { card.rotation.set(0, yaw - turn, 0); },
+    /** Punto de la escena que corresponde a un sitio de su lámina, y si ahí hay cuerpo. */
+    point(u, v, out = new THREE.Vector3()) { return card.localToWorld(out.set((u - spec.mid) * w, (v - 1 + spec.foot) * height, .02)); },
+    solid(u, v) { return solid(u, v); }, eyes: spec.face.map(b => [b[0], b[1], b[2], b[3]]),
     sway(bend, side, gx, gy) { Object.assign(extra, { bend, side, gx, gy }); },
     mixer: { update(dt) {
       const beat = record.current || [...actions.values()].find(a => a.on); if (!beat) return; if (beat.timeScale && !record.current) beat.time = (beat.time + dt * beat.timeScale) % beat.duration;

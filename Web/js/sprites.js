@@ -1,7 +1,7 @@
 // Las ilustraciones de Paperwood V5, listas para la escena. De los atlas de Codex se copia a una sola hoja lo que hay ahora en la casa:
 // así la casa entera se dibuja de una vez y en la memoria del móvil no hay diez láminas, hay una.
 import * as THREE from '../vendor/three.module.min.js';
-import { paint } from './paint.js';
+import { paint, underfoot } from './paint.js';
 
 const HOME = '../Art/paper/v5/', SIDE = 2048, GAP = 4;
 let data = null, about = null; const images = new Map();
@@ -60,7 +60,7 @@ const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLa
     vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.86, uLampOn * .62) * uIndoor); gl_FragColor = vec4(pow(min(s, 1.), vec3(2.2)) * light, a);\n#include <colorspace_fragment>\n }`;
 /** El papel del que está hecho todo lo de la casa. `cut`: se recorta y tapa lo de detrás; si no, se funde con el suelo. */
 export function paperMaterial(map, uniforms, { cut = true, indoor = .94 } = {}) {
-  return new THREE.ShaderMaterial({ uniforms: { uMap: { value: map }, uLight: paint.uLight, uLampOn: paint.uLampOn, uIndoor: { value: indoor }, uCut: { value: cut ? 1 : 0 }, uTime: uniforms.uTime || { value: 0 }, uRight: { value: new THREE.Vector3(1, 0, 0) } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...(cut ? { alphaToCoverage: true } : { transparent: true, depthWrite: false }) });
+  const material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: map }, uLight: paint.uLight, uLampOn: paint.uLampOn, uIndoor: { value: indoor }, uCut: { value: cut ? 1 : 0 }, uTime: uniforms.uTime || { value: 0 }, uRight: { value: new THREE.Vector3(1, 0, 0) } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...(cut ? { alphaToCoverage: true } : {}) }); return cut ? material : underfoot(material);
 }
 const GLOW = 'varying vec2 vAt; varying float vK; uniform float uLampOn; uniform float uTime; void main() { float r = length(vAt - .5) * 2.; float a = pow(max(0., 1. - r), 2.2) * vK * min(1., uLampOn * .8) * (.94 + .06 * sin(uTime * 5.3 + vK * 40.)); if (a < .004) discard; gl_FragColor = vec4(vec3(1., .66, .30) * a, 1.);\n#include <colorspace_fragment>\n }';
 export function glowMaterial(uniforms) { return new THREE.ShaderMaterial({ uniforms: { uLampOn: paint.uLampOn, uTime: uniforms.uTime || { value: 0 } }, vertexShader: 'attribute vec4 tint; varying vec2 vAt; varying float vK; void main() { vAt = uv; vK = tint.a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: GLOW, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false }); }

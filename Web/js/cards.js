@@ -1,7 +1,7 @@
 // Las cosas de papel: herramientas, matas, obras, platos y piezas de los juegos. Cada una es un dibujo de pie, siempre de cara a quien mira.
 // Los dibujos los pinta `ArtStudio/paper/mallas.py`; aquí solo se colocan. Quien los usa los mueve, gira y encoge como cualquier objeto de la escena.
 import * as THREE from '../vendor/three.module.min.js';
-import { paint } from './paint.js';
+import { paint, underfoot } from './paint.js';
 import { sheet } from './paper.js';
 import { openSprites, art, source, atlas } from './sprites.js';
 
@@ -67,6 +67,10 @@ const DOODLES = {
   mark: g => { g.lineWidth = 4; g.beginPath(); g.moveTo(47, 14); g.quadraticCurveTo(64, 9, 81, 14); g.quadraticCurveTo(76, 32, 64, 42); g.quadraticCurveTo(52, 32, 47, 14); g.fill(); g.stroke(); for (const y of [58, 76, 94, 112]) { g.beginPath(); g.roundRect(60.5, y - 6, 7, 12, 3.5); g.lineWidth = 3; g.stroke(); g.fill(); } },
   slice: g => { g.beginPath(); g.ellipse(64, 66, 52, 38, 0, 0, 7); g.fill(); g.stroke(); g.globalAlpha = .28; g.fillStyle = '#5a3420'; g.beginPath(); g.ellipse(64, 72, 45, 30, 0, .15, 2.99); g.quadraticCurveTo(62, 84, 108, 74); g.fill(); g.globalAlpha = .5; g.lineWidth = 3; for (let i = 0; i < 6; i++) { const a = i * 1.05 + .3; g.beginPath(); g.moveTo(64 + Math.cos(a) * 14, 64 + Math.sin(a) * 9); g.lineTo(64 + Math.cos(a) * 34, 64 + Math.sin(a) * 23); g.stroke(); } },
   flame: g => { g.beginPath(); g.moveTo(66, 6); g.bezierCurveTo(74, 44, 104, 56, 100, 90); g.bezierCurveTo(96, 122, 34, 124, 28, 92); g.bezierCurveTo(24, 62, 56, 50, 66, 6); g.fill(); g.lineWidth = 6; g.stroke(); g.fillStyle = 'rgba(255,255,255,.62)'; g.beginPath(); g.moveTo(64, 56); g.bezierCurveTo(68, 78, 84, 84, 80, 100); g.bezierCurveTo(76, 114, 50, 114, 48, 98); g.bezierCurveTo(46, 84, 60, 76, 64, 56); g.fill(); },
+  mud: g => { g.lineWidth = 5; g.beginPath(); for (let i = 0; i <= 72; i++) { const a = i / 72 * 6.2832, r = 38 + Math.sin(a * 5 + .6) * 2.6 + Math.sin(a * 3 + 2) * 3.4; g.lineTo(60 + Math.cos(a) * r, 62 + Math.sin(a) * r * .9); } g.closePath(); g.fill(); g.stroke(); g.lineWidth = 4; for (const [x, y, r] of [[108, 34, 8], [114, 84, 5], [20, 108, 7]]) { g.beginPath(); g.ellipse(x, y, r, r * .85, 0, 0, 7); g.fill(); g.stroke(); } g.globalAlpha = .20; g.fillStyle = '#3a2010'; g.beginPath(); g.ellipse(64, 74, 27, 17, .1, 0, 7); g.fill(); g.globalAlpha = .55; g.fillStyle = '#fff'; g.beginPath(); g.ellipse(46, 46, 11, 6, -.5, 0, 7); g.fill(); },
+  grin: g => { g.lineWidth = 4; const lips = () => { g.beginPath(); g.moveTo(12, 34); g.quadraticCurveTo(64, 52, 116, 34); g.bezierCurveTo(116, 84, 92, 112, 64, 112); g.bezierCurveTo(36, 112, 12, 84, 12, 34); g.closePath(); }; lips(); g.fillStyle = '#8d4038'; g.fill(); g.save(); g.clip(); g.fillStyle = '#d98274'; g.beginPath(); g.ellipse(64, 108, 34, 20, 0, 0, 7); g.fill(); g.fillStyle = 'rgba(50,16,12,.22)'; g.fillRect(0, 30, 128, 16); g.restore(); lips(); g.stroke(); g.lineWidth = 3.5; for (const [x, d] of [[12, -1], [116, 1]]) { g.beginPath(); g.moveTo(x - 1 * d, 28); g.quadraticCurveTo(x + 5 * d, 33, x + 1 * d, 41); g.stroke(); } },
+  tooth: g => { g.lineWidth = 7; g.beginPath(); g.moveTo(26, 22); g.quadraticCurveTo(64, 12, 102, 22); g.quadraticCurveTo(110, 66, 96, 100); g.quadraticCurveTo(64, 118, 32, 100); g.quadraticCurveTo(18, 66, 26, 22); g.fill(); g.stroke(); g.globalAlpha = .14; g.fillStyle = '#7a5230'; g.beginPath(); g.moveTo(84, 26); g.quadraticCurveTo(96, 66, 84, 98); g.quadraticCurveTo(100, 96, 97, 92); g.quadraticCurveTo(106, 60, 98, 26); g.fill(); },
+  dab: g => { g.lineWidth = 7; g.beginPath(); for (let i = 0; i <= 40; i++) { const a = i / 40 * 6.2832, r = 46 + Math.sin(a * 4 + 1) * 6; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r * .9); } g.closePath(); g.fill(); g.globalAlpha = .6; g.stroke(); },
   ring: g => { g.lineWidth = 9; g.strokeStyle = '#fff'; g.beginPath(); for (let i = 0; i <= 60; i++) { const a = i / 60 * 6.2832, r = 54 + Math.sin(a * 5 + 1) * 1.4; g.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } g.stroke(); },
 };
 export function doodle(kind, wide = .2, tone = '#ffffff') {
@@ -90,6 +94,20 @@ let soft = null;
 /** Sombra blanda al pie: una mancha en el suelo, igual para todo. */
 export function blob(rx = .4, rz = rx * .62, dark = .26) {
   soft ??= new THREE.CircleGeometry(1, 28).rotateX(-Math.PI / 2);
-  const mesh = new THREE.Mesh(soft, new THREE.ShaderMaterial({ uniforms: { uDark: { value: dark } }, transparent: true, depthWrite: false, toneMapped: false, vertexShader: 'varying vec2 vQ; void main() { vQ = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 vQ; uniform float uDark; void main() { float a = smoothstep(1., .25, length(vQ)) * uDark; if (a < .004) discard; gl_FragColor = vec4(.16, .09, .05, a); }' }));
+  const mesh = new THREE.Mesh(soft, underfoot(new THREE.ShaderMaterial({ uniforms: { uDark: { value: dark } }, toneMapped: false, vertexShader: 'varying vec2 vQ; void main() { vQ = position.xz; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: 'varying vec2 vQ; uniform float uDark; void main() { float a = smoothstep(1., .25, length(vQ)) * uDark; if (a < .004) discard; gl_FragColor = vec4(.16, .09, .05, a); }' })));
   mesh.scale.set(rx, 1, rz); mesh.position.y = .006; mesh.renderOrder = -8; mesh.frustumCulled = false; return mesh;
+}
+
+/** Montón de espuma dibujada: copos de papel con una sola línea de tinta alrededor de todo el montón. Se colocan como en un `InstancedMesh`. */
+export class Suds extends THREE.InstancedMesh {
+  constructor(count, { ink = .008, order = 3 } = {}) {
+    const skin = (edge, body) => new THREE.ShaderMaterial({ uniforms: { uLight: paint.uLight, uEdge: { value: edge } }, toneMapped: false, alphaToCoverage: true,
+      vertexShader: `uniform float uEdge; varying vec2 vQ; varying float vN; void main() { mat4 all = modelMatrix * instanceMatrix; float s = length(all[0].xyz); vQ = position.xy; vN = fract(all[3].x * 7.31 + all[3].y * 13.7); vec4 e = viewMatrix * vec4(all[3].xyz, 1.); e.xy += position.xy * (s + (s > .002 ? uEdge : 0.)); e.z += ${edge ? '-.02' : '.02'}; gl_Position = projectionMatrix * e; }`,
+      fragmentShader: `uniform vec3 uLight; varying vec2 vQ; varying float vN; void main() { float d = length(vQ), a = clamp((1. - d) / max(fwidth(d), .002), 0., 1.); if (a < .02) discard; ${body} gl_FragColor = vec4(c * uLight, a);\n#include <colorspace_fragment>\n }` });
+    super(new THREE.PlaneGeometry(2, 2), skin(0, 'float low = smoothstep(.15, .95, length(vQ - vec2(-.22, .34))); vec3 c = mix(vec3(1., .985, .935), vec3(.72, .84, .81), low * .46); c = mix(c, vec3(1., .995, .97), smoothstep(.30, .16, length((vQ - vec2(-.34, .42)) * vec2(1., 1.4)))); c *= .97 + .05 * vN;'), count);
+    this.ink = new THREE.InstancedMesh(this.geometry, skin(ink, 'vec3 c = vec3(.20, .13, .085);'), count); this.ink.instanceMatrix = this.instanceMatrix; this.add(this.ink); this.instanceMatrix.setUsage(THREE.DynamicDrawUsage); this.frustumCulled = this.ink.frustumCulled = false; this.renderOrder = order; this.ink.renderOrder = order - .1;
+  }
+  /** La tinta, más fina o más gruesa, en metros. */
+  set line(v) { this.ink.material.uniforms.uEdge.value = v; }
+  drop() { this.material.dispose(); this.ink.material.dispose(); this.geometry.dispose(); this.dispose(); }
 }

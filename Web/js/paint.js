@@ -87,3 +87,6 @@ export function outline(thickness, { skinned = false, tone = 'vColor.rgb', head 
   material.customProgramCacheKey = () => 'ink' + skinned + tone.length + '.' + grow.length;
   return material;
 }
+
+/** Aguadas a ras de suelo: se funden con lo de debajo, pero se pintan antes que las hojas de pie, que así nunca quedan cortadas por el suelo. */
+export const underfoot = material => Object.assign(material, { transparent: false, depthWrite: false, blending: THREE.CustomBlending });
