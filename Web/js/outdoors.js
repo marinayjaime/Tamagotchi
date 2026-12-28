@@ -2,7 +2,8 @@
 // Lo que cambia con cada historia son piezas de la propia escena (`from` y `to`); lo que toca hoy lo dice el motor.
 import * as THREE from '../vendor/three.module.min.js';
 import { fetchModel } from './models.js';
-import { dressPlay } from './world.js';
+import { dressScene, Turning, Wheel } from './scene.js';
+import { card, openCards } from './cards.js';
 import { Playset, HALF } from './playset.js';
 import { paint } from './paint.js';
 import { GRIP } from './yard.js';
@@ -25,10 +26,14 @@ export class Outdoors extends Playset {
   constructor(stage, id) { super(stage, 'out', id); this.id = id; this.pan = V(0, 0, 0); this.span = null; this.path = []; this.walked = 0; this.rest = 1.5; this.steps = {}; this.states = []; this.movers = {}; this.turn = 0; this.lift = 0; this.spin = 0; this.owed = {}; this.task = null; }
   async load() {
     const { art, loader } = this.stage, entry = art.prop('out_' + this.id); if (!entry) throw new Error('falta out_' + this.id);
-    const gltf = await loader.parseAsync(await fetchModel(entry), ''); await this.stage.loadKit(); if (this.over) return;
-    this.place = dressPlay(gltf, this.uniforms, false); this.scene.add(this.place); const info = this.info = this.place.userData; this.sites = info.sites; this.scene.background.set(info.sky);
-    const inks = this.place.children.filter(node => node.name === 'ink'); for (const node of this.place.children) if (node.userData.story) { const line = inks.find(ink => ink.geometry === node.geometry), one = { node, line, ...node.userData, home: node.position.clone(), scale: node.scale.x, k: 0 }; if (line) { line.position.copy(node.position); } node.visible = false; if (line) line.visible = false; this.states.push(one); if (node.name.startsWith('act_')) this.movers[node.name.slice(4)] = one; }
-    const box = Math.max(6.5, info.wide / 2 + 1.5); Object.assign(this.sun.shadow.camera, { left: -box, right: box, top: box, bottom: -box }); this.sun.shadow.mapSize.set(2048, 2048); this.sun.shadow.camera.updateProjectionMatrix();
+    const [gltf] = await Promise.all([fetchModel(entry).then(buffer => loader.parseAsync(buffer, '')), openCards(this.id, 'juego'), this.stage.loadKit()]), dressed = await dressScene(gltf, 'out_' + this.id, this.uniforms); if (this.over) return dressed.dispose();
+    this.place = dressed; this.pitch = dressed.userData.plate.pitch; this.scene.add(this.place); const info = this.info = this.place.userData; this.sites = info.sites; this.scene.background.set(info.sky);
+    for (const node of [...this.place.children]) if (node.userData.story) {
+      const { name } = node, one = { node, ...node.userData, home: node.position.clone(), scale: node.scale.x, k: 0 }; node.visible = false; this.states.push(one); if (!name.startsWith('act_')) continue;
+      // Lo que se mueve es de papel: se gira como una hoja y cambia de dibujo según hacia dónde mira.
+      const key = name.slice(4), skin = one.skin = key.startsWith('wheel') ? new Wheel(key.endsWith('old') ? 'old' : 'new') : key === 'boat' ? card(name) : new Turning({ turtle_back: 'act_turtle' }[key] ?? name.replace(/_[1-9]$/, '_0')); one.scale = 1; node.add(skin); this.movers[key] = one;
+      const base = this.place.children.find(other => other.name === `base_${key.endsWith('old') ? 'old' : 'new'}`); if (key.startsWith('wheel') && base) (one.base = base).visible = false;
+    }
     paint.uLamps.value.forEach((lamp, i) => lamp.set(...(info.lamps[i] || [0, -50, 0, 0])));
     this.survey(); this.seat(); this.stand = this.nearest(0, 2.9); this.pan.set(0, 0, 0); this.sync(true); this.ready = true;
   }
@@ -42,17 +47,16 @@ export class Outdoors extends Playset {
       const step = this.steps[one.story] ?? 0, on = step >= one.from - 1e-6 && step < one.to - 1e-6; if (on === !!one.on) continue; one.on = on; if (first) { one.k = +on; this.size_(one); continue; }
       const at = this.middle(one); for (let i = 0; i < 12; i++) this.sprites.add(on ? 'sparkle' : 'dust', at.x + rand(-.4, .4), at.y + rand(-.2, .5), at.z + rand(-.2, .4), { vy: rand(.2, .7), life: rand(.6, 1.1), size: rand(.08, .16), color: on ? '#fff0a8' : '#efe0c0' });
     }
-    this.stage.renderer.shadowMap.needsUpdate = true;
   }
-  middle({ node }) { const g = node.geometry; g.boundingSphere || g.computeBoundingSphere(); return node.localToWorld(g.boundingSphere.center.clone()); }
+  middle({ node, home }) { const g = node.geometry; if (!g) return home.clone().setY(home.y + .3); g.boundingSphere || g.computeBoundingSphere(); return node.localToWorld(g.boundingSphere.center.clone()); }
   size_(one) {
-    const { node, line } = one, k = one.k; node.visible = k > .01; if (line) line.visible = node.visible; if (!node.visible) return;
+    const { node } = one, k = one.k; node.visible = k > .01; if (one.base && node.visible) one.base.visible = true; else if (one.base && !Object.values(this.movers).some(other => other.base === one.base && other.node.visible)) one.base.visible = false; if (!node.visible) return;
     // Lo que nace o se va, crece o encoge desde su propio sitio.
-    const c = one.centre ??= (() => { const g = node.geometry; g.computeBoundingBox(); const b = g.boundingBox; return V((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2).multiplyScalar(one.scale); })(), pop = one.on && k < 1 ? k * (1 + .22 * Math.sin(k * Math.PI)) : k;
-    if (!one.free) { node.scale.setScalar(one.scale * pop); node.position.copy(one.home).addScaledVector(c, 1 - pop); if (line) { line.scale.copy(node.scale); line.position.copy(node.position); } }
+    const c = one.centre ??= (() => { const g = node.geometry; if (!g) return V(0, 0, 0); g.computeBoundingBox(); const b = g.boundingBox; return V((b.min.x + b.max.x) / 2, b.min.y, (b.min.z + b.max.z) / 2).multiplyScalar(one.scale); })(), pop = one.on && k < 1 ? k * (1 + .22 * Math.sin(k * Math.PI)) : k;
+    if (!one.free) { node.scale.setScalar(one.scale * pop); node.position.copy(one.home).addScaledVector(c, 1 - pop); }
   }
   /** Mueve una pieza suelta: sitio, giro y tamaño respecto a su casa. */
-  put(one, x, y, z, yaw = 0, k = 1, roll = 0) { for (const node of [one.node, one.line]) if (node) { node.position.set(x, y, z); node.rotation.set(0, yaw, roll); node.scale.setScalar(one.scale * k * Math.max(.01, one.k)); } }
+  put({ node, skin, k: born, scale }, x, y, z, yaw = 0, k = 1, roll = 0) { node.position.set(x, y, z); node.rotation.set(0, 0, skin?.turn ? 0 : roll); node.scale.setScalar(scale * k * Math.max(.01, born)); if (skin?.turn) skin.turn(yaw); else skin?.face?.(yaw); }
   /** Lo que se mueve solo en cada historia. */
   animate(dt) {
     const t = this.clock, { movers, sites, steps } = this, go = (key, x, y, z, speed = 1.1, hop = .12) => { const one = movers[key]; if (!one?.node.visible) return; one.free = true; const p = one.p ??= V(one.home.x, one.home.y, one.home.z), dx = x - p.x, dz = z - p.z, far = Math.hypot(dx, dz), move = Math.min(far, dt * speed); if (far > .02) { p.x += dx / far * move; p.z += dz / far * move; one.yaw = Math.atan2(dx, dz); } else one.yaw = (one.yaw ?? 0) * (1 - ease(dt, 2)); p.y += (y - p.y) * ease(dt, 4); this.put(one, p.x, p.y + (far > .02 ? Math.abs(Math.sin(t * 9)) * hop : 0), p.z, one.yaw ?? 0); return far; };
@@ -157,8 +161,8 @@ export class Outdoors extends Playset {
     const wide = Math.min(this.span ?? this.best(), this.info.wide), edge = Math.max(0, this.info.wide / 2 - wide / 2); if (this.busy) this.pan.multiplyScalar(.9);
     const x = clamp(this.stand.x + this.pan.x, -edge, edge), z = clamp(this.stand.z * .5 - .35 + this.pan.z, -2.2, 1.6); this.pan.x = x - this.stand.x + (Math.abs(this.stand.x + this.pan.x) > edge ? 0 : 0); if (!this.busy && this.clock - (this.hold ?? -9) > 6) this.pan.multiplyScalar(.985);
     // El faro se mira entero cuando se trabaja en él.
-    const lamp = this.info.anchors.lantern; if (lamp && this.task?.site === 'lighthouse' && !this.path.length) return { at: [lamp[0] + .9, 1.9, -1.6], wide: 6.4, tall: 5.6, pitch: .42, pace: 1.7 };
-    return { at: [x, .75, z], wide, tall: .1, pitch: .6, pace: this.clock - (this.hold ?? -9) < .4 ? 14 : 2.6 };
+    const lamp = this.info.anchors.lantern; if (lamp && this.task?.site === 'lighthouse' && !this.path.length) return { at: [clamp(lamp[0] + .9, -edge, edge), 1.7, -1.2], wide, tall: 5.6, pace: 1.7 };
+    return { at: [x, .75, z], wide, tall: .1, pace: this.clock - (this.hold ?? -9) < .4 ? 14 : 2.6 };
   }
   /** Dónde cae en pantalla el aire sobre un sitio, o sobre la criatura. */
   above(site) { const at = site ? V(...this.sites[site].at) : V(this.stand.x, this.stage.fx.pet.height + .2 + this.lift, this.stand.z); return this.screen(at); }

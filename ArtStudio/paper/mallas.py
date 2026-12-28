@@ -26,7 +26,7 @@ def join(*parts):
 def turned(p, x=0, y=0, z=0, at=(0, 0, 0), k=1.): R = sculpt.rot(x, y, z).astype(float); return dict(p, v=p['v'] @ R.T * k + np.array(at), n=p['n'] @ R.T)
 
 LIGHT = np.array([-.5, .72, .5]) / np.linalg.norm([-.5, .72, .5])
-def drawing(p, unit=256, yaw=0., pitch=.60, over=3, seed=0, line=1., pale=0.):
+def drawing(p, unit=256, yaw=0., pitch=.60, over=3, seed=0, line=1., pale=0., inner=.45):
     """Devuelve la imagen y el píxel donde cae el origen de la pieza."""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     v, f = p['v'], p['f']; used = np.unique(f); back = np.array([np.sin(yaw) * np.cos(pitch), np.sin(pitch), np.cos(yaw) * np.cos(pitch)]); right = np.array([np.cos(yaw), 0, -np.sin(yaw)]); up = np.cross(back, right)
@@ -41,14 +41,14 @@ def drawing(p, unit=256, yaw=0., pitch=.60, over=3, seed=0, line=1., pale=0.):
     for g in G: c = np.clip(N @ g, 0, 1); hid += c * rays(g, span * .3); tot = tot + c
     ao = 1 - hid / np.maximum(tot, 1e-3)
     full = lambda x, fill=0.: (lambda z: (z.__setitem__(on, x), z.reshape((n, n) + z.shape[1:]))[1])(np.full((n * n,) + np.shape(x)[1:], fill, F))
-    A = nd.gaussian_filter(full(ao, 1.), over * 1.2); K = full(key); im = ink_wash(full(col), nd.gaussian_filter(K, over * .8), A, full(((o[on] - pos) @ back) / span * .8, 9.), full(ident[i], -1), full(np.ones(len(on))), full(glow), over, seed, line, pale)
-    return im[:h, :w], (-x0 * unit, y1 * unit)
+    A = nd.gaussian_filter(full(ao, 1.), over * 1.2); K = full(key); im = ink_wash(full(col), nd.gaussian_filter(K, over * .8), A, full(((o[on] - pos) @ back) / span * .8, 9.), full(ident[i], -1), full(np.ones(len(on))), full(glow), over, seed, line, pale, inner=inner)
+    return im[:h, :w], (-x0 * unit, y1 * unit), unit
 
 # ---------- Qué se dibuja ----------
 ART = ROOT + '/Art/'; BOX = os.path.dirname(HERE) + '/build/papel/cosas'; SIDE = 2048
 _models = {}
 def model(f):
-    if f not in _models: _models[f] = Model(ART + f)
+    if f not in _models: own = os.path.dirname(HERE) + '/build/mallas/' + f; _models[f] = Model(own if os.path.exists(own) else ART + f)
     return _models[f]
 def mesh(f, name, **k): return lambda: drawing(model(f).part(name), seed=zlib.crc32(name.encode()) % 9999, **k)
 def sculpted(name, tall, grip=(.5, 1), **k):
@@ -109,6 +109,47 @@ def kite():
 
 LIFE = 'props/life.glb.gz'; HALF = np.pi / 2
 PROJECTS = ['scarecrow', 'birdhouse', 'mushrooms', 'ducks', 'statue', 'lanterns', 'beehive', 'gallery', 'arch', 'well', 'deck', 'windmill', 'greenhouse']
+def poop(kind):
+    """Rosca de dibujo (o bolitas, si ha bebido poco)."""
+    def go():
+        dark, light = {'firm': ('#8a5a3a', '#a9744c'), 'soft': ('#a0713c', '#c08f52'), 'hard': ('#6b4530', '#8a5d42')}[kind]; a, b = srgb(dark), srgb(light); v, c, f = [], [], []; flat = .5 if kind == 'soft' else 1
+        if kind == 'hard':
+            for x, z, r, y in ((-.075, .01, .06, 0), (.055, .045, .055, 0), (.03, -.07, .05, 0), (-.005, 0, .048, .075)):
+                n0 = len(v)
+                for i in range(17):
+                    for j in range(24): p, t = i / 16 * np.pi, j / 24 * 6.2832; v.append([x + r * np.sin(p) * np.cos(t), y + r * .86 * (1 + np.cos(p)), z + r * np.sin(p) * np.sin(t)]); c.append(a + (b - a) * max(0, np.cos(p)))
+                for i in range(16):
+                    for j in range(24): q, w = n0 + i * 24 + j, n0 + i * 24 + (j + 1) % 24; f += [[q, w, q + 24], [w, w + 24, q + 24]]
+        else:
+            N, S_ = 150, 18
+            for i in range(N + 1):
+                t = i / N; turn = t * 2.55 * 6.2832; out = .115 * (1 - t) ** .85; thick = (.062 * (1 - t) ** .55 + .006) * (1 if i else .4); cx, cz, y = np.cos(turn) * out + .018 * t * t, np.sin(turn) * out, (.05 + .19 * t ** 1.05) * flat
+                for j in range(S_): q = j / S_ * 6.2832; v.append([cx + np.cos(turn) * np.cos(q) * thick, max(.002, y + np.sin(q) * thick * (.8 if flat < 1 else 1)), cz + np.sin(turn) * np.cos(q) * thick]); c.append(a + (b - a) * (max(0, np.sin(q)) * .8 + t * .2))
+            for i in range(N):
+                for j in range(S_): q, w = i * S_ + j, i * S_ + (j + 1) % S_; f += [[q, q + S_, w], [w, q + S_, w + S_]]
+        return drawing(shape(v, f, c), 420, seed=3, line=.9)
+    return go
+def pieces(p):
+    """Los trozos sueltos de una malla: [(caras, centro, medio tamaño)]."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    _, w = np.unique(np.round(p['v'] * 4000).astype(int), axis=0, return_inverse=True); w = w.ravel(); e = w[p['f']]; k = connected_components(coo_matrix((np.ones(len(e) * 2), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 2]])), shape=(w.max() + 1,) * 2), directed=False)[1][e[:, 0]]
+    for i in np.unique(k): f = p['f'][k == i]; q = p['v'][f].reshape(-1, 3); yield f, (q.min(0) + q.max(0)) / 2, np.ptp(q, 0) / 2
+def wheel_parts(p):
+    base, roof, horse = [], [], [[] for _ in range(6)]
+    for t, c, h in pieces(p):
+        r = np.hypot(c[0], c[2])
+        if c[1] > 1.55 or h[1] < .4 and c[1] > 1.5: roof.append(t)
+        elif .3 < r < 1.25 and max(h[0], h[2]) < .6 and c[1] > .12: horse[int(round(np.arctan2(c[0], c[2]) / (np.pi / 3))) % 6].append(t)
+        else: base.append(t)
+    return base, roof, horse
+def wheel(f, name, tag):
+    """El tiovivo por partes: lo que no gira a la vista, el techo en seis posturas y cada caballito en ocho."""
+    p = model(f).part(name); base, roof, horse = wheel_parts(p); sub = lambda t: dict(p, f=np.concatenate(t)); out = {f'wheel_{tag}_base': lambda: drawing(sub(base), 130, seed=5)}
+    for k in range(6): out[f'wheel_{tag}_roof_{k}'] = lambda k=k: drawing(turned(sub(roof), y=k * np.pi / 18), 130, seed=6)
+    for i in range(6):
+        for k in range(8): a = i * np.pi / 3; out[f'wheel_{tag}_horse_{i}_{k}'] = lambda i=i, a=a, k=k: drawing(turned(turned(sub(horse[i]), y=-a, at=(0, 0, -.78)), y=k * np.pi / 4), 150, seed=7 + i)
+    return out
+
 def jobs():
     """{hoja: {nombre: función}}"""
     J = {'huerto': {}, 'obras': {}, 'platos': {}}; H, W, D = J['huerto'], J['obras'], J['platos']; names = list(model(LIFE).nodes)
@@ -128,11 +169,29 @@ def jobs():
     from seasons import FOOD
     for k in FOOD: D['food_' + k] = sculpted('food_' + k, .46, (.5, .86), unit=360)
     J['valle'] = {'nest': mesh('props/valley.glb.gz', 'land_nest_0', unit=230)}
+    P, G, B = 'play/play.glb.gz', {}, {}; J['juego'], J['aseo'] = G, B
+    for n in model(P).nodes:
+        if n.startswith('fish_'): G[n] = mesh(P, n, unit=260, pitch=0.)
+        elif n.startswith(('frog_', 'throat_', 'mouth_', 'pad_')): G[n] = mesh(P, n, unit=250, pitch=.72)
+        elif n.startswith('cut_'): G[n] = mesh(P, n, unit=330, pitch=.45)
+    for n, y, p in (('bobber', 0, .3), ('pail', 0, .72), ('pot', 0, .74), ('toque', 0, .3), ('spoon', 0, .2), ('knife', 0, .1), ('shaker', 0, .3)): G[n] = mesh(P, n, unit=300 if n != 'bobber' else 420, yaw=y, pitch=p)
+    B['groom_brush'] = mesh(P, 'brush', unit=250, yaw=HALF * .55, pitch=.15); B['groom_sponge'] = mesh(P, 'sponge', unit=420, yaw=.3, pitch=.75); B['groom_cup'] = mesh(P, 'cup', unit=420, pitch=.45); B['groom_shower'] = mesh(P, 'shower', unit=300, yaw=.5, pitch=.05)
+    for k in ('firm', 'soft', 'hard'): B['poop_' + k] = poop(k)
+    for id in ('forest', 'beach', 'market'):
+        f = f'play/out_{id}.glb.gz'; Q = J[id] = {}
+        for n in model(f).nodes:
+            if not n: continue
+            if n.startswith('st_'): Q[n] = mesh(f, n, unit=130, inner=1.15)
+            elif n == 'act_boat': Q[n] = mesh(f, n, unit=130)
+            elif n.startswith('act_wheel'):
+                if n != 'act_wheel_lit': Q.update(wheel(f, n, 'old' if n.endswith('old') else 'new'))
+            elif n.startswith('act_') and not (n[-1].isdigit() and n[-1] != '0') and n != 'act_turtle_back':
+                for k in range(5): Q[f'{n}_{k}'] = mesh(f, n, unit=190, yaw=-k * HALF / 2)
     return J
 def bake(job):
     sheet_, name = job; path = f'{BOX}/{name}'
     if not os.path.exists(path + '.json') or any(a in name for a in sys.argv[1:]):
-        got = jobs()[sheet_][name](); im, at = got[0], got[1]; unit = got[2] if len(got) > 2 else jobs()[sheet_][name].__closure__ and dict(zip(jobs()[sheet_][name].__code__.co_freevars, [c.cell_contents for c in jobs()[sheet_][name].__closure__])).get('k', {}).get('unit', 230)
+        got = jobs()[sheet_][name](); im, at = got[0], got[1]; unit = got[2]
         a = im[..., 3] > 4; ys, xs = np.nonzero(a); x0, x1, y0, y1 = max(0, xs.min() - 1), xs.max() + 2, max(0, ys.min() - 1), ys.max() + 2; Image.fromarray(im[y0:y1, x0:x1]).save(path + '.png'); json.dump({'o': [round(float(at[0] - x0), 1), round(float(at[1] - y0), 1)], 'u': round(float(unit), 1)}, open(path + '.json', 'w'))
     return name
 def pack():

@@ -9,7 +9,7 @@ from tejer import weave
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..')); SRC = ROOT + '/ArtDirectionV4/assets/'; OUT = ROOT + '/Art/paper/'
 U = 92; TILT = math.sin(.60); INK = np.array([.29, .20, .15], np.float32)
-load = lambda name: np.asarray(Image.open(SRC + name + '-empty.webp').convert('RGB'), np.float32) / 255
+load = lambda name: np.asarray(Image.open(SRC + name + ('.webp' if '/' in name else '-empty.webp')).convert('RGB'), np.float32) / 255
 _src = {}
 def src(name):
     if name not in _src: _src[name] = load(name)
@@ -51,11 +51,12 @@ def _cloth(kind, H, W, seed):
         return weave(m, box(m, (420, 1180, 960, 1402), (330, 1190, 470, 1250)) & ok, H, W, 48, 18, seed=seed)
     if kind == 'hoja': return weave(m, box(m, (0, 0, 330, 100), (850, 0, 1122, 120)), H, W, 100, 34, seed=seed)
     if kind == 'arena': return weave(p, box(p, (420, 1262, 700, 1330), (440, 1300, 700, 1390)), H, W, 40, 14, seed=seed)
-    if kind == 'mar': return weave(p, box(p, (0, 1290, 110, 1330), (120, 1320, 300, 1370), (530, 215, 640, 240), (530, 262, 735, 300)), H, W, 32, 12, seed=seed)
+    if kind == 'mar': return weave(p, box(p, (530, 215, 640, 240), (530, 262, 735, 300)), H, W, 32, 12, seed=seed)
     if kind == 'roca': return weave(p, box(p, (380, 1090, 560, 1220), (120, 30, 300, 100)), H, W, 40, 14, seed=seed)
     if kind == 'seto': return weave(s, box(s, (0, 1220, 200, 1402), (850, 1260, 1122, 1402)), H, W, 96, 32, seed=seed)
     if kind == 'mata': return weave(s, box(s, (60, 230, 250, 330), (400, 100, 560, 170)), H, W, 64, 22, seed=seed)
     if kind == 'noche': return weave(s, box(s, (640, 0, 850, 100), (980, 20, 1122, 100)), H, W, 60, 22, seed=seed)
+    if kind == 'corteza': g = src('full/scenes/mistwood-garden'); return weave(g, box(g, (895, 60, 990, 165), (1035, 165, 1112, 262), (655, 330, 712, 420), (560, 60, 640, 105)), H, W, 40, 14, seed=seed)
     raise KeyError(kind)
 
 def cells(im, sigma=5, seed=0):

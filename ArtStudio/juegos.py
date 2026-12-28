@@ -10,7 +10,7 @@ from house import oval, flatpoly, face, WHITE, INK
 from deco import carve
 from world import World, OUT, SPAN
 from estilo import dark, SNOW, GLOW, cone, on
-PLAY = OUT+'/../play'
+PLAY = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'build', 'mallas', 'play')
 RX, RZ, CZ_ = 2.35, 2.95, .35                                                       # el agua: óvalo centrado en (0, CZ_)
 def shore(x, z): a = np.arctan2(x, z-CZ_); e = 1+.035*np.sin(a*3+.8)+.025*np.sin(a*5+2); return np.hypot(x/RX, (z-CZ_)/RZ)/e
 

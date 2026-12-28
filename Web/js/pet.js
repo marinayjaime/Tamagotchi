@@ -64,7 +64,8 @@ const VERTEX = `uniform vec4 uBody; uniform vec4 uHead; uniform vec4 uMove; unif
     float back = smoothstep(.60, 1., uv.x); q.y += back * back * uMove.x * h; q.x += back * uMove.x * .35 * h * (t - .3);
     float leg = 1. - smoothstep(.0, .20, t), pace = sin(uMove.w + floor(uv.x * 4.) * 1.7 + 1.57); q.y += leg * max(0., pace) * uMove.z * h; q.x += leg * cos(uMove.w + floor(uv.x * 4.) * 1.7 + 1.57) * uMove.z * .7 * h;
     q *= uBody.xy; q.x += uBody.z * q.y; float c = cos(uBody.w), s = sin(uBody.w); q = vec2(c * q.x - s * q.y, s * q.x + c * q.y); q.y += uHop * h; q.y *= ${STRETCH.toFixed(5)};
-    gl_Position = projectionMatrix * modelViewMatrix * vec4(q, 0., 1.); }`;
+    // Lo que baja de los pies se tiende en el suelo hacia quien mira: en pantalla cae igual y nada del suelo lo tapa.
+    vec3 at = q.y < 0. && viewMatrix[1][2] > .2 ? vec3(q.x, 0., -q.y * viewMatrix[1][1] / viewMatrix[1][2]) : vec3(q, 0.); gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.); }`;
 const FRAGMENT = `uniform sampler2D uMap; uniform sampler2D uFace; uniform vec4 uBox[3]; uniform vec4 uShow; uniform vec3 uLight; uniform vec4 uKind; uniform float uShift; uniform float uWet; uniform float uFade; varying vec2 vAt;
   vec3 toHSV(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-5)),d/(q.x+1e-5),q.x); }
   vec3 toRGB(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }

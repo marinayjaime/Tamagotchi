@@ -9,9 +9,9 @@ import sculpt
 sculpt.face = lambda *a, **k: []      # Paperwood no pone caras a las cosas
 F = np.float32; INK = np.array([.36, .225, .135], F)
 ss = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
-def brush(n, seed):
+def brush(n, seed, u=None):
     """Grano de gouache sobre papel: motas menudas y vetas cortas."""
-    r = np.random.default_rng(seed); a = nd.gaussian_filter(r.normal(size=(n, n)).astype(F), 1.3 * n / 512); b = nd.gaussian_filter(r.normal(size=(n, n)).astype(F), (3.2 * n / 512, 1.0 * n / 512)); c = nd.gaussian_filter(r.normal(size=(n, n)).astype(F), 7 * n / 512); return a / a.std() * .10 + b / b.std() * .08 + c / c.std() * .07
+    r = np.random.default_rng(seed); u = u or n / 512; a = nd.gaussian_filter(r.normal(size=(n, n)).astype(F), 1.3 * u); b = nd.gaussian_filter(r.normal(size=(n, n)).astype(F), (3.2 * u, 1.0 * u)); c = nd.gaussian_filter(r.normal(size=(n, n)).astype(F), 7 * u); return a / a.std() * .10 + b / b.std() * .08 + c / c.std() * .07
 def noise(n, scale, seed): r = np.random.default_rng(seed); m = max(2, int(n / scale) + 3); return nd.zoom(r.random((m, m)).astype(F), scale, order=3)[:n, :n] * 2 - 1
 
 def palette(c):
@@ -21,17 +21,17 @@ def palette(c):
     h2 = np.interp(h, at, [.035, .045, .078, .118, .175, .235, .36, .44, .53, .72, .92, 1.0, 1.035]) % 1; k = np.interp(h, at, [.80, .80, .86, .84, .70, .68, .50, .40, .46, .46, .50, .62, .80]); top = np.interp(h, at, [.74, .76, .84, .88, .86, .74, .72, .74, .74, .78, .86, .86, .74])
     s2 = sat * k; v2 = v * (1 - sat) + np.minimum(v, top) * sat; o = hsv2rgb(np.stack([h2, s2, v2], -1)).astype(F); return np.clip(o * np.array([.975, .925, .83], F) + np.array([.018, .012, .0], F), .07, .95)
 
-def ink_wash(col, key, ao, depth, ident, alpha, glow, over, seed=0, line=1., pale=0.):
-    """Todas las capas llegan a `over` veces el tamaño final. Devuelve RGBA de 8 bits."""
-    n = alpha.shape[0]; size = n // over; u = n / 512; solid = alpha > .5; w = max(1.3, size / 256 * 2.5) * over * line
-    base = palette(col); b1, b2 = brush(n, seed), noise(n, 90 * u + 8, seed + 1)
+def ink_wash(col, key, ao, depth, ident, alpha, glow, over, seed=0, line=1., pale=0., scale=None, inner=.45):
+    """`scale`: a qué tamaño de dibujo (en partes de 256) corresponde el trazo; para una escena entera, el de sus cosas y no el del lienzo. Todas las capas llegan a `over` veces el tamaño final. Devuelve RGBA de 8 bits."""
+    thick = inner; n = alpha.shape[0]; size = n // over; scale = scale or size / 256; u = scale * over / 2; solid = alpha > .5; w = max(1.3, scale * 2.5) * over * line
+    base = palette(col); b1, b2 = brush(n, seed, u), noise(n, 90 * u + 8, seed + 1)
     # Tres aguadas con el borde movido por el pincel: luz, media tinta y rincón.
     k = key + b1 * .30 + b2 * .05; mid = ss(.30, .72, k)[..., None]; low = ss(.04, .34, k)[..., None]; warm = base * np.array([.84, .755, .69], F) + np.array([.025, .012, .0], F); deep = base * np.array([.70, .585, .52], F) + np.array([.02, .008, 0], F)
     out = deep + (warm - deep) * low; out = out + (base * 1.03 - out) * mid
     out *= (1 - .42 * np.clip(1 - ao, 0, 1))[..., None] * np.array([1, 1, 1], F) + (.10 * np.clip(1 - ao, 0, 1))[..., None] * np.array([1, .5, .2], F)
     out *= (1 + b1 * .24 + noise(n, 5 * u + 2, seed + 2) * .022)[..., None]
     # Lápiz: trazos cortos en diagonal, solo en la sombra.
-    yy, xx = np.mgrid[0:n, 0:n].astype(F); f = 2.35 * over * max(1, size / 256); h = np.sin((xx * .55 + yy) / f * 3.14159 + noise(n, 40 * u + 6, seed + 3) * 3.2); dash = ss(.45, .95, h) * ss(-.2, .5, noise(n, 14 * u + 4, seed + 4)); out *= (1 - .12 * dash * (1 - ss(.30, .66, k)))[..., None]
+    yy, xx = np.mgrid[0:n, 0:n].astype(F); f = 2.35 * over * max(1, scale); h = np.sin((xx * .55 + yy) / f * 3.14159 + noise(n, 40 * u + 6, seed + 3) * 3.2); dash = ss(.45, .95, h) * ss(-.2, .5, noise(n, 14 * u + 4, seed + 4)); out *= (1 - .12 * dash * (1 - ss(.30, .66, k)))[..., None]
     if glow is not None: out = out * (1 - glow[..., None] * .8) + np.clip(base * 1.12 + .05, 0, 1) * glow[..., None] * .8
     # Tinta de dentro: donde cambia la pieza o se rompe la profundidad.
     e = np.zeros((n, n), F)
@@ -41,9 +41,9 @@ def ink_wash(col, key, ao, depth, ident, alpha, glow, over, seed=0, line=1., pal
     out = out + (INK * .82 + out * .22 - out) * (line_in * .74)[..., None]
     # Tinta de fuera: más gorda abajo y a la derecha, como a mano.
     grow = w * (.92 + .26 * noise(n, 30 * u + 5, seed + 7)); sm = nd.gaussian_filter(solid.astype(F), over * .9) > .5; dist, idx = nd.distance_transform_edt(~sm, return_indices=True); near = out[idx[0], idx[1]]
-    inner = nd.distance_transform_edt(sm); edge = np.where(sm, np.clip(grow * .45 - inner + .8, 0, 1), np.clip(grow * .62 - dist + .8, 0, 1)); tone = INK * (1 - pale) + near * .30 * pale + INK * .3 * pale; rgb = np.where(sm[..., None], out, near); rgb = rgb + (tone + near * .12 - rgb) * edge[..., None]; a = np.maximum(sm.astype(F), np.where(sm, 0, edge))
+    inner = nd.distance_transform_edt(sm); edge = np.where(sm, np.clip(grow * thick - inner + .8, 0, 1), np.clip(grow * .62 - dist + .8, 0, 1)); tone = INK * (1 - pale) + near * .30 * pale + INK * .3 * pale; rgb = np.where(sm[..., None], out, near); rgb = rgb + (tone + near * .12 - rgb) * edge[..., None]; a = np.maximum(sm.astype(F), np.where(sm, 0, edge))
     # El pulso: todo el dibujo tiembla un poco.
-    s = over * .8 * max(1, size / 256); at = [yy + noise(n, 38 * u + 6, seed + 8) * s, xx + noise(n, 38 * u + 6, seed + 9) * s]; pm = np.dstack([np.clip(rgb, 0, 1) * a[..., None], a]); pm = np.dstack([nd.map_coordinates(pm[..., i], at, order=1, mode='constant') for i in range(4)])
+    s = over * .8 * max(1, scale); at = [yy + noise(n, 38 * u + 6, seed + 8) * s, xx + noise(n, 38 * u + 6, seed + 9) * s]; pm = np.dstack([np.clip(rgb, 0, 1) * a[..., None], a]); pm = np.dstack([nd.map_coordinates(pm[..., i], at, order=1, mode='constant') for i in range(4)])
     r = pm.reshape(size, over, size, over, 4).mean((1, 3)); al = r[..., 3:]; return (np.clip(np.dstack([r[..., :3] / np.maximum(al, 1e-4), al]), 0, 1) * 255 + .5).astype(np.uint8)
 
 def drawn(parts, size=256, over=2, yaw=0., pitch=.60, pad=.05, seed=0, box=None, **_):

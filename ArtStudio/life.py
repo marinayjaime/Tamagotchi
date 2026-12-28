@@ -3,7 +3,7 @@ import os, json
 from kit import *
 from house import oval, flatpoly, face, WHITE, INK
 from glb import GLB
-HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.dirname(HERE) + '/Art'
+HERE = os.path.dirname(os.path.abspath(__file__)); OUT = HERE + '/build/mallas'
 SPAN = 24.
 WOOD, DARK, STEEL, CREAM, CORAL, SUN, SKY, LEAF = '#c98f58', '#8f5d3a', '#b9c6d2', '#fff3d9', '#f0705a', '#ffc94d', '#7cc8ec', '#74b84e'
 ring = lambda n, r, o=0.: [(cos(a)*r, sin(a)*r, a) for a in np.arange(n)*2*pi/n+o]

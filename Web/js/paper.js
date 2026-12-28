@@ -14,9 +14,14 @@ export const PLATES = {
 export const plateOf = biome => PLATES[biome] ? biome : 'mistwood';
 const START = 7.8 + 6.6, FIELD = 92 * 2048 / 2355;
 
-const VERTEX = 'uniform float uFlip; varying vec2 vAt; varying vec2 vReal; void main() { vAt = uFlip > .5 ? vec2(1. - uv.x, uv.y) : uv; vReal = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
+const VERTEX = 'uniform float uFlip; varying vec2 vAt; varying vec2 vReal; varying float vUp; void main() { vUp = 1.; vAt = uFlip > .5 ? vec2(1. - uv.x, uv.y) : uv; vReal = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 /** El tiempo sobre la lámina: las hojas se mecen, el mar ondula, los verdes cambian con la estación y la nieve cuaja en lo que no es cielo ni agua. */
-const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uInside; uniform float uTime; uniform float uSnow; uniform float uWet; uniform float uCloud; uniform float uMist; uniform vec4 uTurn; uniform vec3 uHaze; uniform vec2 uSize; uniform float uShow; varying vec2 vAt; varying vec2 vReal;
+export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uInside; uniform float uTime; uniform float uSnow; uniform float uWet; uniform float uCloud; uniform float uMist; uniform vec4 uTurn; uniform vec3 uHaze; uniform vec2 uSize; uniform float uShow; varying vec2 vAt; varying vec2 vReal; varying float vUp;
+  #ifdef PIECE
+  vec4 look(vec2 at) { vec4 c = texture2D(uMap, at); return vec4(pow(min(c.rgb / max(c.a, .004), 1.), vec3(2.2)), c.a); }
+  #else
+  vec4 look(vec2 at) { return texture2D(uMap, at); }
+  #endif
   #ifdef CUT
   uniform sampler2D uMask; uniform vec4 uBox;
   #endif
@@ -25,9 +30,13 @@ const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLa
   float leafy(vec3 s) { return smoothstep(.0, .10, s.g - max(s.r * .93, s.b * 1.05)); }
   float bluish(vec3 s) { return smoothstep(.02, .12, s.b - s.r); }
   void main() {
-    vec4 c = texture2D(uMap, vAt); vec2 px = vAt * uSize; vec3 s = pow(c.rgb, vec3(1. / 2.2)); float leaf = leafy(s), blue = bluish(s) * (1. - uInside);
+    vec4 c = look(vAt); vec2 px = vAt * uSize; vec3 s = pow(c.rgb, vec3(1. / 2.2)); float leaf = leafy(s), blue = bluish(s) * (1. - uInside);
+    #ifdef PIECE
+    if (c.a < .35) discard; c.a = 1.;
+    #else
     vec2 sway = vec2(sin(uTime * 1.3 + px.x * .021 + px.y * .013), sin(uTime * 1.1 + px.y * .019)) * vec2(1.5, .8) * leaf + vec2(sin(uTime * .8 + px.y * .06), cos(uTime * .7 + px.x * .04)) * vec2(2.2, 1.4) * blue;
-    vec4 d = texture2D(uMap, vAt + sway / uSize); if (d.a > c.a - .1) c = d; 
+    vec4 d = look(vAt + sway / uSize); if (d.a > c.a - .1) c = d;
+    #endif
     #ifdef CUT
     if (texture2D(uMask, (vAt - uBox.xy) / (uBox.zw - uBox.xy)).a < .5) discard;
     #endif
@@ -35,10 +44,10 @@ const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLa
     float l = dot(s, vec3(.32, .56, .12)), spot = cloud(px * .011) * .6 + cloud(px * .034) * .4, fine = cloud(px * .16);
     vec3 fall = mix(vec3(.86, .52, .20), vec3(.80, .66, .28), smoothstep(.40, .62, spot)) * (.42 + l * 1.05), cold = mix(vec3(l), vec3(.62, .62, .52) * (.4 + l), .6);
     s += leaf * ((s * vec3(1.05, 1.03, .95) - s) * uTurn.x + (fall - s) * uTurn.z * mix(.45, .85, uInside) + (cold - s) * uTurn.w * .55);
-    float cover = (1. - blue) * mix(1., leaf, uInside) * smoothstep(1.02 - uSnow * .98, 1.10 - uSnow * .80, l * .95 + (cloud(px * .0065) - .5) * .34 + fine * .06 + .16); s = mix(s, mix(vec3(.80, .85, .92), vec3(.975, .975, .96), smoothstep(.12, .62, l + (fine - .5) * .16)), cover * .90 * step(.01, uSnow));
+    float cover = (1. - blue) * mix(1., leaf, uInside) * smoothstep(.30, .72, vUp) * smoothstep(1.02 - uSnow * .80, 1.10 - uSnow * .56, l * .95 + (cloud(px * .0065) - .5) * .34 + fine * .06 + .16); s = mix(s, mix(vec3(.70, .77, .87), vec3(.995, .985, .96), smoothstep(.10, .62, l + (fine - .5) * .16)), cover * .86 * step(.01, uSnow));
     s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * .13 * (1. - uInside) * smoothstep(.45, .65, cloud(px * .0024 + vec2(uTime * .012, uTime * .004)));
     vec2 mid = (vAt - vec2(.5, .47)) * vec2(1.5, 1.35); vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.86, uLampOn * .62) * uInside * smoothstep(1.02, .30, length(mid)));
-    vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * (1. - uInside) * (.10 + .42 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));
+    vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * (1. - uInside) * (.05 + .27 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));
     gl_FragColor = vec4(tone, c.a * uShow);\n#include <colorspace_fragment>\n }`;
 
 /** Una lámina plana, de cara a la cámara. */

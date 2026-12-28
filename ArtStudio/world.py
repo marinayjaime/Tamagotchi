@@ -6,7 +6,7 @@ from glb import GLB, linear
 import embreex.rtcore_scene as rs
 from embreex.mesh_construction import TriangleMesh
 from ligero import slim
-HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = ROOT + '/Art/worlds'
+HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE); OUT = HERE + '/build/mallas/worlds'
 from house import House, X0, X1, Z0, Z1
 from garden import Garden, SW, stream, pond
 from life import Works
