@@ -1,6 +1,6 @@
 """Viste el prado de cada hogar: sus árboles, piedras, setas, faroles y un rincón propio, siempre fuera de donde se pisa.
 Las formas son las del taller (`garden.py`, `estilo.py`); las pinta `escenas.paint`, igual que el bosque de las salidas.
-Uso: python prados.py [bioma…] [--hojas]   Parte del campo de `laminas.py` y deja Art/paper/prado_<bioma>.webp. `--hojas`: repinta también cada pieza."""
+Uso: python prados.py [bioma…] [--hojas] [--solo-lamina]   Parte del campo de `laminas.py` y deja Art/paper/prado_<bioma>.webp. `--hojas`: repinta también cada pieza; `--solo-lamina`: solo la lámina, con las piezas ya pintadas."""
 import escenas, laminas
 from escenas import *
 from laminas import field, save

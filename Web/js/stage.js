@@ -17,7 +17,7 @@ import { tickCards, card, outside } from './cards.js';
 import { Ground, GroundKit } from './ground.js';
 
 /** Vista de esquina: la casa se ve girada 45 grados, como una maqueta isométrica. */
-const NEAR = 3.4, FAR = 12.4, HOME_SPAN = 11.6, CLOSE = 7.4, WIDE = .8, CHORE = 2.8;
+const NEAR = 3.4, FAR = 12.4, HOME_SPAN = 10.9, CLOSE = 7.4, WIDE = .8, CHORE = 2.8;
 // La criatura es la protagonista: se dibuja algo más grande que los muebles, y más aún de pequeña.
 // Tamaño en el mundo: lo manda lo que ocupa a lo ancho, que crece con la edad y siempre cabe por los pasos de la casa.
 const PRESENCE = (height, girth) => Math.min(1.45, (.4 + .08 * Math.max(0, Math.min(1, (height - .7) / .65))) / girth);
@@ -80,7 +80,7 @@ export class Stage {
     this.loading = new Map();
     Object.assign(this, { shown: null, world: null, worldKey: null, looking: null, preview: null, egg: null, mood: null, moteKinds: null, tint: [1, 1, 1], accent: '#ffcf6b' });
     // Encuadre: a qué distancia se mira, desde dónde y cuánto lo ha movido el dedo.
-    Object.assign(this, { span: FAR, far: FAR, zoom: HOME_SPAN, orbit: 0, corner: 1, facing: YAW, close: null, pan: new THREE.Vector3(), focus: new THREE.Vector3(-1.5, .35, -1), near: 0, sink: 0, sinkGoal: 0, touched: -1e9 });
+    Object.assign(this, { span: FAR, far: FAR, zoom: HOME_SPAN, orbit: 0, corner: 1, lean: .5, facing: YAW, close: null, pan: new THREE.Vector3(), focus: new THREE.Vector3(-1.5, .35, -1), near: 0, sink: 0, sinkGoal: 0, touched: -1e9 });
     // Hacia dónde mira la cabeza y qué inercia llevan orejas y cola.
     Object.assign(this, { gaze: { yaw: 0, pitch: 0, at: null, until: 0 }, spring: { x: 0, vx: 0, z: 0, vz: 0, lastY: 0, lastYaw: 0, lastV: 0 } });
     Object.assign(this, { paused: false, covered: false, away: false, onSignals: null, onMissing: null, onCue: null, signalCount: 0, revision: -1, last: null, clock: 0, careUntil: 0 });
@@ -148,7 +148,7 @@ export class Stage {
 
   // ---------- Sitios ----------
   /** El centro de la casa, a donde mira la cámara de lejos. */
-  get heart() { return new THREE.Vector3(-this.corner * .5, CENTER.y, CENTER.z); }
+  get heart() { return new THREE.Vector3(-this.corner * this.lean, CENTER.y, CENTER.z); }
   /** En qué sitio cae un punto de la parcela, según lo lejos que esté de la puerta. Con holgura, para no ir y venir. */
   placeOf(z) { const gate = this.world?.info.garden?.gate ?? 1e9, { place } = this; return z < (place === 'home' ? 1.62 : 1.34) ? 'home' : z < gate + (place === 'meadow' ? -.15 : .15) ? 'garden' : 'meadow'; }
   /** Si lo que hay en ese punto está a la vista. */
@@ -214,7 +214,9 @@ export class Stage {
     paint.uLamps.value.forEach((lamp, i) => lamp.set(...(lamps[i] || [0, -50, 0, 0])));
     this.sky.setHouse(width, back); this.paper.fit(width, back);
     const grown = Math.max(0, -5.4 - back);
-    this.far = FAR * (width * 2 + 1.2 - back) / 14.4; CENTER.z = -2.3 - grown * .42; this.shadow.material.uniforms.uHouse.value.set(width, back);
+    // La sala ocupa siempre casi todo el ancho, mida lo que mida la casa. Si ha crecido, se vuelve a encuadrar.
+    const size = (width * 2 + 1.2 - back) / 14.4; if (size !== this.sized) { this.sized = size; this.zoom = HOME_SPAN * size; } this.lean = Math.min(1, width / 3.9) * .5;
+    this.far = FAR * size; CENTER.z = back > -5.4 ? (1.2 + back) / 2 - .2 : -2.3 - grown * .42; this.shadow.material.uniforms.uHouse.value.set(width, back);
   }
 
   /** Herramientas y cultivos. Si no llegan, la criatura sigue con sus gestos y se vuelve a intentar al cambiar de hogar. */
@@ -447,7 +449,7 @@ export class Stage {
     if (this.looking && (caring || performance.now() > this.looking.until)) this.looking = null;
     // Lejos se encuadra la parcela entera; cerca manda la criatura.
     const pull = this.preview ? 1 : Math.max(this.near, Math.min(1, Math.max(0, (this.far - this.span) / 4.5))), goal = this.goalFocus ??= new THREE.Vector3();
-    if (this.preview) goal.copy(this.preview.target); else if (this.looking) { const at = this.looking.at || VIEWS[this.looking.zone], p = typeof at === 'string' ? this.fx.anchor[at] : null; p ? goal.set(p.x, .3, p.z + .5) : goal.set(...(Array.isArray(at) ? at : VIEWS.garden)); if (this.looking.zone === 'garden') goal.x = this.yard.middle; } else (egg ? goal.copy(egg.root.position) : goal.set(f[16], f[17], f[18])).lerp((this.middle ??= new THREE.Vector3()).set(-this.corner * .5, CENTER.y, CENTER.z), out ? 0 : 1 - pull * .9);
+    if (this.preview) goal.copy(this.preview.target); else if (this.looking) { const at = this.looking.at || VIEWS[this.looking.zone], p = typeof at === 'string' ? this.fx.anchor[at] : null; p ? goal.set(p.x, .3, p.z + .5) : goal.set(...(Array.isArray(at) ? at : VIEWS.garden)); if (this.looking.zone === 'garden') goal.x = this.yard.middle; } else (egg ? goal.copy(egg.root.position) : goal.set(f[16], f[17], f[18])).lerp((this.middle ??= new THREE.Vector3()).set(-this.corner * this.lean, CENTER.y, CENTER.z), out ? 0 : 1 - pull * .9);
     // Con visita, la cámara mira a las dos; si están lejos, a quien ha venido.
     const guest = this.company && this.fx.guest.visible && !this.preview && !this.decor && !this.looking ? this.fx.guest : null;
     if (guest) { const pet = this.fx.pet, w = pet.visible && Math.hypot(pet.x - guest.x, pet.z - guest.z) < 4.2 ? .5 : 0; goal.set(guest.x + (pet.x - guest.x) * w, .3, guest.z + (pet.z - guest.z) * w + 1); }
