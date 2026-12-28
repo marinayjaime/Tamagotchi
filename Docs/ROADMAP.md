@@ -39,7 +39,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Vida propia: 26 actividades, huerto, obras, cocina, cuadros y 8 oficios, también con la app cerrada | hecho (Swift y navegador). **Sin probar en un iPhone real** |
 | Huerto con el dedo (cavar, sembrar, regar, quitar hierbas, cosechar) y materiales, sobres y simiente que cuestan | hecho (Swift y navegador, `faenas.js`). **Sin probar en un iPhone real** |
 | Ficha del nombre: cómo está (y cuánto aguanta), qué sabe y cómo es | hecho (Swift y navegador, `ficha.js`). **Sin probar en un iPhone real** |
-| Editor de la casa: 140 muebles, suelos y papeles por habitación, paredes, puertas y ventanas; 14 niveles de casa y 7 estancias con estrellas y efecto | hecho (Swift y navegador, `decorar.js`). **Sin probar en un iPhone real** |
+| Editor de la casa: 140 muebles, suelos y papeles por habitación, paredes, puertas y ventanas; 14 niveles de casa y 7 estancias con estrellas y efecto | hecho (Swift y navegador, `decorar.js`; segunda versión del editor, un paso cada vez, probada a 390×844, 320×568 y 844×390). **Sin probar en un iPhone real** |
 | Etapas con lista de tareas y medallas largas | hecho (Swift y simulación) |
 | Estaciones y tiempo: lluvia que riega, nieve que cuaja, niebla, viento y arcoíris; cultivos, actividades, hallazgos, muebles y vecinos de época | hecho (Swift y navegador, `tiempo.js`). El sonido de lluvia y viento no se ha escuchado. **Sin probar en un iPhone real** |
 | Presentación en 3D: valle de islas, relato con las estaciones, hogar girando el valle, entrada en la casa real, crías, nombre y huevo sin cortes | hecho; probado en Chromium (`intro.js`: 390×844, 320×568, horizontal y movimiento reducido). **Sin probar en un iPhone real**: fluidez y memoria |
@@ -78,8 +78,9 @@ Armario, escuela, generaciones y ampliación de contenido. Del mundo explorable 
 | Colección: 72 hallazgos en 12 series (4 de estación), y lo que trae cada nivel | hecho; probado en Swift y en Chromium (`hallazgos.js`, 390×844 y 320×568). **Sin probar en un iPhone real** |
 | Vuelta de diseño: casita, valla, puente, camino, rincones, horizonte, muebles y plano de salida propios en los 8 hogares | hecho; 0 solapes, planos probados en Swift y rodado en Chromium. **Sin probar en un iPhone real**: fluidez y memoria |
 | Salir de casa: bosque, playa y mercado en 3D, puesto que compra y vende, 6 recuerdos | hecho; probado en Swift y en Chromium (`salidas.js`, 390×844, 320×568 y 844×390, de día, de noche, con lluvia y nieve). **Sin probar en un iPhone real**: fluidez y memoria |
+| «Prueba del móvil» en Ajustes: fluidez por sitio, avisos, sonidos marcados y copiar el informe; la calidad baja y sube sola y reconoce el límite de 30 por segundo del ahorro de batería | hecho; probado en Chromium con ritmos simulados (`medida.js`). **Falta el informe de un iPhone real** |
 | Retirada única de las partidas anteriores a esta versión | hecho; probado en Chromium (`estreno.js`) |
 
 ## Siguiente tarea
-**F3-06, quinto minijuego**.
+**Recibir el informe de «Prueba del móvil» de Jaime** y ajustar fluidez y sonidos con esos datos. Después, **F3-06, quinto minijuego**.
 Antes, si es posible: probar en un iPhone la fluidez, el sonido y el teclado.

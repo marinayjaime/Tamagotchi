@@ -219,3 +219,21 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - No hay castigo por no ir ni por dejar una historia a medias.
 - La tortuga no aparece hasta que se la puede ayudar.
 - Primero se descarga el sitio y después se gasta el paseo: sin conexión no se pierde nada.
+
+## Editor de la casa, segunda versión (28-12-2026)
+
+Jaime: «es extremadamente agobiante y no se entiende nada». El primero enseñaba a la vez cuatro pestañas, once categorías, precios, ventas, encanto y estrellas, y tapaba un tercio de la pantalla.
+
+- **Un paso cada vez.** Al entrar hay tres botones: Añadir, Pintar y Paredes. Lo demás aparece cuando hace falta y se cierra con «Hecho». «Guardar casa» solo sale si hay cambios.
+- **Los muebles se cogen directamente**: tocar acerca la vista, arrastrar mueve. Las alfombras hay que tocarlas antes, porque ocupan media habitación. Si donde se suelta no cabe, se queda en el hueco más cercano. Soltar en el panel de abajo guarda la pieza.
+- **Se prueba antes de pagar.** Un mueble, suelo o papel que no es suyo se ve ya puesto en casa y entonces se compra o se quita. El motor sigue cobrando y validando; el borrador solo pasa por alto que falta comprar lo que está a prueba.
+- **Pintar va por habitaciones**: se toca una y se elige suelo o papel. Baldosa a baldosa queda como opción.
+- **Paredes desde arriba**, con los muebles aplanados como en un plano. «Habitación» levanta los lados de esquina a esquina y busca para la puerta un sitio desde el que se siga llegando a todo.
+- El encanto solo aparece cuando cambia. El detalle por estancias está en «Tu casa», plegado.
+
+## Fluidez y sonido: medir antes de recortar (28-12-2026)
+
+- «Prueba del móvil» apunta en el propio aparato imágenes por segundo y tirones de cada sitio, errores de la página y sonidos que no gustan. No envía nada: el informe sale por captura o copiándolo.
+- La calidad bajaba y ya no volvía a subir. Ahora sube cuando sobra margen, y si al subir vuelve a ir lento espera cada vez más antes de reintentar.
+- En ahorro de batería el navegador puede limitar a 30 por segundo. Antes eso se tomaba por lentitud y dejaba el juego borroso sin ganar nada; ahora se reconoce por el ritmo regular y se recupera la nitidez.
+- Descartado: partir bosque y mercado en franjas para no dibujar lo que queda fuera. La imagen salía idéntica, pero ahorraba entre un 2 y un 5 % y pasaba de 38 a 90 órdenes de dibujo.

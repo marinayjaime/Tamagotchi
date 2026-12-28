@@ -13,6 +13,7 @@ import { fillScreen, tall } from './screen.js';
 import { t, h, icon, drawing, pic, usePictures, setTexts, duration, clock, minutesOf, formName } from './ui.js';
 import { Chores } from './chores.js';
 import { Decor } from './decor.js';
+import { Meter } from './meter.js';
 import { Groom } from './groom.js';
 import { Profile } from './profile.js';
 import { LifeSheet, lifeToast, lifeLines, foodPic, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART, skyArt } from './life.js';
@@ -86,7 +87,7 @@ function send(op, args = {}, { silent = false } = {}) {
   accept(reply);
   // Lo que hace por su cuenta se cuenta en una línea. Lo ocurrido durante una ausencia ya sale en su resumen.
   for (const event of reply.events || []) {
-    if (decor?.on && op !== 'cmd') continue;
+    if (decor?.on) continue;
     if (event.t === 'scene') toast(t('scene.did.' + event.id, event.seeds));
     else if (event.t === 'urge' && op !== 'resume') toast(t('toilet.urge', pet().name));
     else if (event.t === 'toiletPraised') toast(t('toilet.praised'));
@@ -613,6 +614,7 @@ const SHEETS = {
   clinic: () => ({ title: t('clinic.title'), key: JSON.stringify([state.vital && { ...state.vital, health: Math.round(state.vital.health), secondsLeft: state.vital.secondsLeft && duration(state.vital.secondsLeft), secondsToDose: duration(state.vital.secondsToDose) }, { ...state.clinic, secondsLeft: duration(state.clinic.secondsLeft ?? 0) }, asleep()]), body: clinicBody }),
   village: () => village.page(), path: () => menus.path(), home: () => menus.home(), house: () => menus.house(), album: () => menus.albumPage(),
   settings: () => ({ title: t('settings.title'), key: JSON.stringify([state.save.settings, !!state.save.pause, pet().status, pet().name, pantry]), body: settingsBody }),
+  meter: () => ({ title: t('meter.title'), back: () => openSheet('settings'), key: language + meter.key(), body: () => meter.body() }),
   gallery: () => ({ title: 'Galería 3D', key: 'gallery' + gallery.form + gallery.clip + gallery.info, body: galleryBody }),
 };
 
@@ -721,6 +723,7 @@ function settingsBody() {
     'serviceWorker' in navigator && window.top === window && h('button', { class: 'row', id: 'save-offline', disabled: pantry.busy, onclick: saveEverything }, h('span', { class: 'grow' }, t('settings.offline')),
       h('span', { class: 'value' }, pantry.busy ? t('settings.offline.progress', pantry.done, pantry.total) : t('settings.offline.size', Math.round(art.all().reduce((sum, item) => sum + (item.bytes || 0), 0) / 1e6)))),
     h('button', { class: 'row', id: 'start-over', onclick: () => ask(t('settings.reset'), t('settings.reset.confirm'), t('recovery.startOver'), () => { closeSheet(); startOver(); }) }, t('settings.reset')),
+    h('button', { class: 'row', id: 'open-meter', onclick: () => openSheet('meter') }, t('meter.title')),
     toggle(t('settings.stats'), pref.get('stats') === '1', on => { pref.set('stats', on ? '1' : '0'); render(); }, 'show-stats'),
     DEBUG && h('h3', {}, 'Depuración'),
     DEBUG && h('button', { class: 'row', id: 'open-gallery', onclick: () => { openSheet('gallery'); showGallery(); } }, 'Galería 3D'),
@@ -1139,7 +1142,7 @@ function tapPlot(index, event) {
 }
 
 /** Con el dedo se trabaja de verdad (`chores.js`). Con teclado, con lector de pantalla o con la escena en calma, la orden va directa. */
-let chores = null, decor = null, groom = null;
+let chores = null, decor = null, groom = null, meter = null;
 function tend(event, plot, action, extra = {}) {
   const byHand = !event || event.detail > 0;
   if (byHand && !asleep()) { if (sheetName) closeSheet(); hideBubble(); if (chores.start(plot, action, extra)) return render(); }
@@ -1221,6 +1224,7 @@ async function main() {
   active = new Active({ stage, engine, sound, biome: () => biome || 'mistwood', state: () => state, buzz: () => haptic(state.save.settings.hapticsEnabled), report: () => send('gameReport', {}, { silent: true }), errorText, close: () => endGame() });
   chores = new Chores({ stage, sound, root: $('chore'), haptic: () => haptic(state.save.settings.hapticsEnabled), command: (...args) => command(...args), closed: () => render() });
   groom = new Groom({ stage, engine, sound, root: $('groom'), haptic: () => haptic(state.save.settings.hapticsEnabled), send: name => send(name), closed: () => render() });
+  meter = stage.meter = new Meter({ stage, sound, toast, refresh: () => renderSheet(), where: () => stage.cine || !pet() ? null : stage.play ? (stage.play === outing.set ? stage.play.id : stage.play.pond ? 'pond' : 'kitchen') : decor.on ? 'decor' : village.away ? 'village' : 'home' });
   const houseRules = JSON.parse(home);
   decor = new Decor({ tale: kind => { const story = state.outings?.stories.find(item => item.prize === kind); return story ? t('story.' + story.id) : ''; }, stage, sound, root: $('decor'), haptic: () => haptic(state.save.settings.hapticsEnabled), state: () => state, command: (...args) => command(...args), ask, toast, closed: () => render(),
     check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z) => engine.call('homeSpot', { plan, kind, x, z }).extra, covers: tab => houseRules[tab === 'floor' ? 'floors' : 'papers'] });
@@ -1325,7 +1329,7 @@ async function saveEverything() {
   renderSheet();
 }
 
-if (DEBUG) window.nido = { get decor() { return decor; }, openSheet: name => openSheet(name), get state() { return state; }, get waiting() { return acting > 0; }, get stage() { return stage; }, get chores() { return chores; }, get active() { return active; }, get groom() { return groom; }, get outing() { return outing; }, startGame: id => startGame(id), send: (...args) => send(...args), command: (...args) => command(...args), travel, speak, rehearse: scene => send('rehearse', scene) };
+if (DEBUG) window.nido = { get decor() { return decor; }, get meter() { return meter; }, openSheet: name => openSheet(name), get state() { return state; }, get waiting() { return acting > 0; }, get stage() { return stage; }, get chores() { return chores; }, get active() { return active; }, get groom() { return groom; }, get outing() { return outing; }, startGame: id => startGame(id), send: (...args) => send(...args), command: (...args) => command(...args), travel, speak, rehearse: scene => send('rehearse', scene) };
 
 main().catch(error => {
   console.error(error);

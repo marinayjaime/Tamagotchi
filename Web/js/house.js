@@ -219,10 +219,10 @@ export class House {
 
   // ---------- Muebles ----------
   furnish(edit) {
-    this.clear(this.rooms); const group = this.rooms = new THREE.Group(); this.root.add(group);
+    this.clear(this.rooms); const group = this.rooms = new THREE.Group(); this.root.add(group); if (edit && this.flat) { group.scale.y = .1; group.position.y = .03; }
     this.items = new Map(); this.movers = {}; this.editing = edit; const bags = {}, toys = [], names = {};
     for (const item of this.plan.items) {
-      const info = this.info[item.kind], at = this.spot(item); if (!at) continue;
+      const info = this.info[item.kind], at = this.spot(item); if (!at || edit && this.flat && ['wall', 'window', 'top'].includes(info.slot)) continue;
       if (info.slot === 'toy') { toys.push([item, at]); if (edit) this.loosen(item, at, group); continue; }
       if (edit) this.loosen(item, at, group);
       else { const key = info.slot === 'rug' ? 'rugs' : (at.x < 0 ? 'l' : 'r') + (at.z < -2.2 ? 'b' : 'f'); (bags[key] ??= new Bag()).add(this.piece(item.kind), at.turn, this.mover(at)); }

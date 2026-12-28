@@ -13,7 +13,7 @@ await p.waitForFunction(()=>nido.stage.shown,null,{timeout:60000});
 await st(()=>{const s=nido.stage,a=nido.active,draw=s.renderer.render.bind(s.renderer);s.renderer.setAnimationLoop(null);s.mute=true;s.renderer.render=(x,c)=>{if(!s.mute)draw(x,c)};s.clockT=performance.now();const step=a.step.bind(a);a.step=()=>{};
  window.robot={};window.roll=(sec,mind)=>{for(let i=0,n=Math.max(1,Math.round(sec*30));i<n;i++){if(mind&&mind(a.game)===false)break;s.clockT+=1000/30;s.last=s.clockT-1000/30;step(1/30);s.tick(s.clockT)}};window.draw=()=>{s.mute=false;s.renderer.shadowMap.needsUpdate=true;s.last=s.clockT;s.tick(s.clockT);s.mute=true}});
 let n=0;const shot=async tag=>{if(!dir)return;await st(()=>draw());const f=`${dir}/${String(n++).padStart(2,'0')}-${tag}.png`;await p.screenshot({path:f})};
-await st(id=>nido.startGame(id),id);await p.waitForFunction(()=>nido.active.game?.card,null,{timeout:60000});await st(()=>roll(1.2));await shot('portada');
+await st(id=>nido.startGame(id),id);await p.waitForFunction(()=>nido.active.game?.card,null,{timeout:60000});await st(()=>roll(1.2));await shot('portada');ok(await st(()=>nido.meter.app.where())===(id==='a_la_cazuela'?'kitchen':'pond'),'el medidor sabe dónde está');
 const before=await st(()=>({seeds:nido.state.save.wallet.seeds,inv:{...nido.state.save.inventory}}));
 if(id==='a_la_cazuela'&&await p.$('.recipe:not([disabled])'))await p.click('.recipe:not([disabled])');else await p.click('#game-main');
 ok(await st(()=>nido.active.game.started),'empieza');await st(()=>roll(.6));await shot('empieza');

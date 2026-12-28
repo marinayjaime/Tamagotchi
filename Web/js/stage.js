@@ -449,7 +449,7 @@ export class Stage {
     const wanted = this.decor ? this.decor.span : this.preview ? 2.3 : this.zoom + (Math.min(this.zoom, egg || big ? 3.1 : CLOSE) - this.zoom) * this.near;
     const work = this.close && !this.preview, narrow = Math.min(1, this.size.width / this.size.height / WIDE);
     this.span += ((work ? (this.close.span ?? CHORE) * (narrow < 1 ? 1 : .86) : wanted) - this.span) * k(work || this.tilt > PITCH + .02 ? 4.5 : this.span > wanted + 4 ? 1.5 : 3.2);
-    this.tilt += ((work ? this.close.tilt ?? 1.02 : this.decor ? 1.02 : PITCH) - this.tilt) * k(4.5); if (work) this.orbit *= 1 - k(5);
+    this.tilt += ((work ? this.close.tilt ?? 1.02 : this.decor ? this.decor.tilt ?? 1.02 : PITCH) - this.tilt) * k(4.5); if (work) this.orbit *= 1 - k(5);
     if (performance.now() - this.touched > 9000 || caring) { this.pan.multiplyScalar(1 - k(1.4)); this.orbit *= 1 - k(1.4); }
     if (this.looking && (caring || performance.now() > this.looking.until)) this.looking = null;
     // Lejos se encuadra la parcela entera; cerca manda la criatura.
@@ -461,7 +461,7 @@ export class Stage {
     goal.y = Math.max(.3, goal.y); goal.add(this.pan);
     const side = Math.max(0, 5.2 - this.span / 2 + this.house.width - 3.9); goal.x = Math.max(-side, Math.min(side, goal.x)); goal.z = Math.max(this.house.back + 1.4, Math.min(6.8, goal.z));
     if (work) goal.copy(this.close); if (this.decor) goal.copy(this.decor.at);
-    this.focus.lerp(goal, k(this.decor ? 14 : work || this.tilt > PITCH + .02 ? 4.5 : 2.6));
+    this.focus.lerp(goal, k(this.decor ? this.decor.rate ?? 14 : work || this.tilt > PITCH + .02 ? 4.5 : 2.6));
     this.turn += (this.orbit - this.turn) * k(7);
     const { width, height } = this.size, yaw = YAW + this.turn, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(this.tilt) * distance;
     this.camera.position.set(this.focus.x + Math.sin(yaw) * flat, this.focus.y + Math.sin(this.tilt) * distance, this.focus.z + Math.cos(yaw) * flat);
@@ -469,19 +469,30 @@ export class Stage {
     // De muy cerca y casi de frente, lo que quede entre la cámara y ella no se dibuja.
     this.camera.near = work && this.close.clear ? Math.max(.5, distance - this.close.clear - Math.max(0, this.span - this.close.span) * 2) : .5;
     this.sink += (this.sinkGoal - this.sink) * k(5);
-    this.camera.setViewOffset(width, height, 0, height * .03 - this.sink, width, height);
+    this.aside = (this.aside || 0) + ((this.decor?.aside || 0) - (this.aside || 0)) * k(5);
+    this.camera.setViewOffset(width, height, this.aside, height * .03 - this.sink, width, height);
     this.camera.updateMatrixWorld(true);
   }
 
   measure(time) {
-    this.frames += 1;
+    const gap = time - (this.drawn ?? time); this.drawn = time; this.meter?.frame(time);
+    // Al volver de otra app o tras una carga se empieza a contar de nuevo.
+    if (gap > 700) { this.frames = 0; this.thirty = 0; this.fpsFrom = time; return; }
+    this.frames += 1; if (gap > 31 && gap < 36) this.thirty = (this.thirty || 0) + 1;
     if (time - this.fpsFrom < 1000) return;
-    this.stats.fps = Math.round(this.frames * 1000 / (time - this.fpsFrom));
+    const paced = this.thirty > this.frames * .8, fps = this.stats.fps = Math.round(this.frames * 1000 / (time - this.fpsFrom));
     this.stats.calls = this.renderer.info.render.calls; this.stats.triangles = this.renderer.info.render.triangles;
-    this.frames = 0; this.fpsFrom = time;
-    // Tres segundos seguidos por debajo de 40 fotogramas: se baja un escalón.
-    this.slow = this.stats.fps < 40 && !document.hidden ? this.slow + 1 : 0;
-    if (this.slow >= 3 && this.quality < 2 && !this.locked) { this.slow = 0; this.setQuality(this.quality + 1); }
+    this.frames = 0; this.thirty = 0; this.fpsFrom = time; if (!this.locked && !document.hidden) this.govern(fps, paced);
+  }
+  /** Calidad según lo que aguanta el móvil: baja si va lento de verdad y vuelve a subir cuando sobra. */
+  govern(fps, paced) {
+    if (this.capped && fps > 45) this.capped = false;
+    // En ahorro de batería Safari fija 30 por segundo: bajar la nitidez no lo arregla.
+    const low = this.capped ? 25 : 40; this.slow = fps < low ? this.slow + 1 : 0; this.easy = fps >= 56 ? (this.easy || 0) + 1 : 0;
+    if (this.slow >= 3) {
+      this.slow = 0; if (this.quality < 2) { if (this.quality === (this.raised ?? -1)) this.patience = (this.patience || 30) * 2; return this.setQuality(this.quality + 1); }
+      if (paced && !this.capped) { this.capped = true; this.setQuality(0); }
+    } else if (this.quality > 0 && this.easy >= (this.patience || 30)) { this.easy = 0; this.raised = this.quality - 1; this.setQuality(this.quality - 1); }
   }
 
   /** Reproduce exactamente el clip y el instante que marca el director, y añade lo que no viene grabado: la mirada y la inercia. */
@@ -591,7 +602,7 @@ export class Stage {
     for (const [name, canvas] of list) {
       const group = this.house.sample(name); if (!group) continue;
       shop.scene.add(group); const box = new THREE.Box3().setFromObject(group), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), flat = name.startsWith('floor_'), front = name.startsWith('paper_');
-      const r = front ? 1.15 : flat ? 1.05 : Math.max(size.x, size.y, size.z * .85, .16) * 1.08, way = front ? [0, 0, 1] : flat ? [0, 1, .35] : [.26, .55, .84], far = r / 2 / Math.tan(THREE.MathUtils.degToRad(12)) * 1.12; if (front) mid.y = .75;
+      const r = front ? 1.15 : flat ? 1.05 : Math.max(size.x, size.y, size.z * .85, size.length() * .74, .16) * 1.08, way = front ? [0, 0, 1] : flat ? [0, 1, .35] : [.26, .55, .84], far = r / 2 / Math.tan(THREE.MathUtils.degToRad(12)) * 1.12; if (front) mid.y = .75;
       shop.eye.position.set(...way).normalize().multiplyScalar(far).add(mid); shop.eye.lookAt(mid); shop.eye.updateMatrixWorld();
       this.renderer.render(shop.scene, shop.eye); shop.scene.remove(group);
       canvas.width = canvas.height = side * 2; canvas.getContext('2d').drawImage(this.canvas, 0, this.canvas.height - side * ratio, side * ratio, side * ratio, 0, 0, side * 2, side * 2);

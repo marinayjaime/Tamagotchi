@@ -13,14 +13,17 @@ module.exports.open=async(opt={})=>{
  if(opt.quick){await module.exports.quick(p);const reload=p.reload.bind(p);p.reload=async o=>{await reload(o);await p.waitForSelector('body[data-ready]',{timeout:60000});await module.exports.quick(p)}}
  return {b,c,p,errors};
 };
-module.exports.quick=p=>p.evaluate(()=>{Object.defineProperty(nido.stage,'covered',{get:()=>true,set(){}})});
-module.exports.onboard=async(p,{biome=0,lineage='brumal',name='Miga',shot=async()=>{}}={})=>{
+module.exports.quick=p=>p.evaluate(()=>{Object.defineProperty(nido.stage,'covered',{configurable:true,get:()=>true,set(){}})});
+module.exports.onboard=async(p,{biome=0,lineage='brumal',name='Miga',shot=null}={})=>{
+ // En modo rápido y sin fotos, el relato en 3D no se dibuja: es casi todo lo que tarda.
+ const calm=!shot&&await p.evaluate(()=>{const s=nido.stage;if(!s.covered)return false;s.drawer=s.renderer.render;s.renderer.render=()=>{};return true});shot??=async()=>{};
  await p.waitForTimeout(500);await shot('cover');await p.click('#cover-start');
  for(let i=0;i<3;i++){await p.waitForTimeout(900);await shot('tale'+i);await p.click('#intro-next')}
  await p.waitForSelector('.slides');for(let i=0;i<biome;i++){await p.click('#biome-next');await p.waitForTimeout(700)}await p.waitForTimeout(500);await shot('biome');await p.click('#intro-next');
  await p.waitForSelector('#lineage-'+lineage);await p.click('#lineage-'+lineage);await p.waitForSelector('.cast[data-ready]',{timeout:40000}).catch(()=>console.log('sin crías'));await p.waitForTimeout(1000);await shot('lineage');await p.click('#intro-next');
  await p.fill('#pet-name',name);await p.waitForTimeout(500);await shot('names');await p.click('#intro-next');await p.waitForTimeout(500);await shot('review');await p.click('#intro-next');
  await p.waitForTimeout(900);await shot('creation');await p.click('#intro-next');await p.waitForTimeout(300);await p.click('#intro-next');await p.waitForSelector('#warm');
+ if(calm)await p.evaluate(()=>{nido.stage.renderer.render=nido.stage.drawer});
 };
 // Las tarjetas esperan a que termine la animación: se espera también aquí.
 module.exports.clear=async p=>{await p.waitForFunction(()=>!window.nido?.waiting,null,{timeout:45000}).catch(()=>console.log('sigue esperando'));for(let i=0;i<12;i++){await p.waitForTimeout(250);if(!await p.isVisible('#moment-ok'))break;await p.click('#moment-ok')}};
@@ -29,3 +32,5 @@ module.exports.noon=async(p,h=13)=>{await p.evaluate(h=>{const n=new Date(nido.s
 // `noon` también la cuida: ahora puede morir y las pruebas viajan muchas horas.
 // Las pruebas no deben depender de la hora a la que se lancen: recién nacida no puede jugar.
 module.exports.baby=async p=>{for(let i=0;i<8&&await p.evaluate(()=>nido.state.save.pet.stage)==='newborn';i++)await p.evaluate(()=>{nido.travel(3*3600);for(const need of Object.keys(nido.state.save.pet.needs))nido.command('debugSetNeed',{need,value:90})});await module.exports.clear(p)};
+/** En modo rápido la escena no se dibuja: avanza `n` pasos de 50 ms y, si se pide, dibuja uno para la foto. */
+module.exports.settle=(p,n=30,draw=false)=>p.evaluate(([n,draw])=>{const s=nido.stage,r=s.renderer,o=r.render,hide=v=>Object.defineProperty(s,'covered',{configurable:true,get:()=>v,set(){}});let t=s.last||performance.now();hide(false);r.render=function(a,b){if(a!==s.scene)o.call(r,a,b)};for(let i=0;i<n;i++)s.tick(t+=50);r.render=o;if(draw)s.tick(t+=50);hide(true)},[n,draw]);

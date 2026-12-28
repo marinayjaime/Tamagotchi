@@ -129,7 +129,7 @@ export class Menus {
       next && h('section', { class: 'block' }, h('h3', {}, t('house.brings')), h('p', { class: 'note' }, next.cols * next.rows > house.plan.cols * house.plan.rows ? t('house.brings.size', next.cols, next.rows, next.pieces) : t('house.brings.pieces', next.pieces)),
         next.unlocks.length > 0 && h('div', { class: 'gifts' }, next.unlocks.map(id => h('figure', {}, this.thing(id.replace(/^(floor|paper)\./, '$1_')), h('figcaption', {}, t(/^(floor|paper)\./.test(id) ? id : 'thing.' + id)))))),
       !next && h('p', { class: 'note' }, t('house.top')),
-      h('section', { class: 'block' }, h('h3', {}, t('house.rooms')), h('p', { class: 'note' }, t('house.rooms.how')), ...house.rooms.map(room => h('div', { class: 'row room', id: 'room-' + room.id }, h('span', { class: 'grow' }, h('span', { class: 'line' }, h('b', {}, t('room.' + room.id)), star(room.stars)),
+      h('section', { class: 'block' }, h('h3', {}, t('house.rooms')), h('p', { class: 'note' }, t('house.rooms.how')), ...house.rooms.map(room => h('details', { class: 'room', id: 'room-' + room.id, name: 'room' }, h('summary', {}, h('b', { class: 'grow' }, t('room.' + room.id)), star(room.stars)), h('div', {},
         room.charm > 0 && room.next && bar(room.charm / room.next), h('small', {}, room.charm ? (room.next ? t('house.room.next', Math.round(room.charm), Math.round(room.next)) : t('house.room.max')) + (room.shared ? ' ' + t('house.room.shared') : '') : t('room.' + room.id + '.need')), room.stars > 0 && h('small', { class: 'gives' }, t('room.' + room.id + '.gives', Math.round(room.stars * house.perStar * 100))))))),
     ] };
   }
