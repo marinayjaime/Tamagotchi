@@ -29,6 +29,8 @@ public struct CozyState: Codable, Equatable, Sendable {
         public var price: Int
         public var until: Date
         public var sold: Bool
+        /// La pieza estrella del día. Las partidas de antes no lo llevan.
+        public var star: Bool?
     }
     public struct Shop: Codable, Equatable, Sendable {
         public var openedAt: Date

@@ -30,12 +30,18 @@ def play(hours, days, seed, start_month=3):
         season = SEASON[(start_month + day // 30) % 12]
         for n, shop in enumerate(S["list"]):
             if day < [0, 1, 3, 6, 2][n] : continue                      # las tiendas se van descubriendo
-            keep = [o for o in stock.get(shop["id"], []) if o[1] > period]
-            pool = [i for i in H["items"] if i["shop"] == shop["id"] and i.get("season") in (None, season) and i["id"] not in [o[0] for o in keep]]
-            while len(keep) < shop["slots"] and pool:
-                w = [S["weights"][i["rarity"]] * (1 + S["unseen"] * min(40, period - shown.get(i["id"], period - 40))) * (S["unowned"] if i["id"] not in owned else 1) for i in pool]
-                got = rng.choices(pool, w)[0]; pool.remove(got); shown[got["id"]] = period; album.add(got["id"])
-                keep.append((got["id"], period + S["hold"][got["rarity"]] // 24))
+            pool = [i for i in H["items"] if i["shop"] == shop["id"] and i.get("season") in (None, season)]
+            def draw(some):
+                w = [S["weights"][i["rarity"]] * (1 + S["unseen"] * min(40, period - shown.get(i["id"], period - 40))) * (S["unowned"] if i["id"] not in owned else 1) for i in some]
+                return rng.choices(some, w)[0]
+            # Una estrella, y cuatro más baratas que ella.
+            keep = [draw([i for i in pool if i["price"] >= S["starFrom"]])]
+            while len(keep) <= S["daily"]:
+                some = [i for i in pool if i not in keep and i["price"] < keep[0]["price"] and (i["price"] < S["starFrom"] or i["rarity"] == "uncommon")]
+                if not some: break
+                keep.append(draw(some))
+            for i in keep: shown[i["id"]] = period; album.add(i["id"])
+            keep = [(i["id"], period + 1) for i in keep]
             stock[shop["id"]] = keep
 
     for day in range(days):

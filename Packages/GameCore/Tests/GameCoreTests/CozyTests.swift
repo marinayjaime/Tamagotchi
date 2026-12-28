@@ -123,9 +123,12 @@ final class CozyTests: XCTestCase {
             _ = c.engine.reconcile(&again, to: c.now, timeZone: c.tz)
             XCTAssertEqual(again.cozy?.shops, copy.cozy?.shops)
             for shop in c.report.shops {
-                XCTAssertEqual(shop.offers.count, c.engine.cozy!.shop(shop.id)!.slots, shop.id)
-                XCTAssertEqual(Set(shop.offers.map(\.piece)).count, shop.offers.count)
-                XCTAssertLessThanOrEqual(shop.offers.filter { $0.rarity == "rare" }.count, 1)
+                XCTAssertEqual(shop.offers.count, 5, shop.id)
+                XCTAssertEqual(Set(shop.offers.map(\.piece)).count, 5)
+                XCTAssertEqual(shop.offers.filter(\.star).count, 1)
+                let star = shop.offers.first(where: \.star)!
+                XCTAssertTrue(shop.offers.allSatisfy { $0.star || $0.price < star.price }, "la estrella es la mejor del día")
+                XCTAssertTrue(shop.offers.allSatisfy { $0.left <= 86400 && $0.left == shop.renew }, "todo cambia a la vez, cada 24 horas")
             }
             kinds.formUnion(first.flatMap { $0 })
         }
@@ -133,6 +136,20 @@ final class CozyTests: XCTestCase {
         XCTAssertGreaterThan(kinds.count, 90)
         // Lo mismo se decide tanto si se mira cada día como si se vuelve al cabo de una semana.
         XCTAssertGreaterThan(c.report.shops[0].renew, 0)
+    }
+
+    /// Una partida guardada cuando las tiendas tenían hasta siete piezas se pone al día al abrirla, y una sola vez.
+    func testOldStockTurnsIntoFourAndAStar() throws {
+        var c = try Calm(); try c.settle(); c.wait(86400)
+        var old = c.save, day = try XCTUnwrap(old.cozy?.shops["general"]?.day)
+        old.cozy!.shops["general"]!.offers = ["pouf", "plush", "sofa_cloud", "bed_bear", "rug_small", "lamp_table", "table_round"].map { .init(piece: $0, price: 100, until: c.now.addingTimeInterval(9999), sold: $0 == "pouf") }
+        old = try JSONDecoder().decode(GameSave.self, from: JSONEncoder().encode(old))
+        _ = c.engine.reconcile(&old, to: c.now.addingTimeInterval(60), timeZone: c.tz)
+        let shop = try XCTUnwrap(old.cozy?.shops["general"])
+        XCTAssertEqual(shop.offers.count, 5); XCTAssertEqual(shop.offers.filter { $0.star == true }.count, 1); XCTAssertEqual(shop.day, day)
+        day = shop.day; let again = shop
+        _ = c.engine.reconcile(&old, to: c.now.addingTimeInterval(120), timeZone: c.tz)
+        XCTAssertEqual(old.cozy?.shops["general"], again)
     }
 
     func testSoldStaysSoldAndOrdersArrive() throws {
@@ -261,7 +278,7 @@ final class CozyTests: XCTestCase {
         let bare = c.engine.dwelling(of: c.save).roles
         XCTAssertFalse(bare.contains("bed"))
         try c.seeds(9000)
-        for (kind, shop) in [("bed_bear", "general"), ("sofa_cloud", "general")] { try c.do(.buy(shop: shop, piece: kind)); try c.place(kind) }
+        for (kind, shop) in [("bed_bear", "general"), ("egg_chair", "general")] { try c.do(.buy(shop: shop, piece: kind)); try c.place(kind) }
         XCTAssertTrue(c.engine.dwelling(of: c.save).roles.contains("bed"))
         c.wait(4 * 86400)
         XCTAssertTrue(c.save.journal.contains { $0.kind == "firstUse" })

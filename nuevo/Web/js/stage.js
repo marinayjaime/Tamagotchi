@@ -559,8 +559,17 @@ export class Stage {
     const guest = this.fx.guest; if (guest.visible && ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(guest.x, guest.y + guest.height * .5, guest.z), Math.max(.4, guest.height * .55)), at)) found.push({ far: at.distanceTo(ray.origin), target: 'guest' });
     return found.sort((a, b) => a.far - b.far)[0]?.target ?? null;
   }
-  /** Mueble bajo el dedo donde se puede buscar algo escondido. */
-  furniture(clientX, clientY) { return this.place !== 'home' ? null : this.house.hit(this.ray(clientX, clientY), info => ['floor', 'top'].includes(info.slot))?.id ?? null; }
+  /** De lo que está a la venta (`ids`), lo que se toca. Quien tenga delante a alguien cede el toque; a lo pequeño se le perdonan unos puntos. */
+  ware(clientX, clientY, ids) {
+    if (this.place !== 'home') return null; const rect = this.canvas.getBoundingClientRect(), x = clientX - rect.left, y = clientY - rect.top;
+    const look = (dx, dy) => this.house.hit(this.ray(clientX + dx, clientY + dy), (info, item) => ids.has(String(item.id)));
+    const front = [this.fx.guest, this.fx.pet].filter(one => { const top = this.bubbleAnchor(one); if (!top) return false; const foot = new THREE.Vector3(one.x, one.y, one.z).project(this.camera), tall = (-foot.y * .5 + .5) * this.size.height - top.y; return Math.abs(x - top.x) < tall * .24 && y > top.y && y < top.y + tall; }).map(one => this.house.depth(one.x, one.z));
+    // Los juguetes ruedan: están donde los haya dejado la pelota, no en el plano.
+    const toy = this.fx.physics.hit(this.ray(clientX, clientY))?.target.replace('toy:', 'toy_'), rolling = toy && this.house.plan.items.find(item => item.kind === toy && ids.has(String(item.id))); if (rolling) return rolling.id;
+    const here = look(0, 0); if (here) return front.some(depth => depth > here.near) ? null : here.id; if (front.length) return null;
+    for (const far of [10, 20]) for (let i = 0; i < 8; i++) { const near = look(Math.cos(i * Math.PI / 4) * far, Math.sin(i * Math.PI / 4) * far); if (near) return near.id; }
+    return null;
+  }
   /** Dónde está un mueble, para dibujar algo encima. */
   overItem(id) { return this.place === 'home' ? this.house.above(id) : null; }
   /** La cámara va a un punto del suelo, para ver lo que se limpia. */

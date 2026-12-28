@@ -139,31 +139,30 @@ extension GameEngine {
         let day = restockDay(t, tz), today = season(at: t, save, tz), home = dwelling(of: save)
         var changed = false
         for shop in cozy!.shops.list {
-            guard var now = state.shops[shop.id], now.day < day else { continue }
+            // Las tiendas de antes no tenían estrella: se ponen al día una vez, sin esperar a mañana.
+            guard var now = state.shops[shop.id], now.day < day || now.day == day && !now.offers.contains(where: { $0.star == true }) else { continue }
             let new = now.offers.isEmpty && now.day < 0
-            now.offers.removeAll { $0.until <= t }
+            now.offers = []
             now.day = day
             var rng = SeededRNG(seed: StableHash.fnv1a(save.gameID.uuidString)).derived("shop:\(shop.id):\(day)")
             // Se repone siempre a la misma hora, aunque se mire más tarde.
-            let local = GameEngine.nextTimeOfDay(Int(GameEngine.restockHour * 60), after: t, tz)
-            func put(_ item: HomeCatalog.Item) {
-                let hours = cozy!.shops.hold[item.rarity ?? ""] ?? 24
-                now.offers.append(.init(piece: item.id, price: item.price, until: local.addingTimeInterval((hours - 24) * 3600), sold: false))
+            let until = GameEngine.nextTimeOfDay(Int(GameEngine.restockHour * 60), after: t, tz), rules = cozy!.shops
+            var pool = catalog.home.items.filter { $0.shop == shop.id && ($0.season == nil || $0.season == today) }
+            func put(_ item: HomeCatalog.Item, star: Bool) {
+                pool.removeAll { $0.id == item.id }
+                now.offers.append(.init(piece: item.id, price: item.price, until: until, sold: false, star: star))
                 state.shown[item.id] = day
             }
-            var pool = catalog.home.items.filter { item in item.shop == shop.id && (item.season == nil || item.season == today) && !now.offers.contains { $0.piece == item.id } }
-            if new { for id in shop.first { if let i = pool.firstIndex(where: { $0.id == id }) { put(pool.remove(at: i)) } } }
-            while now.offers.count < shop.slots, !pool.isEmpty {
-                // Una rareza cada vez: si hay dos, dejan de serlo.
-                let rare = now.offers.contains { catalog.home.item($0.piece)?.rarity == "rare" }
-                let weights = pool.map { item -> Double in
-                    if rare, item.rarity == "rare" { return 0 }
-                    let days = Double(day - (state.shown[item.id] ?? day - 4))
-                    return (cozy!.shops.weights[item.rarity ?? ""] ?? 1) * (1 + cozy!.shops.unseen * days) * (home.owned(item.id) == 0 ? cozy!.shops.unowned : 1)
-                }
-                var roll = rng.nextDouble() * weights.reduce(0, +), pick = weights.lastIndex { $0 > 0 } ?? 0
-                for (i, w) in weights.enumerated() { roll -= w; if roll < 0, w > 0 { pick = i; break } }
-                put(pool.remove(at: pick))
+            /// Pesa más lo que hace días que no sale y lo que aún no se tiene.
+            func draw(_ from: [HomeCatalog.Item]) -> HomeCatalog.Item? {
+                let weights = from.map { item in (rules.weights[item.rarity ?? ""] ?? 1) * (1 + rules.unseen * Double(day - (state.shown[item.id] ?? day - 4))) * (home.owned(item.id) == 0 ? rules.unowned : 1) }
+                var roll = rng.nextDouble() * weights.reduce(0, +)
+                for (i, w) in weights.enumerated() { roll -= w; if roll < 0 { return from[i] } }
+                return from.last
+            }
+            if new { for (i, id) in shop.first.enumerated() { if let item = pool.first(where: { $0.id == id }) { put(item, star: i == shop.first.count - 1) } } } else if let star = draw(pool.filter { $0.price >= rules.starFrom }) {
+                put(star, star: true)
+                while now.offers.count <= rules.daily, let item = draw(pool.filter { $0.price < star.price && ($0.price < rules.starFrom || $0.rarity == "uncommon") }) { put(item, star: false) }
             }
             state.shops[shop.id] = now
             changed = true
@@ -190,9 +189,10 @@ extension GameEngine {
         }
         plan.floor = fill(pieces.floors, shop.floor); plan.paper = fill(pieces.papers, shop.paper)
         for (i, one) in shop.fixtures.enumerated() { plan.items.append(HomeItem(id: i + 1, kind: one.kind, x: one.x, z: one.z, turn: one.turn)) }
-        // De lo que más ocupa a lo que menos, repartido por la sala.
-        let spots: [(Double, Double)] = [(-1.6, -1.5), (1.8, -1.3), (-1.8, 0.1), (1.9, 0.4), (0.2, -2.9), (-2.4, -2.6), (2.4, -2.7)]
+        let spots: [(Double, Double)] = [(0.3, -1.2), (-1.6, -1.5), (1.8, -1.3), (-1.8, 0.1), (1.9, 0.4), (0.2, -2.9), (-2.4, -2.6), (2.4, -2.7)]
+        // De lo que más ocupa a lo que menos, repartido por la sala; la estrella, antes que nada y en medio.
         let order = state.offers.indices.sorted { a, b in
+            if state.offers[a].star != state.offers[b].star { return state.offers[a].star == true }
             func size(_ i: Int) -> Int { pieces.item(state.offers[i].piece).map { ($0.slot == .floor ? 100 : $0.slot == .rug ? 50 : 0) + $0.w * $0.d } ?? 0 }
             return size(a) != size(b) ? size(a) > size(b) : a < b
         }

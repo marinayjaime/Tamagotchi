@@ -36,12 +36,11 @@ public struct CozyRules: Codable, Sendable {
         /// Horas en las que está quien atiende. Pasadas las 24, sigue en la madrugada.
         public var open: Int
         public var close: Int
-        public var slots: Int
         public var cols: Int
         public var rows: Int
         public var floor: String
         public var paper: String
-        /// Lo que hay el día que se descubre.
+        /// Lo que hay el día que se descubre; la última es la pieza estrella.
         public var first: [String]
         /// Dónde se cuelga lo que va en la pared, por orden: donde la lámina tiene pared lisa, no una ventana ni una cortina.
         public struct Hook: Codable, Sendable { public var x: Int, z: Int, turn: Int, lift: Int }
@@ -51,7 +50,9 @@ public struct CozyRules: Codable, Sendable {
     }
     public struct Shops: Codable, Sendable {
         public var weights: [String: Double]
-        public var hold: [String: Double]
+        /// Piezas corrientes al día en cada tienda. Además hay una estrella, que cuesta al menos `starFrom` y siempre más que las otras.
+        public var daily: Int
+        public var starFrom: Int
         /// Lo que gana de peso una pieza por cada día sin salir, y lo que tira algo que aún no se tiene.
         public var unseen: Double
         public var unowned: Double
@@ -100,7 +101,9 @@ public struct CozyRules: Codable, Sendable {
         for (a, b) in zip(home.levels, home.levels.dropFirst()) where b.cols < a.cols || b.rows < a.rows || b.pieces <= a.pieces || b.price <= a.price { out.append("casa: ampliaciones") }
         for shop in shops.list {
             let own = Set(catalog.home.items.filter { $0.shop == shop.id }.map(\.id))
-            if own.count < shop.slots * 2 { out.append("tienda \(shop.id): pocas piezas") }
+            let sold = catalog.home.items.filter { $0.shop == shop.id && $0.season == nil }, stars = sold.filter { $0.price >= shops.starFrom }
+            if stars.count < 2 || sold.count - stars.count <= shops.daily { out.append("tienda \(shop.id): pocas piezas") }
+            if shop.first.count != shops.daily + 1 || !stars.contains(where: { $0.id == shop.first.last }) { out.append("tienda \(shop.id): primer día") }
             for id in shop.first where !own.contains(id) { out.append("tienda \(shop.id): no vende \(id)") }
             for one in shop.fixtures where catalog.home.item(one.kind) == nil { out.append("tienda \(shop.id): mueble \(one.kind)") }
             if !balance.village.neighbours.contains(where: { $0.id == shop.keeper }) { out.append("tienda \(shop.id): sin quien atienda") }

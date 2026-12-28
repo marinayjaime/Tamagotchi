@@ -12,7 +12,7 @@ export class Marks {
       if (!one) { one = { node: h('button', { id: 'mark-' + item.id }), key: null }; this.items.set(item.id, one); this.root.append(one.node); }
       if (one.key !== item.key) { one.key = item.key; one.node.className = 'mark ' + (item.cls ?? ''); one.node.setAttribute('aria-label', item.label); one.node.replaceChildren(...[item.body()].flat().filter(Boolean)); }
       // Lo que no se mueve elige primero; quien anda se aparta.
-      one.still = /tag/.test(item.cls ?? '') ? 1 : 0; one.pin = item.pin; one.at = item.at; one.node.onclick = event => item.tap(event);
+      one.still = /star/.test(item.cls ?? '') ? 1 : 0; one.pin = item.pin; one.at = item.at; one.node.onclick = event => item.tap(event);
     }
   }
   /** Las pestañas de los lados también ocupan sitio. Medirlas cuesta, y casi no cambian. */

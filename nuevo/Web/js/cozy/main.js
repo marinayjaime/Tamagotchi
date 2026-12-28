@@ -310,7 +310,7 @@ function pins() {
   else {
     const host = view.startsWith('shop.') ? cozy.shops.find(item => 'shop.' + item.id === view)?.keeper : view.slice(5);
     if (host && !arriving()) list.push({ id: 'story', key: (story?.id ?? '') + cozy.chatted.includes(host), cls: story ? 'talk' : 'small', label: t('c.talk', who(host)), body: () => h('b', {}, story || !cozy.chatted.includes(host) ? '…' : '·'), at: () => stage.fx.guest.visible ? stage.bubbleAnchor(stage.fx.guest) : null, tap: () => story ? scene(story.id) : meet(host) });
-    list.push(...shop.tags());
+    list.push(...shop.star());
   }
   // Cosas sueltas que se recogen con un toque.
   for (const one of cozy.wild.filter(item => item.place === view)) list.push({ id: 'wild' + one.id, key: one.find, cls: 'wild', label: t('c.pick'), body: () => pic('find_' + one.find, 34), at: () => loose(one), tap: event => pick(one, event) });
@@ -399,8 +399,8 @@ function bind() {
   const tap = (target, x, y) => {
     if (bubble && !$('bubble').querySelector('button')) hideBubble();
     if (!app.pet() || travelling || talker.on) return; if (film?.tap(target)) return;
-    if (walk) return; if (target === 'guest') return arriving() ? null : meet(view.startsWith('shop.') ? state.cozy.shops.find(item => 'shop.' + item.id === view).keeper : view.startsWith('home.') ? view.slice(5) : state.village.here?.who);
-    if (view.startsWith('shop.')) { const id = stage.furniture(x, y), kind = offers[id]; if (kind) return shop.show(kind); }
+    if (walk) return; if (view.startsWith('shop.')) { const kind = offers[stage.ware(x, y, new Set(Object.keys(offers)))]; if (kind) return shop.show(kind); }
+    if (target === 'guest') return arriving() ? null : meet(view.startsWith('shop.') ? state.cozy.shops.find(item => 'shop.' + item.id === view).keeper : view.startsWith('home.') ? view.slice(5) : state.village.here?.who);
     if (target === 'pet') { if (asleep()) return toast(t('c.shh', app.name())); if (!talk('tap')) command('caress', {}, { silent: true }); return; }
     if (HERE.includes(view) && target?.startsWith('plot:')) { if (state.cozy.farm.ready) return reap({ x, y, width: 0, height: 0 }); return openSheet('farm'); }
     if (HERE.includes(view) && target?.startsWith('site:')) return openSheet('trunk', { tab: 'garden' });
@@ -421,9 +421,11 @@ function bind() {
   const end = event => { fingers.delete(event.pointerId); if (drag?.target?.startsWith('toy:')) stage.fx.physics.release(drag.moved < 8); if (event.type === 'pointerup' && drag && drag.moved < 8) tap(drag.target, event.clientX, event.clientY); if (!fingers.size) drag = null; };
   node.addEventListener('pointerup', end); node.addEventListener('pointercancel', end);
   node.addEventListener('wheel', event => { event.preventDefault(); const k = Math.exp(event.deltaY * .0012); if (walk) walk.zoom(k); else stage.setZoom(k); }, { passive: false });
+  // Tras levantar el dedo el navegador manda un clic, que caería en la ficha recién abierta: la cerraría o compraría sola.
+  node.addEventListener('touchend', event => event.preventDefault(), { passive: false });
   node.addEventListener('contextmenu', event => event.preventDefault());
   node.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); tap('pet'); } });
-  $('sheet').addEventListener('click', event => { if (event.target === $('sheet')) closeSheet(); });
+  $('sheet').addEventListener('click', event => { if (event.target === $('sheet') && pressed === event.target) closeSheet(); });
   $('bubble').addEventListener('click', event => { if (!event.target.closest('button')) hideBubble(); });
   addEventListener('pointerdown', event => { pressed = event.target; sound.unlock(); }, { capture: true });
   addEventListener('pointerup', () => { sound.unlock(); released(); }, { capture: true }); addEventListener('pointercancel', released, { capture: true });

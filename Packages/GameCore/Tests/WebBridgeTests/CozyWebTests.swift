@@ -28,11 +28,11 @@ final class CozyWebTests: XCTestCase {
         XCTAssertEqual(cozy(app, "harvest")["events"].array?.first?["what"].string, "harvest")
         let shop = call(app, "go", ["place": .str("shop.general")])
         XCTAssertEqual(shop["extra"]["biome"].string, "pearlcove")
-        XCTAssertEqual(shop["extra"]["offers"].object?.count, 7)
+        XCTAssertEqual(shop["extra"]["offers"].object?.count, 5)
         XCTAssertEqual(shop["state"]["place"].string, "shop.general")
         XCTAssertEqual(cozy(app, "buy", ["id": .str("general"), "piece": .str("pouf")])["ok"], .bool(true))
         // Lo vendido desaparece de la sala.
-        XCTAssertEqual(call(app, "house")["extra"]["offers"].object?.count, 6)
+        XCTAssertEqual(call(app, "house")["extra"]["offers"].object?.count, 4)
         let home = call(app, "go", ["place": .str("home")])
         XCTAssertEqual(home["extra"]["plan"]["items"].array?.count, 0)
         XCTAssertEqual(home["state"]["home"]["stock"]["pouf"].int, 1)

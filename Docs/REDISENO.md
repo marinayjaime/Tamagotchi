@@ -84,9 +84,9 @@ La simulación no cuenta los regalos de la historia ni las piezas repetidas (sil
 | Taller Níspero | Níspero | Valle Farol | 10–19 | Día 4 | Madera, ventanas, suelos, papeles; ampliaciones y obras del jardín |
 | Bazar de Media Luna | Astra | Arboleda Estrella | 17–1 | Día 7, de noche | Rarezas, cielo, antigüedades |
 
-Cada una es un interior propio con sus muebles, su luz y su dueño dentro. Lo que se vende está puesto en la sala: se toca, enseña el precio y se compra. Fuera de horario la puerta sigue abierta y hay un tarro para dejar las semillas: así un horario da ambiente y no deja fuera a quien solo puede entrar de noche.
+Cada una es un interior propio con sus muebles, su luz y su dueño dentro. Lo que se vende está puesto en la sala, sin letreros: el precio solo sale al tocar la pieza. Sobre la estrella flota una estrella. Fuera de horario la puerta sigue abierta y hay un tarro para dejar las semillas: así un horario da ambiente y no deja fuera a quien solo puede entrar de noche.
 
-**Rotación.** Se decide con el azar guardado en la partida y el número de día: recargar no cambia nada y atrasar el reloj tampoco. Las piezas corrientes y de diseño duran 24 h; las raras y de temporada, 48 h. Lo comprado queda con el cartel de vendido hasta la reposición. Una pieza que hace tiempo que no sale tiene cada día más posibilidades, así que nada queda fuera para siempre. Lo que ya se ha visto se puede **encargar** por un 25 % más: llega en uno, dos o cuatro días.
+**Rotación.** Se decide con el azar guardado en la partida y el número de día: recargar no cambia nada y atrasar el reloj tampoco. Cada tienda tiene cinco piezas: cuatro normales y una estrella, que es siempre la más cara del día. Todo cambia a la vez cada 24 h, a las 5:00. Lo comprado deja su hueco hasta la reposición. Una pieza que hace tiempo que no sale tiene cada día más posibilidades, así que nada queda fuera para siempre. Lo que ya se ha visto se puede **encargar** por un 25 % más: llega en uno, dos o cuatro días.
 
 **Catálogo.** Cada pieza tiene en `home.json` identificador, precio, rareza, tienda, colección, categoría, estación, medidas, usos y si va fuera. El nombre y la descripción van por identificador en los textos y el dibujo en `Art/`. Añadir una pieza es añadir una línea, un texto y un dibujo.
 

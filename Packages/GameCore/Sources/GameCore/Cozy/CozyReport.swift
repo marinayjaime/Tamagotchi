@@ -17,7 +17,7 @@ public struct CozyReport: Codable, Equatable, Sendable {
         public var perHarvest: Int
         public var crops: [Crop]
     }
-    public struct Offer: Codable, Equatable, Sendable { public var piece: String, price: Int, sold: Bool, rarity: String, left: Double, owned: Int, new: Bool }
+    public struct Offer: Codable, Equatable, Sendable { public var piece: String, price: Int, sold: Bool, rarity: String, left: Double, owned: Int, new: Bool, star: Bool }
     public struct Order: Codable, Equatable, Sendable { public var piece: String, left: Double }
     public struct Shop: Codable, Equatable, Sendable {
         public var id: String, keeper: String, biome: String, known: Bool, open: Bool, from: Int, to: Int
@@ -65,7 +65,7 @@ extension GameEngine {
                 let mine = state.shops[shop.id]
                 return .init(id: shop.id, keeper: shop.keeper, biome: shop.biome, known: mine != nil, open: keeping(shop, at: now, tz), from: shop.open, to: shop.close % 24, renew: renew,
                              offers: (mine?.offers ?? []).map { .init(piece: $0.piece, price: $0.price, sold: $0.sold, rarity: catalog.home.item($0.piece)?.rarity ?? "common", left: max(0, $0.until.timeIntervalSince(now)),
-                                                                     owned: home.owned($0.piece), new: !state.seen.contains($0.piece)) },
+                                                                     owned: home.owned($0.piece), new: !state.seen.contains($0.piece), star: $0.star == true) },
                              order: mine?.order.map { .init(piece: $0.piece, left: max(0, $0.readyAt.timeIntervalSince(now))) }, visits: mine?.visits ?? 0)
             },
             wild: state.wild, away: state.away?.place, awayLeft: state.away.map { max(0, $0.until.timeIntervalSince(now)) }, places: state.places, biomes: state.biomes,
