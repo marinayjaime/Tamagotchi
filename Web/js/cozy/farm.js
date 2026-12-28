@@ -2,7 +2,8 @@
 import { t, h, pic, duration } from '../ui.js';
 import { price } from './shop.js';
 
-const crop = (id, size = 46) => pic('food_huerto_' + id, size, 'ui_seeds');
+const PICTURE = { radish: 'rabano', lettuce: 'lechuga', carrot: 'zanahoria', strawberry: 'fresa', tomato: 'tomate', corn: 'maiz', pumpkin: 'calabaza', melon: 'melon', starfruit: 'estrella' };
+const crop = (id, size = 46) => pic('food_huerto_' + PICTURE[id], size);
 export class Farm {
   constructor(app) { this.app = app; }
   page() {

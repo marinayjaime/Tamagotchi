@@ -18,7 +18,8 @@ export class Book {
   line(entry) {
     const { app } = this, p = entry.params ?? {}, thing = id => t('thing.' + id);
     switch (entry.kind) {
-      case 'arrived': case 'born': return [pic('ui_home', 34), t('c.diary.arrived', app.name())];
+      case 'born': if (app.state().save.journal.some(one => one.kind === 'arrived')) return null; // falls through
+      case 'arrived': return [pic('ui_home', 34), t('c.diary.arrived', app.name())];
       case 'friend': return [h('span', { class: 'face mini' }, app.face(p.who)), t('c.diary.friend', app.who(p.who))];
       case 'story': return [p.who ? h('span', { class: 'face mini' }, app.face(p.who)) : pic('ui_book', 34), app.texts().titles?.[p.story] ? app.texts().titles[p.story] : p.who ? t('c.diary.story', app.who(p.who)) : t('c.diary.alone', app.name())];
       case 'project': return [pic('project_' + p.project, 34), t('c.diary.project', t('project.' + p.project))];
@@ -67,7 +68,7 @@ export class Book {
   }
   shelf(set, items, had, seen) {
     const { app } = this;
-    return [h('h3', {}, t('set.' + set)), h('div', { class: 'shelf' }, items.map(item => had.has(item.id) ? h('button', { class: 'ware', onclick: () => { const text = app.texts().pieces?.[item.id]; if (text) app.toast(text); } }, app.piece(item.id), h('b', {}, t('thing.' + item.id)), h('small', {}, t('c.rare.' + item.rarity)))
+    return [h('h3', {}, t('set.' + set)), h('div', { class: 'wares' }, items.map(item => had.has(item.id) ? h('button', { class: 'ware', onclick: () => { const text = app.texts().pieces?.[item.id]; if (text) app.toast(text); } }, app.piece(item.id), h('b', {}, t('thing.' + item.id)), h('small', {}, t('c.rare.' + item.rarity)))
       : seen.has(item.id) ? h('div', { class: 'ware seen' }, app.piece(item.id, 'shade'), h('b', {}, t('thing.' + item.id)), h('small', {}, t('c.place.shop.' + item.shop))) : h('div', { class: 'ware unseen' }, h('span', { class: 'shot blank' }, '?'), h('b', {}, '· · ·'), h('small', {}, t('c.rare.' + item.rarity)))))];
   }
 
@@ -95,7 +96,7 @@ export class Trunk {
   get kept() { const { stock } = this.app.state().home; return this.app.rules.items.filter(item => stock[item.id] > 0); }
   home() {
     const { app } = this, { home } = app.state(), list = this.kept;
-    return list.length ? [h('div', { class: 'shelf' }, list.map(item => h('div', { class: 'ware' }, h('button', { class: 'pick', id: 'use-' + item.id, 'aria-label': t('c.trunk.put', t('thing.' + item.id)), onclick: () => app.decorate(item.id) }, app.piece(item.id), h('b', {}, t('thing.' + item.id)), home.stock[item.id] > 1 && h('i', { class: 'count' }, '×' + home.stock[item.id])), item.price > 0 && item.level < 99 && h('button', { class: 'sell', id: 'sell-' + item.id, onclick: () => this.sell(item) }, t('decor.sell'), drawing('goldSeed', 18), String(Math.floor(item.price * home.sellShare))))))] : [h('p', { class: 'small lead' }, t('c.trunk.none'))];
+    return list.length ? [h('div', { class: 'wares' }, list.map(item => h('div', { class: 'ware' }, h('button', { class: 'pick', id: 'use-' + item.id, 'aria-label': t('c.trunk.put', t('thing.' + item.id)), onclick: () => app.decorate(item.id) }, app.piece(item.id), h('b', {}, t('thing.' + item.id)), home.stock[item.id] > 1 && h('i', { class: 'count' }, '×' + home.stock[item.id])), item.price > 0 && item.level < 99 && h('button', { class: 'sell', id: 'sell-' + item.id, onclick: () => this.sell(item) }, t('decor.sell'), drawing('goldSeed', 18), String(Math.floor(item.price * home.sellShare))))))] : [h('p', { class: 'small lead' }, t('c.trunk.none'))];
   }
   sell(item) { const { app } = this, seeds = Math.floor(item.price * app.state().home.sellShare); app.ask(t('decor.sell.title', t('thing.' + item.id)), t('decor.sell.detail', seeds), t('decor.sell'), () => { if (app.command('sellFurniture', { id: item.id }).ok) app.sound.play('coin'); }); }
   garden() {
@@ -103,7 +104,7 @@ export class Trunk {
     const put = (n, piece) => { const reply = app.cozyDo('putOut', piece ? { n, piece } : { n }); if (reply.ok) { app.sound.play('soft'); if (piece) this.spot = null; } };
     return [h('p', { class: 'small lead' }, t('c.trunk.garden.how')), h('div', { class: 'plots' }, spots.map((kind, n) => h('button', { class: 'place' + (n === at ? ' on' : ''), id: 'spot-' + n, 'aria-pressed': String(n === at), 'aria-label': kind ? t('thing.' + kind) : t('c.trunk.free'), onclick: () => { app.sound.play('tap'); this.spot = n; app.refresh(); } }, kind ? app.piece(kind) : h('i', {}, String(n + 1))))),
       spots[at] && h('button', { class: 'quiet wide', id: 'bring-in', onclick: () => put(at, null) }, t('c.trunk.in', t('thing.' + spots[at]))),
-      list.length ? h('div', { class: 'shelf' }, list.map(item => h('button', { class: 'ware', id: 'out-' + item.id, onclick: () => put(at, item.id) }, app.piece(item.id), h('b', {}, t('thing.' + item.id))))) : h('p', { class: 'small lead' }, t('c.trunk.garden.none'))];
+      list.length ? h('div', { class: 'wares' }, list.map(item => h('button', { class: 'ware', id: 'out-' + item.id, onclick: () => put(at, item.id) }, app.piece(item.id), h('b', {}, t('thing.' + item.id))))) : h('p', { class: 'small lead' }, t('c.trunk.garden.none'))];
   }
 }
 

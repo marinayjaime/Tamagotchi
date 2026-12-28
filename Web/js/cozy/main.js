@@ -40,7 +40,7 @@ export const app = {
   DEBUG, pref, sound, texts: () => tales, get stage() { return stage; }, get engine() { return engine; }, get art() { return art; }, get view() { return view; }, get offers() { return offers; }, get biome() { return biome; },
   state: () => state, cozy: () => state?.cozy, seeds: () => state?.save.wallet.seeds ?? 0, pet: () => state?.save.pet, name: () => state?.save.pet?.name ?? '',
   haptic: () => haptic(state?.save.settings.hapticsEnabled), still: () => document.body.classList.contains('still'),
-  send, command, cozyDo, toast, errorText, ask, open: openSheet, close: closeSheet, refresh: () => renderSheet(true), render, go, view_, portrait, piece, face, friend, who, scene, letter, waiting, placeName, stop: stopped, fly, vault, startOver, importBackup, earlier, talker: () => talker, above: id => { const p = stage.overItem(id); return p ? project(p.x, p.y, p.z) : null; },
+  send, command, cozyDo, toast, errorText, ask, open: openSheet, close: closeSheet, refresh: () => renderSheet(true), render, go, view_, portrait, piece, face, friend, who, scene, letter, waiting, placeName, stop: stopped, fly, vault, startOver, importBackup, earlier, talker: () => talker, above: id => { const p = stage.overItem(Number(id)); return p ? project(p.x, p.y, p.z) : null; },
 };
 
 function friend(id) { return state?.village?.friends.find(item => item.id === id); }
@@ -149,17 +149,19 @@ async function travel(place) {
   $('stage').classList.add('away'); render(); await wait(280);
   if (walk) { stage.play = null; walk.close(); walk = null; }
   if (OUT[place]) {
-    await Walk.preload(stage, place); if (!enter(place)) return;
+    await Walk.preload(stage, place); if (!enter(place)) return back(from);
     const next = walk = new Walk(stage, place, []); next.onCue = name => sound.play(name); stage.play = next; await next.load(); hosts();
   } else {
     // Primero se carga el sitio; si no llega, se sigue donde se estaba.
-    const reply = enter(HERE.includes(place) ? 'home' : place); if (!reply) return; offers = reply.extra?.offers ?? {};
+    const reply = enter(HERE.includes(place) ? 'home' : place); if (!reply) return back(from); offers = reply.extra?.offers ?? {};
     stage.kept = { place: HERE.includes(place) ? place : 'home', until: Infinity }; stage.place = null;
     const ready = await stage.setHome(biomeOf(place), true); if (ready) accept(ready, 'world'); stage.enter(stage.kept.place);
     if (place.startsWith('shop.')) await Promise.race([shop.open(place.slice(5)), wait(2500)]);
   }
   stage.corner < 0 && !HERE.includes(place) && stage.flip();
 }
+/** Un sitio que no abre: se vuelve a casa si ya se había salido de donde se estaba. */
+function back(from) { if (HERE.includes(from)) return; travel.first = true; return travel('home'); }
 function enter(place) { const reply = engine.call('go', { place }); if (!reply.ok) { toast(errorText(reply.error)); return null; } view = place; accept(reply, 'go'); return reply; }
 /** Volver a casa mirando una parte concreta. */
 function view_(place) { return go(place); }
@@ -271,16 +273,16 @@ function top() {
       h('button', { class: 'coin', id: 'open-settings', 'aria-label': t('settings.title'), onclick: () => { sound.play('tap'); openSheet('settings'); } }, drawing('gear', 30)))]);
 }
 function bottom() {
-  const { cozy } = state, at = HERE.indexOf(view), kept = Object.values(state.home.stock).reduce((a, b) => a + b, 0), away = gone(), here = cozy.away;
+  const { cozy } = state, at = HERE.indexOf(view), kept = Object.values(state.home.stock).reduce((a, b) => a + b, 0), away = gone(), here = cozy.away, roam = at >= 0 && !away && stage.world ? stage.placeOf(stage.fx.pet.z) : view;
   const spots = [...new Set(cozy.scenes.map(item => item.at))].filter(place => !HERE.includes(place)).length;
-  children($('nav'), JSON.stringify([view, language, kept > 0, away, here, spots, cozy.intro, state.village?.parcels.length, asleep()]), () => {
+  children($('nav'), JSON.stringify([view, language, kept > 0, away, here, roam, spots, cozy.intro, state.village?.parcels.length, asleep()]), () => {
     if (arriving() && cozy.intro !== 'place') return [];
-    const chip = away && !arriving() && h('button', { class: 'chip', id: 'find-pet', onclick: () => { sound.play('tap'); if (here && !asleep()) go(here); else if (!HERE.includes(view)) go('home'); } }, h('span', { class: 'face mini' }, portrait(app.pet().formID)), h('span', {}, asleep() ? t('c.where.asleep') : here ? t('c.where.away', placeName(here)) : t('c.where.home')));
+    const chip = !arriving() && roam !== view ? h('button', { class: 'chip', id: 'find-pet', onclick: () => { sound.play('tap'); go(roam); } }, h('span', { class: 'face mini' }, portrait(app.pet().formID)), h('span', {}, t('c.where.away', t('c.place.' + roam)))) : away && !arriving() && h('button', { class: 'chip', id: 'find-pet', onclick: () => { sound.play('tap'); if (here && !asleep()) go(here); else if (!HERE.includes(view)) go('home'); } }, h('span', { class: 'face mini' }, portrait(app.pet().formID)), h('span', {}, asleep() ? t('c.where.asleep') : here ? t('c.where.away', placeName(here)) : t('c.where.home')));
     if (at < 0) return [chip, h('div', { class: 'bar' }, button('go-home', 'home', t('c.nav.home'), () => go('home')), button('open-map', 'map', t('c.nav.map'), () => openSheet('map'), spots), view.startsWith('shop.') && button('open-shelf', 'bag', t('c.nav.shelf'), () => openSheet('shelf')))];
     const side = (to, way) => HERE[to] && h('button', { class: 'edge ' + way, id: 'edge-' + way, 'aria-label': t('c.place.' + HERE[to]), onclick: () => go(HERE[to]) }, icon(way), h('span', {}, t('c.place.' + HERE[to])));
     return [arriving() ? null : side(at - 1, 'left'), arriving() ? null : side(at + 1, 'right'), chip, h('div', { class: 'bar' },
       !arriving() && button('open-map', 'map', t('c.nav.map'), () => openSheet('map'), spots), !arriving() && button('open-trunk', 'bag', t('c.nav.trunk'), () => openSheet('trunk')),
-      view === 'home' && button('open-decor', 'hammer', t('c.nav.decor'), () => decorate(), arriving() ? 1 : 0), view !== 'home' && button('open-farm', 'garden', t('c.nav.farm'), () => openSheet('farm')), !arriving() && button('open-book', 'book', t('c.nav.book'), () => openSheet('book')))];
+      view === 'home' && button('open-decor', 'lamp', t('c.nav.decor'), () => decorate(), arriving() ? 1 : 0), view !== 'home' && button('open-farm', 'garden', t('c.nav.farm'), () => openSheet('farm')), !arriving() && button('open-book', 'book', t('c.nav.book'), () => openSheet('book')))];
   });
 }
 

@@ -182,6 +182,7 @@ public struct HomeSpace: Sendable {
         let play = pick { -abs($0.z + 0.2) * 0.35 - abs($0.x) * 0.1 }
         anchors["play"] = play; anchors["play_look"] = Point(play.x + (play.x > 0 ? -0.6 : 0.6), 0, play.z + 0.2)
         let toys = plan.items.compactMap { item in catalog.item(item.kind).flatMap { $0.slot == .toy ? plan.rect(item, $0).center : nil } }
+        if toys.isEmpty { missing.insert("blocks") }
         let blocks = pick { p in toys.map { max(0, 1 - Point($0.x, 0, $0.z).distance(p) * 0.6) }.max() ?? 0 }
         anchors["blocks"] = blocks; anchors["blocks_look"] = Point(blocks.x + 0.58, 0, blocks.z)
         let side = pick { -abs($0.z + 0.6) * 0.2 }

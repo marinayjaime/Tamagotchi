@@ -44,7 +44,7 @@ export class Shop {
     const one = this.one; if (!one || !this.app.view.startsWith('shop.')) return null; const { app } = this, seeds = app.seeds();
     return { key: JSON.stringify([one, seeds, this.workshop && [app.cozy().works, app.state().home.workLeft, app.state().home.level]]), title: t('c.place.shop.' + one.id), body: () => [
       h('p', { class: 'small lead' }, t('c.shop.renew', duration(one.renew))), one.order && h('p', { class: 'pinned' }, pic('ui_letter', 26), t('c.shop.coming', t('thing.' + one.order.piece), duration(one.order.left))),
-      h('div', { class: 'shelf' }, one.offers.map(offer => h('button', { class: 'ware' + (offer.sold ? ' sold' : ''), id: 'ware-' + offer.piece, onclick: () => this.show(offer.piece) }, app.piece(offer.piece), h('b', {}, t('thing.' + offer.piece)), offer.sold ? h('small', {}, t('c.shop.sold')) : price(offer.price, seeds < offer.price), offer.new && !offer.sold && h('i', { class: 'fresh' }, t('c.shop.new'))))),
+      h('div', { class: 'wares' }, one.offers.map(offer => h('button', { class: 'ware' + (offer.sold ? ' sold' : ''), id: 'ware-' + offer.piece, onclick: () => this.show(offer.piece) }, app.piece(offer.piece), h('b', {}, t('thing.' + offer.piece)), offer.sold ? h('small', {}, t('c.shop.sold')) : price(offer.price, seeds < offer.price), offer.new && !offer.sold && h('i', { class: 'fresh' }, t('c.shop.new'))))),
       this.workshop && [this.growing(), h('h3', {}, t('c.works')), h('p', { class: 'small lead' }, t('c.works.how')), h('div', { class: 'rows' }, app.cozy().works.map(work => this.work(work)))]] };
   }
   /** La casa más grande. */

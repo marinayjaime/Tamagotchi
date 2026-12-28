@@ -9,6 +9,8 @@ const U = .3, COLS = 19, ROWS = 17, TALL = 2.5, LOW = .8, HEDGE = .62, STEP = .1
 /** Del dibujo de Codex a la escena: sus ejes miden cos 30° en horizontal y los nuestros cos 45°. */
 const SCALE = Math.SQRT1_2 / Math.cos(Math.PI / 6);
 /** El suelo que ya trae pintado la lámina de cada hogar. */
+/** Cuánto sube lo que se cuelga para caer en la pared pintada de cada lámina, que está más atrás que la cuadrícula. */
+const HANG = { mistwood: .75, amberwood: .75, dewmeadow: .3, starlitgrove: .3, snowlantern: .3, pearlcove: .95, cloudisles: .95, crystaloasis: .95 };
 const OWN_FLOOR = 'planks', OWN_PAPER = 'motif', BLANK = new THREE.MeshBasicMaterial({ visible: false });
 /** Maderas de Codex: remate, canto, línea y paso de puerta. */
 const hex = value => { const c = new THREE.Color(value).convertLinearToSRGB(); return [c.r, c.g, c.b, 1]; }, CAP = hex('#b48a60'), EDGE = hex('#8d6849'), LINE = hex('#71543c'), DOOR = hex('#ae875d'), RAIL = hex('#98704a');
@@ -101,7 +103,7 @@ export class House {
   }
   /** Papel elegido, en friso sobre el muro de la lámina, y las medianeras con su papel por los dos lados. */
   walls(stand, ground, first, last) {
-    const { plan, back, width: W, corner } = this, tile = (c, r) => this.sprites.at('paper_' + this.papers[letter(plan.paper, c, r)]) || this.white, own = (c, r) => (this.papers[letter(plan.paper, c, r)] || OWN_PAPER) === OWN_PAPER;
+    const { plan, back, width: W, corner } = this, tile = (c, r) => this.sprites.at('paper_' + this.papers[letter(plan.paper, c, r)]) || this.white, own = (c, r) => (this.papers[letter(plan.paper, c, r)] || OWN_PAPER) === OWN_PAPER; this.bare = own(first, plan.rows - 1);
     // El papel de serie es el muro de la propia lámina: no se tapa con nada.
     // Muros del fondo con su papel, a la altura de Codex: el de atrás entero y el lateral bajando hacia delante para poder mirar dentro.
     const sideAt = z => LOW + (TALL - LOW) * Math.min(1, Math.max(0, (.9 - z) / 3)), slope = (a, b, ha, hb, q, shade) => { const top = Math.max(ha, hb); for (let k = 0; k * .6 < top - .01; k++) { const y0 = k * .6, ya = Math.min(ha, y0 + .6), yb = Math.min(hb, y0 + .6); if (ya <= y0 && yb <= y0) continue; const n = (y, u, x) => stand.point(V(x[0], y, x[1]), u, q.v1 + (q.v0 - q.v1) * (Math.max(y, y0) - y0) / .6, [shade, shade * .985, shade * .97, 1]), i = [n(Math.max(y0, ya), q.u0, a), n(Math.max(y0, yb), q.u1, b), n(y0, q.u1, b), n(y0, q.u0, a)]; stand.i.push(i[0], i[2], i[1], i[0], i[3], i[2]); } };
@@ -131,7 +133,7 @@ export class House {
     if (info.slot === 'wall' || info.slot === 'window') {
       if (sketch || item.turn % 2 && (item.turn === 1 ? -1 : 1) === this.corner) return; const [ax, az] = spin(1, 0, at.turn), [nx, nz] = spin(0, 1, at.turn), room = info.w * U; let h = Math.max(.2, info.y1 - info.y0), w = h * q.ratio * SCALE / Math.SQRT1_2, n = 1;
       if (info.w >= 9) { n = 2; w = room / n; h = w / q.ratio * .92; } else if (w > room) { h *= room / w; w = room; }
-      const y = at.y + lift + (info.w >= 9 ? info.y1 - h : (info.y0 + info.y1) / 2 - h / 2), out = .02 + (picked ? .05 : 0), p = (u, v) => V(at.x + ax * u + nx * out, y + v * h, at.z + az * u + nz * out);
+      const y = at.y + lift + (this.bare ? HANG[this.theme] ?? 0 : 0) + (info.w >= 9 ? info.y1 - h : (info.y0 + info.y1) / 2 - h / 2), out = .02 + (picked ? .05 : 0), p = (u, v) => V(at.x + ax * u + nx * out, y + v * h, at.z + az * u + nz * out);
       // El muro lateral se ve más en sombra que el del fondo.
       const dim = at.turn % 2 ? .95 : 1; for (let k = 0; k < n; k++) { const l = -w * n / 2 + k * w; stand.quad([p(l, 1), p(l + w, 1), p(l + w, 0), p(l, 0)], q, { tint: [tint[0] * dim, tint[1] * dim, tint[2] * dim, 1], sway: one.sway || 0, phase: seed + k }); if (one.glow) this.gleam(glow, p(l + w * one.glow[0], one.glow[1]), info.lamp?.[3] || 1); }
       const c = [p(-w * n / 2, 1), p(w * n / 2, 1), p(w * n / 2, 0), p(-w * n / 2, 0)], as = c.map(v => v.dot(this.right)), bs = c.map(v => v.dot(this.up)); this.boxes.set(item.id, { l: Math.min(...as), r: Math.max(...as), b: Math.min(...bs), t: Math.max(...bs), depth: this.depth(at.x, at.z) - .3, plane: V(at.x, y, at.z), top: p(0, 1), rect: true }); return;

@@ -50,7 +50,7 @@ extension StageDirector {
         var fit = layout
         // La cama y el baño no son para las visitas.
         fit.spots = layout.spots.filter { $0.zone != .care }
-        let door = nav?.settle(V3(0.6, 0, 2.2), radius: guestModel.radius) ?? layout.rest
+        let door = nav?.settle(V3(0.6, 0, 0.3), radius: guestModel.radius) ?? layout.rest
         var actor = PetActor(model: guestModel.model, layout: fit, at: now.fresh && !now.host ? gate(guestModel.radius) : now.host ? door : layout.rest, seed: seed)
         actor.restYaw = restYaw; actor.yaw = restYaw
         actor.nav = nav; actor.open = ground; actor.radius = guestModel.radius
@@ -66,7 +66,7 @@ extension StageDirector {
     public mutating func arrive() {
         guard var current = actor, let layout else { return }
         current.position = gate(current.radius); current.yaw = .pi
-        let door = nav?.settle(V3(-0.5, 0, 2.3), radius: current.radius) ?? layout.rest
+        let door = nav?.settle(V3(-0.5, 0, 0.5), radius: current.radius) ?? layout.rest
         current.perform([.move(to: door, run: false), .faceCamera, .play(.wave, seconds: nil), .play(.happy, seconds: nil)], replacing: true)
         actor = current
     }

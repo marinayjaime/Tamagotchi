@@ -18,7 +18,7 @@ export function h(tag, props = {}, ...children) {
     else if (key in node && typeof value !== 'string' && key !== 'list') node[key] = value;
     else node.setAttribute(key, value === true ? '' : value);
   }
-  for (const child of children.flat()) if (child !== null && child !== undefined && child !== false) node.append(child);
+  for (const child of children.flat(9)) if (child !== null && child !== undefined && child !== false) node.append(child);
   return node;
 }
 

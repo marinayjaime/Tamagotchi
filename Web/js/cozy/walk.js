@@ -15,7 +15,7 @@ export class Walk extends Outdoors {
   /** Quien espera aquí: se queda junto a un sitio y mira a quien llega. */
   async host(form, near) {
     if (this.friend?.form === form || this.calling === form) return; this.calling = form; const record = await this.stage.raise(form); if (this.over || this.calling !== form) return;
-    const holder = new THREE.Group(), at = this.nearest(near ? near[0] : this.stand.x + .9, near ? near[2] : this.stand.z + .1); holder.add(record.root); holder.position.copy(at); this.scene.add(holder);
+    const holder = new THREE.Group(), at = this.nearest(near ? near[0] : this.stand.x + 1.7, near ? near[2] : this.stand.z - .1); holder.add(record.root); holder.position.copy(at); this.scene.add(holder);
     this.friend = { form, record, petHolder: holder, clip: 'Wave', time: 0, turn: .3, rest: 2, gaze: { yaw: 0, pitch: 0, at: null, until: 0 }, spring: { x: 0, vx: 0, z: 0, vz: 0, lastY: 0, lastYaw: 0, lastV: 0 }, mood: ['sparkle', 'open'] };
     const size = this.stage.presence(record); holder.scale.set(size, size * Math.cos(.6) / Math.cos(this.pitch), size);
   }
@@ -31,6 +31,6 @@ export class Walk extends Outdoors {
   /** Punto de la pantalla sobre quien espera. */
   overFriend() { const f = this.friend; return f ? this.screen(new THREE.Vector3(f.petHolder.position.x, f.record.height * f.petHolder.scale.y + .2, f.petHolder.position.z)) : null; }
   /** Va hasta quien espera. */
-  meet() { const p = this.friend?.petHolder.position; if (!p) return; const way = this.route(p.x + (this.stand.x < p.x ? -.8 : .8), p.z + .15); if (way) { this.path = way; this.pan.set(0, 0, 0); } }
+  meet() { const p = this.friend?.petHolder.position; if (!p) return; const way = this.route(p.x + (this.stand.x < p.x ? -1.5 : 1.5), p.z + .15); if (way) { this.path = way; this.pan.set(0, 0, 0); } }
   close() { const f = this.friend; this.calling = null; if (f) { f.petHolder.removeFromParent(); f.record.dress.dispose(); this.friend = null; } super.close(); }
 }

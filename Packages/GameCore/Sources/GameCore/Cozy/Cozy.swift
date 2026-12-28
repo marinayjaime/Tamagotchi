@@ -259,7 +259,12 @@ extension GameEngine {
     private func reveal(_ place: String, _ state: inout CozyState, at t: Date, _ events: inout [GameEvent]) {
         guard !state.places.contains(place) else { return }
         state.places.append(place)
-        if place.hasPrefix("shop.") { state.shops[String(place.dropFirst(5))] = .init(openedAt: t, day: Int.min / 2) }
+        if place.hasPrefix("shop.") {
+            let id = String(place.dropFirst(5))
+            state.shops[id] = .init(openedAt: t, day: Int.min / 2)
+            // El rincón donde está la tienda también se ve en el mapa.
+            if let biome = cozy?.shop(id)?.biome, !state.biomes.contains(biome) { state.biomes.append(biome) }
+        }
         events.append(.cozy("place", ["place": place]))
     }
 
@@ -471,7 +476,7 @@ extension GameEngine {
                 give(Reward(.seeds, "welcome", rules.economy.start), &save, at: now, reason: "welcome")
                 events.append(.cozy("seeds", ["amount": String(rules.economy.start)]))
             }
-            if was.order < 3, step.order >= 3 { reveal("shop.general", &state, at: now, &events); _ = restock(save, &state, at: now, tz) }
+            if was.order < 3, step.order >= 3 { reveal("shop.general", &state, at: now, &events); meet("coral", &save, &state, at: now, &events); _ = restock(save, &state, at: now, tz) }
             state.intro = step
             save.village?.guest = step == .welcome ? Meeting(who: "moka", from: now, until: now.addingTimeInterval(3600)) : nil
             if step == .done { finishIntro(&save, &state, at: now, &events) }
