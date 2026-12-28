@@ -199,3 +199,12 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Acaba en el huevo, en su cama, y el juego sigue desde esa misma cámara, sin corte.
 - Los textos narrativos no cambian: son los del paquete de diálogos.
 - Con movimiento reducido no hay giros ni planos en marcha.
+
+## Más juego activo (28-12-2026)
+
+- Jaime pidió tres juegos ligados a lo que la criatura ya hace (pescar, cocinar y tocar) y cuidados arrastrando el dedo.
+- Los tres juegos ocurren en un sitio propio en 3D (`ArtStudio/juegos.py`, `Web/js/playset.js`) con la criatura de la partida. Las reglas están en Swift (`MiniGames/FishingGame`, `ChoirGame`, `CookGame`), que recibe el gesto y devuelve lo que pasa.
+- Lo que se consigue se queda: los peces en su cuaderno, las canciones las toca ella luego con el laúd, y el plato va a la despensa y gasta ingredientes de verdad. Sin ingredientes se puede hacer una sopa de prueba, que no da comida.
+- Comparten la recarga de premios con los demás minijuegos: tener más juegos no da más semillas al día.
+- Baño y dientes a mano valen lo mismo que los de siempre más un poco de confort y vínculo. Si se dejan a medias, ella termina sola. Con movimiento reducido se usa el cuidado de siempre.
+- Al frotar, el motor limita cuánto se limpia por segundo: agitar el dedo a lo loco no va más deprisa.

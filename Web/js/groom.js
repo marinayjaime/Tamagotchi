@@ -80,9 +80,9 @@ export class Groom {
   /** El dedo, llevado al plano que pasa por delante de ella. */
   under() { const on = this.on, { stage } = this.app, f = on.finger, box = stage.canvas.getBoundingClientRect(), ray = stage.ray(f.x + box.left, f.y + box.top), k = (on.plane - ray.origin.z) / ray.direction.z; return ray.origin.clone().addScaledVector(ray.direction, k); }
   drag() {
-    const on = this.on; if (!on?.ready || on.closing) return; const p = this.under(), far = on.last ? Math.hypot(p.x - on.last.x, p.y - on.last.y) / on.H * (on.kind === 'teeth' ? 3 : 1) : 0; on.last = p; on.goal = p; if (!far) return;
+    const on = this.on; if (!on?.ready || on.closing) return; const p = this.under(), far = on.last ? Math.hypot(p.x - on.last.x, p.y - on.last.y) / on.H * (on.kind === 'teeth' ? 3 : 1) : 0; on.last = p; on.goal = p; if (!far) return; const f = on.finger;
     on.moved = (on.moved ?? 0) + far; if (on.view.phase !== 'rub') return;
-    for (const [i, c] of on.cells.entries()) { const d = Math.hypot(c.live.x - p.x, c.live.y - p.y) / on.reach; if (d < 1) on.rub.set(i, (on.rub.get(i) ?? 0) + far * (1 - d * .45)); }
+    for (const [i, c] of on.cells.entries()) { const d = Math.hypot(c.at.x - f.x, c.at.y - f.y) / (on.reach * on.scale); if (d < 1) on.rub.set(i, (on.rub.get(i) ?? 0) + far * (1 - d * .45)); }
   }
 
   // ---------- Marcha ----------
@@ -92,11 +92,13 @@ export class Groom {
     // La cámara se acerca; al llegar se buscan los sitios.
     if (!stage.close) { const H = stage.fx.pet.height, top = pet.crown.getWorldPosition(V()); on.soak = 0; const spot = on.kind === 'teeth' ? (pet.root.getObjectByName('socket_mouth') ?? pet.crown).getWorldPosition(V()) : V(top.x, (top.y + .5) / 2 + .06, top.z); stage.pan.set(0, 0, 0); stage.looking = null; stage.close = Object.assign(spot, { keep: true, span: on.kind === 'teeth' ? .78 * H : 1.5 * H, tilt: on.kind === 'teeth' ? .1 : .3, clear: on.kind === 'teeth' ? 1.1 : 1.5 }); on.near = 0; on.posed = true; }
     on.near += dt; if (!on.ready) { if (on.near > 1.6 && this.bits) this.settle(); else return; }
-    const m = pet.crown.matrixWorld.clone().multiply(on.back); on.group.matrix.copy(m); on.group.updateMatrixWorld(true); for (const c of on.cells) c.live = c.p.clone().applyMatrix4(m);
+    const m = pet.crown.matrixWorld.clone().multiply(on.back); on.group.matrix.copy(m); on.group.updateMatrixWorld(true); const { width, height } = stage.size, seen = V(), px = p => { seen.copy(p).project(stage.camera); return { x: (seen.x * .5 + .5) * width, y: (.5 - seen.y * .5) * height }; };
+    // Se compara en pantalla, que es donde está el dedo.
+    for (const c of on.cells) { c.live = c.p.clone().applyMatrix4(m); c.at = px(c.live); } { const a = on.cells[0].live, b = px(a.clone().add(V(.1))); on.scale = Math.max(1, Math.abs(b.x - on.cells[0].at.x) * 10); }
     const v = on.view, rinse = v.phase === 'rinse', down = !!on.finger && !on.closing;
     if (on.closing) { on.closing -= dt; if (on.closing <= 0) return this.finish(); }
     else {
-      const p = down ? on.goal ?? (on.goal = this.under()) : null, wet = rinse && p ? on.cells.flatMap((c, i) => Math.abs(c.live.x - p.x) < on.reach * 1.25 && c.live.y - p.y < on.reach * 1.1 && p.y - c.live.y < on.reach * 2.6 ? [i] : []) : [];
+      const p = down ? on.goal ?? (on.goal = this.under()) : null, wet = rinse && p ? on.cells.flatMap((c, i) => { const r = on.reach * on.scale, x = Math.abs(c.at.x - on.finger.x), y = c.at.y - on.finger.y; return x < r * 1.25 && y > -r * 1.1 && y < r * 2.6 ? [i] : []; }) : [];
       const reply = engine.call('careDo', { dt, rub: [...on.rub].map(([i, k]) => [i, k]), ...(wet.length ? { rinse: wet } : {}) }); on.rub.clear(); if (!reply.ok) return this.stop(); on.view = reply.extra; for (const e of on.view.events) this.event(e);
       if (rinse && p) this.pour(dt, p); if (rinse) sound.water(down ? .7 : 0);
     }
@@ -106,7 +108,7 @@ export class Groom {
     const on = this.on, { sound, stage } = this.app, c = on.cells[e.cell];
     if (e.t === 'clean' || e.t === 'rinsed') { c.pop = 1; on.done = (on.done ?? 0) + 1; sound.play('rise' + Math.min(11, on.done - 1)); this.app.haptic(); stage.fx.sparkles(c.live.x, c.live.y, c.live.z + .06, 5, on.kind === 'bath' ? .16 : .05, ['#ffffff', '#d6f4ff', '#fff6c2']); }
     if (e.t === 'phase' && e.phase === 'rinse') { on.done = 0; on.joy = 1; sound.play('sparkle'); this.panel(); }
-    if (e.t === 'finished') { on.closing = 1.5; on.joy = 2; sound.water(0); sound.play('finish'); this.app.haptic(); const top = stage.fx.pet.top; stage.fx.sparkles(top.x, top.y - .2 * on.H, top.z + .3, 26, .4 * on.H, ['#ffffff', '#c6efff', '#fff0b0']); }
+    if (e.t === 'finished') { const line = this.app.root.querySelector('small'); if (line) line.textContent = t('groom.done'); on.closing = 1.5; on.joy = 2; sound.water(0); sound.play('finish'); this.app.haptic(); const top = stage.fx.pet.top; stage.fx.sparkles(top.x, top.y - .2 * on.H, top.z + .3, 26, .4 * on.H, ['#ffffff', '#c6efff', '#fff0b0']); }
   }
   pour(dt, p) { const on = this.on, { fx } = this.app.stage, bath = on.kind === 'bath', k = bath ? 1 : .3; on.owed = (on.owed ?? 0) + dt * (bath ? 95 : 60); while (on.owed > 1) { on.owed--; fx.sprites.add('drop', p.x + rand(-.13, .13) * k * on.H, p.y + (bath ? .3 : .09) * on.H, p.z + rand(-.03, .05), { vy: rand(-1.8, -1) * k, vx: rand(-.12, .12) * k, gravity: 6 * k, life: .7, size: rand(.03, .06) * (bath ? 1 : .4), alpha: .85, color: Math.random() < .5 ? '#bfeaff' : '#8fd6f7', floor: bath ? .48 : -9 }); } }
   draw(dt, down) {

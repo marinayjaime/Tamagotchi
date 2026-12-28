@@ -19,5 +19,9 @@ GLB comprimido con gzip (`.glb.gz`), Y hacia arriba, 1 unidad = 1 metro, la cria
 - Actividades: `anchor_garden_bed_N`, `anchor_site_<obra>` con `_look` y `_edge`, y `_seat` donde se sienta. `life.glb.gz` lleva cultivos, obras por fases y herramientas.
 - Clips de trabajo: `Dig Water Pick Hammer Stir Paint Sweep Read Strum Fish Tinker Sip Swing Gaze`.
 
+## Juegos con sitio propio (`play/`)
+- `pond_<bioma>.glb.gz` y `cook_<bioma>.glb.gz`: el estanque y la cocina. `play.glb.gz`: piezas sueltas por nombre (`fish_*`, `frog_*`, `cut_*`, `pot`, `knife`, `toque`, `sponge`, `shower`, `brush`, `cup`), en el origen y con su tamaño real.
+- El baño busca sobre la malla dónde poner cada mancha y los dientes usan `socket_mouth`: valen para cualquier forma.
+
 ## Avisos del motor a la escena
-`bath:on`, `bath:off`, `flush`, `ball:on`, `ball:off`, `swap:<forma>` y `thanks:<cuidado>`. Las reglas siguen en Swift: la escena solo los representa.
+`bath:on`, `bath:off`, `teeth:on`, `teeth:off`, `flush`, `ball:on`, `ball:off`, `swap:<forma>` y `thanks:<cuidado>`. Las reglas siguen en Swift: la escena solo los representa.

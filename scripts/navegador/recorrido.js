@@ -11,7 +11,7 @@ const need=(n,v)=>p.evaluate(([need,value])=>nido.command('debugSetNeed',{need,v
 await need('hydration',30);await tap('#dock-water');ok(await val('hydration')>35,'beber sube la hidratación');await L.clear(p);
 await need('satiety',30);await tap('#dock-food');await tap('#sheet .body button.row');ok(await val('satiety')>35,'comer sube la saciedad');ok(!await p.isVisible('#sheet'),'la despensa se cierra al dar de comer');await L.clear(p);
 await st(()=>nido.command('debugGrantSeeds',{amount:100}));await tap('#dock-food');const s0=await st(()=>nido.state.save.wallet.seeds);await tap('[id^=buy-]');ok(await st(()=>nido.state.save.wallet.seeds)<s0,'comprar gasta semillas');ok(await p.isVisible('#sheet'),'la despensa sigue abierta tras comprar');await tap('#sheet-close');
-for(const [id,n] of [['bath','hygiene']]){await need(n,20);await tap('#dock-care');await tap('#do-'+id);await p.waitForTimeout(3000);ok(await val(n)>30,'baño');await L.clear(p)}
+for(const [id,n] of [['bath','hygiene']]){await need(n,20);await tap('#dock-care');await tap('#do-'+id);if(await p.isVisible('#groom-leave'))await tap('#groom-leave');await p.waitForTimeout(3000);ok(await val(n)>30,'baño');await L.clear(p)}
 await tap('#dock-care');await tap('#do-caress');await L.clear(p);await tap('#dock-care');const l0=await st(()=>nido.state.save.home.lampOn);await tap('#do-lamp');ok(await st(()=>nido.state.save.home.lampOn)!==l0,'lámpara');
 await tap('#dock-play');await tap('#do-toy');ok(true,'juguete');await L.clear(p);
 for(const x of ['garden','kitchen','care','home']){await tap('#open-home');await tap('#go-'+x);await p.waitForTimeout(3000);ok(await st(()=>nido.stage.looking?.zone)===x,'mirar '+x);await L.clear(p)}

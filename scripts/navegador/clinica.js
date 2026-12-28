@@ -8,7 +8,7 @@ await st(()=>nido.travel(3*3600));await L.clear(p);await L.noon(p);if(await st((
 const open=async()=>{if(await p.isVisible('#sheet'))return;await tap('#dock-care');await tap('#do-clinic')};
 if(part!=='malestar'){await open();ok(await st(()=>nido.state.clinic.status)==='healthy','empieza sana');await shot('sana');
 for(const x of ['stethoscope','magnifier','thermometer'])await tap('#tool-'+x);ok(await st(()=>nido.state.clinic.checkedToday),'revisión preventiva');await shot('revisada');
-await tap('#brush');ok(await p.isDisabled('#brush'),'cepillado hecho');await tap('#sheet-close');}
+await tap('#brush');if(await p.isVisible('#groom-leave')){await tap('#groom-leave');await open()}ok(await p.isDisabled('#brush'),'cepillado hecho');await tap('#sheet-close');}
 if(part!=='prevencion'){
 await st(()=>nido.command('debugSetNeed',{need:'stimulation',value:20}));for(let i=0;i<8;i++)await st(()=>nido.command('playWithToy',{toyID:nido.state.basicToy}));
 await st(()=>nido.command('debugSetNeed',{need:'energy',value:90}));await open();ok(await st(()=>nido.state.clinic.watch.includes('overwhelm')||nido.state.clinic.status==='unwell'),'avisa de la causa antes');await shot('aviso');await tap('#sheet-close');

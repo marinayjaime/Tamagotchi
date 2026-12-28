@@ -11,6 +11,8 @@ Necesitan Node y Playwright con Chromium. Simulan un iPhone por tamaño y tacto,
     node scripts/navegador/habilidades.js         # práctica, talentos, aviso y guardado
     node scripts/navegador/jardin.js              # Jardín de colores: arrastre, teclado, semilla y récord
     node scripts/navegador/latidos.js             # Latidos de luz: partida a tiempo, teclado y récord
+    node scripts/navegador/activos.js <estanque|coro_estanque|a_la_cazuela> [bioma] [ANCHOxALTO] [carpeta] [linaje]   # una partida entera de los juegos con sitio propio
+    node scripts/navegador/aseo.js <bath|teeth> [bioma] [ANCHOxALTO] [carpeta] [linaje] [etapa]   # el baño y los dientes con el dedo, enteros y a medias
     node scripts/navegador/pantalla.js            # app instalada en iPhone: pantalla entera aunque iOS mida de menos
     node scripts/navegador/faenas.js <carpeta> [ANCHOxALTO]   # las faenas del huerto con el dedo y lo que cuestan
     node scripts/navegador/ficha.js <carpeta> [ANCHOxALTO]   # la ficha de su nombre: cómo está, qué sabe y cómo es

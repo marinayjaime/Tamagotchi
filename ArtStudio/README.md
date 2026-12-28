@@ -17,6 +17,8 @@ Comida y objetos se esculpen aparte (hace falta además `scipy`, `scikit-image`,
     python3 iconos.py [nombre…]                    # dibujos de los menús: Art/icons/atlas.webp
     python3 egg.py                                 # otra vez, para apuntar la huella
 
+`juegos.py [hogar… play]` hace el estanque y la cocina de cada hogar, los doce peces, las ranas, los alimentos que se cortan y los utensilios del aseo (`Art/play/`). Los dibujos de peces, rana y cazuela salen de fotos: `node scripts/navegador/iconos.js juegos` y luego `iconos.py zzz`.
+
 `furniture.py` tiene los 140 muebles y `homes.json` los colores con los que cada hogar los pinta. `homekit.py` los adelgaza con `ligero.py`, que necesita `meshoptimizer`.
 
 `sculpt.py` es el taller: formas que se funden, relieve, color por punto, y de ahí un dibujo (`render`) o triángulos (`mesh`). `foods.py` tiene los 40 alimentos, `things.py` las herramientas, los materiales y los dibujos de los botones, y `deco.py` lo que hay suelto por la casa y el jardín, con los colores de cada hogar.

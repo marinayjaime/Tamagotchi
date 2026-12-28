@@ -56,7 +56,8 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | 5 habilidades (0–20) y 20 talentos | hecho (Swift y navegador) |
 | Las otras 11 habilidades | pendiente: llegan con su actividad (cocina, huerto, pesca…) |
 | Cuarto minijuego, «Latidos de luz» | hecho (Swift y navegador) |
-| 2 minijuegos más | pendiente |
+| Pesca en el estanque, Coro de ranas y A la cazuela: escena 3D propia en cada hogar, con la criatura dentro; cuaderno de 12 peces, canciones que luego toca en casa y platos que van a la despensa | hecho (Swift y navegador, `activos.js`). **Sin probar en un iPhone real**; el sonido no se ha escuchado |
+| Bañarla y cepillarle los dientes con el dedo | hecho (Swift y navegador, `aseo.js`). **Sin probar en un iPhone real** |
 
 ## Fases 4 a 6 — pendientes
 Armario, escuela, mundo explorable, generaciones y ampliación de contenido.

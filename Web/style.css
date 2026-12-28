@@ -585,3 +585,4 @@ body.visiting :is(#guide, #marks) { display: none !important; } body.abroad :is(
 @media (prefers-reduced-motion: reduce) { .gauge.off, .active[data-phase=bite] .hint, .stars i.on { animation: none; } }
 #groom .gauge { position: absolute; left: 50%; top: calc(var(--top) + 92px); transform: translateX(-50%); width: min(300px, calc(100% - 60px)); }
 #groom .leave { position: absolute; left: 50%; bottom: calc(var(--bottom) + 18px); transform: translateX(-50%); padding: 12px 24px; border-radius: 24px; background: rgb(255 248 231 / .94); box-shadow: 0 4px 16px rgb(74 52 38 / .24); font-weight: 600; white-space: nowrap; }
+@media (max-height: 460px) { #groom .gauge { left: auto; right: calc(env(safe-area-inset-right, 0px) + 14px); top: calc(var(--top) + 16px); transform: none; width: 230px; } #groom .leave { left: auto; right: calc(env(safe-area-inset-right, 0px) + 14px); transform: none; bottom: calc(var(--bottom) + 12px); } }

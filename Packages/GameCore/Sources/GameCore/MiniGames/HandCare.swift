@@ -46,7 +46,7 @@ public struct HandCare: Equatable, Sendable {
         let done = min(budget, amount / rules.rub)
         budget -= done
         let was = dirt[cell]
-        dirt[cell] = max(0, was - done)
+        dirt[cell] = HandCare.trim(was - done)
         foam[cell] = min(1, foam[cell] + done * 1.5)
         var out: [Event] = []
         if was > 0, dirt[cell] == 0 { out.append(.clean(cell: cell)) }
@@ -54,12 +54,15 @@ public struct HandCare: Equatable, Sendable {
         return out
     }
 
+    /// Lo que ya no se ve no cuenta: si no, quedaría sin terminar por un resto invisible.
+    private static func trim(_ left: Double) -> Double { left < 0.03 ? 0 : left }
+
     /// Agua sobre unos sitios durante un rato.
     public mutating func rinse(_ cells: [Int], _ dt: Double) -> [Event] {
         guard phase == .rinse, dt.isFinite, dt > 0 else { return [] }
         var out: [Event] = []
         for cell in Set(cells).sorted() where foam.indices.contains(cell) && foam[cell] > 0 {
-            foam[cell] = max(0, foam[cell] - min(dt, 0.1) / rules.rinseSeconds)
+            foam[cell] = HandCare.trim(foam[cell] - min(dt, 0.1) / rules.rinseSeconds)
             if foam[cell] == 0 { out.append(.rinsed(cell: cell)) }
         }
         if foam.allSatisfy({ $0 == 0 }) { phase = .done; out += [.phase(.done), .finished] }

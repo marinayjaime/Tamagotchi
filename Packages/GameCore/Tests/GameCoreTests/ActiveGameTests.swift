@@ -236,4 +236,19 @@ final class ActiveGameTests: XCTestCase {
         XCTAssertEqual(report?.fish.count, rules.fishing.species.count)
         XCTAssertEqual(report?.songs, [])
     }
+
+    /// Lo que se ve limpio está limpio: ningún resto invisible impide terminar.
+    func testHandCareLeavesNoInvisibleRest() {
+        for seed in 1...40 as ClosedRange<UInt64> {
+            var care = HandCare(kind: .teeth, rules: rules.teeth, grime: 0.6, seed: seed), guardCount = 0
+            func seen(_ x: Double) -> Bool { (x * 100).rounded() > 0 }
+            while care.phase != .done, guardCount < 8000 {
+                guardCount += 1
+                care.step(1.0 / 30)
+                if care.phase == .rub, let cell = care.dirt.firstIndex(where: seen) { _ = care.rub(cell, 0.031) }
+                else if care.phase == .rinse, let cell = care.foam.firstIndex(where: seen) { _ = care.rinse([cell], 1.0 / 30) }
+            }
+            XCTAssertEqual(care.phase, .done, "semilla \(seed)")
+        }
+    }
 }
