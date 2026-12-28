@@ -22,11 +22,13 @@ public enum GoalMetric: String, Codable, CaseIterable, Sendable {
     case homeLevel, homeStars
     /// Colección: hallazgos distintos y series completas.
     case collected, findGroups
+    /// Fuera de casa: paseos, capítulos vividos e historias terminadas.
+    case outings, storyChapters, storiesDone
 
     /// Se mide por lo que hay, no por lo hecho desde cierto momento.
     var isLevel: Bool {
         switch self {
-        case .foods, .habits, .skill, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .fishRecord, .cookRecord, .choirRecord, .fishKinds, .songs, .perfectSongs, .crops, .recipes, .projects, .craft, .mastery, .friends, .hearts, .chapters, .homeLevel, .homeStars, .collected, .findGroups: return true
+        case .foods, .habits, .skill, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .fishRecord, .cookRecord, .choirRecord, .fishKinds, .songs, .perfectSongs, .storyChapters, .storiesDone, .crops, .recipes, .projects, .craft, .mastery, .friends, .hearts, .chapters, .homeLevel, .homeStars, .collected, .findGroups: return true
         default: return false
         }
     }
@@ -148,6 +150,8 @@ extension GameEngine {
         case .homeLevel: return dwelling(of: save).level
         case .homeStars: return dwelling(of: save).stars.values.reduce(0, +)
         case .collected: return save.finds?.got.count ?? 0
+        case .storyChapters: return balance.outings.stories.reduce(0) { $0 + (save.outings?.stories[$1.id].map { r in r.finishedAt != nil ? r.chapter + 1 : r.chapter } ?? 0) }
+        case .storiesDone: return save.outings?.stories.values.filter { $0.finishedAt != nil }.count ?? 0
         case .findGroups: return save.finds?.done.count ?? 0
         default: return goals.counts[metric.rawValue] ?? 0
         }
@@ -177,6 +181,7 @@ extension GameEngine {
             case .friendAct where byCaretaker: metric = .friendActs
             case .errandDone where byCaretaker: metric = .errands
             case .tripStarted where byCaretaker: metric = .trips
+            case .outingStarted where byCaretaker: metric = .outings
             case let .searched(_, heat, _, _) where byCaretaker: metric = heat == 3 ? .finds : nil
             default: metric = nil
             }

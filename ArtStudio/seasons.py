@@ -245,3 +245,6 @@ def _():
     lf = slab([(cos(a)*q, sin(a)*q) for a, q in zip(ang, r)][::3], .035, .012, lambda p: mix(mix('#e8602f', '#ffb347', ss(.3, .0, np.hypot(p[:, 0], p[:, 1]+.05))), '#ffe0a0', np.max([ss(.01, .004, np.abs(p[:, 0]*sin(t)-p[:, 1]*cos(t)))*((p[:, 0]*cos(t)+p[:, 1]*sin(t)) > 0) for t in (pi/2, pi/2+1, pi/2-1, pi/2+2, pi/2-2)], 0)*.8), gloss=.4, soft=.8); return [z.turn(z=-.3) for z in [lf, curve([(0, -.1, 0), (.01, -.26, 0), (.05, -.36, 0)], [.018, .014, .018], '#a8542c')]]
 @thing('season_winter', pitch=.06)
 def _(): return THING['find_snowflake']()
+
+# Sobres de los cultivos de temporada
+for k_, (c_, f_) in {'artichoke': ('#9ccf8a', 'huerto_alcachofa'), 'pepper': ('#ff8a66', 'huerto_pimiento'), 'mushroom': ('#d9b08c', 'huerto_seta'), 'romanesco': ('#c3e06a', 'huerto_romanesco')}.items(): thing('packet_'+k_, pitch=.08)(lambda c=c_, f=f_: packet(c, FOOD[f]()))

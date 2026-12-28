@@ -19,6 +19,8 @@ Comida y objetos se esculpen aparte (hace falta además `scipy`, `scikit-image`,
 
 `juegos.py [hogar… play]` hace el estanque y la cocina de cada hogar, los doce peces, las ranas, los alimentos que se cortan y los utensilios del aseo (`Art/play/`). Los dibujos de peces, rana y cazuela salen de fotos: `node scripts/navegador/iconos.js juegos` y luego `iconos.py zzz`.
 
+`salidas.py [forest beach market]` hace los tres sitios a los que se sale (`Art/play/out_*.glb.gz`): el paisaje, por dónde se puede andar, dónde está cada cosa y las piezas de cada historia, con el capítulo en que aparecen y se van. `salidas.py foto <sitio> salida.png [historia=paso…]` los enseña sin abrir el juego. Después, siempre `egg.py`.
+
 `furniture.py` tiene los 140 muebles y `homes.json` los colores con los que cada hogar los pinta. `homekit.py` los adelgaza con `ligero.py`, que necesita `meshoptimizer`.
 
 `sculpt.py` es el taller: formas que se funden, relieve, color por punto, y de ahí un dibujo (`render`) o triángulos (`mesh`). `foods.py` tiene los 40 alimentos, `things.py` las herramientas, los materiales y los dibujos de los botones, y `deco.py` lo que hay suelto por la casa y el jardín, con los colores de cada hogar.

@@ -88,6 +88,14 @@ public enum GameCommand: Equatable, Sendable {
     case settleIn(biome: String)
     case debugSky(SkyForce?)
     case debugSnowman(Bool)
+    /// Salir de casa: ir, recoger algo, dar el siguiente paso de una historia, comprar o vender en el mercado y volver.
+    case goOut(place: String)
+    case outingSpot(String)
+    case outingTask(story: String)
+    case stallSell(Int)
+    case stallBuy(Int)
+    case endOuting
+    case debugStory(String, chapter: Int)
 }
 
 public struct GameAction: Equatable, Sendable {
@@ -225,6 +233,11 @@ public enum GameEvent: Equatable, Sendable {
     case errandDone(who: String, chapter: Int, seeds: Int)
     case tripStarted(who: String, changed: Bool)
     case tripEnded(who: String)
+    case outingStarted(place: String, first: Bool)
+    case outingEnded(place: String)
+    case outingGot(spot: String, gift: Reward)
+    case storyStep(story: String, chapter: String, step: Int, closed: Bool, last: Bool)
+    case stallDeal(sold: Bool, gift: Reward, seeds: Int)
     case searched(item: Int, heat: Int, left: Int, gift: Reward?)
     case found(id: String, rarity: Int, first: Bool, seeds: Int)
     case findGroupDone(id: String, piece: String)

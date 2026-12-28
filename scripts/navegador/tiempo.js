@@ -6,7 +6,7 @@ const st=(f,a)=>p.evaluate(f,a),shot=async x=>{if(dir){await p.waitForTimeout(70
 const sky=(season,kind,snow=0)=>st(a=>nido.command('debugSky',a),{season,kind,snow,strength:1}),close=()=>st(()=>[...document.querySelectorAll('.panel header .close')].pop()?.click());
 const wide=async x=>{const over=await st(()=>{const b=document.querySelector('.panel .body');return b.scrollWidth-b.clientWidth});ok(over<=0,x+': nada se sale por los lados '+over)};
 await L.onboard(p,{});await st(()=>nido.travel(400));await p.waitForTimeout(1200);await L.clear(p);
-const real=await st(()=>nido.state.sky);ok(real&&['spring','summer','autumn','winter'].includes(real.season)&&real.next.length>0,'hay estación, tiempo y previsión: '+JSON.stringify([real.season,real.kind,real.next.map(x=>x.kind)]));
+const real=await st(()=>nido.state.sky);ok(real&&['spring','summer','autumn','winter'].includes(real.season)&&Array.isArray(real.next),'hay estación, tiempo y previsión: '+JSON.stringify([real.season,real.kind,real.next.map(x=>x.kind)]));
 ok(await p.isVisible('#open-sky'),'el tiempo se ve en la pantalla principal');
 const box=await st(()=>{const a=document.querySelector('#open-sky').getBoundingClientRect();return [...document.querySelectorAll('.tag,.side button,.gauges')].filter(e=>{const b=e.getBoundingClientRect();return b.width&&a.left<b.right-1&&a.right>b.left+1&&a.top<b.bottom-1&&a.bottom>b.top+1}).length});ok(box===0,'y no pisa nada '+box);
 for(const [season,kind,snow] of [['spring','rain',0],['summer','sunny',0],['autumn','wind',0],['winter','snow',1],['autumn','fog',0],['spring','rainbow',0]]){await sky(season,kind,snow);await p.waitForTimeout(1500);

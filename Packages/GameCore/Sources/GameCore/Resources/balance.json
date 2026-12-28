@@ -1647,6 +1647,38 @@
         "secret": false
       },
       {
+        "id": "outings",
+        "metric": "outings",
+        "tiers": [
+          3,
+          20,
+          80,
+          250
+        ],
+        "secret": false
+      },
+      {
+        "id": "storyChapters",
+        "metric": "storyChapters",
+        "tiers": [
+          3,
+          12,
+          24,
+          32
+        ],
+        "secret": false
+      },
+      {
+        "id": "storiesDone",
+        "metric": "storiesDone",
+        "tiers": [
+          1,
+          3,
+          6
+        ],
+        "secret": false
+      },
+      {
         "id": "finds",
         "metric": "finds",
         "tiers": [
@@ -4921,7 +4953,8 @@
         "id": "shore",
         "craft": "nature",
         "from": [
-          "fish"
+          "fish",
+          "beach"
         ],
         "prize": "aquarium",
         "items": [
@@ -4990,7 +5023,8 @@
         "id": "feathers",
         "craft": "nature",
         "from": [
-          "birds"
+          "birds",
+          "forest"
         ],
         "prize": "cuckoo",
         "items": [
@@ -5028,7 +5062,8 @@
           "weed",
           "compost",
           "harvest",
-          "sow"
+          "sow",
+          "beach"
         ],
         "prize": "crystal_ball",
         "items": [
@@ -5062,7 +5097,8 @@
         "id": "forest",
         "craft": "nature",
         "from": [
-          "gather"
+          "gather",
+          "forest"
         ],
         "prize": "tree_indoor",
         "items": [
@@ -5131,7 +5167,9 @@
         "craft": "home",
         "from": [
           "flowers",
-          "water"
+          "water",
+          "forest",
+          "market"
         ],
         "prize": "plant_stand",
         "items": [
@@ -5167,7 +5205,9 @@
         "from": [
           "hunt",
           "sweep",
-          "dust"
+          "dust",
+          "market",
+          "beach"
         ],
         "prize": "music_box",
         "items": [
@@ -5700,5 +5740,1365 @@
     },
     "handBondXP": 1,
     "handComfort": 4
+  },
+  "outings": {
+    "minutes": 30,
+    "energyNeed": 25,
+    "energyCost": 8,
+    "steps": 4,
+    "spotsOpen": 6,
+    "restDays": 3,
+    "happiness": 8,
+    "stimulation": 22,
+    "bondXP": 2,
+    "chapterXP": 30,
+    "storyXP": 150,
+    "storySeeds": 120,
+    "findChance": 0.07,
+    "market": {
+      "wants": 3,
+      "offers": 4,
+      "pay": 1.1,
+      "price": 1.25,
+      "materialPrice": 4,
+      "pieceOff": 0.2,
+      "stall": "stall"
+    },
+    "places": [
+      {
+        "id": "forest",
+        "stage": "child",
+        "level": 1,
+        "spots": [
+          {
+            "id": "oak",
+            "acts": []
+          },
+          {
+            "id": "bush1",
+            "acts": [
+              "pick"
+            ]
+          },
+          {
+            "id": "bush2",
+            "acts": [
+              "pick",
+              "shake"
+            ]
+          },
+          {
+            "id": "log",
+            "acts": [
+              "dig"
+            ]
+          },
+          {
+            "id": "stump",
+            "acts": [
+              "dig",
+              "look"
+            ]
+          },
+          {
+            "id": "fern",
+            "acts": [
+              "look",
+              "pick"
+            ]
+          },
+          {
+            "id": "rocks",
+            "acts": [
+              "dig"
+            ]
+          },
+          {
+            "id": "pond",
+            "acts": [
+              "look"
+            ]
+          },
+          {
+            "id": "mushrooms",
+            "acts": [
+              "pick"
+            ]
+          },
+          {
+            "id": "hollow",
+            "acts": [
+              "look"
+            ]
+          },
+          {
+            "id": "tree",
+            "acts": [
+              "shake"
+            ]
+          },
+          {
+            "id": "clearing",
+            "acts": []
+          },
+          {
+            "id": "stone1",
+            "acts": []
+          },
+          {
+            "id": "stone2",
+            "acts": []
+          },
+          {
+            "id": "stone3",
+            "acts": []
+          }
+        ],
+        "loot": [
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "food",
+              "what": "bayas_silvestres",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 5
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "food",
+              "what": "huerto_arandano",
+              "amount": 1
+            },
+            "max": 2,
+            "weight": 2,
+            "seasons": [
+              "spring",
+              "summer"
+            ]
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "food",
+              "what": "huerto_seta",
+              "amount": 1
+            },
+            "max": 2,
+            "weight": 3,
+            "seasons": [
+              "autumn"
+            ]
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "material",
+              "what": "fibre",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 4
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "packet",
+              "what": "strawberry",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 1
+          },
+          {
+            "act": "shake",
+            "gift": {
+              "kind": "material",
+              "what": "wood",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 5
+          },
+          {
+            "act": "shake",
+            "gift": {
+              "kind": "food",
+              "what": "bayas_lunares",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 1
+          },
+          {
+            "act": "shake",
+            "gift": {
+              "kind": "packet",
+              "what": "pumpkin",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 0.6,
+            "seasons": [
+              "autumn"
+            ]
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "material",
+              "what": "clay",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 4
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "material",
+              "what": "stone",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 4
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "packet",
+              "what": "carrot",
+              "amount": 1
+            },
+            "max": 2,
+            "weight": 1.5
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "seeds",
+              "what": "gold",
+              "amount": 4
+            },
+            "max": 9,
+            "weight": 1.5
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "material",
+              "what": "fibre",
+              "amount": 1
+            },
+            "max": 3,
+            "weight": 3
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "seeds",
+              "what": "gold",
+              "amount": 3
+            },
+            "max": 8,
+            "weight": 3
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "food",
+              "what": "nectar_flor_papel",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 1.5
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "packet",
+              "what": "blueberry",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 0.7
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "seeds",
+              "what": "gold",
+              "amount": 8
+            },
+            "max": 14,
+            "weight": 2,
+            "night": true
+          }
+        ]
+      },
+      {
+        "id": "market",
+        "stage": "child",
+        "level": 4,
+        "market": true,
+        "spots": [
+          {
+            "id": "fountain",
+            "acts": [
+              "look"
+            ]
+          },
+          {
+            "id": "bench",
+            "acts": [
+              "look"
+            ]
+          },
+          {
+            "id": "crates",
+            "acts": [
+              "pick",
+              "look"
+            ]
+          },
+          {
+            "id": "flowers",
+            "acts": [
+              "pick"
+            ]
+          },
+          {
+            "id": "cart",
+            "acts": [
+              "pick"
+            ]
+          },
+          {
+            "id": "well",
+            "acts": [
+              "look"
+            ]
+          },
+          {
+            "id": "awning",
+            "acts": [
+              "shake"
+            ]
+          },
+          {
+            "id": "sacks",
+            "acts": [
+              "dig"
+            ]
+          },
+          {
+            "id": "closed",
+            "acts": []
+          },
+          {
+            "id": "carousel",
+            "acts": []
+          }
+        ],
+        "loot": [
+          {
+            "act": "look",
+            "gift": {
+              "kind": "seeds",
+              "what": "gold",
+              "amount": 4
+            },
+            "max": 9,
+            "weight": 4
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "packet",
+              "what": "pea",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 1.5
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "packet",
+              "what": "tomato",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 1
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "material",
+              "what": "fibre",
+              "amount": 1
+            },
+            "max": 2,
+            "weight": 2
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "food",
+              "what": "tostada_semilla_dorada",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 2
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "food",
+              "what": "galletas_hojarasca",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 2
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "packet",
+              "what": "sunflower",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 1
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "material",
+              "what": "wood",
+              "amount": 1
+            },
+            "max": 3,
+            "weight": 3
+          },
+          {
+            "act": "shake",
+            "gift": {
+              "kind": "material",
+              "what": "fibre",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 3
+          },
+          {
+            "act": "shake",
+            "gift": {
+              "kind": "seeds",
+              "what": "gold",
+              "amount": 4
+            },
+            "max": 8,
+            "weight": 2
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "packet",
+              "what": "corn",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 1
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "packet",
+              "what": "lettuce",
+              "amount": 1
+            },
+            "max": 2,
+            "weight": 3
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "packet",
+              "what": "radish",
+              "amount": 1
+            },
+            "max": 2,
+            "weight": 3
+          }
+        ]
+      },
+      {
+        "id": "beach",
+        "stage": "child",
+        "level": 8,
+        "spots": [
+          {
+            "id": "shore1",
+            "acts": [
+              "look",
+              "dig"
+            ]
+          },
+          {
+            "id": "shore2",
+            "acts": [
+              "look",
+              "dig"
+            ]
+          },
+          {
+            "id": "dune",
+            "acts": [
+              "dig"
+            ]
+          },
+          {
+            "id": "palm",
+            "acts": [
+              "shake"
+            ]
+          },
+          {
+            "id": "pool",
+            "acts": [
+              "pick"
+            ]
+          },
+          {
+            "id": "rocks",
+            "acts": [
+              "pick"
+            ]
+          },
+          {
+            "id": "wreck",
+            "acts": [
+              "look",
+              "dig"
+            ]
+          },
+          {
+            "id": "net",
+            "acts": [
+              "pick"
+            ]
+          },
+          {
+            "id": "hut",
+            "acts": [
+              "look"
+            ]
+          },
+          {
+            "id": "castle",
+            "acts": [
+              "dig"
+            ]
+          },
+          {
+            "id": "pier",
+            "acts": []
+          },
+          {
+            "id": "lighthouse",
+            "acts": []
+          }
+        ],
+        "loot": [
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "material",
+              "what": "clay",
+              "amount": 2
+            },
+            "max": 4,
+            "weight": 4
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "material",
+              "what": "stone",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 3
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "seeds",
+              "what": "gold",
+              "amount": 6
+            },
+            "max": 14,
+            "weight": 2.5
+          },
+          {
+            "act": "dig",
+            "gift": {
+              "kind": "packet",
+              "what": "melon",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 0.7
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "seeds",
+              "what": "gold",
+              "amount": 4
+            },
+            "max": 10,
+            "weight": 3
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "material",
+              "what": "wood",
+              "amount": 2
+            },
+            "max": 4,
+            "weight": 4
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "material",
+              "what": "fibre",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 2
+          },
+          {
+            "act": "look",
+            "gift": {
+              "kind": "food",
+              "what": "nectar_flor_papel",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 1
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "food",
+              "what": "rollito_alga_dulce",
+              "amount": 1
+            },
+            "max": 2,
+            "weight": 4
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "food",
+              "what": "perlas_rocio",
+              "amount": 1
+            },
+            "max": 2,
+            "weight": 2
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "material",
+              "what": "fibre",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 3
+          },
+          {
+            "act": "pick",
+            "gift": {
+              "kind": "material",
+              "what": "stone",
+              "amount": 1
+            },
+            "max": 3,
+            "weight": 2
+          },
+          {
+            "act": "shake",
+            "gift": {
+              "kind": "food",
+              "what": "huerto_estrella",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 2
+          },
+          {
+            "act": "shake",
+            "gift": {
+              "kind": "material",
+              "what": "wood",
+              "amount": 2
+            },
+            "max": 3,
+            "weight": 4
+          },
+          {
+            "act": "shake",
+            "gift": {
+              "kind": "food",
+              "what": "huerto_melon",
+              "amount": 1
+            },
+            "max": 1,
+            "weight": 1,
+            "seasons": [
+              "summer"
+            ]
+          }
+        ]
+      }
+    ],
+    "stories": [
+      {
+        "id": "nest",
+        "place": "forest",
+        "level": 1,
+        "prize": "nest_perch",
+        "chapters": [
+          {
+            "id": "nest1",
+            "tasks": [
+              {
+                "at": "fern",
+                "act": "look"
+              },
+              {
+                "at": "stump",
+                "act": "look"
+              },
+              {
+                "at": "oak",
+                "act": "look"
+              }
+            ]
+          },
+          {
+            "id": "nest2",
+            "tasks": [
+              {
+                "at": "tree",
+                "act": "shake"
+              },
+              {
+                "at": "oak",
+                "act": "give",
+                "bring": {
+                  "wood": 4,
+                  "fibre": 3
+                }
+              },
+              {
+                "at": "oak",
+                "act": "build"
+              }
+            ]
+          },
+          {
+            "id": "nest3",
+            "night": true,
+            "tasks": [
+              {
+                "at": "oak",
+                "act": "give",
+                "bring": {
+                  "fibre": 4
+                }
+              },
+              {
+                "at": "oak",
+                "act": "light"
+              }
+            ]
+          },
+          {
+            "id": "nest4",
+            "tasks": [
+              {
+                "at": "bush1",
+                "act": "pick"
+              },
+              {
+                "at": "bush2",
+                "act": "pick"
+              },
+              {
+                "at": "mushrooms",
+                "act": "pick"
+              },
+              {
+                "at": "oak",
+                "act": "feed"
+              }
+            ]
+          },
+          {
+            "id": "nest5",
+            "tasks": [
+              {
+                "at": "log",
+                "act": "follow"
+              },
+              {
+                "at": "rocks",
+                "act": "follow"
+              },
+              {
+                "at": "pond",
+                "act": "follow"
+              },
+              {
+                "at": "oak",
+                "act": "follow"
+              }
+            ]
+          },
+          {
+            "id": "nest6",
+            "tasks": [
+              {
+                "at": "clearing",
+                "act": "look"
+              },
+              {
+                "at": "oak",
+                "act": "look"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "glade",
+        "place": "forest",
+        "level": 12,
+        "prize": "fairy_ring",
+        "chapters": [
+          {
+            "id": "glade1",
+            "tasks": [
+              {
+                "at": "clearing",
+                "act": "look"
+              },
+              {
+                "at": "stone1",
+                "act": "clean"
+              },
+              {
+                "at": "stone2",
+                "act": "clean"
+              },
+              {
+                "at": "stone3",
+                "act": "clean"
+              }
+            ]
+          },
+          {
+            "id": "glade2",
+            "tasks": [
+              {
+                "at": "clearing",
+                "act": "give",
+                "bring": {
+                  "stone": 6,
+                  "clay": 4
+                }
+              },
+              {
+                "at": "clearing",
+                "act": "build"
+              }
+            ]
+          },
+          {
+            "id": "glade3",
+            "tasks": [
+              {
+                "at": "log",
+                "act": "dig"
+              },
+              {
+                "at": "stump",
+                "act": "dig"
+              },
+              {
+                "at": "fern",
+                "act": "pick"
+              },
+              {
+                "at": "clearing",
+                "act": "plant"
+              }
+            ]
+          },
+          {
+            "id": "glade4",
+            "tasks": [
+              {
+                "at": "clearing",
+                "act": "play",
+                "song": true
+              },
+              {
+                "at": "clearing",
+                "act": "look"
+              }
+            ]
+          },
+          {
+            "id": "glade5",
+            "night": true,
+            "tasks": [
+              {
+                "at": "stone1",
+                "act": "light"
+              },
+              {
+                "at": "stone2",
+                "act": "light"
+              },
+              {
+                "at": "stone3",
+                "act": "light"
+              },
+              {
+                "at": "clearing",
+                "act": "look"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "stall",
+        "place": "market",
+        "level": 4,
+        "prize": "flower_cart",
+        "chapters": [
+          {
+            "id": "stall1",
+            "tasks": [
+              {
+                "at": "closed",
+                "act": "look"
+              },
+              {
+                "at": "bench",
+                "act": "look"
+              },
+              {
+                "at": "crates",
+                "act": "look"
+              }
+            ]
+          },
+          {
+            "id": "stall2",
+            "tasks": [
+              {
+                "at": "closed",
+                "act": "sweep"
+              },
+              {
+                "at": "closed",
+                "act": "clean"
+              }
+            ]
+          },
+          {
+            "id": "stall3",
+            "tasks": [
+              {
+                "at": "closed",
+                "act": "give",
+                "bring": {
+                  "wood": 6
+                }
+              },
+              {
+                "at": "closed",
+                "act": "build"
+              },
+              {
+                "at": "closed",
+                "act": "paint"
+              }
+            ]
+          },
+          {
+            "id": "stall4",
+            "tasks": [
+              {
+                "at": "closed",
+                "act": "give",
+                "bring": {
+                  "crop": 6
+                }
+              },
+              {
+                "at": "cart",
+                "act": "pick"
+              },
+              {
+                "at": "closed",
+                "act": "give",
+                "bring": {
+                  "dish": 2
+                }
+              }
+            ]
+          },
+          {
+            "id": "stall5",
+            "tasks": [
+              {
+                "at": "awning",
+                "act": "shake"
+              },
+              {
+                "at": "closed",
+                "act": "light"
+              },
+              {
+                "at": "closed",
+                "act": "look"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "lighthouse",
+        "place": "beach",
+        "level": 8,
+        "prize": "little_lighthouse",
+        "chapters": [
+          {
+            "id": "light1",
+            "tasks": [
+              {
+                "at": "shore1",
+                "act": "look"
+              },
+              {
+                "at": "rocks",
+                "act": "look"
+              },
+              {
+                "at": "lighthouse",
+                "act": "look"
+              }
+            ]
+          },
+          {
+            "id": "light2",
+            "tasks": [
+              {
+                "at": "shore2",
+                "act": "dig"
+              },
+              {
+                "at": "dune",
+                "act": "dig"
+              },
+              {
+                "at": "wreck",
+                "act": "dig"
+              }
+            ]
+          },
+          {
+            "id": "light3",
+            "tasks": [
+              {
+                "at": "lighthouse",
+                "act": "give",
+                "bring": {
+                  "wood": 6,
+                  "stone": 4
+                }
+              },
+              {
+                "at": "lighthouse",
+                "act": "build"
+              }
+            ]
+          },
+          {
+            "id": "light4",
+            "tasks": [
+              {
+                "at": "lighthouse",
+                "act": "give",
+                "bring": {
+                  "clay": 5
+                }
+              },
+              {
+                "at": "lighthouse",
+                "act": "clean"
+              },
+              {
+                "at": "hut",
+                "act": "look"
+              }
+            ]
+          },
+          {
+            "id": "light5",
+            "night": true,
+            "tasks": [
+              {
+                "at": "lighthouse",
+                "act": "light"
+              },
+              {
+                "at": "pier",
+                "act": "look"
+              }
+            ]
+          },
+          {
+            "id": "light6",
+            "tasks": [
+              {
+                "at": "pier",
+                "act": "follow"
+              },
+              {
+                "at": "pier",
+                "act": "pick"
+              },
+              {
+                "at": "lighthouse",
+                "act": "look"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "turtle",
+        "place": "beach",
+        "level": 16,
+        "prize": "turtle_pool",
+        "chapters": [
+          {
+            "id": "turtle1",
+            "tasks": [
+              {
+                "at": "net",
+                "act": "look"
+              },
+              {
+                "at": "net",
+                "act": "shake"
+              },
+              {
+                "at": "shore1",
+                "act": "follow"
+              }
+            ]
+          },
+          {
+            "id": "turtle2",
+            "tasks": [
+              {
+                "at": "dune",
+                "act": "look"
+              },
+              {
+                "at": "dune",
+                "act": "give",
+                "bring": {
+                  "wood": 4,
+                  "fibre": 4
+                }
+              },
+              {
+                "at": "dune",
+                "act": "build"
+              }
+            ]
+          },
+          {
+            "id": "turtle3",
+            "tasks": [
+              {
+                "at": "shore1",
+                "act": "sweep"
+              },
+              {
+                "at": "shore2",
+                "act": "sweep"
+              },
+              {
+                "at": "castle",
+                "act": "dig"
+              }
+            ]
+          },
+          {
+            "id": "turtle4",
+            "night": true,
+            "tasks": [
+              {
+                "at": "dune",
+                "act": "look"
+              },
+              {
+                "at": "shore2",
+                "act": "follow"
+              },
+              {
+                "at": "shore1",
+                "act": "follow"
+              },
+              {
+                "at": "pier",
+                "act": "follow"
+              }
+            ]
+          },
+          {
+            "id": "turtle5",
+            "tasks": [
+              {
+                "at": "pier",
+                "act": "look"
+              },
+              {
+                "at": "pool",
+                "act": "pick"
+              },
+              {
+                "at": "dune",
+                "act": "look"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "carousel",
+        "place": "market",
+        "level": 20,
+        "prize": "music_carousel",
+        "chapters": [
+          {
+            "id": "carousel1",
+            "tasks": [
+              {
+                "at": "carousel",
+                "act": "look"
+              },
+              {
+                "at": "crates",
+                "act": "look"
+              },
+              {
+                "at": "well",
+                "act": "look"
+              },
+              {
+                "at": "sacks",
+                "act": "dig"
+              }
+            ]
+          },
+          {
+            "id": "carousel2",
+            "tasks": [
+              {
+                "at": "carousel",
+                "act": "give",
+                "bring": {
+                  "stone": 6,
+                  "clay": 6
+                }
+              },
+              {
+                "at": "carousel",
+                "act": "build"
+              }
+            ]
+          },
+          {
+            "id": "carousel3",
+            "tasks": [
+              {
+                "at": "carousel",
+                "act": "give",
+                "bring": {
+                  "fibre": 6
+                }
+              },
+              {
+                "at": "carousel",
+                "act": "clean"
+              },
+              {
+                "at": "carousel",
+                "act": "paint"
+              }
+            ]
+          },
+          {
+            "id": "carousel4",
+            "tasks": [
+              {
+                "at": "carousel",
+                "act": "play",
+                "song": true
+              },
+              {
+                "at": "carousel",
+                "act": "shake"
+              }
+            ]
+          },
+          {
+            "id": "carousel5",
+            "night": true,
+            "tasks": [
+              {
+                "at": "awning",
+                "act": "light"
+              },
+              {
+                "at": "carousel",
+                "act": "light"
+              },
+              {
+                "at": "carousel",
+                "act": "ride"
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 }

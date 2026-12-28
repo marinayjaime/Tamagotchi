@@ -49,7 +49,7 @@ extension Balance {
             if Set(ids).count != ids.count { out.append("hallazgos: repetidos") }
             for group in groups {
                 if catalog.home.item(group.prize) == nil { out.append("hallazgos: premio \(group.prize)") }
-                for name in group.from where name != "hunt" && !life.activities.contains(where: { $0.id == name }) { out.append("hallazgos: actividad \(name)") }
+                for name in group.from where !["hunt", "forest", "beach", "market"].contains(name) && !life.activities.contains(where: { $0.id == name }) { out.append("hallazgos: actividad \(name)") }
                 if Set(group.items.map(\.rarity)) != [0, 1, 2, 3] { out.append("hallazgos: rarezas de \(group.id)") }
             }
             return out
@@ -135,7 +135,7 @@ extension GameEngine {
         var state = save.finds ?? FindsState(rng: SeededRNG(seed: pet.genome.seed).derived("finds"))
         defer { save.finds = state }
         let group = options[state.rng.nextInt(in: 0...(options.count - 1))]
-        let chance = activity == "hunt" ? finds.hunt : finds.chance + finds.perCraft * Double(craftLevel(group.craft, pet))
+        let chance = activity == "hunt" ? finds.hunt : balance.outings.places.contains { $0.id == activity } ? balance.outings.findChance : finds.chance + finds.perCraft * Double(craftLevel(group.craft, pet))
         guard state.rng.chance(chance) else { return }
         var roll = state.rng.nextDouble(), rarity = 0
         if state.dry >= finds.pity { roll = 1 - (finds.shares[2] + finds.shares[3]) * roll }

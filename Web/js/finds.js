@@ -2,7 +2,7 @@
 import { t, h, pic } from './ui.js';
 import { DOING_ART } from './life.js';
 
-const ART = { hunt: 'ui_social' };
+const ART = { hunt: 'ui_social', forest: 'ui_acorn', beach: 'ui_shell', market: 'ui_bag' };
 export const findArt = (id, size) => pic('find_' + id, size);
 /** Regalos guardados en un aviso: «clase cosa cantidad», separados por comas. */
 export const giftList = text => (text ? text.split(',') : []).map(part => { const [kind, what, amount] = part.split(' '); return { kind, what, amount: Number(amount) }; });

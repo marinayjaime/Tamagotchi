@@ -3,6 +3,8 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { t, h, icon, drawing, has } from './ui.js';
 
+/** Nivel de las piezas que solo se ganan al terminar una historia fuera de casa. */
+const SOUVENIR = 99;
 const U = .3, COLS = 19, ROWS = 17, LEAN = .26, A = 97;
 const TABS = ['things', 'walls', 'floor', 'paper'], CATS = ['mine', 'sleep', 'living', 'kitchen', 'bath', 'study', 'play', 'plants', 'rugs', 'wall', 'small'];
 const WALLS = ['w', 'r', 'g', 'd', '.'], WALL_NAME = { w: 'wall', r: 'rail', g: 'lattice', d: 'door', '.': 'erase' };
@@ -306,8 +308,8 @@ export class Decor {
     this.rail.scrollLeft = was;
   }
   card(kind) {
-    const info = this.info[kind], left = this.left(kind), locked = info.level > this.home.level && !left, spare = this.home.stock[kind] > 0 && left > 0;
-    const main = h('button', { class: 'dcard' + (locked ? ' locked' : ''), id: 'thing-' + kind, onclick: () => { if (locked) return this.app.toast(t('decor.locked', info.level)); left > 0 ? this.add(kind) : this.buy(kind, info.price, () => this.add(kind)); } }, this.shot(kind), h('b', {}, this.name(kind)), this.tag(kind, left > 0 ? null : info.price, locked && info.level, left));
+    const info = this.info[kind], left = this.left(kind), tale = info.level >= SOUVENIR && this.app.tale(kind), locked = info.level > this.home.level && !left, spare = this.home.stock[kind] > 0 && left > 0 && !tale;
+    const main = h('button', { class: 'dcard' + (locked ? ' locked' : ''), id: 'thing-' + kind, onclick: () => { if (locked) return this.app.toast(tale ? t('decor.souvenir', tale) : t('decor.locked', info.level)); left > 0 ? this.add(kind) : this.buy(kind, info.price, () => this.add(kind)); } }, this.shot(kind), h('b', {}, this.name(kind)), locked && tale ? h('span', { class: 'dtag' }, drawing('lock', 18), t('decor.tale')) : this.tag(kind, left > 0 ? null : info.price, locked && info.level, left));
     return this.cat === 'mine' && spare ? h('div', { class: 'dpair' }, main, h('button', { class: 'dsell', id: 'sell-' + kind, 'aria-label': t('decor.sell.title', this.name(kind)), onclick: () => this.sell(kind) }, drawing('goldSeed', 18), '+' + Math.floor(info.price * this.home.sellShare))) : main;
   }
   tag(id, price, level, left) {

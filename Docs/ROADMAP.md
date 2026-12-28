@@ -51,7 +51,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | XP 1–100, monedas y registro sin duplicados | hecho |
 | Tienda e inventario | parcial: comida |
 | Misiones (inicio, día, semana) y 191 peldaños de medalla | hecho (Swift y navegador) |
-| Misiones de historia por región y proyectos largos | pendiente: dependen de las zonas |
+| Historias de varios días: 6 historias y 32 capítulos en bosque, playa y mercado, con recuerdo para la casa | hecho (Swift y navegador, `salidas.js`). **Sin probar en un iPhone real** |
 | Tercer minijuego, «Jardín de colores», y premios compartidos | hecho (Swift y navegador) |
 | 5 habilidades (0–20) y 20 talentos | hecho (Swift y navegador) |
 | Las otras 11 habilidades | pendiente: llegan con su actividad (cocina, huerto, pesca…) |
@@ -60,7 +60,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Bañarla y cepillarle los dientes con el dedo | hecho (Swift y navegador, `aseo.js`). **Sin probar en un iPhone real** |
 
 ## Fases 4 a 6 — pendientes
-Armario, escuela, mundo explorable, generaciones y ampliación de contenido.
+Armario, escuela, generaciones y ampliación de contenido. Del mundo explorable ya hay tres sitios: bosque, playa y mercado.
 
 ## Fase 7: integraciones de Apple — fuera
 ## Fase 8: distribución — sustituida por GitHub Pages
@@ -77,6 +77,7 @@ Armario, escuela, mundo explorable, generaciones y ampliación de contenido.
 | Vecinos: 12, con visitas, meriendas, regalos, paquetes, favores, planes y casas que se visitan y cambian | hecho; probado en Swift y en Chromium (`vecinos.js`). **Sin probar en un iPhone real** |
 | Colección: 72 hallazgos en 12 series (4 de estación), y lo que trae cada nivel | hecho; probado en Swift y en Chromium (`hallazgos.js`, 390×844 y 320×568). **Sin probar en un iPhone real** |
 | Vuelta de diseño: casita, valla, puente, camino, rincones, horizonte, muebles y plano de salida propios en los 8 hogares | hecho; 0 solapes, planos probados en Swift y rodado en Chromium. **Sin probar en un iPhone real**: fluidez y memoria |
+| Salir de casa: bosque, playa y mercado en 3D, puesto que compra y vende, 6 recuerdos | hecho; probado en Swift y en Chromium (`salidas.js`, 390×844, 320×568 y 844×390, de día, de noche, con lluvia y nieve). **Sin probar en un iPhone real**: fluidez y memoria |
 | Retirada única de las partidas anteriores a esta versión | hecho; probado en Chromium (`estreno.js`) |
 
 ## Siguiente tarea

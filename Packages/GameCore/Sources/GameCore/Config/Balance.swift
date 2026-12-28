@@ -380,6 +380,7 @@ public struct Balance: Codable, Sendable {
     public var finds: FindRules
     public var sky: SkyRules
     public var active: ActiveRules
+    public var outings: OutingRules
     public var levelGifts: LevelGifts
     public var stages: StageRules
     public var incubation: IncubationRules

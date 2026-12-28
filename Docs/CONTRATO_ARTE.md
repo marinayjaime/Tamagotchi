@@ -20,6 +20,7 @@ GLB comprimido con gzip (`.glb.gz`), Y hacia arriba, 1 unidad = 1 metro, la cria
 - Clips de trabajo: `Dig Water Pick Hammer Stir Paint Sweep Read Strum Fish Tinker Sip Swing Gaze`.
 
 ## Juegos con sitio propio (`play/`)
+- `out_forest`, `out_beach` y `out_market` (`.glb.gz`): los sitios de fuera. En los datos de la raíz llevan `sites` (dónde está cada cosa y dónde se pone la criatura), `ground` (la cuadrícula por la que se anda), `lamps`, `anchors`, `wide`, `decks` y `sky`. Cada pieza de historia lleva `story`, `from` y `to`: se ve desde un paso hasta otro.
 - `pond_<bioma>.glb.gz` y `cook_<bioma>.glb.gz`: el estanque y la cocina. `play.glb.gz`: piezas sueltas por nombre (`fish_*`, `frog_*`, `cut_*`, `pot`, `knife`, `toque`, `sponge`, `shower`, `brush`, `cup`), en el origen y con su tamaño real.
 - El baño busca sobre la malla dónde poner cada mancha y los dientes usan `socket_mouth`: valen para cualquier forma.
 

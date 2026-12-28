@@ -38,7 +38,7 @@ export class Groom {
   panel() {
     const on = this.on, { root } = this.app, v = on.view, rinse = v.phase === 'rinse', key = `groom.${on.kind}.${on.ready ? rinse ? 'rinse' : 'rub' : 'wait'}`;
     root.replaceChildren(h('div', { class: 'how' }, pic(on.kind === 'bath' ? 'ui_bath' : 'ui_brush', 46), h('div', {}, h('b', {}, t(on.kind === 'bath' ? 'action.bath' : 'clinic.brush')), h('small', { role: 'status' }, t(key))), h('button', { class: 'round', id: 'groom-close', 'aria-label': t('groom.leave'), onclick: () => this.stop() }, icon('close'))),
-      this.bar = h('div', { class: 'gauge plain groom', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, hidden: !on.ready }, h('b', { class: 'fill' })), h('button', { class: 'quiet leave', id: 'groom-leave', onclick: () => this.stop() }, t('groom.leave')));
+      this.bar = h('div', { class: 'strain plain groom', role: 'progressbar', 'aria-valuemin': 0, 'aria-valuemax': 100, hidden: !on.ready }, h('b', { class: 'fill' })), h('button', { class: 'quiet leave', id: 'groom-leave', onclick: () => this.stop() }, t('groom.leave')));
     root.hidden = false; this.bar.style.setProperty('--n', 2);
   }
   /** Los puntos se buscan sobre el cuerpo de verdad, así que valen para cualquier forma; luego van pegados a la cabeza. */

@@ -17,6 +17,8 @@ public struct HomeCatalog: Codable, Sendable {
         /// Dónde se sube, respecto al centro de la pieza.
         public var seat: [Double]?
     }
+    /// Nivel de lo que no se compra: se trae al terminar una historia de fuera.
+    public static let souvenir = 99
     public struct Item: Codable, Sendable, Identifiable {
         public var id: String
         public var cat: String
@@ -125,7 +127,7 @@ extension Balance {
             if let catalog, !catalog.home.items.isEmpty {
                 let cats = Set(catalog.home.items.map(\.cat))
                 for room in rooms where !cats.contains(room.cat) { out.append("home: estancia \(room.id) sin piezas") }
-                for item in catalog.home.items where item.level > levels.count || item.level < 1 { out.append("home: \(item.id) no se consigue nunca") }
+                for item in catalog.home.items where item.level != HomeCatalog.souvenir && (item.level > levels.count || item.level < 1) { out.append("home: \(item.id) no se consigue nunca") }
             }
             return out
         }

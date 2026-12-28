@@ -12,6 +12,7 @@ Necesitan Node y Playwright con Chromium. Simulan un iPhone por tamaño y tacto,
     node scripts/navegador/jardin.js              # Jardín de colores: arrastre, teclado, semilla y récord
     node scripts/navegador/latidos.js             # Latidos de luz: partida a tiempo, teclado y récord
     node scripts/navegador/activos.js <estanque|coro_estanque|a_la_cazuela> [bioma] [ANCHOxALTO] [carpeta] [linaje]   # una partida entera de los juegos con sitio propio
+    HORA=21 CIELO=summer:rain:0 node scripts/navegador/salidas.js <forest|beach|market> <historia:capítulo> <carpeta> [ANCHOxALTO] [bioma] [linaje]   # un paseo entero: el capítulo, los sitios sueltos, el puesto, recargar y volver
     node scripts/navegador/aseo.js <bath|teeth> [bioma] [ANCHOxALTO] [carpeta] [linaje] [etapa]   # el baño y los dientes con el dedo, enteros y a medias
     node scripts/navegador/pantalla.js            # app instalada en iPhone: pantalla entera aunque iOS mida de menos
     node scripts/navegador/faenas.js <carpeta> [ANCHOxALTO]   # las faenas del huerto con el dedo y lo que cuestan

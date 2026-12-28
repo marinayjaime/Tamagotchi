@@ -157,6 +157,8 @@ final class GoalTests: XCTestCase {
             case .foods, .habits, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .skill, .fishRecord, .cookRecord, .choirRecord, .fishKinds, .songs, .perfectSongs: break
             // Lo del huerto y los oficios se comprueba en LifeTests, con la vida propia en marcha.
             case .tending, .harvests, .crops, .dishes, .recipes, .artworks, .projects, .craft, .mastery: break
+            // Paseos e historias: OutingTests.
+            case .outings, .storyChapters, .storiesDone: break
             // Vecinos, casa y colección: VillageTests, HomeTests y FindsTests.
             case .collected, .findGroups, .friendActs, .errands, .trips, .finds, .friends, .hearts, .chapters, .homeLevel, .homeStars: break
             case .evolutions: XCTAssertGreaterThan(counts["evolutions"] ?? 0, 0)

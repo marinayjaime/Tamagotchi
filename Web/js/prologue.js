@@ -146,9 +146,9 @@ export class Prologue {
 
   names(state, language, back, place, accent) {
     const { step, toast, draft } = this.context; this.place = place;
-    const words = h('span', {}, state.petName), sign = h('div', { class: 'sign' + (state.petName ? '' : ' blank') }, words), fit = () => sign.classList.toggle('long', words.textContent.length > 11); fit();
-    const petName = h('input', { type: 'text', id: 'pet-name', maxlength: '24', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', oninput: () => { words.textContent = petName.value; fit(); sign.classList.toggle('blank', !petName.value.trim()); this.cine?.react(!!petName.value.trim()); } });
-    petName.value = state.petName;
+    const name = draft.pet || state.petName, words = h('span', {}, name), sign = h('div', { class: 'sign' + (name ? '' : ' blank') }, words), fit = () => sign.classList.toggle('long', words.textContent.length > 11); fit();
+    const petName = h('input', { type: 'text', id: 'pet-name', maxlength: '24', autocomplete: 'off', autocapitalize: 'words', enterkeyhint: 'done', oninput: () => { draft.pet = words.textContent = petName.value; fit(); sign.classList.toggle('blank', !petName.value.trim()); this.cine?.react(!!petName.value.trim()); } });
+    petName.value = name;
     this.compose('names' + language, { extra: [sign], accent, back, next: () => {
       const reply = step('names', { pet: petName.value.normalize('NFC').trim() }); if (!reply.ok) { toast(t('error.invalidName')); petName.focus(); }
     }, body: [h('h1', {}, t('intro.names')), h('label', { class: 'field' }, h('span', {}, t('onboarding.name.placeholder')), petName)] });

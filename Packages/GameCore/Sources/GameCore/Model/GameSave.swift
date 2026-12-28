@@ -326,6 +326,8 @@ public struct GameSave: Codable, Equatable, Sendable {
     /// Cuaderno de pesca y canciones aprendidas con las ranas.
     public var fishBook: [String: FishRecord]?
     public var songs: [Song]?
+    /// Paseos por el bosque, la playa y el mercado, y sus historias.
+    public var outings: OutingState?
     /// Última vez que había alguien mirando la pantalla.
     public var watchedAt: Date?
     /// Bioma donde vive: de él depende el tiempo. Las partidas anteriores lo reciben al abrirse.

@@ -120,7 +120,7 @@ extension GameEngine {
     func villageBoundaries(_ save: GameSave) -> [Date] {
         guard let state = save.village else { return [] }
         var out = [state.guest?.until, state.trip?.until].compactMap { $0 }
-        if state.guest == nil, state.trip == nil { out.append(state.nextVisitAt) }
+        if state.guest == nil, !isOut(save) { out.append(state.nextVisitAt) }
         if state.errands.count < village.errands, !state.friends.isEmpty, let next = state.nextErrandAt { out.append(next) }
         return out
     }
@@ -149,7 +149,7 @@ extension GameEngine {
             ctx.events.append(.guestLeft(who: guest.who))
             return true
         }
-        if state.guest == nil, state.trip == nil, t >= state.nextVisitAt {
+        if state.guest == nil, !isOut(save), t >= state.nextVisitAt {
             let hour = GameEngine.localMinutes(t, ctx.tz) / 60
             guard hour >= Double(village.openHour), hour < Double(village.closeHour) else { state.nextVisitAt = opening(t, ctx.tz, &state.rng); save.village = state; return true }
             guard sociable(pet), let who = caller(state, pet, season(at: t, save, ctx.tz), at: t, &state.rng) else { state.nextVisitAt = t.addingTimeInterval(2700); save.village = state; return true }
@@ -163,6 +163,15 @@ extension GameEngine {
             return true
         }
         return false
+    }
+
+    /// Si había alguien de visita, se despide antes de salir.
+    func sayGoodbye(_ save: inout GameSave, at now: Date, tz: TimeZone, _ events: inout [GameEvent]) {
+        guard var state = save.village, let guest = state.guest else { return }
+        state.guest = nil
+        state.nextVisitAt = opening(now.addingTimeInterval(village.gapMinHours * 3600), tz, &state.rng)
+        save.village = state
+        events.append(.guestLeft(who: guest.who))
     }
 
     /// La siguiente hora de visitas a partir de `t`.
@@ -402,7 +411,7 @@ extension GameEngine {
             state.nextErrandAt = max(state.nextErrandAt ?? now, now.addingTimeInterval(state.rng.nextDouble(in: 1...3) * 3600))
             save.village = state
         case let .goVisit(who):
-            guard state.trip == nil, let one = neighbour(who), var friend = state.friends[who] else { throw GameError.notNeeded }
+            guard !isOut(save), let one = neighbour(who), var friend = state.friends[who] else { throw GameError.notNeeded }
             if let when = one.season, when != season(at: now, save, tz) { throw GameError.outOfSeason(when.rawValue) }
             guard hearts(friend.points) >= village.tripHeart else { throw GameError.friendHeart(village.tripHeart) }
             guard friend.tripDay != GameEngine.dayIndex(now, tz) else { throw GameError.friendToday }

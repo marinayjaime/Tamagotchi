@@ -69,6 +69,7 @@ export const LIFE_JOURNAL = {
   firstDish: p => [t('journal.firstDish', t('food.' + p.food)), 'food_' + p.food], craft: p => [t('journal.craft', t('craft.' + p.craft).toLowerCase(), p.level), CRAFT_ART[p.craft]],
   find: p => [t('journal.find', t('find.' + p.find)), 'find_' + p.find], findGroup: p => [t('finds.group', t('finds.' + p.group)), 'find_tiny_crown'],
   homeLevel: p => [t('house.grown', p.level), 'mat_wood'],
+  outing: p => [t('journal.outing', t('place.' + p.place)), 'ui_map'], storyStart: p => [t('journal.storyStart', t('story.' + p.story)), 'ui_map'], storyEnd: p => [t('journal.storyEnd', t('story.' + p.story)), 'ui_gift'],
   friend: p => [t('journal.friend', p.name), 'ui_social'], heart: p => [t('journal.heart', p.name, p.heart), 'ui_care'], chapter: p => [t('journal.chapter', p.name, p.chapter), 'ui_letter'],
 };
 

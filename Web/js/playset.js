@@ -7,7 +7,7 @@ import { Sprites } from './fx.js';
 import { paint } from './paint.js';
 import { edgeTone } from './screen.js';
 
-const HALF = Math.tan(THREE.MathUtils.degToRad(20)), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
+export const HALF = Math.tan(THREE.MathUtils.degToRad(20)), TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, rand = (a, b) => a + Math.random() * (b - a), ease = (dt, rate) => 1 - Math.exp(-dt * rate);
 const WATER = -.06;
 /** Del estanque del motor (x de −1 a 1, y de la otra orilla a la nuestra) al de la escena. */
@@ -33,11 +33,14 @@ export class Playset {
     if (this.over) return;
     this.place = dressPlay(place, this.uniforms, !this.pond); this.scene.add(this.place); this.bits = dressPieces(loose, this.uniforms); this.stand = V(...this.place.userData.anchors.stand);
     this.scene.background.set(this.place.userData.sky); this.goalBack = this.stage.goal?.back;
-    // La criatura cambia de casa mientras dura el juego.
-    const { petHolder } = this.stage; this.home = petHolder.parent; this.scene.add(petHolder); const pet = this.stage.shown; this.size = pet ? this.stage.presence(pet) : 1; this.grown = this.stage.fx.pet.height / Math.max(.01, (pet?.height ?? 1) * this.size) || 1;
+    this.seat(); const pet = this.stage.shown;
     // En la cocina se sube a un taburete: la barbilla queda siempre a la altura de la encimera.
     const tall = (pet?.height ?? 1) * this.size * this.grown; if (!this.pond) this.stand.y = Math.min(-.12, .62 - tall); this.tall = tall;
     this[this.kind === 'fish' ? 'setPond' : this.kind === 'choir' ? 'setChoir' : 'setKitchen'](); this.ready = true;
+  }
+  /** La criatura cambia de casa mientras dura esto. */
+  seat() {
+    const { petHolder } = this.stage; this.home = petHolder.parent; this.scene.add(petHolder); const pet = this.stage.shown; this.size = pet ? this.stage.presence(pet) : 1; this.grown = this.stage.fx.pet.height / Math.max(.01, (pet?.height ?? 1) * this.size) || 1;
   }
   /** Devuelve la criatura a su casa y suelta la memoria. */
   close() {
@@ -55,8 +58,8 @@ export class Playset {
     if (!this.ready) { this.stage.renderer.clear(); return; }
     const { stage } = this, { renderer, size } = stage, u = this.uniforms, pet = stage.shown; this.clock += dt; u.uTime.value = stage.clock;
     stage.glide(Math.min(1, dt * 1.8)); u.uSky.value.copy(this.scene.background).convertLinearToSRGB(); for (const name of ['uLamp', 'uGlow']) u[name].value = stage.uniforms[name].value; u.uPane.value.copy(stage.uniforms.uPane.value); u.uPaneLow.value.copy(stage.uniforms.uPaneLow.value);
-    if (this.pond) this.scene.background.copy(stage.scene.background); else { const k = .55; paint.uLight.value.lerp(new THREE.Color('#fff4e2'), k); paint.uShade.value.lerp(new THREE.Color('#d8bfc4'), k); paint.uLampOn.value = Math.max(.35, paint.uLampOn.value); }
-    this[this.kind === 'fish' ? 'playPond' : this.kind === 'choir' ? 'playChoir' : 'playKitchen'](dt);
+    if (this.pond) this.backdrop(); else { const k = .55; paint.uLight.value.lerp(new THREE.Color('#fff4e2'), k); paint.uShade.value.lerp(new THREE.Color('#d8bfc4'), k); paint.uLampOn.value = Math.max(.35, paint.uLampOn.value); }
+    this.play(dt);
     // La criatura, con su mirada y su inercia de siempre.
     if (pet) {
       const holder = stage.petHolder, action = pet.actions.get(this.clip), length = action?.getClip().duration ?? 1, loops = !this.then; this.clipTime += dt * (this.tempo ?? 1); if (this.then && this.clipTime >= length) { const next = this.then; this.act(next, null, true); }
@@ -71,6 +74,9 @@ export class Playset {
     this.beat = (this.beat || 0) + 1; if (this.beat % [2, 3, 4][stage.quality] === 0) renderer.shadowMap.needsUpdate = true;
     renderer.render(this.scene, this.camera); stage.measure(time);
   }
+  /** Al aire libre, el fondo es el mismo cielo que en casa. */
+  backdrop() { this.scene.background.copy(this.stage.scene.background); }
+  play(dt) { this[this.kind === 'fish' ? 'playPond' : this.kind === 'choir' ? 'playChoir' : 'playKitchen'](dt); }
   /** Lluvia o nieve de verdad: la misma que hay en casa. */
   weather(dt) {
     const { uRain, uSnow } = this.uniforms, falling = this.stage.sky?.report?.kind; if (uRain.value > .2 && Math.random() < dt * 40 * uRain.value) this.sprites.add('drop', rand(-3, 3), 4.5, rand(-4, 4), { vy: -9, life: .55, size: .07, alpha: .7, color: '#cfeaff', pop: 0 });

@@ -588,6 +588,10 @@ extension GameEngine {
             _ = try carePet(save)
             try applyVillage(command, now: now, tz: tz, &save, &events)
 
+        case .goOut, .outingSpot, .outingTask, .stallSell, .stallBuy, .endOuting, .debugStory:
+            _ = try carePet(save)
+            try applyOuting(command, now: now, tz: tz, &save, &events)
+
         case .tend, .sowPlot, .buySeeds, .wantProject, .askFor:
             _ = try carePet(save)
             try applyLife(command, now: now, tz: tz, &save, &events)

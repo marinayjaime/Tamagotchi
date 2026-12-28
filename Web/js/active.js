@@ -4,7 +4,7 @@ import { t, h, icon, drawing, pic } from './ui.js';
 
 export const ACTIVE = { estanque: { kind: 'fish', art: 'fish_rayado', text: 'pond' }, coro_estanque: { kind: 'choir', art: 'frog', text: 'choir' }, a_la_cazuela: { kind: 'cook', art: 'pot', text: 'cook' } };
 const SOUNDS = { cast: 'swish', scared: 'dart', nibble: 'peck', bite: 'bite', early: 'soft', late: 'soft', hooked: 'splash', snapped: 'snap', loose: 'soft', wrong: 'croak', missedNote: 'croak', again: 'soft', sliced: 'pop', splash: 'splash', tempo: 'chime', tooHot: 'sizzle', tooCold: 'soft', round: 'tap', finale: 'chime' };
-const stars = (n, size = 34) => h('div', { class: 'stars', role: 'img', 'aria-label': t('game.stars', n) }, [0, 1, 2].map(i => h('i', { class: i < n ? 'on' : '', style: `--i:${i}` }, drawing('star', size))));
+const stars = (n, size = 34) => h('div', { class: 'grades', role: 'img', 'aria-label': t('game.stars', n) }, [0, 1, 2].map(i => h('i', { class: i < n ? 'on' : '', style: `--i:${i}` }, drawing('star', size))));
 const centimetres = v => v.toFixed(1).replace('.', t('number.decimal'));
 
 export class Active {
@@ -13,7 +13,7 @@ export class Active {
   get on() { return !!this.game; }
   start(id) {
     const { app } = this, look = ACTIVE[id], hint = h('p', { class: 'hint', role: 'status' }), score = h('span', { class: 'tally' }), left = h('span', { class: 'clock' }), field = h('div', { class: 'field', id: 'game-field' });
-    const gauge = h('div', { class: 'gauge', hidden: true }, h('b', { class: 'band' }), h('b', { class: 'fill' }), h('i', { class: 'needle' })), root = h('div', { class: 'game active ' + look.kind }, field, h('header', {}, score, left, h('button', { class: 'close', id: 'game-close', 'aria-label': t('common.close'), onclick: () => this.stop() }, icon('close'))), h('div', { class: 'cue' }, gauge, hint));
+    const gauge = h('div', { class: 'strain', hidden: true }, h('b', { class: 'band' }), h('b', { class: 'fill' }), h('i', { class: 'needle' })), root = h('div', { class: 'game active ' + look.kind }, field, h('header', {}, score, left, h('button', { class: 'close', id: 'game-close', 'aria-label': t('common.close'), onclick: () => this.stop() }, icon('close'))), h('div', { class: 'cue' }, gauge, hint));
     const game = this.game = { id, look, root, field, hint, score, left, gauge, started: false, down: false, angle: null, view: null, clock: 0 };
     game.set = new Playset(app.stage, look.kind, app.biome()); game.set.onCue = name => app.sound.play(name); app.stage.play = game.set;
     root.classList.add('loading'); game.set.load().then(() => { if (this.game === game) { root.classList.remove('loading'); this.cover(); } }).catch(error => { console.error(error); if (this.game === game) this.stop(); });

@@ -208,3 +208,14 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Comparten la recarga de premios con los demás minijuegos: tener más juegos no da más semillas al día.
 - Baño y dientes a mano valen lo mismo que los de siempre más un poco de confort y vínculo. Si se dejan a medias, ella termina sola. Con movimiento reducido se usa el cuidado de siempre.
 - Al frotar, el motor limita cuánto se limpia por segundo: agitar el dedo a lo loco no va más deprisa.
+
+## Salir de casa (28-12-2026)
+
+- Jaime pidió «un bosque, una playa o un mercado, con historias que duran varios días». Son tres sitios enteros en 3D (`ArtStudio/salidas.py`, `Web/js/outdoors.js`), iguales para los ocho hogares; solo cambian con la estación, el tiempo y la hora.
+- Hay un paseo al día por sitio, de media hora. Cada paseo da para cuatro sitios sueltos (uno más por cada historia acabada en ese sitio) y, aparte, para el capítulo de hoy.
+- Seis historias, dos por sitio y 32 capítulos. Cada capítulo cierra un día: el siguiente no se abre hasta mañana. Algunos piden algo del huerto, de la cocina, del taller o una canción, y cinco solo se pueden hacer al anochecer.
+- Lo que se hace fuera se queda: el puente, el faro pintado, la tortuga libre o el tiovivo en marcha siguen ahí en cada visita. Al acabar una historia se gana un recuerdo para la casa, que no se compra ni se vende.
+- Las historias se cuentan con la escena y con rótulos de función. Aquí no se escriben diálogos: si se quieren frases, son de Codex.
+- No hay castigo por no ir ni por dejar una historia a medias.
+- La tortuga no aparece hasta que se la puede ayudar.
+- Primero se descarga el sitio y después se gasta el paseo: sin conexión no se pierde nada.

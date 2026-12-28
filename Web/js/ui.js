@@ -57,6 +57,7 @@ const DRAWINGS = {
   bath: [['#d3e8e3', 'M9 14a4 4 0 1 1 5-5 4.500 4.500 0 0 1 8 2 3 3 0 0 1 2 3Z'], ['#a8d3d1', 'M20 6a2.200 2.200 0 1 0 .1 0Zm-13 0a1.600 1.600 0 1 0 .1 0Z'], ['#c98f5a', 'M3 14h26v2.500c0 6-4 9.500-9 9.500h-8c-5 0-9-3.500-9-9.500Z'], ['#e2b07c', 'M3 14h26v3H3Z'], ['#7d4f2c', 'm9 25.500-1.500 3.500H10l1.500-3Zm14 0 1.500 3.500H22l-1.500-3Z']],
   toilet: [['#c98a5c', 'M8 3h16a2 2 0 0 1 2 2v9H6V5a2 2 0 0 1 2-2Z'], ['#fff8ea', 'M9 5h14a1 1 0 0 1 1 1v7H8V6a1 1 0 0 1 1-1Z'], ['#d9553f', 'M5 13h22a1.500 1.500 0 0 1 0 4.500H5A1.500 1.500 0 0 1 5 13Z'], ['#f3e4c8', 'M7 17.500h18c0 4.500-2.500 7-5.500 7.800L20.500 30h-9l1-4.700C9.500 24.500 7 22 7 17.500Z'], ['#f2b63c', 'M18.500 7h3.500v2h-3.500Z']],
   clean: [['#8a5a33', 'M19 2.500 22 4l-5.500 12-3-1.400Z'], ['#e0b04f', 'M9 14.500 20 20c0 4-2 8-5 10.500L4 25c3-2.500 4.500-6.500 5-10.500Z'], ['#c8704f', 'M9.500 13 21 18.700l-1 2.300L8.500 15.300Z'], ['#b5812f', 'm8 26 3-6 .8.4L9 26.600Zm4 2 3-6 .8.400L13 28.600Z']],
+  star: [['#c9791f', 'M14.2 3.7Q16.0 0.6 17.8 3.7L20.3 8.1Q21.3 9.7 23.1 10.1L28.1 11.2Q31.6 11.9 29.2 14.6L25.8 18.4Q24.6 19.8 24.8 21.7L25.3 26.7Q25.6 30.3 22.4 28.8L17.7 26.8Q16.0 26.0 14.3 26.8L9.6 28.8Q6.4 30.3 6.7 26.7L7.2 21.7Q7.4 19.8 6.2 18.4L2.8 14.6Q0.4 11.9 3.9 11.2L8.9 10.1Q10.7 9.7 11.7 8.1Z'], ['#f5bd3d', 'M14.5 6.0Q16.0 3.4 17.5 6.0L19.6 9.6Q20.3 11.0 21.9 11.3L26.0 12.2Q28.9 12.8 26.9 15.0L24.1 18.1Q23.0 19.3 23.2 20.9L23.7 25.0Q24.0 28.0 21.3 26.8L17.4 25.0Q16.0 24.4 14.6 25.0L10.7 26.8Q8.0 28.0 8.3 25.0L8.8 20.9Q9.0 19.3 7.9 18.1L5.1 15.0Q3.1 12.8 6.0 12.2L10.1 11.3Q11.7 11.0 12.4 9.6Z'], ['#fde58f', 'M10.500 13.500c1.500-1 3-1.300 4-2.500 1-1.300 1.200-2.700 2-3.500.6 2.500-.5 5-2 6.200-1.300 1-3 .8-4-.2Z']],
   lamp: [['#8a5a33', 'M15 2h2v5h-2Z'], ['#f2c25e', 'M8 12h16c1.500 7-3 14-8 16-5-2-9.500-9-8-16Z'], ['#fbe7a9', 'M13 12h4c1 6 0 12-1 16-2.500-4-4-10-3-16Z'], ['#6b4123', 'M5 13c0-9 22-9 22 0-7 2-15 2-22 0Z'], ['#a56f41', 'M8 10.500c2-3 6-4 9-3.500-3 .5-6 2-7 4Z']],
   garden: [['#a5713f', 'M7 20h18l-2.500 9h-13Z'], ['#c98f5a', 'M6 19h20v3.500H6Z'], ['#6f8450', 'M15 19c-6 0-9.500-3.500-9.500-9.500C12 9.500 15.500 13 15 19Z'], ['#94a95a', 'M16.500 19C16 10 19 5 26.500 4c.5 8-3.500 14-10 15Z']],
   home: [['#8a5a33', 'M7 15h18v13H7Z'], ['#6f8450', 'M2.500 17C6 9 11 5 16 3c5 2 10 6 13.500 14-9-3-18-3-27 0Z'], ['#a0b362', 'M6 13c3-4.500 6-7 10-8.500-2 3-5 6-10 8.500Z'], ['#4a2d18', 'M10 28v-6a3 3 0 0 1 6 0v6Z'], ['#ffd27a', 'M20.500 18a2.500 2.500 0 1 0 .1 0Z']],
@@ -98,10 +99,11 @@ const cell = (name, size, kind) => {
   node.style.cssText = `--s:${size}px;background-size:${sheet.cols * 100}% ${sheet.rows * 100}%;background-position:${x / (sheet.cols - 1) * 100}% ${sheet.rows > 1 ? y / (sheet.rows - 1) * 100 : 0}%`;
   return node;
 };
-export const pic = (name, size = 44, spare = '') => pictured(name) ? cell(name, size, 'pic') : drawing(spare || 'leaf', size);
+export const pic = (name, size = 44, spare = '') => { if (pictured(name)) return cell(name, size, 'pic'); if (sheet && !spare) console.error('falta el dibujo ' + name); return drawing(spare || 'leaf', size); };
 /** Signo de la interfaz. Los trazos de `DRAWINGS` quedan para cuando la lámina aún no ha llegado. */
 export function drawing(name, size = 32) {
   if (pictured('ui_' + name)) return cell('ui_' + name, size, 'pic d');
+  if (!DRAWINGS[name]) console.error('falta el dibujo ' + name);
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
   for (const [key, value] of [['viewBox', '0 0 32 32'], ['width', size], ['height', size], ['class', 'd'], ['aria-hidden', 'true']]) svg.setAttribute(key, value);
   for (const [fill, d] of DRAWINGS[name] || DRAWINGS.meal) {

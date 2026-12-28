@@ -230,6 +230,7 @@ extension GameEngine {
         for date in lifeBoundaries(save) { consider(date) }
         for date in skyBoundaries(save, at: t, tz) { consider(date) }
         for date in villageBoundaries(save) { consider(date) }
+        if let until = save.outings?.now?.until { consider(until) }
         consider(save.home.dwelling?.work?.endsAt)
         if let last = pet.lastSelfPlayAt {
             consider(last.addingTimeInterval(balance.autonomy.selfPlayCooldownHours * 3600))
@@ -484,8 +485,9 @@ extension GameEngine {
             }
         }
         // Su vida: huerto, oficios y aficiones.
+        if settleOuting(&save, at: t, &ctx) { return true }
         if settleVillage(&save, at: t, &ctx) { return true }
-        if save.village?.trip == nil, settleLife(&save, at: t, &ctx) { return true }
+        if !isOut(save), settleLife(&save, at: t, &ctx) { return true }
         // Lo último: una escena espontánea, cuando no hay nada más importante.
         return settleScene(&save, at: t, &ctx)
     }

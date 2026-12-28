@@ -328,6 +328,14 @@ def _():
     pc = lambda p: mix('#fffaf0', '#f3dcb4', ss(.02, -.17, p[:, 1]+.03*fbm(p, 7)))
     e = [box(.5, .34, .05, .024, pc, gloss=.2), tube([(-.23, .15, .03), (0, -.02, .042), (.23, .15, .03)], .008, '#ecd3a8', k=.01), tube([(-.23, -.14, .028), (-.06, .02, .032)], .005, '#efdab4'), tube([(.23, -.14, .028), (.06, .02, .032)], .005, '#efdab4'), slab(heart(.085), .05, .022, '#ef5a6b', gloss=1, soft=.8).at(0, -.005, .05), leaf(.17, .1, LEAFS[1], up=.1).turn(x=-1.3, z=-.9).at(.2, .13, .03), leaf(.14, .08, LEAFS[0], up=.1).turn(x=-1.3, z=-.2).at(.2, .13, .03)]
     return [q.turn(z=.12) for q in e]
+@thing('ui_map', pitch=.1)
+def _():
+    paper = lambda p: mix('#fff3d0', '#f0d9a0', ss(-.02, .02, np.sin(p[:, 0]*17))); m = [box(.2, .34, .03, .012, paper, gloss=.1, soft=.6).turn(y=(-1)**i*.35).at((i-1)*.2, 0, 0) for i in range(3)]
+    return m+[egg(.1, .075, .02, '#9fd07a', gloss=.1, soft=.6).at(-.2, .06, .035), egg(.09, .06, .02, '#8fd3ea', gloss=.1, soft=.6).at(.2, -.07, .04), tube([(-.24, -.09, .045), (-.1, -.03, .035), (.0, -.09, .035), (.12, .02, .04)], [.012]*4, '#e8915a', gloss=.1), lathe([(0, 0), (.02, .03), (.075, .15), (.07, .21), (0, .25)], '#f0503f', e=.012, gloss=.7).at(.17, .04, .07), ball(.028, '#ffffff', gloss=.5).at(.17, .2, .14)]
+@thing('ui_steps', pitch=.12)
+def _():
+    paw = lambda k: [egg(.105*k, .09*k, .04, '#c9804a', gloss=.4, soft=.8)]+[egg(.042*k, .052*k, .03, '#c9804a', gloss=.4, soft=.8).at(x*k, y*k, 0) for x, y in ((-.12, .09), (-.045, .145), (.045, .145), (.12, .09))]+[egg(.05*k, .04*k, .02, '#ffc9a0', gloss=.3).at(0, -.005, .035)]
+    return [q.turn(z=.25).at(-.15, -.13, 0) for q in paw(1.05)]+[q.turn(z=-.2).at(.15, .12, .02) for q in paw(1.05)]
 @thing('ui_bag', pitch=.12)
 def _():
     cl = lambda p: mix(mix('#e8604f', '#ff9278', ss(-.18, .16, p[:, 1])), '#fff3dc', ss(.03, .024, np.hypot((p[:, 0]*8+.5) % 1-.5, (p[:, 1]*8) % 1-.5)/4.4))

@@ -174,6 +174,7 @@ public final class WebApp {
         var finds: FindsReport?
         var sky: SkyReport?
         var active: ActiveReport?
+        var outings: OutingReport?
         /// Lo que llega con el siguiente nivel.
         var nextLevelGifts: [Reward]?
         var phase: String
@@ -259,7 +260,7 @@ public final class WebApp {
             profile: session.engine.profileReport(of: save, at: now, timeZone: timeZone),
             home: session.engine.homeReport(of: save, at: now),
             village: session.engine.villageReport(of: save, at: now, timeZone: timeZone),
-            finds: session.engine.findsReport(of: save, at: now, timeZone: timeZone), sky: session.engine.skyReport(of: save, at: now, timeZone: timeZone), active: session.engine.activeReport(of: save, at: now, timeZone: timeZone),
+            finds: session.engine.findsReport(of: save, at: now, timeZone: timeZone), sky: session.engine.skyReport(of: save, at: now, timeZone: timeZone), active: session.engine.activeReport(of: save, at: now, timeZone: timeZone), outings: session.engine.outingReport(of: save, at: now, timeZone: timeZone),
             nextLevelGifts: save.pet.map { session.engine.levelGifts(session.engine.balance.levelInfo(totalXP: $0.totalXP).level + 1, save) },
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
@@ -350,7 +351,7 @@ public final class WebApp {
         guard let session else { return }
         let save = session.save, signal = session.engine.balance.toilet.signalThreshold
         let need = save.pet.map { $0.hasHatched && !$0.sleep.isAsleep && $0.status == .active ? max(0, 1 - $0.needs.bathroom / signal) : 0 } ?? 0
-        for spot in director.setMesses(save.village?.trip == nil ? save.home.messes ?? [] : [], toiletFull: save.home.toiletFull == true, urge: Float(need), now: session.now) {
+        for spot in director.setMesses(!session.engine.isOut(save) ? save.home.messes ?? [] : [], toiletFull: save.home.toiletFull == true, urge: Float(need), now: session.now) {
             _ = session.perform(.placeMess(spot.id, x: Double(spot.at.x), z: Double(spot.at.z)))
         }
     }
@@ -358,7 +359,7 @@ public final class WebApp {
     private func done(events: [GameEvent] = [], extra: J? = nil, binary: [UInt8] = [], say: DialogueUtterance? = nil) -> WebReply {
         placeMesses()
         if !events.isEmpty { director.handle(events) }
-        if events.contains(where: { if case .tripEnded = $0 { return true } else { return false } }) { backHome = true }
+        if events.contains(where: { if case .tripEnded = $0 { return true }; if case .outingEnded = $0 { return true }; return false }) { backHome = true }
         syncStage(immediate: false)
         return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState(), extra: extra, say: say),
                       binary: binary)
@@ -724,7 +725,7 @@ public final class WebApp {
         do {
             let balance = try JSONDecoder().decode(Balance.self, from: Data(balanceText.utf8))
             let catalog = try Catalog.load(forms: Data(formsText.utf8), content: Data(catalogText.utf8), home: Data(homeText.utf8))
-            let problems = balance.validate() + catalog.validate() + balance.village.validate(catalog) + balance.finds.validate(catalog, balance.life)
+            let problems = balance.validate() + catalog.validate() + balance.village.validate(catalog) + balance.finds.validate(catalog, balance.life) + balance.outings.validate(catalog, balance.life)
             guard problems.isEmpty else { return failure("badContent", problems) }
             debug = args["debug"].bool ?? false
             var slots: [String: Data] = [:]
@@ -1034,6 +1035,13 @@ public final class WebApp {
         case "goVisit": return s("who").map { .goVisit(who: $0) }
         case "comeHome": return .comeHome
         case "searchHome": return i("item").map { .searchHome(item: $0) }
+        case "goOut": return s("place").map { .goOut(place: $0) }
+        case "outingSpot": return s("id").map { .outingSpot($0) }
+        case "outingTask": return s("story").map { .outingTask(story: $0) }
+        case "stallSell": return i("index").map { .stallSell($0) }
+        case "stallBuy": return i("index").map { .stallBuy($0) }
+        case "endOuting": return .endOuting
+        case "debugStory": return s("id").map { .debugStory($0, chapter: i("chapter") ?? 0) }
         case "debugFind": return s("from").map { .debugFind(from: $0) }
         case "debugSky":
             guard let season = s("season").flatMap(Season.init(rawValue:)), let kind = s("kind").flatMap(SkyKind.init(rawValue:)) else { return .debugSky(nil) }

@@ -159,6 +159,7 @@ extension GameEngine {
             for room in homeRules.rooms { let stars = home.stars[room.id] ?? 0; if stars > before[room.id] ?? 0, claim(&save, "home.\(room.id).\(stars)") { events.append(.roomStar(room: room.id, stars: stars)) } }
         case let .buyFurniture(kind):
             if let info = catalog.home.item(kind) {
+                guard info.level != HomeCatalog.souvenir else { throw GameError.notNeeded }
                 guard info.level <= home.level else { throw GameError.homeLevel(info.level) }
                 try pay(info.price, &save, at: now, items: ["home." + kind: 1], reason: "buy", source: kind)
                 home.stock[kind, default: 0] += 1
@@ -173,6 +174,8 @@ extension GameEngine {
             save.home.dwelling = home
         case let .sellFurniture(kind):
             guard let info = catalog.home.item(kind) else { throw GameError.unknownItem(kind) }
+            // Un recuerdo no se vende: no habría manera de volver a tenerlo.
+            guard info.level != HomeCatalog.souvenir else { throw GameError.notNeeded }
             guard let left = home.stock[kind], left > 0 else { throw GameError.notInInventory(kind) }
             home.stock[kind] = left > 1 ? left - 1 : nil
             save.home.dwelling = home

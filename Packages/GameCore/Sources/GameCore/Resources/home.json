@@ -1435,6 +1435,102 @@
    "uses": []
   },
   {
+   "id": "nest_perch",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 99,
+   "price": 400,
+   "charm": 26,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.7,
+   "uses": []
+  },
+  {
+   "id": "fairy_ring",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 99,
+   "price": 480,
+   "charm": 30,
+   "w": 4,
+   "d": 4,
+   "y0": 0.0,
+   "y1": 0.78,
+   "uses": [],
+   "lamp": [
+    0.0,
+    0.5,
+    0.093,
+    1.1
+   ]
+  },
+  {
+   "id": "flower_cart",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 99,
+   "price": 420,
+   "charm": 28,
+   "w": 4,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.33,
+   "uses": []
+  },
+  {
+   "id": "little_lighthouse",
+   "cat": "living",
+   "slot": "floor",
+   "level": 99,
+   "price": 440,
+   "charm": 28,
+   "w": 3,
+   "d": 3,
+   "y0": 0.0,
+   "y1": 1.57,
+   "uses": [],
+   "lamp": [
+    -0.021,
+    1.3,
+    0.096,
+    1.5
+   ]
+  },
+  {
+   "id": "turtle_pool",
+   "cat": "plants",
+   "slot": "floor",
+   "level": 99,
+   "price": 500,
+   "charm": 32,
+   "w": 5,
+   "d": 4,
+   "y0": 0.0,
+   "y1": 0.55,
+   "uses": []
+  },
+  {
+   "id": "music_carousel",
+   "cat": "play",
+   "slot": "floor",
+   "level": 99,
+   "price": 560,
+   "charm": 36,
+   "w": 4,
+   "d": 4,
+   "y0": 0.0,
+   "y1": 1.29,
+   "uses": [],
+   "lamp": [
+    -0.07,
+    0.9,
+    0.5,
+    0.9
+   ]
+  },
+  {
    "id": "blossom_tree",
    "cat": "plants",
    "slot": "floor",

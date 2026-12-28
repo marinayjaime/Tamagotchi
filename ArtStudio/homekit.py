@@ -1,6 +1,7 @@
 """Piezas del editor de la casa. Escribe `home.json` (huellas, usos y precios: lo lee el motor) y un paquete por hogar en `Art/home/`:
 paredes, suelos y remates de 60 cm, y los muebles de `furniture.py` con su sombra de rincón. Uso: python3 homekit.py [hogar…]"""
 import json, os, sys
+from estilo import arch, hoop
 from furniture import *
 from estilo_muebles import Furnished
 from kit import *
@@ -26,6 +27,8 @@ TABLE = {
  'bowl': ('kitchen', 'floor', 1, 25, 3, [R('water', AROUND)]), 'fountain': ('kitchen', 'floor', 12, 980, 34, [R('water', AROUND)]),
  'tub_sunflower': ('bath', 'floor', 1, 170, 11, [R('bath', FRONT, [.05, .32, .02])]), 'tub_barrel': ('bath', 'floor', 7, 520, 22, [R('bath', FRONT, [0, .32, .02])]), 'toilet': ('bath', 'floor', 1, 90, 5, [R('toilet', FRONT, [0, .5, .1])]), 'basin': ('bath', 'floor', 1, 70, 5, [R('mirror')]), 'hamper': ('bath', 'floor', 2, 45, 4, []), 'washer': ('bath', 'floor', 5, 260, 12, []), 'drying_rack': ('bath', 'floor', 4, 70, 5, []),
  'toy_box': ('play', 'floor', 2, 90, 7, SHELF), 'rocking_horse': ('play', 'floor', 5, 210, 12, []), 'dollhouse': ('play', 'floor', 8, 440, 19, SHELF), 'trampoline': ('play', 'floor', 9, 520, 21, []), 'train': ('play', 'floor', 11, 780, 29, []), 'ball_pit': ('play', 'floor', 14, 1300, 38, []),
+ # Recuerdos: no se compran, se traen al terminar una historia de fuera (nivel 99).
+ 'nest_perch': ('plants', 'floor', 99, 400, 26, []), 'fairy_ring': ('plants', 'floor', 99, 480, 30, []), 'flower_cart': ('plants', 'floor', 99, 420, 28, []), 'little_lighthouse': ('living', 'floor', 99, 440, 28, []), 'turtle_pool': ('plants', 'floor', 99, 500, 32, []), 'music_carousel': ('play', 'floor', 99, 560, 36, []),
  'blossom_tree': ('plants', 'floor', 9, 880, 30, []), 'winter_fir': ('plants', 'floor', 9, 880, 30, []), 'harvest_cart': ('plants', 'floor', 9, 820, 28, []), 'deck_chair': ('living', 'floor', 9, 820, 28, SIT(.44, .1)),
  'plant_bloom': ('plants', 'floor', 1, 30, 4, []), 'plant_leaf': ('plants', 'floor', 1, 35, 4, []), 'plant_topiary': ('plants', 'floor', 3, 70, 6, []), 'cactus': ('plants', 'floor', 4, 80, 6, []), 'plant_big': ('plants', 'floor', 5, 120, 8, []), 'plant_stand': ('plants', 'floor', 7, 260, 14, SHELF), 'tree_indoor': ('plants', 'floor', 12, 800, 28, []), 'sprouts': ('plants', 'floor', 6, 180, 10, SHELF),
  'rug_round': ('rugs', 'rug', 1, 60, 5, []), 'rug_small': ('rugs', 'rug', 1, 40, 3, []), 'rug_flower': ('rugs', 'rug', 4, 110, 8, []), 'runner': ('rugs', 'rug', 1, 35, 3, []), 'rug_long': ('rugs', 'rug', 3, 80, 6, []), 'rug_big': ('rugs', 'rug', 6, 220, 12, []), 'rug_star': ('rugs', 'rug', 5, 140, 9, []), 'rug_bear': ('rugs', 'rug', 9, 380, 16, []), 'bath_mat': ('rugs', 'rug', 1, 25, 2, []),
@@ -38,12 +41,41 @@ TABLE = {
 }
 # Dónde se puede apoyar algo encima: (x, z) en el mueble; la altura se mide.
 TOPS = {'nightstand': [(0, 0)], 'dresser': [(-.36, 0), (0, 0), (.36, 0)], 'coffee_table': [(-.3, 0), (.1, .08)], 'counter': [(-.2, 0), (.22, 0)], 'island': [(-.45, 0), (0, 0), (.45, 0)], 'bookcase_low': [(-.32, 0), (.32, 0)], 'chest': [(0, 0)], 'aquarium': [], 'wardrobe': [], 'fireplace': [(-.45, -.08), (0, -.08), (.45, -.08)], 'desk': [(-.36, -.05)], 'table_long': [(.2, .0)], 'sprouts': [], 'washer': [(0, 0)]}
-LAMPS = {'fireplace': (0, .45, .8, 2.2), 'lamp_mushroom': (0, 1.0, .3, 1.5), 'lamp_moon': (0, 1.2, .3, 1.4), 'lamp_crystal': (0, .8, .3, 1.4), 'lamp_table': (0, .35, .1, 1.0), 'star_lamp': (0, 1.7, .4, 1.2), 'cloud_lamp': (0, 1.7, .4, 1.4), 'lights': (0, 2.0, .7, 1.6), 'fireflies': (0, .15, .1, .7), 'candle': (0, .3, .1, .7), 'stove': (0, 1.5, .5, 1.1), 'tub_sunflower': (0, 1.9, .4, 1.1), 'tub_barrel': (0, 1.9, .4, 1.1)}
+LAMPS = {'fairy_ring': (0, .5, .1, 1.1), 'little_lighthouse': (0, 1.3, .1, 1.5), 'music_carousel': (0, .9, .5, .9), 'fireplace': (0, .45, .8, 2.2), 'lamp_mushroom': (0, 1.0, .3, 1.5), 'lamp_moon': (0, 1.2, .3, 1.4), 'lamp_crystal': (0, .8, .3, 1.4), 'lamp_table': (0, .35, .1, 1.0), 'star_lamp': (0, 1.7, .4, 1.2), 'cloud_lamp': (0, 1.7, .4, 1.4), 'lights': (0, 2.0, .7, 1.6), 'fireflies': (0, .15, .1, .7), 'candle': (0, .3, .1, .7), 'stove': (0, 1.5, .5, 1.1), 'tub_sunflower': (0, 1.9, .4, 1.1), 'tub_barrel': (0, 1.9, .4, 1.1)}
 SHOWER = {'tub_sunflower': (-.52, 1.95, 0), 'tub_barrel': (0, 1.95, -.3)}
 FLOORS = {'planks': (1, 0), 'checks': (1, 0), 'tiles': (1, 0), 'boards': (2, 60), 'hex': (3, 90), 'parquet': (4, 120), 'carpet': (5, 150), 'stone': (7, 180), 'petals': (9, 240), 'cloud': (12, 320)}
 PAPERS = {'motif': (1, 0), 'bath': (1, 0), 'stripes': (2, 60), 'plain': (2, 40), 'gingham': (4, 110), 'panel': (5, 140), 'dots': (6, 160), 'brick': (8, 220), 'scallop': (10, 280), 'night': (13, 360)}
 
 class Kit(Furnished):
+    # ---------- Recuerdos de fuera: lo mismo que se vio allí, en pequeño ----------
+    def nest_perch(s):
+        from salidas import Forest as F_, Place; a = Place('mistwood'); t = s.t; w = t['dark']; g = a.t
+        p = [L([(.34, 0), (.36, .04), (.3, .09), (.32, .24), (.28, .26), (0, .24)], t['trim'], 26, layer='wood'), O(.27, .06, .27, c=g['ground'][0], nu=18, nv=6).at(0, .24), tb([(0, .2, 0), (.03, .6, 0), (-.03, .95, 0)], [.1, .075, .065], w, 11, 3, layer='wood'), tb([(-.02, .85, 0), (.2, 1.02, .04), (.36, 1.2, .05)], [.055, .045, .03], w, 9, 3, layer='wood'), tb([(-.02, .9, 0), (-.2, 1.08, .02), (-.3, 1.3, 0)], [.055, .045, .03], w, 9, 3, layer='wood')]
+        p += [a.clump(r, g['leaf'][i % 3], 9, i, .85).at(x, y, z) for i, (x, y, z, r) in enumerate(((-.3, 1.38, -.03, .2), (.4, 1.3, -.02, .17), (.02, 1.5, -.14, .24)))]
+        return join(p+[F_.nest(a, .2).at(-.02, .93, .1), F_.chick(a, k=.8).at(-.06, .97, .1), F_.chick(a, '#ffb0a0', '#f08a7a', .62).turn(y=-.5).at(.31, 1.16, .1), a.bloom('#ffffff', .07).at(.16, .32, .14), a.bloom('#ff9fb8', .06).at(-.16, .31, .16)])
+    def fairy_ring(s):
+        from salidas import Forest as F_, Place; a = Place('mistwood'); t = s.t; g = a.t
+        p = [L([(.62, 0), (.64, .05), (.6, .16), (.55, .18), (0, .16)], t['trim'], 34, layer='wood'), O(.56, .07, .56, c=g['ground'][1], nu=26, nv=7).at(0, .16), F_.stone(a, .15, .42, 0, True).turn(y=.5).at(-.32, .18, -.12), F_.stone(a, .15, .42, 1, True).turn(y=-.5).at(.32, .18, -.12), hoop(.34, .52, .055, soft(g['rock'], .15), 0, 13).at(0, .2, -.3), arch(.3, .48, '#8a6fd0', -.01).at(0, .2, -.3), oval(0, .42, .1, .16, '#fff3b0', -.28, glow=1., n=18)]
+        for i in range(9): q = -2.1+i*4.2/8; p += [F_.shroom(a, .055, .13, ['#e87d5c', '#8a6fd0', '#f5bb41'][i % 3], i).at(sin(q)*.44, .19, cos(q)*.42)] if i % 2 else [a.bloom(['#ffffff', '#ff9fd0', '#ffe07a'][i % 3], .08).at(sin(q)*.44, .26, cos(q)*.42)]
+        return join(p+[O(.028, c='#fff0a0', nu=9, nv=7, glow=1.).at(x, y, z) for x, y, z in ((-.15, .5, .1), (.2, .6, .02), (.02, .75, -.1))])
+    def flower_cart(s):
+        from salidas import Market as M, Place; a = Place('dewmeadow'); t = s.t; w = t['wood']
+        p = [B(.92, .08, .5, w, .035, 'wood').at(0, .38), B(.92, .22, .045, '#8fd0b4', .03, 'none').at(0, .5, .25), B(.92, .22, .045, '#8fd0b4', .03, 'none').at(0, .5, -.25)]+[B(.045, .22, .5, '#8fd0b4', .03, 'none').at(k*.46, .5) for k in two]+[tb([(k*.44, .4, z), (k*.44, 1.28 if z < 0 else 1.14, z)], .028, '#fff6e4', 7) for k in two for z in (-.24, .24)]
+        p += [join([ring(.24, .035, t['trim'], 0, 24), O(.05, c=t['trim'], nu=10, nv=7)]+[tb([(0, 0, 0), (cos(q)*.23, 0, sin(q)*.23)], .017, t['trim'], 5) for q in np.arange(8)*2*pi/8]).turn(x=pi/2).at(-.14, .27, k*.31) for k in two]+[tb([(.36, .36, k*.18), (.36, .02, k*.18)], .03, t['trim'], 7) for k in two]
+        p += [q.size(.9).at(0, .02, 0) for q in M.awning(a, 1.15, .62, '#ffcf45', '#fffaf0', 1.46, 7, .16)]+[a.heart(.065, '#ff8a9d').at(k*.28, .5, .278) for k in (-1, 0, 1)]
+        for i, (x, z) in enumerate(((-.31, .08), (-.1, -.08), (.12, .08), (.32, -.06))): p.append(join([a.leaf(.2, .05, a.t['leaf'][j % 3], .8, 5).turn(y=j*1.26+i) for j in range(5)]+[a.bloom(['#ff93ad', '#ffd84f', '#ffffff', '#b9a4ff'][(i+j) % 4], .09).at(cos(j*2.1)*.08, .2+.05*j, sin(j*2.1)*.06) for j in range(3)]).at(x, .44, z))
+        return join(p)
+    def little_lighthouse(s):
+        from salidas import Beach as P_, Place; a = Place('pearlcove'); t = s.t
+        p = [L([(.42, 0), (.44, .04), (.38, .1), (0, .1)], t['trim'], 28, layer='wood')]+[a.rock(r, 60+i, False).at(x, .12, z) for i, (x, z, r) in enumerate(((-.24, .05, .14), (.22, .08, .12), (.02, -.18, .16), (.12, .24, .08)))]+[P_.light_tower(a, True).size(.34).at(0, .14), O(.07, .08, .07, c='#fff3a8', nu=14, nv=10, glow=1.).at(0, 1.29), P_.boat(a, .26).turn(y=.4).at(.25, .16, .27)]
+        return join(p)
+    def turtle_pool(s):
+        from salidas import Beach as P_, Place, shell, starfish; a = Place('pearlcove'); t = s.t; s.pool(0, .2, 0, .5, .4, .6)
+        p = [L([(.66, 0), (.7, .06), (.66, .24), (.6, .27), (.54, .24), (.5, .1), (0, .08)], '#f3cf86', 36).size(1, 1, .8)]+[a.rock(.09+.03*(i % 3), 90+i, i % 3 == 0).at(sin(q)*.6, .26, cos(q)*.48) for i, q in enumerate(np.arange(11)*2*pi/11) if i not in (0, 1, 10)]
+        return join(p+[P_.turtle(a, .5).turn(y=.5).at(-.14, .17, -.02), P_.turtle(a, .3, '#8fd0a0', '#b9785a').turn(y=-.6).at(.24, .19, .14), a.coral('#ff9fb0', .3, 2).at(.3, .18, -.24), starfish('#ff8f7d', .08).at(-.2, .29, .44), shell('#ffffff', .07).at(.08, .28, .47)])
+    def music_carousel(s):
+        from salidas import Market as M, Place; a = Place('dewmeadow'); t = s.t
+        return join([L([(.5, 0), (.52, .05), (.47, .1), (.49, .26), (.44, .28), (0, .27)], t['trim'], 34, layer='wood'), ring(.485, .02, '#ffd76a', .18, 34), M.wheel(a, True, True).size(.37).at(0, .27)]+[tb([(.48, .16, .0), (.62, .16, 0), (.62, .28, 0)], .02, '#ffd76a', 7), O(.04, c='#ff8a9d', nu=11, nv=8).at(.62, .3), face(.2, False, 0).at(0, .1, .49)])
     def toy_ball(s): f = s.f; return carve('ball_', f[0], WHITE, f[3], s.t['water']).at(0, .2)
     def toy_yarn(s): return s.yarn(.14, s.f[0]).at(0, 0)
     def toy_plush(s): return House.plush(s, .22, s.f[3], 'bunny')

@@ -73,6 +73,8 @@ extension GameEngine {
         case .friendActs, .finds: return open(save.village.map { state in (state.trip ?? state.guest).map { !$0.greeted || !$0.fed || !$0.played || (state.trip != nil && $0.found != true) } ?? false } ?? false)
         case .errands, .chapters: return open(villageReport(of: save, at: now, timeZone: tz)?.jobs.contains { $0.ready && ($0.chapter > 0) == (metric == .chapters) } ?? false)
         case .trips: return open(save.village.map { state in state.friends.values.contains { hearts($0.points) >= village.tripHeart && $0.tripDay != GameEngine.dayIndex(now, tz) } } ?? false && pet.needs.energy >= village.tripEnergy)
+        case .outings: return open(balance.outings.places.contains { outingBar($0, save, at: now, tz: tz) == nil })
+        case .storyChapters, .storiesDone: return open(balance.outings.stories.contains { story in storyState(story, save, at: now, tz: tz) == "open" && balance.outings.places.contains { $0.id == story.place && outingBar($0, save, at: now, tz: tz) == nil } })
         case .friends, .hearts: return .later
         case .homeLevel: return open(homeReport(of: save, at: now)?.next?.ready ?? false)
         case .homeStars: return .now

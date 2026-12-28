@@ -11,7 +11,7 @@ const ROWS = { 1: [.02], 2: [-.3, .32], 3: [-.3, .02, .34] };
 /** Lo que se ve al soltar cada golpe: [instante del ciclo de 0 a 1, qué]. */
 const BEATS = { Dig: [.56, 'dirt'], Hammer: [.6, 'knock'], Pick: [.25, 'rustle'], Sweep: [.5, 'brush'], Swing: [.4, 'swish'], Jump: [.7, 'land'] };
 /** Tamaño en la mano: tienen manitas cortas y lo que llevan debe leerse de lejos. */
-const GRIP = { brush: 1.8, quill: 1.8, needles: 1.7, spoon: 1.7, wand: 1.6, cup: 1.7, pouch: 1.6, broom: 1.3, rod: 1.15, lute: 1.05, kite: 2 };
+export const GRIP = { brush: 1.8, quill: 1.8, needles: 1.7, spoon: 1.7, wand: 1.6, cup: 1.7, pouch: 1.6, broom: 1.3, rod: 1.15, lute: 1.05, kite: 2 };
 /** Cuadros de la galería (mismas medidas que en ArtStudio/life.py). */
 const FRAMES = [[0, .6, .27, .36], [-.285, .59, .22, .3], [.285, .59, .22, .3]];
 
