@@ -1,0 +1,9 @@
+{
+ "farm": {"plots": [0, 0, 0, 0, 1500, 4000], "baskets": [{"harvests": 3, "price": 0}, {"harvests": 4, "price": 500}, {"harvests": 5, "price": 2600}], "crops": [{"id": "radish", "minutes": 15, "seeds": 4, "price": 0}, {"id": "lettuce", "minutes": 30, "seeds": 6, "price": 60}, {"id": "carrot", "minutes": 45, "seeds": 8, "price": 140}, {"id": "strawberry", "minutes": 60, "seeds": 10, "price": 300}, {"id": "tomato", "minutes": 90, "seeds": 12, "price": 700}, {"id": "corn", "minutes": 120, "seeds": 14, "price": 1300}, {"id": "pumpkin", "minutes": 180, "seeds": 18, "price": 2200}, {"id": "melon", "minutes": 240, "seeds": 21, "price": 3400}, {"id": "starfruit", "minutes": 300, "seeds": 24, "price": 5000}]},
+ "wild": {"hours": 2.5, "max": 8, "seeds": [6, 12, 30, 90], "again": [4, 8, 20, 60]},
+ "economy": {"start": 120, "sellShare": 0.5, "orderExtra": 0.25, "orderDays": {"common": 1, "uncommon": 2, "rare": 4, "seasonal": 4}},
+ "home": {"levels": [{"cols": 9, "rows": 9, "pieces": 40, "price": 0, "hours": 0}, {"cols": 11, "rows": 10, "pieces": 56, "price": 5000, "hours": 8}, {"cols": 13, "rows": 11, "pieces": 74, "price": 6500, "hours": 12}, {"cols": 15, "rows": 13, "pieces": 96, "price": 8000, "hours": 16}, {"cols": 17, "rows": 14, "pieces": 118, "price": 10000, "hours": 20}, {"cols": 19, "rows": 17, "pieces": 150, "price": 12000, "hours": 24}]},
+ "shops": {"weights": {"common": 10, "uncommon": 5, "rare": 1.4, "seasonal": 3}, "hold": {"common": 24, "uncommon": 24, "rare": 48, "seasonal": 48}, "unseen": 0.25, "unowned": 1.8,
+  "list": [{"id": "general", "slots": 7}, {"id": "nursery", "slots": 5}, {"id": "workshop", "slots": 6}, {"id": "bazaar", "slots": 5}, {"id": "cafe", "slots": 4}]},
+ "errand": {"seeds": 60, "perHeart": 12, "gapHours": 20}
+}
