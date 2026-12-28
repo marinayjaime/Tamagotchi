@@ -508,7 +508,7 @@ public final class WebApp {
             let command = GameCommand.createEgg(
                 lineage: lineage, name: onboarding.petName, pronouns: args["pronouns"].string ?? "",
                 caretakerName: onboarding.caretakerName, careMode: mode,
-                bedtimeMinutes: args["bedtimeMinutes"].int ?? 22 * 60, wakeMinutes: args["wakeMinutes"].int ?? 7 * 60 + 30)
+                bedtimeMinutes: args["bedtimeMinutes"].int ?? 22 * 60, wakeMinutes: args["wakeMinutes"].int ?? 7 * 60 + 30, biome: onboarding.biomeID ?? "")
             switch session.perform(command, id: id) {
             case let .success(events):
                 reconcileNarrative()

@@ -95,3 +95,33 @@ export function shelve() {
 /** Vuelve a una versión anterior. Tras esto hay que recargar la página. */
 export async function adopt(record) { shelve(); await keep(record.slots, true); }
 export const settled = () => line.catch(() => {});
+
+/** Estreno: las partidas empezadas antes de esta fecha se retiran una sola vez, con todas sus copias. Lo pidió Jaime al cerrar esta versión. */
+const PREMIERE = Date.UTC(2026, 11, 28, 12), MARK = 'nido:estreno-' + (DEBUG ? 'd' : 'p');
+function born(record) {
+  for (const [name, text] of Object.entries(record.slots || {})) {
+    if (!name.startsWith('partida')) continue;
+    try { const at = JSON.parse(text.slice(text.indexOf('\n') + 1)).createdAt; if (at) return at * 1000; } catch { /* ilegible: manda la fecha del guardado */ }
+  }
+  return record.at || 0;
+}
+export async function premiere() {
+  try { if (localStorage.getItem(MARK)) return false; } catch { return false; }
+  const old = record => record && born(record) < PREMIERE;
+  let gone = false;
+  if (old(local())) {
+    gone = true;
+    Object.keys(localStorage).filter(key => key.startsWith(PREFIX)).forEach(key => localStorage.removeItem(key));
+  }
+  // Si un almacén no responde se vuelve a intentar al abrir la próxima vez: la marca solo se pone con todo limpio.
+  try {
+    await table('readwrite', async store => {
+      const keys = await ask(store.getAllKeys(IDBKeyRange.bound(PREFIX, PREFIX + '~')));
+      for (const key of keys) if (old(await ask(store.get(key)))) { gone = true; store.delete(key); }
+    });
+    const third = await soon(cached(), 2500);
+    if (old(third)) { gone = true; await (await caches.open(LOG)).delete(cacheKey()); }
+    localStorage.setItem(MARK, String(Date.now()));
+  } catch { /* se repetirá */ }
+  return gone;
+}

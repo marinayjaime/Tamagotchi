@@ -16,6 +16,32 @@ final class HomeTests: XCTestCase {
         XCTAssertGreaterThan(space.anchors["spawn"]!.distance(space.anchors["play"]!), 0.9)
     }
 
+    /// Las ocho casas de salida, cada una con su plano: valen, se llega a todo y crecen hasta el último nivel.
+    func testEveryBiomeStartsInALivableHouse() throws {
+        let pieces = try pieces(), rules = try Balance.load().home
+        var seen = Set<String>(), charms: [String: Int] = [:]
+        for (biome, start) in HomePlan.starts.sorted(by: { $0.key < $1.key }) {
+            let first = HomePlan.start(in: biome, pieces)
+            func told(_ plan: HomePlan) -> [String] { plan.problems(pieces).map { "\($0.code) \($0.item.flatMap { plan.item($0)?.kind } ?? "-") \($0.other.flatMap { plan.item($0)?.kind } ?? "") \($0.what ?? "")" } }
+            XCTAssertEqual(told(first), [], biome)
+            XCTAssertEqual(first.items.suffix(start.extras.count).map(\.kind), start.extras.map(\.kind), "\(biome): lo suyo cabe")
+            let space = HomeSpace(first, pieces)
+            XCTAssertTrue(space.blocked.isEmpty, "\(biome) \(space.blocked.map { "\(first.item($0.item)!.kind) \($0.role)" })")
+            for name in ["bed_approach", "food", "water", "bath_approach", "toilet_approach", "mirror", "fire", "sofa", "spawn", "play"] { XCTAssertNotNil(space.anchors[name], "\(biome) \(name)") }
+            seen.insert(first.across + first.along + first.floor)
+            charms[biome] = first.worth(pieces, rules).charm
+            var plan = first
+            for level in rules.levels {
+                let old = plan
+                plan = old.grown(cols: level.cols, rows: level.rows)
+                if plan != old { plan = plan.hugging(old, pieces) }
+                XCTAssertEqual(told(plan), [], "\(biome) \(level.cols)×\(level.rows)")
+            }
+        }
+        XCTAssertEqual(HomePlan.starts.count, 8); XCTAssertEqual(seen.count, 8, "ninguna casa es igual que otra")
+        XCTAssertLessThan(charms.values.max()! - charms.values.min()!, 30, "ningún bioma sale con ventaja: \(charms)")
+    }
+
     /// La casa de salida, ampliada a todos los niveles, sigue siendo habitable y sus paredes llegan al fondo.
     func testGrowsThroughEveryLevel() throws {
         let pieces = try pieces(), rules = try Balance.load().home

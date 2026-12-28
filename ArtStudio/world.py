@@ -10,6 +10,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE);
 from house import House, X0, X1, Z0, Z1
 from garden import Garden, SW, stream, pond
 from life import Works
+from estilo import Style
 SPAN = 24.
 class Parts(list):
     """Cada pieza recuerda qué línea la puso: así la auditoría de solapes puede señalarla."""
@@ -17,7 +18,7 @@ class Parts(list):
         f = sys._getframe(1)
         while f.f_code.co_name in ('put', 'append', '<listcomp>', 'spread'): f = f.f_back
         p.tag = (f.f_code.co_name, f.f_lineno, len(s)); super().append(p)
-class World(House, Garden, Works):
+class World(Style, House, Garden, Works):
     def mover(s, name, p, x, y, z): s.movers.append((name, p, (x, y, z)))       # pieza suelta que se mueve sola
     def toy(s, name, p, x, y, z): s.mover(name, p, x, y, z)       # suelta y con física
     def __init__(s, name):

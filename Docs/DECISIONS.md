@@ -163,3 +163,17 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Una serie completa da una pieza de la casa y un 15 % más de práctica en su oficio. La colección es de la casa: pasa a la siguiente criatura.
 - Cada nivel trae algo y se dice antes: semillas siempre, un sobre cada dos niveles y un mueble cada cinco.
 - El motor web tiene tope de peso en `scripts/web.sh`: un `import Foundation` suelto lo cuadruplica.
+
+## Un hogar, una casa: vuelta de diseño (28-12-2026)
+
+- Jaime: «dale una vuelta más al diseño de todo el entorno y del interior de las casas. Tiene que ser complejo y trabajado todo». Los ocho hogares eran la misma casa con otros colores.
+- Fuera, cada uno tiene su casita, farolillos, valla, puente, camino, segundo árbol, dos rincones en el prado y un horizonte propio (`ArtStudio/estilo.py`).
+- Dentro, trece muebles y todos los remates (tejas, aleros, jardineras, pomos, felpudo) tienen ocho modelos (`estilo_muebles.py`). **La huella es la misma en los ocho**, así que un plano vale en cualquier hogar; la marca el modelo de Claro de la Bruma y las alturas de `home.json` son las del más alto.
+- Cada bioma empieza con su distribución: tres planos y sus espejos, con cuatro cosas propias (`HomePlan.starts`). Solo se aplica al crear la criatura; quien ya tiene casa la conserva. La diferencia de encanto entre biomas es menor de 30 puntos.
+- «Que no se solapen elementos nunca»: `solapes.py` da 0 en los ocho.
+- Presupuesto: ninguna parcela pasa de 222.000 triángulos.
+
+## Estreno: partida nueva (28-12-2026)
+
+- Jaime: «cuando hayas acabado de aplicar todos los cambios elimina la partida que tengo en curso». La partida vive en su móvil, así que la retira la propia app al abrirse (`vault.premiere`): borra las tres copias y el historial de lo empezado antes del 28-12-2026 a las 12:00 UTC.
+- Ocurre una sola vez por navegador, y nunca toca una partida posterior.

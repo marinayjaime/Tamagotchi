@@ -96,8 +96,8 @@ public struct Dwelling: Codable, Equatable, Sendable {
 extension GameEngine {
     var homeRules: Balance.HomeRules { balance.home }
 
-    static func freshDwelling(_ balance: Balance, _ catalog: Catalog) -> Dwelling {
-        var plan = HomePlan.start()
+    static func freshDwelling(_ balance: Balance, _ catalog: Catalog, biome: String = "") -> Dwelling {
+        var plan = HomePlan.start(in: biome, catalog.home)
         plan.items.removeAll { catalog.home.item($0.kind) == nil }
         var out = Dwelling(plan: plan, level: 1, stock: ["wardrobe": 1, "frame_face": 1, "plant_bloom": 1, "runner": 1, "stool": 1, "toy_block_3": 1], styles: [], work: nil, stars: [:], roles: [], charm: 0)
         if !catalog.home.items.isEmpty { out.review(catalog.home, balance.home) }

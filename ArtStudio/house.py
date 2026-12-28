@@ -8,7 +8,7 @@ WHITE, INK, BLUSH = '#fffaf0', '#4a2f2a', '#ff9d92'
 
 def flatpoly(pts, c, z=0, **k):
     """Figura plana mirando a +Z."""
-    p = np.array(pts, float); n = len(p); v = np.column_stack([np.vstack([p.mean(0), p]), np.full(n+1, z)]); i = np.arange(n)
+    p = np.array(pts, float); n = len(p); p = p[::-1] if (p[:, 0]*np.roll(p[:, 1], -1)-np.roll(p[:, 0], -1)*p[:, 1]).sum() < 0 else p; v = np.column_stack([np.vstack([p.mean(0), p]), np.full(n+1, z)]); i = np.arange(n)
     return Part(v, np.tile([0, 0, 1], (n+1, 1)), np.column_stack([np.zeros(n, int), i+1, (i+1) % n+1]), v[:, :2], c, 'none', solid=False, **k)
 def oval(x, y, rx, ry, c, z=0, a=0, n=14, **k):
     t = np.linspace(0, 2*pi, n, endpoint=False); p = np.stack([rx*np.cos(t), ry*np.sin(t)], 1); return flatpoly(p@np.array([[cos(a), sin(a)], [-sin(a), cos(a)]])+[x, y], c, z, **k)

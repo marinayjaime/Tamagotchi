@@ -20,4 +20,6 @@ Comida y objetos se esculpen aparte (hace falta además `scipy`, `scikit-image`,
 
 `sculpt.py` es el taller: formas que se funden, relieve, color por punto, y de ahí un dibujo (`render`) o triángulos (`mesh`). `foods.py` tiene los 40 alimentos, `things.py` las herramientas, los materiales y los dibujos de los botones, y `deco.py` lo que hay suelto por la casa y el jardín, con los colores de cada hogar.
 
+`estilo.py` tiene lo que hace distinto cada hogar por fuera (casita, valla, puente, rincones, horizonte) y `estilo_muebles.py` por dentro. Un modelo nuevo de un mueble de partida tiene que caber en la huella y respetar la altura del asiento, el colchón o la repisa. Para mirarlos sin montar nada: `python3 maqueta.py salida.png hogar pieza,pieza --mueble`.
+
 `themes.py` tiene los colores de cada bioma, `house.py` la casa, `garden.py` el jardín, `kit.py` las piezas y `glb.py` la escritura. `visor.html` y `parcela.html` sirven para mirar un modelo suelto.

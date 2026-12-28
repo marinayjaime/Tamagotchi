@@ -13,7 +13,7 @@ class Works:
     """Obras del jardín. Cada una tiene sitio fijo, punto desde el que se trabaja y tres fases: acopio, a medias y terminada."""
     SITES = {  # id: (x, z, radio que ocupa o None si se puede pisar, dónde se pone)
         'scarecrow': (-3.85, 5.0, .22, (-4.35, 4.6)), 'birdhouse': (.6, 5.86, .16, (.1, 5.5)), 'mushrooms': (-2.4, 7.98, .42, (-2.35, 7.2)), 'ducks': (3.75, 4.15, None, (2.2, 4.7)),
-        'statue': (1.36, 5.68, .3, (1.2, 6.35)), 'lanterns': (-3.3, 8.6, None, (-3.9, 8.05)), 'beehive': (1.72, 4.0, .28, (1.1, 3.65)), 'gallery': (3.82, 7.72, .42, (4.1, 8.3)),
+        'statue': (1.26, 5.62, .3, (1.2, 6.35)), 'lanterns': (-3.3, 8.5, None, (-3.9, 8.05)), 'beehive': (1.72, 4.0, .28, (1.1, 3.65)), 'gallery': (3.82, 7.72, .42, (4.1, 8.3)),
         'arch': (0, 8.62, None, (0, 7.9)), 'well': (-4.85, 6.12, .46, (-4.5, 5.2)), 'deck': (1.98, 4.8, None, (1.15, 4.75)), 'windmill': (-5.28, 4.42, .42, (-4.62, 4.25)), 'greenhouse': (5.16, 7.68, .6, (4.7, 6.92)),
     }
     def works(s):

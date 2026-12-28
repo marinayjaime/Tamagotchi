@@ -73,6 +73,8 @@ Armario, escuela, mundo explorable, clima, generaciones y ampliación de conteni
 | Casa editable con 14 niveles, estancias con estrellas y paredes | hecho; probado en Swift y en Chromium (390×844 y 320×568) |
 | Vecinos: 12, con visitas, meriendas, regalos, paquetes, favores, planes y casas que se visitan y cambian | hecho; probado en Swift y en Chromium (`vecinos.js`). **Sin probar en un iPhone real** |
 | Colección: 48 hallazgos en 8 series, y lo que trae cada nivel | hecho; probado en Swift y en Chromium (`hallazgos.js`, 390×844 y 320×568). **Sin probar en un iPhone real** |
+| Vuelta de diseño: casita, valla, puente, camino, rincones, horizonte, muebles y plano de salida propios en los 8 hogares | hecho; 0 solapes, planos probados en Swift y rodado en Chromium. **Sin probar en un iPhone real**: fluidez y memoria |
+| Retirada única de las partidas anteriores a esta versión | hecho; probado en Chromium (`estreno.js`) |
 
 ## Siguiente tarea
 **F3-06, quinto minijuego**.

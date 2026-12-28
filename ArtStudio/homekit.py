@@ -2,6 +2,7 @@
 paredes, suelos y remates de 60 cm, y los muebles de `furniture.py` con su sombra de rincón. Uso: python3 homekit.py [hogar…]"""
 import json, os, sys
 from furniture import *
+from estilo_muebles import Furnished
 from kit import *
 from house import H as WALL
 import embreex.rtcore_scene as rs
@@ -41,7 +42,7 @@ SHOWER = {'tub_sunflower': (-.52, 1.95, 0), 'tub_barrel': (0, 1.95, -.3)}
 FLOORS = {'planks': (1, 0), 'checks': (1, 0), 'tiles': (1, 0), 'boards': (2, 60), 'hex': (3, 90), 'parquet': (4, 120), 'carpet': (5, 150), 'stone': (7, 180), 'petals': (9, 240), 'cloud': (12, 320)}
 PAPERS = {'motif': (1, 0), 'bath': (1, 0), 'stripes': (2, 60), 'plain': (2, 40), 'gingham': (4, 110), 'panel': (5, 140), 'dots': (6, 160), 'brick': (8, 220), 'scallop': (10, 280), 'night': (13, 360)}
 
-class Kit(Furniture):
+class Kit(Furnished):
     def toy_ball(s): f = s.f; return carve('ball_', f[0], WHITE, f[3], s.t['water']).at(0, .2)
     def toy_yarn(s): return s.yarn(.14, s.f[0]).at(0, 0)
     def toy_plush(s): return House.plush(s, .22, s.f[3], 'bunny')
@@ -122,18 +123,24 @@ class Kit(Furniture):
         tile = lambda r, i: ball(.205, .075, .25, c=mix(C(t['roof']), [1, .95, .8], .16*((i+r) % 2)), nu=14, nv=8, layer='none').turn(x=.45)
         p = [box(w, .3, .34, .08, t['wood'], 'wood', sub=.3).at(0, .15), box(w, .08, .42, .035, t['trim'], 'wood', sub=.3).at(0, .3)]; pl = []
         for k in range(3): pl.append(join(p+[ball(.18, .15, .17, c=t['leaf'][(i+k) % 3], nu=12, nv=8, layer='none').at(-.15+i*.3, .4) for i in range(2)]+[s.bloom(t['flowers'][(i+k) % 3], .11).at(-.15+i*.3, .56, .07) for i in range(2)]))
-        return {'rail': tube([(0, 0, 0), (.5, 0, 0), (1, 0, 0)], .1, t['trim'], sides=10, seg=1, layer='wood', caps=False), 'post': tube([(0, -.02, 0), (0, 1, 0)], .09, t['trim'], sides=12), 'knob': ball(.135, .12, c=f[3], nu=16, nv=10), 'core': box(1, 1, 1, .001, back, 'none').at(0, .5),
+        return s.style_trims({'rail': tube([(0, 0, 0), (.5, 0, 0), (1, 0, 0)], .1, t['trim'], sides=10, seg=1, layer='wood', caps=False), 'post': tube([(0, -.02, 0), (0, 1, 0)], .09, t['trim'], sides=12), 'knob': ball(.135, .12, c=f[3], nu=16, nv=10), 'core': box(1, 1, 1, .001, back, 'none').at(0, .5),
                 'cap': box(w, .1, .3, .045, t['trim'], 'wood'), 'sill': box(w, .16, .22, .06, t['trim'], 'wood'), 'step': box(w, .03, .24, .012, t['trim'], 'wood'), 'eave': box(w, .14, .34, .05, t['trim'], 'wood'), 'roof_0': join([tile(0, i).at(-.15+i*.3, 0, 0) for i in range(2)]+[tile(1, i).at(i*.3-.3, .13, -.23) for i in range(2)]),
                 'planter_0': pl[0], 'planter_1': pl[1], 'planter_2': pl[2],
                 'mat': join([ball(.98, .07, .42, c=t['rock'], p=3, nu=30, nv=8, layer='none'), ball(.62, .045, .25, c=f[0], p=3.4, nu=26, nv=8, layer='knit').at(0, .05, -.02)]+[tube([(-.5, .1, z), (.5, .1, z)], .02, f[1], sides=6, seg=1, layer='none') for z in (-.14, .1)]),
                 'chimney': join([box(.62, .95, .5, .06, '#d98d68', 'none').at(0, .42), box(.78, .16, .64, .06, t['trim'], 'wood').at(0, .93), lathe([(.17, 0), (.2, .12), (.15, .2), (0, .19)], '#b8694a', 14, 'none').at(0, 1.0)]+[box(.2, .1, .02, .01, ['#c9744f', '#eaa886'][i % 2], 'none').at(-.18+.2*(i % 3), .16+.17*(i//2), .255) for i in range(8)]),
-                'meal': carve('fruit').size(.4)}
+                'meal': carve('fruit').size(.4)})
 
 # ---------- Medidas ----------
+SIZES = {}
+def size(id, slot, s):
+    """Huella en medios palmos (30 cm). La marca el modelo de Claro de la Bruma: los otros siete se ajustan a ella."""
+    if id not in SIZES:
+        if s is None: p = Kit('mistwood').make(id); s = p.v.max(0)-p.v.min(0)
+        n = lambda x: max(1, int(np.ceil(x/U*.905))); SIZES[id] = n(s[0]), 1 if slot in ('wall', 'window') else n(s[2])
+    return SIZES[id]
 def frame(k, id):
-    """Pieza lista: ajustada a su huella en medios palmos (30 cm) para que nada se meta en lo de al lado."""
-    p = k.make(id); slot = TABLE[id][1]; lo, hi = p.v.min(0), p.v.max(0); s = hi-lo; n = lambda x: max(1, int(np.ceil(x/U*.905)))
-    w, d = n(s[0]), 1 if slot in ('wall', 'window') else n(s[2]); q = 1.
+    """Pieza lista: ajustada a su huella para que nada se meta en lo de al lado."""
+    p = k.make(id); slot = TABLE[id][1]; lo, hi = p.v.min(0), p.v.max(0); s = hi-lo; w, d = size(id, slot, s if k.name == 'mistwood' else None); q = 1.
     if slot in ('floor', 'rug', 'wall', 'window'): q = min(1, (w*U-.012)/s[0], 1 if slot in ('wall', 'window') else (d*U-.012)/s[2])
     off = V(-(lo[0]+hi[0])/2, 0, 0 if slot in ('wall', 'window') else -(lo[2]+hi[2])/2) if slot in ('floor', 'rug', 'wall', 'window') else V(0, 0, 0)
     if slot in ('top', 'toy'): w = d = 1
@@ -175,9 +182,12 @@ def export(theme):
 
 def rules():
     """Lo que el motor necesita saber de cada pieza. Las medidas salen de la geometría de un hogar: la huella es la misma en los ocho."""
-    k = Kit('mistwood'); items = []
+    k = Kit('mistwood'); rest = [Kit(n) for n in T if n != 'mistwood']; items = []
     for id, (cat, slot, level, price, charm, uses) in TABLE.items():
-        p, w, d, fit = frame(k, id); lo, hi = p.v.min(0), p.v.max(0); one = dict(id=id, cat=cat, slot=slot, level=level, price=price, charm=charm, w=w, d=d, y0=round(float(max(0, lo[1])), 2), y1=round(float(hi[1]), 2), uses=uses)
+        p, w, d, fit = frame(k, id); lo, hi = p.v.min(0), p.v.max(0)
+        if slot not in ('toy', 'top'):
+            for o in rest: v = frame(o, id)[0].v[:, 1]; lo[1], hi[1] = min(lo[1], v.min()), max(hi[1], v.max())
+        one = dict(id=id, cat=cat, slot=slot, level=level, price=price, charm=charm, w=w, d=d, y0=round(float(max(0, lo[1])), 2), y1=round(float(hi[1]), 2), uses=uses)
         if id in TOPS and TOPS[id]:
             spots = []
             for x, z in TOPS[id]:

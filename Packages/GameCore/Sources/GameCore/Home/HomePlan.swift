@@ -103,7 +103,7 @@ public struct HomePlan: Codable, Equatable, Sendable {
 /// Lectura rápida de las cadenas del plano.
 struct HomeWalls {
     let across: [UInt8], along: [UInt8]
-    static let none = UInt8(ascii: "."), door = UInt8(ascii: "d"), kinds = Set(".wdrg".utf8)
+    static let none = UInt8(ascii: "."), door = UInt8(ascii: "d"), wall = UInt8(ascii: "w"), kinds = Set(".wdrg".utf8)
     init(_ plan: HomePlan) { across = Array(plan.across.utf8); along = Array(plan.along.utf8) }
     /// Entre la columna `c` y la siguiente, en la fila `r`.
     func side(_ c: Int, _ r: Int) -> UInt8 { across[r * (HomePlan.maxCols - 1) + c] }

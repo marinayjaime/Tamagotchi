@@ -88,11 +88,13 @@ extension GameEngine {
     private func apply(_ command: GameCommand, id: UUID, now: Date, tz: TimeZone,
                        _ save: inout GameSave, _ events: inout [GameEvent]) throws {
         switch command {
-        case let .createEgg(lineage, name, pronouns, caretakerName, careMode, bedtime, wake):
+        case let .createEgg(lineage, name, pronouns, caretakerName, careMode, bedtime, wake, biome):
             guard save.pet == nil else { throw GameError.petAlreadyExists }
             guard let cleanName = NameRules.normalize(name) else { throw GameError.invalidName }
             guard GameEngine.isValidSchedule(bedtime: bedtime, wake: wake) else { throw GameError.invalidSchedule }
             save.settings.careMode = careMode
+            // La casa se estrena una vez: quien vuelve a empezar conserva la suya.
+            if save.home.dwelling == nil, HomePlan.starts[biome] != nil { save.home.dwelling = GameEngine.freshDwelling(balance, catalog, biome: biome) }
             save.settings.bedtimeMinutes = bedtime
             save.settings.wakeMinutes = wake
             save.settings.caretakerName = NameRules.normalize(caretakerName) ?? ""

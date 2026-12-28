@@ -8,7 +8,7 @@ import Foundation
 
 public enum GameCommand: Equatable, Sendable {
     case createEgg(lineage: Lineage, name: String, pronouns: String, caretakerName: String,
-                   careMode: CareMode, bedtimeMinutes: Int, wakeMinutes: Int)
+                   careMode: CareMode, bedtimeMinutes: Int, wakeMinutes: Int, biome: String = "")
     case warmEgg
     case renamePet(String)
     case feed(foodID: String)

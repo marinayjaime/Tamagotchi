@@ -1163,6 +1163,7 @@ async function main() {
   gameMinStage = gameList.map(item => item.minStage).sort((a, b) => STAGES.indexOf(a) - STAGES.indexOf(b))[0] || 'baby';
   const foodNames = Object.fromEntries(Object.entries(texts.es).filter(([key]) => /^food\.[a-z]+_/.test(key)).map(([key, value]) => [key.slice(5), value]));
   // Se prueban las copias de mejor a peor: solo se da por ilegible si no se puede leer ninguna.
+  await vault.premiere();
   const copies = await vault.candidates();
   let reply;
   for (const copy of copies.length ? copies : [{ slots: {} }]) {
