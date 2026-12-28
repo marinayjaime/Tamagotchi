@@ -16,6 +16,7 @@ import { Profile } from './profile.js';
 import { LifeSheet, lifeToast, lifeLines, foodPic, learnCrops, LIFE_JOURNAL, NEED_ART, DOING_ART } from './life.js';
 import { Menus } from './menus.js';
 import { Village } from './village.js';
+import { Finds, findArt, giftList } from './finds.js';
 
 fillScreen();
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -33,9 +34,9 @@ const sound = new Sound();
 
 // ---------- Comunicación con el motor ----------
 
-function toast(text) {
+function toast(text, art = null) {
   const node = $('toast');
-  node.textContent = text;
+  node.replaceChildren(...(art ? [pic(art, 38)] : []), text);
   node.classList.add('on');
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => node.classList.remove('on'), 2600);
@@ -55,7 +56,7 @@ const EVENT_SOUNDS = {
   fellAsleep: 'sleep', wokeUp: 'chirp', lampChanged: 'tap', bought: 'coin', miniGameRewarded: 'coin', leveledUp: 'levelUp', bondTierReached: 'sparkle',
   evolved: 'levelUp', hatched: 'hatch', eggWarmed: 'soft', eggCreated: 'sparkle', refusedFood: 'sad', refusedWater: 'sad', needBecameCritical: 'sad',
   fellIll: 'sad', becameGrave: 'sad', died: 'sad', pulledThrough: 'levelUp', examined: 'tap', treated: 'soft', recovered: 'sparkle', brushed: 'splash', caredAtClinic: 'sparkle',
-  harvested: 'sparkle', sown: 'sow', cooked: 'sparkle', painted: 'sparkle', projectDone: 'levelUp', projectWanted: 'tap', craftLevel: 'levelUp', growthTask: 'sparkle', habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp', questCompleted: 'sparkle', questClaimed: 'coin', medalEarned: 'levelUp', skillLevel: 'sparkle', talentChosen: 'sparkle', guestArrived: 'knock', guestLeft: 'soft', errandPosted: 'page', errandDone: 'coin', tripStarted: 'soft', tripEnded: 'soft',
+  found: 'sparkle', findGroupDone: 'levelUp', harvested: 'sparkle', sown: 'sow', cooked: 'sparkle', painted: 'sparkle', projectDone: 'levelUp', projectWanted: 'tap', craftLevel: 'levelUp', growthTask: 'sparkle', habitLearned: 'sparkle', didHabit: 'soft', scene: 'chirp', questCompleted: 'sparkle', questClaimed: 'coin', medalEarned: 'levelUp', skillLevel: 'sparkle', talentChosen: 'sparkle', guestArrived: 'knock', guestLeft: 'soft', errandPosted: 'page', errandDone: 'coin', tripStarted: 'soft', tripEnded: 'soft',
 };
 
 /** Lo que suena mientras la escena ocurre: pasos, mordiscos, agua, pompas. */
@@ -88,6 +89,7 @@ function send(op, args = {}, { silent = false } = {}) {
     else if (event.t === 'questCompleted' && !sheetName) { const quest = quests().find(item => item.id === event.id); if (quest) toast(t('goals.done', goalText(quest.metric, quest.target))); }
     else if (event.t === 'skillLevel') toast(t('skills.up', t('skill.' + event.skill), event.level));
     else if (event.t === 'growthTask') { if (!sheetName) toast(t('growth.task', goalText(event.metric, state.goals?.growth?.tasks.find(item => item.metric === event.metric)?.target ?? 1), event.done, event.need)); }
+    else if (finds.toast(event)) { if (op !== 'resume') { const { text, art } = finds.toast(event); toast(text, art); } }
     else if (chores?.on && ['tended', 'sown', 'harvested', 'seedsFound'].includes(event.t)) continue;
     else if (op !== 'resume' && lifeToast(event, op !== 'cmd')) toast(lifeToast(event, op !== 'cmd'));
     else if (op !== 'resume' && (op === 'cmd' || !sheetName)) { const text = village.toast(event); if (text) toast(text); }
@@ -507,26 +509,28 @@ const LEADS = {
   tending: () => openLife('garden'), harvests: () => openLife('garden'), crops: () => openLife('garden'), dishes: () => openLife('kitchen'), recipes: () => openLife('kitchen'),
   artworks: () => openLife('art'), projects: () => openLife('works'), craft: () => openSkills(), mastery: () => openSkills(), skill: () => openSkills(), habits: () => openSkills(),
   friendActs: () => village.here ? village.show() : openVillage(), errands: () => openVillage(), trips: () => openVillage(), finds: () => openVillage(), friends: () => openVillage(), hearts: () => openVillage(), chapters: () => openVillage(),
-  homeLevel: () => openSheet('house'), homeStars: () => openSheet('house'),
+  homeLevel: () => openSheet('house'), homeStars: () => openSheet('house'), collected: () => openFinds(), findGroups: () => openFinds(),
 };
 const profile = new Profile({ state: () => state, command: (...args) => command(...args), portrait: () => portrait(pet().formID), mood: () => moodText(), refresh: () => renderSheet(), tapSound: () => sound.play('tap'), date: at => date(at),
   care: id => { closeSheet(); SUGGESTIONS[id]?.(); }, open: name => openSheet(name) });
 function openProfile(tab) { profile.reset(tab); openSheet('needs'); }
+const openFinds = () => { menus.album = 'finds'; openSheet('album'); };
 const openSkills = () => openProfile('skills');
 const menus = new Menus({
   state: () => state, command: (...args) => command(...args), goalArt: (...args) => goalArt(...args), goalText: (...args) => goalText(...args), portrait: () => portrait(pet().formID), doingArt: id => DOING_ART[id],
   care: id => { closeSheet(); (id === 'play' ? LEADS.plays : SUGGESTIONS[id])?.(); }, plot: index => tapPlot(index), leads: metric => !!LEADS[metric], act: metric => { closeSheet(); LEADS[metric]?.(); },
-  open: name => openSheet(name), decorate: () => { closeSheet(); hideBubble(); decor.open(); render(); }, snap: list => stage.snap(list), life: tab => openLife(tab), look: zone => { closeSheet(); look(zone); }, refresh: () => renderSheet(), tapSound: () => sound.play('tap'), medals: () => medalsPage(), diary: () => diaryPage(),
+  open: name => openSheet(name), decorate: () => { closeSheet(); hideBubble(); decor.open(); render(); }, snap: list => stage.snap(list), life: tab => openLife(tab), look: zone => { closeSheet(); look(zone); }, refresh: () => renderSheet(), tapSound: () => sound.play('tap'), medals: () => medalsPage(), diary: () => diaryPage(), finds: () => ({ key: finds.key(), body: () => finds.body() }), goods: (...args) => village.goods(...args), goodsName: gift => village.goodsName(gift),
 });
+const finds = new Finds({ state: () => state, tapSound: () => sound.play('tap'), reveal: (...args) => reveal(...args), thing: kind => menus.thing(kind), date: at => date(at) });
 
 /** Vecinos: la barra de la visita y su hoja. */
 const village = new Village($('visit'), { frame: on => { stage.company = on; }, state: () => state, command: (...args) => command(...args), portrait: form => portrait(form), children: (...args) => setChildren(...args), render: () => render(), refresh: () => renderSheet(), sheet: name => openSheet(name), closeSheet: () => closeSheet(),
   tapSound: () => sound.play('tap'), thing: kind => menus.thing(kind), life: tab => openLife(tab), skills: () => openSkills(), ask: (...args) => ask(...args), reveal: (...args) => reveal(...args), biome: id => biomeName(id) });
 function openVillage(friend = null) { village.friend = friend; openSheet('village'); }
 /** Lo que había dentro de un paquete. */
-function reveal(title, name, art) {
+function reveal(title, name, art, detail = null, tone = '') {
   const node = $('ask'), close = () => { node.hidden = true; node.replaceChildren(); shield(); };
-  node.replaceChildren(h('div', { class: 'moment center scrim' }, h('div', { class: 'reveal', role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('p', {}, title), h('span', { class: 'prize-art' }, art), h('h2', {}, name), h('button', { class: 'primary', id: 'ask-no', onclick: close }, t('common.ok')))));
+  node.replaceChildren(h('div', { class: 'moment center scrim' }, h('div', { class: 'reveal ' + tone, role: 'dialog', 'aria-modal': 'true', 'aria-label': title }, h('p', {}, title), h('span', { class: 'prize-art' }, art), h('h2', {}, name), detail && h('small', {}, detail), h('button', { class: 'primary', id: 'ask-no', onclick: close }, t('common.ok')))));
   node.hidden = false; shield(); sound.play('sparkle'); $('ask-no').focus({ preventScroll: true });
 }
 
@@ -536,7 +540,7 @@ function openLife(tab = lifeSheet.tab, plot = null) { lifeSheet.open(tab, plot);
 
 const row = (label, value, hint) => h('div', { class: 'row' }, h('span', {}, label, hint && h('small', {}, hint)), h('span', { class: 'value' }, value));
 const FOOD_ART = { basic: 'food', soup: 'meal', cooked: 'meal', vegetable: 'garden', snack: 'snack', dessert: 'sweet', drink: 'drink', fruit: 'fruit' };
-const JOURNAL_ART = { born: 'home', evolved: 'sow', stage: 'sow', level: 'wake', bondTier: 'care', favoriteFood: 'fruit', recovered: 'clinic', habit: 'wake', skill: 'magnifier', gift: 'goldSeed', renamed: 'book' };
+const JOURNAL_ART = { born: 'home', evolved: 'sow', stage: 'sow', level: 'wake', bondTier: 'care', favoriteFood: 'fruit', recovered: 'clinic', habit: 'wake', skill: 'magnifier', gift: 'goldSeed', renamed: 'book', find: 'magnifier', findGroup: 'magnifier' };
 const date = ms => new Intl.DateTimeFormat(language === 'en' ? 'en-GB' : 'es-ES', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(ms));
 const biomeName = id => worlds.biomes.find(item => item.id === id)?.name || '';
 
@@ -583,7 +587,7 @@ const tabs = (items, current, choose) => h('div', { class: 'tabs', role: 'tablis
   h('button', { role: 'tab', id: 'tab-' + id, class: news ? 'news' : '', 'aria-selected': String(current === id), onclick: () => { choose(id); sound.play('tap'); renderSheet(); $('sheet').querySelector('.body').scrollTop = 0; } }, t(label))));
 
 const quests = () => state.goals ? [...state.goals.starter, ...state.goals.daily, ...state.goals.weekly] : [];
-const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower', friendActs: 'hand', errands: 'letter', trips: 'bag', finds: 'magnifier', friends: 'social', hearts: 'care', chapters: 'letter', homeLevel: 'home', homeStars: 'home',
+const GOAL_ART = { meals: 'food', drinks: 'water', caresses: 'hand', plays: 'yarn', baths: 'bath', tidies: 'clean', sleeps: 'sleep', games: 'cards', checkups: 'stethoscope', brushings: 'brush', purchases: 'fruit', gifts: 'flower', friendActs: 'hand', errands: 'letter', trips: 'bag', finds: 'magnifier', friends: 'social', hearts: 'care', chapters: 'letter', homeLevel: 'home', homeStars: 'home', collected: '*find_shell_fan', findGroups: '*find_tiny_crown',
   evolutions: 'sow', quests: 'book', foods: 'meal', habits: 'toilet', skill: 'magnifier', level: 'wake', bond: 'care', stage: 'leaf', days: 'home', rainRecord: 'rain', memoryRecord: 'mushroom', gardenRecord: 'goldSeed', pulseRecord: 'lamp',
   tending: '*tool_can', harvests: '*tool_basket', crops: '*food_huerto_zanahoria', dishes: '*food_casero_crema_zanahoria', recipes: '*tool_book', artworks: '*set_easel', projects: '*tool_hammer', craft: '*tool_brush', mastery: '*project_statue' };
 const goalArt = (metric, size) => GOAL_ART[metric]?.[0] === '*' ? pic(GOAL_ART[metric].slice(1), size, 'leaf') : drawing(GOAL_ART[metric], size);
@@ -794,15 +798,24 @@ function momentText(moment) {
     case 'homeLevel': return t('house.grown', p.level);
     case 'friend': return t('moment.friend', village.name(p.who));
     case 'heart': return t(Number(p.heart) === state.village?.tripHeart ? 'moment.heart.trip' : 'moment.heart', village.name(p.who), p.heart);
+    case 'find': return t('finds.new.big', t('rarity.' + p.rarity).toLowerCase(), t('find.' + p.find));
+    case 'findGroup': return t('finds.group', t('finds.' + p.group));
     case 'chapter': return t('moment.chapter', village.name(p.who), t('thing.' + p.piece));
     default: return '';
   }
+}
+
+/** Lo que llega con un nivel o al completar una serie. */
+function giftNodes(moment) {
+  const list = moment.kind === 'levelUp' ? giftList(moment.params.gifts) : moment.kind === 'findGroup' ? [{ kind: 'piece', what: moment.params.piece, amount: 1 }] : [];
+  return list.length ? h('div', { class: 'gifts' }, list.map(gift => h('figure', {}, village.goods(gift, 58), h('figcaption', {}, village.goodsName(gift))))) : null;
 }
 
 function awayText(item) {
   const p = item.params;
   if (item.kind === 'evolved') return t('away.evolved', '', formName(p.to));
   if (item.kind === 'stage') return t('away.stage', '', t('stage.' + p.stage));
+  if (item.kind === 'find') return t('finds.away', t('find.' + p.find));
   if (item.kind === 'guest') return t('away.guest', village.name(p.who));
   if (item.kind === 'critical') return t('away.critical', '', t('need.' + p.need).toLowerCase());
   return t('away.' + item.kind);
@@ -810,7 +823,7 @@ function awayText(item) {
 
 function card(key, title, lines, action, label = t('common.ok'), art = null) {
   setChildren($('overlay'), key, () => [h('div', { class: lines ? 'moment center scrim' : 'moment' }, h('div', { role: 'dialog', 'aria-label': title }, art && (typeof art === 'string' ? drawing(art, 64) : art), h('h2', {}, title),
-    lines?.length ? h('ul', {}, lines.map(line => h('li', {}, line))) : null, h('button', { class: 'primary', id: 'moment-ok', onclick: action }, label)))]);
+    lines instanceof Node ? lines : lines?.length ? h('ul', {}, lines.map(line => h('li', {}, line))) : null, h('button', { class: 'primary', id: 'moment-ok', onclick: action }, label)))]);
 }
 
 /** Al volver: lo que ha pasado y cuánto ha bajado cada cosa, con la barra vaciándose desde donde estaba. */
@@ -818,7 +831,7 @@ function homecoming(report) {
   const needs = pet().needs, bands = state.snapshot?.bands ?? {}, before = report.before ?? {};
   const changed = GAUGES.filter(([kind]) => before[kind] - needs[kind] >= 5).sort((a, b) => needs[a[0]] - needs[b[0]]).slice(0, 4);
   // Lo que hizo por su cuenta va resumido; lo que le pasó, línea a línea.
-  const own = report.items.filter(item => item.kind.startsWith('life.')), rest = report.items.filter(item => !item.kind.startsWith('life.')).slice(-6).map(text => ({ text: awayText(text) }));
+  const own = report.items.filter(item => item.kind.startsWith('life.')), rest = report.items.filter(item => !item.kind.startsWith('life.')).slice(-6).map(item => ({ text: awayText(item), art: item.kind === 'find' ? 'find_' + item.params.find : null }));
   const lines = [...rest, ...lifeLines(own, Math.max(3, 6 - rest.length))];
   setChildren($('overlay'), 'away' + report.to, () => [h('div', { class: 'moment center scrim' }, h('div', { class: 'homecoming', role: 'dialog', 'aria-label': t('away.title', '') },
     h('h2', {}, t('away.title', duration((report.to - report.from) / 1000))),
@@ -862,7 +875,7 @@ function renderOverlay() {
   else if (!pet() && onboarding) { overlayName = 'prologue'; prologue.render(onboarding, language); }
   else if (creation.length) { overlayName = 'creation'; prologue.tale(creation[0], creation.length, biome, () => { creation.shift(); render(); }); }
   else if (report && (report.items.length || report.before)) { overlayName = 'away'; homecoming(report); } else if (moment && (acting || chores?.on || decor?.on || village.shown)) overlayName = null;
-  else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), null, () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), moment.params.who ? village.face(village.one(moment.params.who), 'huge') : { hatched: 'home', evolved: 'sow', stageGrew: 'sow', levelUp: 'wake', homeLevel: 'home', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
+  else if (moment && momentText(moment)) { overlayName = 'moment'; card(moment.id, momentText(moment), giftNodes(moment), () => command('acknowledgeMoment', { id: moment.id }, { silent: true }), t('common.ok'), moment.kind === 'find' ? h('span', { class: 'prize-art r' + moment.params.rarity }, findArt(moment.params.find, 116)) : moment.params.who ? village.face(village.one(moment.params.who), 'huge') : { hatched: 'home', evolved: 'sow', stageGrew: 'sow', levelUp: 'wake', homeLevel: 'home', bondTier: 'care', habit: HABIT_ART[moment.params.habit] }[moment.kind]); }
   else { if (moment) queueMicrotask(() => command('acknowledgeMoment', { id: moment.id }, { silent: true })); overlayName = null; }
   $('overlay').hidden = overlayName === null;
   if (overlayName !== null) $('hud').hidden = $('hud').hidden || ['prologue', 'creation', 'game', 'recovery'].includes(overlayName);

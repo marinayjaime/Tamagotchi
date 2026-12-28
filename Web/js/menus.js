@@ -46,7 +46,7 @@ export class Menus {
   path() {
     const { goals, guide, snapshot } = this.state, g = goals.growth, all = this.all;
     const left = snapshot.nextStage ? duration(guide.secondsLeft ?? 0) : '', soon = duration(goals.secondsToNextDay), next = snapshot.nextStage && t('stage.' + snapshot.nextStage).toLowerCase();
-    return { title: t('path.title'), key: JSON.stringify([g, guide.stage, guide.when, percent(guide.lived), percent(guide.aged), left, soon, goals.starter, goals.daily, goals.weekly, all]), body: () => {
+    return { title: t('path.title'), key: JSON.stringify([snapshot.level, percent(snapshot.levelProgress), g, guide.stage, guide.when, percent(guide.lived), percent(guide.aged), left, soon, goals.starter, goals.daily, goals.weekly, all]), body: () => {
       const tasks = [...(g?.tasks ?? [])].sort((a, b) => a.done - b.done || (guide.when[b.metric] === 'now') - (guide.when[a.metric] === 'now') || b.progress / b.target - a.progress / a.target);
       const ready = tasks.filter(item => !item.done && guide.when[item.metric] === 'now' && this.app.leads(item.metric)).slice(0, 3), shown = all.grow ? tasks : ready, enough = g && g.done >= g.need;
       const starter = goals.starter.filter(item => !item.claimed), claim = item => item.completed && !item.claimed;
@@ -58,6 +58,7 @@ export class Menus {
           h('div', { class: 'way' }, drawing('care', 34), h('div', { class: 'grow' }, h('div', { class: 'line' }, h('b', {}, t('path.lived')), h('span', { id: 'growth-count' }, enough ? t('path.full') : t('path.lived.count', g.done, g.need))), bar(enough ? 1 : guide.lived))),
           h('div', { class: 'way' }, drawing('wake', 34), h('div', { class: 'grow' }, h('div', { class: 'line' }, h('b', {}, t('path.time')), h('span', {}, guide.aged >= 1 ? t('path.full') : t('path.time.left', left))), bar(guide.aged, 'gold'))),
           h('p', { class: 'note' }, t('path.how'))),
+        this.levels(),
         g && !enough && h('section', { class: 'block' }, h('h3', {}, t('path.now')), ...shown.map(item => this.task(item)), !shown.length && h('p', { class: 'note' }, t('path.now.none')), more('grow', 'path.all', tasks.length)),
         g && enough && h('section', { class: 'block' }, h('p', { class: 'note' }, t('path.enough')), all.grow && tasks.map(item => this.task(item)), more('grow', 'path.all', tasks.length)),
         h('section', { class: 'block' }, h('div', { class: 'line' }, h('h3', {}, t('path.today')), h('small', {}, t('path.today.new', soon))), h('p', { class: 'note' }, t('path.today.how')), ...today.map(item => this.quest(item)),
@@ -137,13 +138,21 @@ export class Menus {
 
   tile(id, art, title, detail, open, news = false) { return h('button', { class: 'tile-card' + (news ? ' news' : ''), id: 'tile-' + id, onclick: () => { this.app.tapSound(); open(); } }, art, h('b', {}, title), h('small', {}, detail)); }
 
+  /** Lo que llega con el siguiente nivel y cuánto falta. */
+  levels() {
+    const { snapshot, nextLevelGifts } = this.state; if (!nextLevelGifts?.length) return null;
+    return h('section', { class: 'block levels' }, h('div', { class: 'line' }, h('h3', {}, t('level.next', snapshot.level + 1)), h('span', { class: 'tally' }, `${snapshot.xpIntoLevel}/${snapshot.xpNeeded} XP`)), bar(snapshot.levelProgress, 'gold'),
+      h('div', { class: 'gifts' }, nextLevelGifts.map(gift => h('figure', {}, this.app.goods(gift, 52), h('figcaption', {}, this.app.goodsName(gift))))));
+  }
+
   // ---------- Álbum ----------
 
   albumPage() {
     const { goals, life, save } = this.state, page = goals ? this.album : 'diary', back = goals ? () => { this.app.tapSound(); this.album = null; this.app.refresh(); } : null;
-    if (page) { const inside = { medals: this.app.medals, diary: this.app.diary }[page](); return { title: t(page === 'medals' ? 'goals.medals' : 'journal.title'), back, key: page + inside.key, body: inside.body }; }
+    if (page) { const inside = { medals: this.app.medals, diary: this.app.diary, finds: this.app.finds }[page](); return { title: t({ medals: 'goals.medals', diary: 'journal.title', finds: 'finds.title' }[page]), back, key: page + inside.key, body: inside.body }; }
     const earned = goals.medals.reduce((sum, item) => sum + item.tier, 0), total = goals.medals.reduce((sum, item) => sum + item.tiers, 0), art = life?.artworks.length ?? 0, painted = art ? life.artworks.at(-1).number : 0;
-    return { title: t('album.title'), key: JSON.stringify([earned, painted, save.journal.length]), body: () => [h('p', { class: 'note' }, t('album.how')), h('div', { class: 'hub' },
+    return { title: t('album.title'), key: JSON.stringify([earned, painted, save.journal.length, this.state.finds?.got]), body: () => [h('p', { class: 'note' }, t('album.how')), h('div', { class: 'hub' },
+      this.state.finds && this.tile('finds', pic('find_shell_fan', 74), t('finds.title'), t('album.medals', this.state.finds.got, this.state.finds.total), () => { this.album = 'finds'; this.app.refresh(); }),
       this.tile('medals', h('span', { class: 'medal g3' }, drawing('care', 40)), t('goals.medals'), t('album.medals', earned, total), () => { this.album = 'medals'; this.app.refresh(); }),
       life && this.tile('art', pic('set_easel', 74), t('life.tab.art'), t('album.art', painted), () => this.app.life('art')),
       this.tile('diary', drawing('book', 74), t('journal.title'), t('album.diary', save.journal.length), () => { this.album = 'diary'; this.app.refresh(); }))] };

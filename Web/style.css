@@ -501,3 +501,21 @@ body.visiting :is(#guide, #marks) { display: none !important; } body.abroad :is(
 @media (max-width: 370px) { .acts { gap: 4px; } .acts button { font-size: 11.5px; min-height: 68px; } .acts button .pic { --s: 34px !important; } .folk { grid-template-columns: 1fr 1fr; } .hero.friend .hearts > span, .hero.friend .hearts .pic { width: 19px; height: 19px; --s: 19px !important; } .face.huge { width: 84px; height: 84px; } .block.trip { flex-wrap: wrap; } .block.trip .price { margin-left: auto; } .job { flex-wrap: wrap; } .job .ends { margin-left: auto; grid-auto-flow: column; } }
 #wish-guest.far { background: none; border: 0; box-shadow: none; } #wish-guest.far .face { width: 54px; height: 54px; } #wish-guest.far i { position: absolute; right: -6px; top: -7px; width: 30px; height: 30px; display: grid; place-items: center; border-radius: 50%; background: #fff3cf; border: 2px solid #f0b84a; }
 #visit { grid-template-columns: minmax(0, 1fr); } .rail { margin-inline: -12px; padding-inline: 12px; } body.visiting:not(:has(#sheet:not([hidden]))) #toast { bottom: calc(var(--bottom, 0px) + 190px); } body.abroad:not(:has(#sheet:not([hidden]))) #toast { bottom: calc(var(--bottom, 0px) + 262px); } .rail i { font-style: normal; }
+
+/* ---------- Colección y regalos de nivel ---------- */
+#toast:has(.pic) { display: flex; align-items: center; gap: 9px; padding: 5px 18px 5px 8px; text-align: left; }
+.album-top { display: grid; gap: 7px; justify-items: center; text-align: center; margin: 2px 0 4px; } .album-top b { font: 600 21px/1.2 var(--story); } .album-top .meter { width: 100%; height: 13px; } .album-top .note { margin: 0; }
+.tally { font-weight: 700; font-size: 14px; color: var(--bark); font-variant-numeric: tabular-nums; }
+.finds .line h3 { margin: 0; } .finds.done { background: linear-gradient(#fdf0c9, #f6e2ac); border-color: #dcb254; }
+.cases { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin: 10px 0; }
+.case { --rim: #d9c093; --glow: #fff8e8; position: relative; display: grid; justify-items: center; align-content: center; gap: 3px; min-height: 112px; padding: 8px 4px 9px; border-radius: 20px; border: 2px solid var(--rim); background: radial-gradient(circle at 50% 34%, var(--glow) 20%, color-mix(in srgb, var(--rim) 30%, #fbf0d8)); text-align: center; }
+.case small { font-size: 13px; line-height: 1.15; font-weight: 600; } .case > i { display: grid; place-items: center; width: 54px; height: 54px; border-radius: 50%; font: 600 27px/1 var(--story); color: color-mix(in srgb, var(--rim) 70%, #5a3a24); background: color-mix(in srgb, var(--rim) 24%, transparent); }
+.case:not(.got) { border-style: dashed; background: color-mix(in srgb, var(--rim) 12%, transparent); } .case:not(.got) small { font-weight: 500; color: var(--bark); } .case.got:active { transform: scale(.96); }
+.case em { position: absolute; top: 5px; right: 8px; font: 700 12.5px/1 inherit; font-style: normal; color: var(--bark); }
+.r1 { --rim: #7fb867; --glow: #f6ffe9; } .r2 { --rim: #5fa3dc; --glow: #eefaff; } .r3 { --rim: #e0a02c; --glow: #fff6c9; }
+.where { display: flex; align-items: center; gap: 7px; } .where small { font-size: 13.5px; line-height: 1.3; color: var(--bark); } .where.goal { margin-top: 8px; padding-top: 8px; border-top: 1px dashed #d9c093; } .where .thing { width: 46px; height: 46px; flex: none; }
+.prize-art.r1, .prize-art.r2, .prize-art.r3, .reveal:is(.r1, .r2, .r3) .prize-art { background: radial-gradient(circle, var(--glow) 30%, color-mix(in srgb, var(--rim) 45%, transparent) 72%, transparent 74%); } .reveal small { color: var(--bark); }
+.moment .gifts { justify-content: center; margin: 6px 0 12px; } .levels .meter { margin: 8px 0 10px; } .levels h3 { margin: 0; }
+.prize-art:is(.r1, .r2, .r3), .reveal .prize-art { justify-self: center; width: 142px; height: 142px; } .moment .prize-art { margin-inline: auto; }
+.case em { top: 4px; right: 4px; padding: 3px 6px; border-radius: 9px; background: rgb(255 250 238 / .9); color: var(--ink); }
+#toast:has(.pic) { width: max-content; max-width: min(340px, calc(100% - 28px)); } .gifts figcaption { display: block; } .gifts figcaption::first-letter { text-transform: uppercase; }

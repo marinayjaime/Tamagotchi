@@ -377,6 +377,8 @@ public struct Balance: Codable, Sendable {
     public var life: LifeRules
     public var home: HomeRules
     public var village: VillageRules
+    public var finds: FindRules
+    public var levelGifts: LevelGifts
     public var stages: StageRules
     public var incubation: IncubationRules
     public var feeding: FeedingRules

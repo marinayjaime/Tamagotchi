@@ -508,8 +508,8 @@ export class Stage {
     const ray = this.ray(clientX, clientY), pet = this.fx.pet, at = new THREE.Vector3();
     if (this.egg) return ray.intersectsSphere(new THREE.Sphere(this.egg.root.position.clone().setY(this.egg.root.position.y + .4), .75)) ? 'egg' : null;
     const found = [this.fx.messes.hit(ray), this.fx.physics.hit(ray), this.yard.hit(ray)].filter(Boolean);
-    // Con algo que recoger al lado, la criatura solo gana si el dedo cae de lleno sobre ella.
-    if (this.petHolder.visible && ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(pet.x, pet.y + pet.height * .5, pet.z), found[0] ? pet.height * .4 : Math.max(.4, pet.height * .6)), at)) found.push({ far: at.distanceTo(ray.origin), target: 'pet' });
+    // Con algo que recoger debajo, la criatura solo gana si el dedo cae en el cuerpo o la cabeza: por los pies se limpia.
+    if (this.petHolder.visible && ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(pet.x, pet.y + pet.height * (found[0] ? .64 : .5), pet.z), found[0] ? pet.height * .36 : Math.max(.4, pet.height * .6)), at)) found.push({ far: at.distanceTo(ray.origin), target: 'pet' });
     const guest = this.fx.guest; if (guest.visible && ray.intersectSphere(new THREE.Sphere(new THREE.Vector3(guest.x, guest.y + guest.height * .5, guest.z), Math.max(.4, guest.height * .55)), at)) found.push({ far: at.distanceTo(ray.origin), target: 'guest' });
     return found.sort((a, b) => a.far - b.far)[0]?.target ?? null;
   }

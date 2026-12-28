@@ -18,11 +18,13 @@ public enum GoalMetric: String, Codable, CaseIterable, Sendable {
     case friendActs, errands, trips, finds, friends, hearts, chapters
     /// Casa: nivel y estrellas de sus estancias.
     case homeLevel, homeStars
+    /// Colección: hallazgos distintos y series completas.
+    case collected, findGroups
 
     /// Se mide por lo que hay, no por lo hecho desde cierto momento.
     var isLevel: Bool {
         switch self {
-        case .foods, .habits, .skill, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .crops, .recipes, .projects, .craft, .mastery, .friends, .hearts, .chapters, .homeLevel, .homeStars: return true
+        case .foods, .habits, .skill, .level, .bond, .stage, .days, .rainRecord, .memoryRecord, .gardenRecord, .pulseRecord, .crops, .recipes, .projects, .craft, .mastery, .friends, .hearts, .chapters, .homeLevel, .homeStars, .collected, .findGroups: return true
         default: return false
         }
     }
@@ -137,6 +139,8 @@ extension GameEngine {
         case .chapters: return save.village?.friends.values.map(\.chapter).reduce(0, +) ?? 0
         case .homeLevel: return dwelling(of: save).level
         case .homeStars: return dwelling(of: save).stars.values.reduce(0, +)
+        case .collected: return save.finds?.got.count ?? 0
+        case .findGroups: return save.finds?.done.count ?? 0
         default: return goals.counts[metric.rawValue] ?? 0
         }
     }

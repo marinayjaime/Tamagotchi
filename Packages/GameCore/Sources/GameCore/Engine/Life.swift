@@ -455,7 +455,7 @@ extension GameEngine {
         state.doing = nil
         state.nextAt = t.addingTimeInterval(state.rng.nextDouble(in: seen ? life.presentRestMin...life.presentRestMax : life.awayRestMin...life.awayRestMax) * 60)
         state.lastAt[item.id] = t
-        state.minutes[craft.rawValue, default: 0] += spent / 60 * roomBoost("study", save)
+        state.minutes[craft.rawValue, default: 0] += spent / 60 * roomBoost("study", save) * findBoost(craft, save)
         state.times[item.id, default: 0] += 1
         for (name, perHour) in item.needs { if let kind = NeedKind(rawValue: name) { pet.needs[kind] = settled(pet.needs[kind], perHour * spent / 3600) } }
         for trait in item.traits { pet.traits.nudge(trait, by: 0.01) }
@@ -539,6 +539,9 @@ extension GameEngine {
         save.yard = yard
         ctx.note(t, "life." + item.id, ["what": what, "amount": String(amount), "minutes": String(Int(spent / 60))])
         ctx.events.append(.activityDone(id: item.id, what: what, amount: amount))
+        let before = ctx.events.count
+        lookAround(item.id, &save, at: t, &ctx.events)
+        for case let .found(id, _, first, _) in ctx.events.dropFirst(before) where first { ctx.note(t, "find", ["find": id]) }
         let now = craftLevel(craft, pet)
         if now > was {
             journal(&save, at: t, "craft", ["craft": craft.rawValue, "level": String(now)])

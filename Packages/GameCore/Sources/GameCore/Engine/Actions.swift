@@ -555,6 +555,12 @@ extension GameEngine {
         case .arrangeHome, .buyFurniture, .sellFurniture, .growHome:
             try applyHome(command, &save, at: now, &events)
 
+        case let .debugFind(from):
+            guard allowsDebugCommands else { throw GameError.debugOnly }
+            guard finds.groups.contains(where: { $0.from.contains(from) }) else { throw GameError.invalidValue }
+            let before = events.count
+            while events.count == before { lookAround(from, &save, at: now, &events) }
+
         case .visitAct, .openParcel, .deliver, .dropErrand, .goVisit, .comeHome, .searchHome, .debugGuest, .debugFriend:
             _ = try carePet(save)
             try applyVillage(command, now: now, tz: tz, &save, &events)

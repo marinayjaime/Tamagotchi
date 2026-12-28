@@ -48,7 +48,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | --- | --- |
 | XP 1–100, monedas y registro sin duplicados | hecho |
 | Tienda e inventario | parcial: comida |
-| Misiones (inicio, día, semana) y 70 peldaños de medalla | hecho (Swift y navegador) |
+| Misiones (inicio, día, semana) y 191 peldaños de medalla | hecho (Swift y navegador) |
 | Misiones de historia por región y proyectos largos | pendiente: dependen de las zonas |
 | Tercer minijuego, «Jardín de colores», y premios compartidos | hecho (Swift y navegador) |
 | 5 habilidades (0–20) y 20 talentos | hecho (Swift y navegador) |
@@ -72,6 +72,7 @@ Armario, escuela, mundo explorable, clima, generaciones y ampliación de conteni
 | Menús con nombre, tarjeta «qué hacer ahora», Camino con dos barras, sonidos de sembrar y andar | hecho; probado en Chromium (390, 360, 320 y horizontal). Los sonidos se han medido, no escuchado |
 | Casa editable con 14 niveles, estancias con estrellas y paredes | hecho; probado en Swift y en Chromium (390×844 y 320×568) |
 | Vecinos: 12, con visitas, meriendas, regalos, paquetes, favores, planes y casas que se visitan y cambian | hecho; probado en Swift y en Chromium (`vecinos.js`). **Sin probar en un iPhone real** |
+| Colección: 48 hallazgos en 8 series, y lo que trae cada nivel | hecho; probado en Swift y en Chromium (`hallazgos.js`, 390×844 y 320×568). **Sin probar en un iPhone real** |
 
 ## Siguiente tarea
 **F3-06, quinto minijuego**.

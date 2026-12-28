@@ -319,6 +319,8 @@ public struct GameSave: Codable, Equatable, Sendable {
     public var yard: YardState?
     /// Vecinos, visitas y encargos.
     public var village: VillageState?
+    /// Hallazgos: la colección es de la casa y pasa de una criatura a la siguiente.
+    public var finds: FindsState?
     /// Última vez que había alguien mirando la pantalla.
     public var watchedAt: Date?
 }

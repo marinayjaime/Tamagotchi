@@ -68,7 +68,7 @@ extension GameEngine {
         case .quests: return open(save.goals.map { ($0.starter + $0.daily + $0.weekly).contains { $0.completedAt != nil && $0.claimedAt == nil } } ?? false)
         case .tending: return open(plots.indices.contains { chore(plots[$0], save, pet, at: now) != nil })
         case .harvests, .crops: return open(plots.contains { ripe($0, at: now) })
-        case .dishes, .recipes, .artworks, .projects, .craft, .mastery, .gifts, .habits: return .alone
+        case .dishes, .recipes, .artworks, .projects, .craft, .mastery, .gifts, .habits, .collected, .findGroups: return .alone
         case .friendActs, .finds: return open(save.village.map { state in (state.trip ?? state.guest).map { !$0.greeted || !$0.fed || !$0.played || (state.trip != nil && $0.found != true) } ?? false } ?? false)
         case .errands, .chapters: return open(villageReport(of: save, at: now, timeZone: tz)?.jobs.contains { $0.ready && ($0.chapter > 0) == (metric == .chapters) } ?? false)
         case .trips: return open(save.village.map { state in state.friends.values.contains { hearts($0.points) >= village.tripHeart && $0.tripDay != GameEngine.dayIndex(now, tz) } } ?? false && pet.needs.energy >= village.tripEnergy)

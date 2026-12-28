@@ -141,7 +141,7 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - La casa deja de ser un modelo cerrado: es un plano (`HomePlan`) de piezas, suelos, papeles y tramos de pared. La criatura camina, se sienta y duerme según ese plano, sin sitios escritos a mano.
 - **Todo se comprueba en Swift** (`HomeCheck`, `HomeSpace`): nada se pisa, nada atraviesa una pared, y a la cama, la comida, el agua, la bañera y el retrete siempre se llega. Si algo falla, la casa no se guarda y se dice por qué.
 - Subir de nivel cuesta encanto, estrellas en las estancias, materiales, semillas doradas y un rato de obra. La casa va de 13×11 a 19×17 baldosas.
-- Una estancia bien puesta (dormitorio, baño, cocina…) tiene de una a tres estrellas y un efecto pequeño: por ejemplo, dormir descansa algo más.
+- Una estancia bien puesta (dormitorio, baño, cocina…) tiene de una a cinco estrellas y un efecto pequeño: por ejemplo, dormir descansa algo más.
 - Lo que se quita va al trastero; vender devuelve solo una parte.
 
 ## Vecinos (28-12-2026)
@@ -154,3 +154,12 @@ La más reciente manda. «Jaime» indica que la tomó la persona dueña del proy
 - Su casa sale de `VillageHouse.plan` con las mismas reglas que la propia. Mejora con los días, la amistad y cada plan cumplido.
 - El reparto se define en `scripts/vecinos.py`, que escribe `balance.json`. Añade también sus encargos, medallas y tareas de crecer.
 - No hablan: los diálogos son de Codex. Aquí solo hay rótulos de botones y avisos.
+
+## Colección y regalos de nivel (28-12-2026)
+
+- Ocho series de seis hallazgos. Salen al terminar lo que hace por su cuenta (pescar, mirar pájaros, trabajar el huerto…), así que coleccionar premia que tenga una vida variada, no tocar más la pantalla.
+- Reparto 62/27/9/2 y suelo de compasión: tras nueve hallazgos sin nada raro, el siguiente lo es. Los repetidos dejan semillas. No hay compra ni forma de pagar por abrirlos.
+- Medido en el simulador (75 días, cuidado normal): 34 de 48, a algo más de uno al día. Los extraordinarios quedan para meses.
+- Una serie completa da una pieza de la casa y un 15 % más de práctica en su oficio. La colección es de la casa: pasa a la siguiente criatura.
+- Cada nivel trae algo y se dice antes: semillas siempre, un sobre cada dos niveles y un mueble cada cinco.
+- El motor web tiene tope de peso en `scripts/web.sh`: un `import Foundation` suelto lo cuadruplica.

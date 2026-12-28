@@ -169,6 +169,9 @@ public final class WebApp {
         var profile: ProfileReport?
         var home: HomeReport?
         var village: VillageReport?
+        var finds: FindsReport?
+        /// Lo que llega con el siguiente nivel.
+        var nextLevelGifts: [Reward]?
         var phase: String
         var eggProgress: Double?
         var eggRemaining: Double?
@@ -252,6 +255,8 @@ public final class WebApp {
             profile: session.engine.profileReport(of: save, at: now, timeZone: timeZone),
             home: session.engine.homeReport(of: save, at: now),
             village: session.engine.villageReport(of: save, at: now, timeZone: timeZone),
+            finds: session.engine.findsReport(of: save),
+            nextLevelGifts: save.pet.map { session.engine.levelGifts(session.engine.balance.levelInfo(totalXP: $0.totalXP).level + 1, save) },
             phase: session.engine.dayPhase(at: now, timeZone: timeZone).rawValue,
             eggProgress: save.pet.flatMap { $0.egg == nil ? nil : session.engine.eggProgress($0, at: now) },
             eggRemaining: save.pet?.egg.map { max(0, $0.hatchDueAt.timeIntervalSince(now)) },
@@ -688,7 +693,7 @@ public final class WebApp {
         do {
             let balance = try JSONDecoder().decode(Balance.self, from: Data(balanceText.utf8))
             let catalog = try Catalog.load(forms: Data(formsText.utf8), content: Data(catalogText.utf8), home: Data(homeText.utf8))
-            let problems = balance.validate() + catalog.validate() + balance.village.validate(catalog)
+            let problems = balance.validate() + catalog.validate() + balance.village.validate(catalog) + balance.finds.validate(catalog, balance.life)
             guard problems.isEmpty else { return failure("badContent", problems) }
             debug = args["debug"].bool ?? false
             var slots: [String: Data] = [:]
@@ -998,6 +1003,7 @@ public final class WebApp {
         case "goVisit": return s("who").map { .goVisit(who: $0) }
         case "comeHome": return .comeHome
         case "searchHome": return i("item").map { .searchHome(item: $0) }
+        case "debugFind": return s("from").map { .debugFind(from: $0) }
         case "debugGuest": return s("who").map { .debugGuest($0) }
         case "debugFriend": return s("who").map { .debugFriend($0, points: i("points") ?? 0) }
         case "debugHomeLevel": return i("level").map { .debugHomeLevel($0) }

@@ -78,6 +78,8 @@ public enum GameCommand: Equatable, Sendable {
     case comeHome
     case searchHome(item: Int)
     case debugGuest(String)
+    /// Mira hasta encontrar algo como si acabara de terminar esa actividad.
+    case debugFind(from: String)
     case debugFriend(String, points: Int)
 }
 
@@ -211,6 +213,8 @@ public enum GameEvent: Equatable, Sendable {
     case tripStarted(who: String, changed: Bool)
     case tripEnded(who: String)
     case searched(item: Int, heat: Int, left: Int, gift: Reward?)
+    case found(id: String, rarity: Int, first: Bool, seeds: Int)
+    case findGroupDone(id: String, piece: String)
     case questCompleted(id: String)
     case questClaimed(id: String, seeds: Int, xp: Int)
     case medalEarned(id: String, tier: Int)

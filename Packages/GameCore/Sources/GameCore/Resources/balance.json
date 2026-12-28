@@ -1598,6 +1598,29 @@
         "secret": false
       },
       {
+        "id": "collected",
+        "metric": "collected",
+        "tiers": [
+          3,
+          12,
+          24,
+          36,
+          48
+        ],
+        "secret": false
+      },
+      {
+        "id": "findGroups",
+        "metric": "findGroups",
+        "tiers": [
+          1,
+          3,
+          5,
+          8
+        ],
+        "secret": false
+      },
+      {
         "id": "gifts",
         "metric": "gifts",
         "tiers": [
@@ -1782,7 +1805,7 @@
       },
       {
         "stage": "child",
-        "need": 18,
+        "need": 19,
         "tasks": {
           "meals": 16,
           "drinks": 16,
@@ -1807,12 +1830,13 @@
           "friends": 2,
           "errands": 2,
           "homeLevel": 2,
-          "homeStars": 2
+          "homeStars": 2,
+          "collected": 2
         }
       },
       {
         "stage": "juvenile",
-        "need": 21,
+        "need": 22,
         "tasks": {
           "meals": 28,
           "drinks": 28,
@@ -1840,12 +1864,13 @@
           "errands": 6,
           "trips": 3,
           "homeLevel": 3,
-          "homeStars": 5
+          "homeStars": 5,
+          "collected": 8
         }
       },
       {
         "stage": "teen",
-        "need": 23,
+        "need": 24,
         "tasks": {
           "meals": 50,
           "drinks": 50,
@@ -1876,12 +1901,13 @@
           "finds": 4,
           "chapters": 2,
           "homeLevel": 5,
-          "homeStars": 9
+          "homeStars": 9,
+          "collected": 16
         }
       },
       {
         "stage": "youngAdult",
-        "need": 25,
+        "need": 27,
         "tasks": {
           "meals": 95,
           "drinks": 95,
@@ -1914,12 +1940,13 @@
           "finds": 9,
           "chapters": 6,
           "homeLevel": 7,
-          "homeStars": 14
+          "homeStars": 14,
+          "collected": 24
         }
       },
       {
         "stage": "adult",
-        "need": 29,
+        "need": 30,
         "tasks": {
           "meals": 400,
           "drinks": 400,
@@ -1952,7 +1979,8 @@
           "finds": 40,
           "chapters": 24,
           "homeLevel": 11,
-          "homeStars": 26
+          "homeStars": 26,
+          "collected": 40
         }
       }
     ]
@@ -4170,5 +4198,325 @@
         ]
       }
     ]
+  },
+  "finds": {
+    "shares": [
+      0.62,
+      0.27,
+      0.09,
+      0.02
+    ],
+    "pity": 9,
+    "chance": 0.09,
+    "perCraft": 0.004,
+    "hunt": 0.4,
+    "seeds": [
+      3,
+      8,
+      25,
+      80
+    ],
+    "again": [
+      1,
+      2,
+      6,
+      20
+    ],
+    "xp": [
+      6,
+      15,
+      40,
+      120
+    ],
+    "masteryBonus": 0.15,
+    "groups": [
+      {
+        "id": "shore",
+        "craft": "nature",
+        "from": [
+          "fish"
+        ],
+        "prize": "aquarium",
+        "items": [
+          {
+            "id": "shell_fan",
+            "rarity": 0
+          },
+          {
+            "id": "shell_spiral",
+            "rarity": 0
+          },
+          {
+            "id": "starfish",
+            "rarity": 0
+          },
+          {
+            "id": "seaglass",
+            "rarity": 1
+          },
+          {
+            "id": "seahorse",
+            "rarity": 2
+          },
+          {
+            "id": "pearl",
+            "rarity": 3
+          }
+        ]
+      },
+      {
+        "id": "wings",
+        "craft": "nature",
+        "from": [
+          "butterflies",
+          "bubbles"
+        ],
+        "prize": "fireflies",
+        "items": [
+          {
+            "id": "butterfly_lemon",
+            "rarity": 0
+          },
+          {
+            "id": "ladybird",
+            "rarity": 0
+          },
+          {
+            "id": "bee",
+            "rarity": 0
+          },
+          {
+            "id": "butterfly_blue",
+            "rarity": 1
+          },
+          {
+            "id": "dragonfly",
+            "rarity": 2
+          },
+          {
+            "id": "moth_moon",
+            "rarity": 3
+          }
+        ]
+      },
+      {
+        "id": "feathers",
+        "craft": "nature",
+        "from": [
+          "birds"
+        ],
+        "prize": "cuckoo",
+        "items": [
+          {
+            "id": "feather_sparrow",
+            "rarity": 0
+          },
+          {
+            "id": "eggshell",
+            "rarity": 0
+          },
+          {
+            "id": "feather_robin",
+            "rarity": 0
+          },
+          {
+            "id": "feather_jay",
+            "rarity": 1
+          },
+          {
+            "id": "feather_owl",
+            "rarity": 2
+          },
+          {
+            "id": "feather_gold",
+            "rarity": 3
+          }
+        ]
+      },
+      {
+        "id": "stones",
+        "craft": "garden",
+        "from": [
+          "till",
+          "weed",
+          "compost",
+          "harvest",
+          "sow"
+        ],
+        "prize": "crystal_ball",
+        "items": [
+          {
+            "id": "stone_heart",
+            "rarity": 0
+          },
+          {
+            "id": "fossil",
+            "rarity": 0
+          },
+          {
+            "id": "shard",
+            "rarity": 0
+          },
+          {
+            "id": "quartz",
+            "rarity": 1
+          },
+          {
+            "id": "amber",
+            "rarity": 2
+          },
+          {
+            "id": "geode",
+            "rarity": 3
+          }
+        ]
+      },
+      {
+        "id": "forest",
+        "craft": "nature",
+        "from": [
+          "gather"
+        ],
+        "prize": "tree_indoor",
+        "items": [
+          {
+            "id": "acorn",
+            "rarity": 0
+          },
+          {
+            "id": "pinecone",
+            "rarity": 0
+          },
+          {
+            "id": "leaf_autumn",
+            "rarity": 0
+          },
+          {
+            "id": "clover",
+            "rarity": 1
+          },
+          {
+            "id": "mushroom_blue",
+            "rarity": 2
+          },
+          {
+            "id": "mushroom_glow",
+            "rarity": 3
+          }
+        ]
+      },
+      {
+        "id": "sky",
+        "craft": "nature",
+        "from": [
+          "stars"
+        ],
+        "prize": "telescope",
+        "items": [
+          {
+            "id": "star_chip",
+            "rarity": 0
+          },
+          {
+            "id": "meteorite",
+            "rarity": 0
+          },
+          {
+            "id": "cloud_jar",
+            "rarity": 0
+          },
+          {
+            "id": "moonstone",
+            "rarity": 1
+          },
+          {
+            "id": "comet_jar",
+            "rarity": 2
+          },
+          {
+            "id": "planet",
+            "rarity": 3
+          }
+        ]
+      },
+      {
+        "id": "flowers",
+        "craft": "home",
+        "from": [
+          "flowers",
+          "water"
+        ],
+        "prize": "plant_stand",
+        "items": [
+          {
+            "id": "press_daisy",
+            "rarity": 0
+          },
+          {
+            "id": "press_poppy",
+            "rarity": 0
+          },
+          {
+            "id": "press_lavender",
+            "rarity": 0
+          },
+          {
+            "id": "press_cornflower",
+            "rarity": 1
+          },
+          {
+            "id": "press_orchid",
+            "rarity": 2
+          },
+          {
+            "id": "press_moon",
+            "rarity": 3
+          }
+        ]
+      },
+      {
+        "id": "lost",
+        "craft": "home",
+        "from": [
+          "hunt",
+          "sweep",
+          "dust"
+        ],
+        "prize": "music_box",
+        "items": [
+          {
+            "id": "button",
+            "rarity": 0
+          },
+          {
+            "id": "marble",
+            "rarity": 0
+          },
+          {
+            "id": "thimble",
+            "rarity": 0
+          },
+          {
+            "id": "old_key",
+            "rarity": 1
+          },
+          {
+            "id": "pocketwatch",
+            "rarity": 2
+          },
+          {
+            "id": "tiny_crown",
+            "rarity": 3
+          }
+        ]
+      }
+    ]
+  },
+  "levelGifts": {
+    "seeds": 8,
+    "perLevel": 0.6,
+    "packetEvery": 2,
+    "pieceEvery": 5,
+    "pieceBudget": 22
   }
 }

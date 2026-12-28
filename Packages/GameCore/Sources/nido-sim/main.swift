@@ -228,6 +228,7 @@ func simulate(engine: GameEngine, mode: CareMode, profile: String, days: Double,
     print("          huerto: \(sown) siembras a mano, \(spent) semillas en sobres, cosechado \(save.yard?.harvested.values.reduce(0, +) ?? 0), material \(save.yard?.materials.sorted { $0.key < $1.key }.map { "\($0.key) \($0.value)" }.joined(separator: " ") ?? ""), sobres \(save.yard?.stock.values.reduce(0, +) ?? 0), obras \(save.yard?.works.values.reduce(0, +) ?? 0) ratos")
     let folk = engine.villageReport(of: save, at: now, timeZone: tz)?.friends.filter(\.met) ?? [], counts = save.goals?.counts ?? [:]
     print("          vecinos: \(folk.count), corazones \(folk.map { String($0.hearts) }.joined(separator: "/")), planes \(folk.reduce(0) { $0 + $1.chapter }), " + ["friendActs", "errands", "trips", "finds"].map { "\($0) \(counts[$0] ?? 0)" }.joined(separator: ", ") + ", casa \(engine.homeReport(of: save, at: now)?.level ?? 0)")
+    if let found = engine.findsReport(of: save) { print("          hallazgos: \(found.got) de \(found.total) en \(found.groups.flatMap(\.items).reduce(0) { $0 + $1.count }), series \(found.groups.map { "\($0.id) \($0.got)" }.joined(separator: " ")), nivel \(engine.balance.levelInfo(totalXP: pet.totalXP).level)") }
     let medals = engine.goalsReport(of: save, at: now, timeZone: tz)?.medals ?? []
     print("          medallas: \(medals.reduce(0) { $0 + $1.tier }) de \(medals.reduce(0) { $0 + $1.tiers }) peldaños")
 }

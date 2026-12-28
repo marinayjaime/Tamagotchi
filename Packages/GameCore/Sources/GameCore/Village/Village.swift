@@ -13,6 +13,20 @@ public struct Reward: Codable, Equatable, Sendable {
     public var what: String
     public var amount: Int
     public init(_ kind: Kind, _ what: String, _ amount: Int) { self.kind = kind; self.what = what; self.amount = amount }
+
+    /// Varios en una línea, para guardarlos en un aviso. Las semillas se suman.
+    static func text(_ all: [Reward]) -> String {
+        var out: [Reward] = []
+        for one in all { if let i = out.firstIndex(where: { $0.kind == one.kind && ($0.what == one.what || one.kind == .seeds) }) { out[i].amount += one.amount } else { out.append(one) } }
+        return out.map { "\($0.kind.rawValue) \($0.kind == .seeds ? "gold" : $0.what) \($0.amount)" }.joined(separator: ",")
+    }
+    static func list(_ text: String) -> [Reward] {
+        text.split(separator: ",").compactMap { part in
+            let bits = part.split(separator: " ")
+            guard bits.count == 3, let kind = Kind(rawValue: String(bits[0])), let amount = Int(bits[2]) else { return nil }
+            return Reward(kind, String(bits[1]), amount)
+        }
+    }
 }
 
 /// Una amistad.
@@ -431,6 +445,7 @@ extension GameEngine {
             save.village = state
             if let gift { give(gift, &save, at: now, reason: "treasure") }
             events.append(.searched(item: item, heat: found ? 3 : far < 1.5 ? 2 : far < 3 ? 1 : 0, left: tries - 1, gift: gift))
+            if found { lookAround("hunt", &save, at: now, &events) }
             if found { _ = warm(trip.who, village.points.found, &save, at: now, tz: tz, &events) }
         case .debugGuest(let who):
             guard allowsDebugCommands, let one = neighbour(who) else { throw GameError.debugOnly }

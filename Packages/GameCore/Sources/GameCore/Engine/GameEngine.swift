@@ -126,7 +126,7 @@ public struct GameEngine: Sendable {
         }
     }
 
-    static let milestoneKinds: Set<String> = ["born", "evolved", "stage", "bondTier", "favoriteFood", "project", "firstDish", "firstHarvest", "homeLevel", "friend", "heart", "chapter", "shelterOut", "died", "survived"]
+    static let milestoneKinds: Set<String> = ["born", "evolved", "stage", "bondTier", "favoriteFood", "project", "firstDish", "firstHarvest", "homeLevel", "friend", "heart", "chapter", "find", "findGroup", "shelterOut", "died", "survived"]
 
     func moment(_ save: inout GameSave, at: Date, _ kind: String, _ params: [String: String] = [:]) {
         // Las subidas de nivel se funden en un único momento pendiente.
@@ -163,18 +163,18 @@ public struct GameEngine: Sendable {
         events.append(.xpGained(amount))
         let after = balance.levelInfo(totalXP: pet.totalXP).level
         guard after > before else { return }
+        // Las subidas pendientes de ver se juntan en una: sus regalos también.
+        var gifts = save.pendingMoments.last { $0.kind == "levelUp" }.flatMap { $0.params["gifts"] }.map(Reward.list) ?? []
         for level in (before + 1)...after {
             events.append(.leveledUp(level: level))
             if claim(&save, "level:\(pet.id.uuidString):\(level)") {
-                save.wallet.seeds += balance.xp.levelUpSeeds
-                ledger(&save, id: save.rng.nextUUID(), at: at, seeds: balance.xp.levelUpSeeds, items: [:],
-                       reason: "levelUp", source: "level:\(level)")
+                for gift in levelGifts(level, save) { give(gift, &save, at: at, reason: "levelUp"); gifts.append(gift) }
             }
             if level % 5 == 0 || level == 2 {
                 journal(&save, at: at, "level", ["level": String(level)])
             }
         }
-        moment(&save, at: at, "levelUp", ["level": String(after)])
+        moment(&save, at: at, "levelUp", ["level": String(after), "gifts": Reward.text(gifts)])
     }
 
     func grantBond(_ amount: Double, _ save: inout GameSave, at: Date, events: inout [GameEvent]) {
