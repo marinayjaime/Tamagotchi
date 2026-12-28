@@ -1,0 +1,10 @@
+{
+  "version": "4.0.0",
+  "status": "runnable_art_package",
+  "productionIntegrated": false,
+  "originalAssets": {"homeIllustrations": 3, "emptyArchitectures": 3, "creatureForms": 12, "furnitureSprites": 12},
+  "canonicalLineages": 3,
+  "tests": {"geometryAndAssets": "passed", "nativeCanvasRender": "passed", "safariIOS": "not_run"},
+  "changesOutsideArtDirectionV4": false,
+  "scope": "demo renderer and art integration adapter only"
+}
