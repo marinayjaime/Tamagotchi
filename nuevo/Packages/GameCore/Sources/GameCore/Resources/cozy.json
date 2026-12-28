@@ -1,0 +1,109 @@
+{
+  "farm": {
+    "plots": [0, 0, 0, 0, 1500, 4000],
+    "baskets": [
+      {"harvests": 3, "price": 0},
+      {"harvests": 4, "price": 500},
+      {"harvests": 5, "price": 2600}
+    ],
+    "crops": [
+      {"id": "radish", "minutes": 15, "seeds": 4, "price": 0},
+      {"id": "lettuce", "minutes": 30, "seeds": 6, "price": 60},
+      {"id": "carrot", "minutes": 45, "seeds": 8, "price": 140},
+      {"id": "strawberry", "minutes": 60, "seeds": 10, "price": 300},
+      {"id": "tomato", "minutes": 90, "seeds": 12, "price": 700},
+      {"id": "corn", "minutes": 120, "seeds": 14, "price": 1300},
+      {"id": "pumpkin", "minutes": 180, "seeds": 18, "price": 2200},
+      {"id": "melon", "minutes": 240, "seeds": 21, "price": 3400},
+      {"id": "starfruit", "minutes": 300, "seeds": 24, "price": 5000}
+    ]
+  },
+  "wild": {
+    "hours": 2.5,
+    "max": 8,
+    "seeds": [6, 12, 30, 90],
+    "again": [4, 8, 20, 60]
+  },
+  "economy": {
+    "start": 150,
+    "sellShare": 0.5,
+    "orderExtra": 0.25,
+    "orderDays": {"common": 1, "uncommon": 2, "rare": 4, "seasonal": 4}
+  },
+  "home": {
+    "levels": [
+      {"cols": 9, "rows": 9, "pieces": 40, "price": 0, "hours": 0},
+      {"cols": 11, "rows": 10, "pieces": 56, "price": 5000, "hours": 8},
+      {"cols": 13, "rows": 11, "pieces": 74, "price": 6500, "hours": 12},
+      {"cols": 15, "rows": 13, "pieces": 96, "price": 8000, "hours": 16},
+      {"cols": 17, "rows": 14, "pieces": 118, "price": 10000, "hours": 20},
+      {"cols": 19, "rows": 17, "pieces": 150, "price": 12000, "hours": 24}
+    ]
+  },
+  "shops": {
+    "weights": {"common": 10, "uncommon": 5, "rare": 1.4, "seasonal": 3},
+    "hold": {"common": 24, "uncommon": 24, "rare": 48, "seasonal": 48},
+    "unseen": 0.25,
+    "unowned": 1.8,
+    "list": [
+      {"id": "general", "keeper": "coral", "biome": "pearlcove", "open": 9, "close": 20, "slots": 7, "cols": 11, "rows": 9, "floor": "planks", "paper": "motif", "first": ["pouf", "rug_small", "bed_bear", "lamp_table", "plush", "table_round", "sofa_cloud"], "fixtures": [{"kind": "counter", "x": -11, "z": -14, "turn": 0}, {"kind": "counter", "x": -8, "z": -14, "turn": 0}, {"kind": "window_big", "x": -3, "z": -14, "turn": 0}, {"kind": "coat_rack", "x": 9, "z": -14, "turn": 0}, {"kind": "coffee_table", "x": 5, "z": -2, "turn": 0}]},
+      {"id": "cafe", "keeper": "moka", "biome": "amberwood", "open": 8, "close": 23, "slots": 4, "cols": 11, "rows": 9, "floor": "planks", "paper": "motif", "first": ["mug", "bread", "frame_print", "teapot"], "fixtures": [{"kind": "oven_clay", "x": -11, "z": -14, "turn": 0}, {"kind": "counter", "x": -7, "z": -14, "turn": 0}, {"kind": "counter", "x": -4, "z": -14, "turn": 0}, {"kind": "shelf_spice", "x": -4, "z": -14, "turn": 0}, {"kind": "table_round", "x": 3, "z": -10, "turn": 0}, {"kind": "stool", "x": 1, "z": -9, "turn": 0}, {"kind": "stool", "x": 7, "z": -9, "turn": 0}, {"kind": "table_round", "x": -7, "z": -4, "turn": 0}, {"kind": "stool", "x": -9, "z": -3, "turn": 0}, {"kind": "bunting", "x": 0, "z": -14, "turn": 0}]},
+      {"id": "nursery", "keeper": "trufa", "biome": "mistwood", "open": 8, "close": 19, "slots": 5, "cols": 11, "rows": 9, "floor": "planks", "paper": "motif", "first": ["plant_bloom", "vase", "plant_leaf", "lamp_mushroom", "hanging_plant"], "fixtures": [{"kind": "workbench", "x": -11, "z": -14, "turn": 0}, {"kind": "window_round", "x": 1, "z": -14, "turn": 0}, {"kind": "tree_indoor", "x": 7, "z": -14, "turn": 0}, {"kind": "sprouts", "x": -11, "z": -3, "turn": 1}, {"kind": "bookcase_low", "x": 2, "z": -14, "turn": 0}, {"kind": "bench", "x": 4, "z": 0, "turn": 0}]},
+      {"id": "workshop", "keeper": "nispero", "biome": "snowlantern", "open": 10, "close": 19, "slots": 6, "cols": 11, "rows": 9, "floor": "planks", "paper": "motif", "first": ["stool", "shelf", "books", "bookcase_low", "toy_block_1", "window_round"], "fixtures": [{"kind": "workbench", "x": -11, "z": -14, "turn": 0}, {"kind": "loom", "x": -5, "z": -14, "turn": 0}, {"kind": "desk", "x": 7, "z": -14, "turn": 0}, {"kind": "rug_long", "x": -4, "z": -6, "turn": 0}, {"kind": "bookcase_low", "x": -11, "z": -5, "turn": 1}]},
+      {"id": "bazaar", "keeper": "astra", "biome": "starlitgrove", "open": 17, "close": 25, "slots": 5, "cols": 11, "rows": 9, "floor": "planks", "paper": "motif", "first": ["candle", "toy_ball", "star_lamp", "globe", "lamp_moon"], "fixtures": [{"kind": "dresser", "x": -11, "z": -14, "turn": 0}, {"kind": "screen", "x": -5, "z": -14, "turn": 0}, {"kind": "rug_star", "x": -3, "z": -6, "turn": 0}, {"kind": "chest", "x": 8, "z": -14, "turn": 0}, {"kind": "coffee_table", "x": 5, "z": -2, "turn": 0}]}
+    ]
+  },
+  "errand": {
+    "seeds": 60,
+    "perHeart": 12,
+    "gapHours": 20,
+    "gather": [2, 4]
+  },
+  "stages": {
+    "newborn": 0,
+    "baby": 7200,
+    "child": 86400,
+    "juvenile": 432000,
+    "teen": 1036800,
+    "youngAdult": 2160000,
+    "adult": 4320000
+  },
+  "works": [
+    {"id": "scarecrow", "price": 600, "hours": 4},
+    {"id": "birdhouse", "price": 700, "hours": 5},
+    {"id": "mushrooms", "price": 800, "hours": 5},
+    {"id": "ducks", "price": 900, "hours": 6},
+    {"id": "statue", "price": 1100, "hours": 8},
+    {"id": "lanterns", "price": 1200, "hours": 8},
+    {"id": "beehive", "price": 1400, "hours": 10},
+    {"id": "gallery", "price": 1700, "hours": 12},
+    {"id": "arch", "price": 2000, "hours": 14},
+    {"id": "well", "price": 2400, "hours": 16},
+    {"id": "deck", "price": 2800, "hours": 20},
+    {"id": "windmill", "price": 3400, "hours": 26},
+    {"id": "greenhouse", "price": 4000, "hours": 34}
+  ],
+  "garden": {
+    "spots": 8
+  },
+  "away": {
+    "fromDay": 3,
+    "gapHours": [4, 9],
+    "minutes": [40, 95],
+    "chance": 0.75
+  },
+  "visits": {
+    "gapHours": [7, 16],
+    "minutes": 40,
+    "giftChance": 0.3,
+    "seeds": [14, 34]
+  },
+  "friends": {
+    "chat": 3,
+    "errand": 8
+  },
+  "stories": {
+    "perDay": 2,
+    "gapHours": 3
+  }
+}

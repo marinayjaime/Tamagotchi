@@ -1,0 +1,1677 @@
+{
+ "version": 1,
+ "forms": [
+  {
+   "id": "brumin",
+   "tier": "neonatal",
+   "lineage": "brumal",
+   "from": [],
+   "careTarget": 0.7,
+   "traits": {},
+   "activities": {},
+   "environment": {
+    "forest": 1
+   },
+   "perk": {
+    "need": "comfort",
+    "decayMultiplier": 0.9
+   },
+   "look": {
+    "body": "round",
+    "bodyWidth": 1.0,
+    "bodyHeight": 0.86,
+    "headSize": 1.18,
+    "ears": "leaf",
+    "earSize": 0.7,
+    "tail": "puff",
+    "arms": "paw",
+    "pattern": "none",
+    "extras": [
+     "cheekFluff"
+    ],
+    "eyes": "round",
+    "eyeSize": 1.12,
+    "base": "#A9C5A0",
+    "belly": "#F4EBDD",
+    "accent": "#6E9A6B",
+    "detail": "#4E6B4B",
+    "eye": "#3A2E2A",
+    "scale": 0.62
+   }
+  },
+  {
+   "id": "nacarin",
+   "tier": "neonatal",
+   "lineage": "nacar",
+   "from": [],
+   "careTarget": 0.7,
+   "traits": {},
+   "activities": {},
+   "environment": {
+    "water": 1
+   },
+   "perk": {
+    "need": "hygiene",
+    "decayMultiplier": 0.9
+   },
+   "look": {
+    "body": "drop",
+    "bodyWidth": 0.96,
+    "bodyHeight": 0.9,
+    "headSize": 1.15,
+    "ears": "finEar",
+    "earSize": 0.7,
+    "tail": "fan",
+    "arms": "fin",
+    "pattern": "none",
+    "extras": [],
+    "eyes": "round",
+    "eyeSize": 1.12,
+    "base": "#A8D8E0",
+    "belly": "#F6F1FA",
+    "accent": "#F08A75",
+    "detail": "#5E9FB0",
+    "eye": "#2B3550",
+    "scale": 0.62
+   }
+  },
+  {
+   "id": "lucin",
+   "tier": "neonatal",
+   "lineage": "lucero",
+   "from": [],
+   "careTarget": 0.7,
+   "traits": {},
+   "activities": {},
+   "environment": {
+    "sky": 1
+   },
+   "perk": {
+    "need": "energy",
+    "decayMultiplier": 0.92
+   },
+   "look": {
+    "body": "round",
+    "bodyWidth": 0.94,
+    "bodyHeight": 0.88,
+    "headSize": 1.16,
+    "ears": "antenna",
+    "earSize": 0.7,
+    "tail": "comet",
+    "arms": "wing",
+    "pattern": "none",
+    "extras": [
+     "glowTips"
+    ],
+    "eyes": "round",
+    "eyeSize": 1.12,
+    "base": "#7C86C9",
+    "belly": "#F4EBDD",
+    "accent": "#FFD98A",
+    "detail": "#4B5594",
+    "eye": "#232848",
+    "scale": 0.62,
+    "glow": "#FFE9A8"
+   }
+  },
+  {
+   "id": "hojuelo",
+   "tier": "infantile",
+   "lineage": "brumal",
+   "from": [
+    "brumin"
+   ],
+   "careTarget": 0.72,
+   "traits": {
+    "curiosity": 1,
+    "vigor": 0.6,
+    "exploration": 0.5
+   },
+   "activities": {
+    "play": 1,
+    "variety": 0.6
+   },
+   "environment": {
+    "forest": 1,
+    "day": 0.5
+   },
+   "perk": {
+    "need": "stimulation",
+    "decayMultiplier": 0.9
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 1.0,
+    "bodyHeight": 1.0,
+    "headSize": 1.08,
+    "ears": "leafLong",
+    "earSize": 1.0,
+    "tail": "leaf",
+    "arms": "paw",
+    "pattern": "freckles",
+    "extras": [],
+    "eyes": "round",
+    "eyeSize": 1.05,
+    "base": "#9CC08F",
+    "belly": "#F6EEDC",
+    "accent": "#D98C5F",
+    "detail": "#4F7048",
+    "eye": "#3A2E2A",
+    "scale": 0.74
+   }
+  },
+  {
+   "id": "musguito",
+   "tier": "infantile",
+   "lineage": "brumal",
+   "from": [
+    "brumin"
+   ],
+   "careTarget": 0.78,
+   "traits": {
+    "patience": 1,
+    "sensitivity": 0.5,
+    "vigor": -0.5
+   },
+   "activities": {
+    "rest": 1,
+    "affection": 0.8,
+    "bath": 0.3
+   },
+   "environment": {
+    "forest": 0.7,
+    "home": 0.8
+   },
+   "perk": {
+    "need": "comfort",
+    "decayMultiplier": 0.85
+   },
+   "look": {
+    "body": "round",
+    "bodyWidth": 1.08,
+    "bodyHeight": 0.96,
+    "headSize": 1.1,
+    "ears": "tuft",
+    "earSize": 0.9,
+    "tail": "puff",
+    "arms": "paw",
+    "pattern": "belly",
+    "extras": [
+     "cheekFluff",
+     "browTufts"
+    ],
+    "eyes": "sleepy",
+    "eyeSize": 1.0,
+    "base": "#7FA487",
+    "belly": "#EFE6CF",
+    "accent": "#C9B27A",
+    "detail": "#3F5F50",
+    "eye": "#2F2A26",
+    "scale": 0.74
+   }
+  },
+  {
+   "id": "burbujel",
+   "tier": "infantile",
+   "lineage": "nacar",
+   "from": [
+    "nacarin"
+   ],
+   "careTarget": 0.72,
+   "traits": {
+    "humor": 1,
+    "vigor": 0.6,
+    "sociability": 0.5
+   },
+   "activities": {
+    "play": 1,
+    "bath": 0.6
+   },
+   "environment": {
+    "water": 1,
+    "day": 0.4
+   },
+   "perk": {
+    "need": "happiness",
+    "decayMultiplier": 0.9
+   },
+   "look": {
+    "body": "drop",
+    "bodyWidth": 1.0,
+    "bodyHeight": 1.0,
+    "headSize": 1.08,
+    "ears": "finEar",
+    "earSize": 1.0,
+    "tail": "ribbon",
+    "arms": "fin",
+    "pattern": "spots",
+    "extras": [],
+    "eyes": "round",
+    "eyeSize": 1.06,
+    "base": "#8CCBD6",
+    "belly": "#F4F6FB",
+    "accent": "#F08A75",
+    "detail": "#4C8FA3",
+    "eye": "#2B3550",
+    "scale": 0.74
+   }
+  },
+  {
+   "id": "perlina",
+   "tier": "infantile",
+   "lineage": "nacar",
+   "from": [
+    "nacarin"
+   ],
+   "careTarget": 0.8,
+   "traits": {
+    "patience": 0.8,
+    "sensitivity": 0.8,
+    "order": 0.4
+   },
+   "activities": {
+    "rest": 0.8,
+    "bath": 1,
+    "affection": 0.5
+   },
+   "environment": {
+    "water": 0.8,
+    "home": 0.7
+   },
+   "perk": {
+    "need": "hygiene",
+    "decayMultiplier": 0.85
+   },
+   "look": {
+    "body": "bean",
+    "bodyWidth": 0.98,
+    "bodyHeight": 1.02,
+    "headSize": 1.1,
+    "ears": "crest",
+    "earSize": 0.9,
+    "tail": "fan",
+    "arms": "fin",
+    "pattern": "scales",
+    "extras": [
+     "collar"
+    ],
+    "eyes": "almond",
+    "eyeSize": 1.0,
+    "base": "#D9D3F0",
+    "belly": "#FBF8FF",
+    "accent": "#B9A8E0",
+    "detail": "#8A7BC0",
+    "eye": "#3A3358",
+    "scale": 0.74,
+    "glow": "#FFFFFF"
+   }
+  },
+  {
+   "id": "chispin",
+   "tier": "infantile",
+   "lineage": "lucero",
+   "from": [
+    "lucin"
+   ],
+   "careTarget": 0.72,
+   "traits": {
+    "vigor": 1,
+    "courage": 0.6,
+    "humor": 0.4
+   },
+   "activities": {
+    "play": 1,
+    "variety": 0.4
+   },
+   "environment": {
+    "sky": 1,
+    "day": 0.6
+   },
+   "perk": {
+    "need": "energy",
+    "decayMultiplier": 0.9
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 0.96,
+    "bodyHeight": 1.0,
+    "headSize": 1.08,
+    "ears": "antenna",
+    "earSize": 1.0,
+    "tail": "comet",
+    "arms": "wing",
+    "pattern": "stars",
+    "extras": [
+     "glowTips"
+    ],
+    "eyes": "sparkle",
+    "eyeSize": 1.08,
+    "base": "#6F7FD0",
+    "belly": "#F6EEDC",
+    "accent": "#FFC95C",
+    "detail": "#44509A",
+    "eye": "#232848",
+    "scale": 0.74,
+    "glow": "#FFE08A"
+   }
+  },
+  {
+   "id": "velin",
+   "tier": "infantile",
+   "lineage": "lucero",
+   "from": [
+    "lucin"
+   ],
+   "careTarget": 0.78,
+   "traits": {
+    "sensitivity": 1,
+    "creativity": 0.7,
+    "vigor": -0.4
+   },
+   "activities": {
+    "rest": 1,
+    "affection": 0.7,
+    "night": 0.6
+   },
+   "environment": {
+    "sky": 0.7,
+    "night": 1
+   },
+   "perk": {
+    "need": "comfort",
+    "decayMultiplier": 0.88
+   },
+   "look": {
+    "body": "round",
+    "bodyWidth": 1.02,
+    "bodyHeight": 0.98,
+    "headSize": 1.12,
+    "ears": "antennaCurl",
+    "earSize": 0.95,
+    "tail": "curl",
+    "arms": "wing",
+    "pattern": "freckles",
+    "extras": [
+     "glowTips",
+     "cheekFluff"
+    ],
+    "eyes": "sleepy",
+    "eyeSize": 1.02,
+    "base": "#8E86C8",
+    "belly": "#F1E9F2",
+    "accent": "#F2B8C6",
+    "detail": "#5A4F96",
+    "eye": "#2A2448",
+    "scale": 0.74,
+    "glow": "#E6DDFF"
+   }
+  },
+  {
+   "id": "zarzal",
+   "tier": "juvenile",
+   "lineage": "brumal",
+   "from": [
+    "hojuelo"
+   ],
+   "careTarget": 0.7,
+   "traits": {
+    "exploration": 1,
+    "courage": 0.7,
+    "curiosity": 0.5
+   },
+   "activities": {
+    "play": 1,
+    "variety": 0.7
+   },
+   "environment": {
+    "forest": 1,
+    "day": 0.6
+   },
+   "perk": {
+    "need": "stimulation",
+    "decayMultiplier": 0.88
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 0.96,
+    "bodyHeight": 1.12,
+    "headSize": 1.0,
+    "ears": "leafLong",
+    "earSize": 1.15,
+    "tail": "leaf",
+    "arms": "paw",
+    "pattern": "stripes",
+    "extras": [
+     "browTufts"
+    ],
+    "eyes": "almond",
+    "eyeSize": 1.0,
+    "base": "#8DB37F",
+    "belly": "#F3E9D2",
+    "accent": "#C9785A",
+    "detail": "#4A6B3F",
+    "eye": "#352A25",
+    "scale": 0.86
+   }
+  },
+  {
+   "id": "helechin",
+   "tier": "juvenile",
+   "lineage": "brumal",
+   "from": [
+    "hojuelo",
+    "musguito"
+   ],
+   "careTarget": 0.78,
+   "traits": {
+    "creativity": 1,
+    "sensitivity": 0.6,
+    "empathy": 0.5
+   },
+   "activities": {
+    "affection": 1,
+    "variety": 0.6,
+    "bath": 0.4
+   },
+   "environment": {
+    "forest": 0.8,
+    "home": 0.6
+   },
+   "perk": {
+    "need": "happiness",
+    "decayMultiplier": 0.88
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 1.0,
+    "bodyHeight": 1.06,
+    "headSize": 1.04,
+    "ears": "plume",
+    "earSize": 1.1,
+    "tail": "leaf",
+    "arms": "paw",
+    "pattern": "freckles",
+    "extras": [
+     "collar",
+     "cheekFluff"
+    ],
+    "eyes": "sparkle",
+    "eyeSize": 1.04,
+    "base": "#A7C9A0",
+    "belly": "#FBF3E2",
+    "accent": "#E8A0B0",
+    "detail": "#5F8560",
+    "eye": "#3A2E2A",
+    "scale": 0.86
+   }
+  },
+  {
+   "id": "cortezo",
+   "tier": "juvenile",
+   "lineage": "brumal",
+   "from": [
+    "musguito"
+   ],
+   "careTarget": 0.72,
+   "traits": {
+    "order": 1,
+    "perseverance": 0.8,
+    "patience": 0.5
+   },
+   "activities": {
+    "rest": 1,
+    "tidy": 0.9,
+    "feed": 0.5
+   },
+   "environment": {
+    "forest": 0.7,
+    "home": 0.9
+   },
+   "perk": {
+    "need": "satiety",
+    "decayMultiplier": 0.88
+   },
+   "look": {
+    "body": "bean",
+    "bodyWidth": 1.12,
+    "bodyHeight": 1.04,
+    "headSize": 1.0,
+    "ears": "tuft",
+    "earSize": 1.0,
+    "tail": "puff",
+    "arms": "paw",
+    "pattern": "bands",
+    "extras": [
+     "mane"
+    ],
+    "eyes": "round",
+    "eyeSize": 0.96,
+    "base": "#9C8A6A",
+    "belly": "#F1E3C8",
+    "accent": "#7FA487",
+    "detail": "#5C4A36",
+    "eye": "#2F2520",
+    "scale": 0.88
+   }
+  },
+  {
+   "id": "marejin",
+   "tier": "juvenile",
+   "lineage": "nacar",
+   "from": [
+    "burbujel"
+   ],
+   "careTarget": 0.7,
+   "traits": {
+    "vigor": 1,
+    "courage": 0.6,
+    "exploration": 0.5
+   },
+   "activities": {
+    "play": 1,
+    "bath": 0.7
+   },
+   "environment": {
+    "water": 1,
+    "day": 0.6
+   },
+   "perk": {
+    "need": "energy",
+    "decayMultiplier": 0.88
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 0.94,
+    "bodyHeight": 1.12,
+    "headSize": 1.0,
+    "ears": "finEar",
+    "earSize": 1.2,
+    "tail": "ribbon",
+    "arms": "fin",
+    "pattern": "stripes",
+    "extras": [
+     "backFin"
+    ],
+    "eyes": "almond",
+    "eyeSize": 1.0,
+    "base": "#6FBFD0",
+    "belly": "#EFF8FA",
+    "accent": "#F2A65A",
+    "detail": "#3F8296",
+    "eye": "#243048",
+    "scale": 0.86
+   }
+  },
+  {
+   "id": "espumela",
+   "tier": "juvenile",
+   "lineage": "nacar",
+   "from": [
+    "burbujel",
+    "perlina"
+   ],
+   "careTarget": 0.78,
+   "traits": {
+    "sociability": 1,
+    "humor": 0.6,
+    "empathy": 0.6
+   },
+   "activities": {
+    "affection": 1,
+    "play": 0.6,
+    "variety": 0.5
+   },
+   "environment": {
+    "water": 0.8,
+    "home": 0.6
+   },
+   "perk": {
+    "need": "social",
+    "decayMultiplier": 0.85
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 1.02,
+    "bodyHeight": 1.04,
+    "headSize": 1.06,
+    "ears": "crest",
+    "earSize": 1.05,
+    "tail": "fan",
+    "arms": "fin",
+    "pattern": "spots",
+    "extras": [
+     "collar",
+     "cheekFluff"
+    ],
+    "eyes": "sparkle",
+    "eyeSize": 1.05,
+    "base": "#A9DCE0",
+    "belly": "#FFFFFF",
+    "accent": "#F5A6B8",
+    "detail": "#5DA3B0",
+    "eye": "#2B3550",
+    "scale": 0.86
+   }
+  },
+  {
+   "id": "lagunel",
+   "tier": "juvenile",
+   "lineage": "nacar",
+   "from": [
+    "perlina"
+   ],
+   "careTarget": 0.8,
+   "traits": {
+    "patience": 1,
+    "sensitivity": 0.6,
+    "order": 0.5
+   },
+   "activities": {
+    "rest": 1,
+    "bath": 0.9,
+    "tidy": 0.5
+   },
+   "environment": {
+    "water": 0.9,
+    "night": 0.5
+   },
+   "perk": {
+    "need": "hygiene",
+    "decayMultiplier": 0.82
+   },
+   "look": {
+    "body": "bean",
+    "bodyWidth": 1.0,
+    "bodyHeight": 1.08,
+    "headSize": 1.02,
+    "ears": "crest",
+    "earSize": 1.2,
+    "tail": "fan",
+    "arms": "fin",
+    "pattern": "scales",
+    "extras": [
+     "whiskers"
+    ],
+    "eyes": "sleepy",
+    "eyeSize": 1.0,
+    "base": "#B8B4E6",
+    "belly": "#F7F4FF",
+    "accent": "#8FD0C8",
+    "detail": "#7068B0",
+    "eye": "#322C52",
+    "scale": 0.86,
+    "glow": "#FFFFFF"
+   }
+  },
+  {
+   "id": "brisel",
+   "tier": "juvenile",
+   "lineage": "lucero",
+   "from": [
+    "chispin"
+   ],
+   "careTarget": 0.7,
+   "traits": {
+    "courage": 1,
+    "exploration": 0.8,
+    "vigor": 0.6
+   },
+   "activities": {
+    "play": 1,
+    "variety": 0.6
+   },
+   "environment": {
+    "sky": 1,
+    "day": 0.7
+   },
+   "perk": {
+    "need": "stimulation",
+    "decayMultiplier": 0.88
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 0.92,
+    "bodyHeight": 1.12,
+    "headSize": 1.0,
+    "ears": "antenna",
+    "earSize": 1.2,
+    "tail": "comet",
+    "arms": "wing",
+    "pattern": "stripes",
+    "extras": [
+     "glowTips",
+     "browTufts"
+    ],
+    "eyes": "almond",
+    "eyeSize": 1.0,
+    "base": "#6C8FD8",
+    "belly": "#F4F0E4",
+    "accent": "#FFB86B",
+    "detail": "#3E5AA0",
+    "eye": "#1F2748",
+    "scale": 0.86,
+    "glow": "#FFD98A"
+   }
+  },
+  {
+   "id": "cometin",
+   "tier": "juvenile",
+   "lineage": "lucero",
+   "from": [
+    "chispin",
+    "velin"
+   ],
+   "careTarget": 0.76,
+   "traits": {
+    "humor": 1,
+    "sociability": 0.7,
+    "creativity": 0.4
+   },
+   "activities": {
+    "play": 0.9,
+    "affection": 0.9
+   },
+   "environment": {
+    "sky": 0.8,
+    "home": 0.5
+   },
+   "perk": {
+    "need": "happiness",
+    "decayMultiplier": 0.86
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 1.0,
+    "bodyHeight": 1.04,
+    "headSize": 1.06,
+    "ears": "antennaCurl",
+    "earSize": 1.05,
+    "tail": "comet",
+    "arms": "wing",
+    "pattern": "stars",
+    "extras": [
+     "glowTips",
+     "cheekFluff"
+    ],
+    "eyes": "sparkle",
+    "eyeSize": 1.06,
+    "base": "#8A7FD6",
+    "belly": "#F8F0E8",
+    "accent": "#FF9E9E",
+    "detail": "#5548A6",
+    "eye": "#241E48",
+    "scale": 0.86,
+    "glow": "#FFE9A8"
+   }
+  },
+  {
+   "id": "nocturel",
+   "tier": "juvenile",
+   "lineage": "lucero",
+   "from": [
+    "velin"
+   ],
+   "careTarget": 0.76,
+   "traits": {
+    "sensitivity": 1,
+    "independence": 0.7,
+    "patience": 0.5
+   },
+   "activities": {
+    "rest": 1,
+    "night": 1
+   },
+   "environment": {
+    "night": 1,
+    "sky": 0.6
+   },
+   "perk": {
+    "need": "comfort",
+    "decayMultiplier": 0.85
+   },
+   "look": {
+    "body": "bean",
+    "bodyWidth": 1.0,
+    "bodyHeight": 1.08,
+    "headSize": 1.02,
+    "ears": "plume",
+    "earSize": 1.05,
+    "tail": "curl",
+    "arms": "wing",
+    "pattern": "freckles",
+    "extras": [
+     "glowTips",
+     "collar"
+    ],
+    "eyes": "sleepy",
+    "eyeSize": 1.0,
+    "base": "#4F5AA8",
+    "belly": "#E9E4F4",
+    "accent": "#C8B6FF",
+    "detail": "#2E3572",
+    "eye": "#151938",
+    "scale": 0.86,
+    "glow": "#D8CCFF"
+   }
+  },
+  {
+   "id": "brumel",
+   "tier": "adult",
+   "lineage": "brumal",
+   "from": [
+    "helechin",
+    "cortezo"
+   ],
+   "careTarget": 0.82,
+   "traits": {
+    "empathy": 1,
+    "patience": 0.8,
+    "sensitivity": 0.4
+   },
+   "activities": {
+    "affection": 1,
+    "rest": 0.8,
+    "bath": 0.4
+   },
+   "environment": {
+    "forest": 0.8,
+    "home": 0.8
+   },
+   "perk": {
+    "need": "comfort",
+    "decayMultiplier": 0.8
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 1.1,
+    "bodyHeight": 1.14,
+    "headSize": 0.96,
+    "ears": "tuft",
+    "earSize": 1.2,
+    "tail": "puff",
+    "arms": "paw",
+    "pattern": "belly",
+    "extras": [
+     "mane",
+     "cheekFluff",
+     "browTufts"
+    ],
+    "eyes": "sleepy",
+    "eyeSize": 0.98,
+    "base": "#8FAE96",
+    "belly": "#F4EBDD",
+    "accent": "#D9B26A",
+    "detail": "#4A6657",
+    "eye": "#2F2A26",
+    "scale": 1.0
+   }
+  },
+  {
+   "id": "raizel",
+   "tier": "adult",
+   "lineage": "brumal",
+   "from": [
+    "cortezo",
+    "zarzal"
+   ],
+   "careTarget": 0.68,
+   "traits": {
+    "perseverance": 1,
+    "independence": 0.8,
+    "order": 0.5
+   },
+   "activities": {
+    "tidy": 1,
+    "feed": 0.7,
+    "rest": 0.5
+   },
+   "environment": {
+    "forest": 1,
+    "day": 0.4
+   },
+   "perk": {
+    "need": "satiety",
+    "decayMultiplier": 0.82
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 1.06,
+    "bodyHeight": 1.2,
+    "headSize": 0.92,
+    "ears": "leafLong",
+    "earSize": 1.25,
+    "tail": "leaf",
+    "arms": "paw",
+    "pattern": "bands",
+    "extras": [
+     "mane"
+    ],
+    "eyes": "almond",
+    "eyeSize": 0.94,
+    "base": "#8C7A5B",
+    "belly": "#EEDFC2",
+    "accent": "#7FA46F",
+    "detail": "#4F4030",
+    "eye": "#2A211C",
+    "scale": 1.0
+   }
+  },
+  {
+   "id": "topazu",
+   "tier": "adult",
+   "lineage": "brumal",
+   "from": [
+    "zarzal",
+    "helechin"
+   ],
+   "careTarget": 0.74,
+   "traits": {
+    "courage": 1,
+    "exploration": 0.9,
+    "vigor": 0.6
+   },
+   "activities": {
+    "play": 1,
+    "variety": 0.9
+   },
+   "environment": {
+    "forest": 0.8,
+    "day": 0.9
+   },
+   "perk": {
+    "need": "stimulation",
+    "decayMultiplier": 0.8
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 0.98,
+    "bodyHeight": 1.22,
+    "headSize": 0.94,
+    "ears": "leafLong",
+    "earSize": 1.35,
+    "tail": "leaf",
+    "arms": "paw",
+    "pattern": "stripes",
+    "extras": [
+     "browTufts",
+     "chestStar"
+    ],
+    "eyes": "almond",
+    "eyeSize": 0.98,
+    "base": "#D9A441",
+    "belly": "#FBF0D0",
+    "accent": "#C9785A",
+    "detail": "#8A5F1E",
+    "eye": "#3A2A18",
+    "scale": 1.0,
+    "glow": "#FFE9A8"
+   }
+  },
+  {
+   "id": "orelia",
+   "tier": "adult",
+   "lineage": "brumal",
+   "from": [
+    "zarzal",
+    "helechin",
+    "cortezo"
+   ],
+   "careTarget": 0.8,
+   "traits": {
+    "sociability": 1,
+    "humor": 0.7,
+    "curiosity": 0.6
+   },
+   "activities": {
+    "play": 0.7,
+    "affection": 0.8,
+    "variety": 0.7
+   },
+   "environment": {
+    "forest": 0.7,
+    "home": 0.7
+   },
+   "perk": {
+    "need": "social",
+    "decayMultiplier": 0.78
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 1.04,
+    "bodyHeight": 1.14,
+    "headSize": 1.0,
+    "ears": "plume",
+    "earSize": 1.4,
+    "tail": "leaf",
+    "arms": "paw",
+    "pattern": "freckles",
+    "extras": [
+     "collar",
+     "cheekFluff"
+    ],
+    "eyes": "sparkle",
+    "eyeSize": 1.04,
+    "base": "#B7D3A8",
+    "belly": "#FFF6E6",
+    "accent": "#F08A75",
+    "detail": "#63895C",
+    "eye": "#3A2E2A",
+    "scale": 1.0
+   }
+  },
+  {
+   "id": "nacaro",
+   "tier": "adult",
+   "lineage": "nacar",
+   "from": [
+    "lagunel",
+    "espumela"
+   ],
+   "careTarget": 0.84,
+   "traits": {
+    "patience": 1,
+    "order": 0.7,
+    "sensitivity": 0.6
+   },
+   "activities": {
+    "bath": 1,
+    "rest": 0.8,
+    "tidy": 0.6
+   },
+   "environment": {
+    "water": 0.9,
+    "home": 0.7
+   },
+   "perk": {
+    "need": "hygiene",
+    "decayMultiplier": 0.75
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 1.0,
+    "bodyHeight": 1.22,
+    "headSize": 0.94,
+    "ears": "crest",
+    "earSize": 1.35,
+    "tail": "fan",
+    "arms": "fin",
+    "pattern": "scales",
+    "extras": [
+     "collar",
+     "whiskers"
+    ],
+    "eyes": "almond",
+    "eyeSize": 0.96,
+    "base": "#E6E0F4",
+    "belly": "#FFFFFF",
+    "accent": "#B9A8E0",
+    "detail": "#9388C4",
+    "eye": "#3A3358",
+    "scale": 1.0,
+    "glow": "#FFFFFF"
+   }
+  },
+  {
+   "id": "ondel",
+   "tier": "adult",
+   "lineage": "nacar",
+   "from": [
+    "marejin",
+    "espumela"
+   ],
+   "careTarget": 0.72,
+   "traits": {
+    "vigor": 1,
+    "courage": 0.7,
+    "humor": 0.5
+   },
+   "activities": {
+    "play": 1,
+    "bath": 0.6,
+    "variety": 0.5
+   },
+   "environment": {
+    "water": 1,
+    "day": 0.8
+   },
+   "perk": {
+    "need": "energy",
+    "decayMultiplier": 0.8
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 0.96,
+    "bodyHeight": 1.2,
+    "headSize": 0.94,
+    "ears": "finEar",
+    "earSize": 1.4,
+    "tail": "ribbon",
+    "arms": "fin",
+    "pattern": "stripes",
+    "extras": [
+     "backFin"
+    ],
+    "eyes": "almond",
+    "eyeSize": 0.98,
+    "base": "#58B4C8",
+    "belly": "#EAF7FA",
+    "accent": "#F2A65A",
+    "detail": "#2F7488",
+    "eye": "#1E2A44",
+    "scale": 1.0
+   }
+  },
+  {
+   "id": "lluviaz",
+   "tier": "adult",
+   "lineage": "nacar",
+   "from": [
+    "lagunel",
+    "marejin"
+   ],
+   "careTarget": 0.76,
+   "traits": {
+    "sensitivity": 1,
+    "creativity": 0.8,
+    "independence": 0.5
+   },
+   "activities": {
+    "rest": 0.9,
+    "night": 0.9,
+    "bath": 0.5
+   },
+   "environment": {
+    "water": 0.8,
+    "night": 0.9
+   },
+   "perk": {
+    "need": "comfort",
+    "decayMultiplier": 0.8
+   },
+   "look": {
+    "body": "bean",
+    "bodyWidth": 1.04,
+    "bodyHeight": 1.16,
+    "headSize": 0.98,
+    "ears": "crest",
+    "earSize": 1.2,
+    "tail": "ribbon",
+    "arms": "fin",
+    "pattern": "freckles",
+    "extras": [
+     "whiskers",
+     "glowTips"
+    ],
+    "eyes": "sleepy",
+    "eyeSize": 0.98,
+    "base": "#8E9CD6",
+    "belly": "#F1F3FC",
+    "accent": "#8FD0C8",
+    "detail": "#5562A6",
+    "eye": "#272C52",
+    "scale": 1.0,
+    "glow": "#CFE6FF"
+   }
+  },
+  {
+   "id": "coralin",
+   "tier": "adult",
+   "lineage": "nacar",
+   "from": [
+    "espumela",
+    "marejin",
+    "lagunel"
+   ],
+   "careTarget": 0.8,
+   "traits": {
+    "sociability": 1,
+    "humor": 0.8,
+    "empathy": 0.6
+   },
+   "activities": {
+    "affection": 1,
+    "play": 0.7,
+    "variety": 0.6
+   },
+   "environment": {
+    "water": 0.7,
+    "home": 0.7
+   },
+   "perk": {
+    "need": "social",
+    "decayMultiplier": 0.78
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 1.06,
+    "bodyHeight": 1.14,
+    "headSize": 1.0,
+    "ears": "finEar",
+    "earSize": 1.2,
+    "tail": "fan",
+    "arms": "fin",
+    "pattern": "spots",
+    "extras": [
+     "collar",
+     "cheekFluff",
+     "backFin"
+    ],
+    "eyes": "sparkle",
+    "eyeSize": 1.04,
+    "base": "#F5A08C",
+    "belly": "#FFF4EC",
+    "accent": "#8CCBD6",
+    "detail": "#C96A58",
+    "eye": "#4A2A2A",
+    "scale": 1.0
+   }
+  },
+  {
+   "id": "nubel",
+   "tier": "adult",
+   "lineage": "lucero",
+   "from": [
+    "nocturel",
+    "cometin"
+   ],
+   "careTarget": 0.82,
+   "traits": {
+    "patience": 1,
+    "empathy": 0.8,
+    "sensitivity": 0.5
+   },
+   "activities": {
+    "rest": 1,
+    "affection": 0.9
+   },
+   "environment": {
+    "sky": 0.8,
+    "home": 0.8
+   },
+   "perk": {
+    "need": "comfort",
+    "decayMultiplier": 0.78
+   },
+   "look": {
+    "body": "round",
+    "bodyWidth": 1.16,
+    "bodyHeight": 1.1,
+    "headSize": 0.98,
+    "ears": "antennaCurl",
+    "earSize": 1.15,
+    "tail": "curl",
+    "arms": "wing",
+    "pattern": "belly",
+    "extras": [
+     "cheekFluff",
+     "mane",
+     "glowTips"
+    ],
+    "eyes": "sleepy",
+    "eyeSize": 0.98,
+    "base": "#B9C4EC",
+    "belly": "#FFFFFF",
+    "accent": "#F2B8C6",
+    "detail": "#7C88C4",
+    "eye": "#2A3058",
+    "scale": 1.0,
+    "glow": "#FFFFFF"
+   }
+  },
+  {
+   "id": "alisca",
+   "tier": "adult",
+   "lineage": "lucero",
+   "from": [
+    "brisel",
+    "cometin"
+   ],
+   "careTarget": 0.72,
+   "traits": {
+    "courage": 1,
+    "exploration": 0.9,
+    "vigor": 0.7
+   },
+   "activities": {
+    "play": 1,
+    "variety": 0.8
+   },
+   "environment": {
+    "sky": 1,
+    "day": 0.9
+   },
+   "perk": {
+    "need": "stimulation",
+    "decayMultiplier": 0.8
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 0.94,
+    "bodyHeight": 1.22,
+    "headSize": 0.92,
+    "ears": "antenna",
+    "earSize": 1.4,
+    "tail": "comet",
+    "arms": "wing",
+    "pattern": "stripes",
+    "extras": [
+     "glowTips",
+     "browTufts",
+     "backFin"
+    ],
+    "eyes": "almond",
+    "eyeSize": 0.98,
+    "base": "#5A9BE0",
+    "belly": "#F2F6FC",
+    "accent": "#FFB86B",
+    "detail": "#2E62A8",
+    "eye": "#182448",
+    "scale": 1.0,
+    "glow": "#FFD98A"
+   }
+  },
+  {
+   "id": "sidera",
+   "tier": "adult",
+   "lineage": "lucero",
+   "from": [
+    "nocturel",
+    "brisel"
+   ],
+   "careTarget": 0.76,
+   "traits": {
+    "order": 1,
+    "perseverance": 0.8,
+    "independence": 0.7
+   },
+   "activities": {
+    "tidy": 0.9,
+    "rest": 0.7,
+    "night": 0.8
+   },
+   "environment": {
+    "night": 1,
+    "sky": 0.7
+   },
+   "perk": {
+    "need": "energy",
+    "decayMultiplier": 0.82
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 1.0,
+    "bodyHeight": 1.2,
+    "headSize": 0.94,
+    "ears": "plume",
+    "earSize": 1.25,
+    "tail": "comet",
+    "arms": "wing",
+    "pattern": "stars",
+    "extras": [
+     "glowTips",
+     "collar",
+     "chestStar"
+    ],
+    "eyes": "almond",
+    "eyeSize": 0.96,
+    "base": "#3B4690",
+    "belly": "#E6E2F4",
+    "accent": "#FFD98A",
+    "detail": "#232A66",
+    "eye": "#10142E",
+    "scale": 1.0,
+    "glow": "#FFE9A8"
+   }
+  },
+  {
+   "id": "luminza",
+   "tier": "adult",
+   "lineage": "lucero",
+   "from": [
+    "cometin",
+    "brisel",
+    "nocturel"
+   ],
+   "careTarget": 0.8,
+   "traits": {
+    "creativity": 1,
+    "humor": 0.6,
+    "sociability": 0.6
+   },
+   "activities": {
+    "affection": 0.8,
+    "play": 0.8,
+    "variety": 0.7
+   },
+   "environment": {
+    "sky": 0.7,
+    "home": 0.6
+   },
+   "perk": {
+    "need": "happiness",
+    "decayMultiplier": 0.78
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 1.02,
+    "bodyHeight": 1.14,
+    "headSize": 1.0,
+    "ears": "antennaCurl",
+    "earSize": 1.35,
+    "tail": "curl",
+    "arms": "wing",
+    "pattern": "stars",
+    "extras": [
+     "glowTips",
+     "cheekFluff",
+     "collar"
+    ],
+    "eyes": "sparkle",
+    "eyeSize": 1.06,
+    "base": "#B48AE0",
+    "belly": "#FBF2FF",
+    "accent": "#FFC95C",
+    "detail": "#7A52B0",
+    "eye": "#2E1E4C",
+    "scale": 1.0,
+    "glow": "#FFE6B0"
+   }
+  },
+  {
+   "id": "aurorel",
+   "tier": "special",
+   "lineage": "any",
+   "from": [
+    "zarzal",
+    "helechin",
+    "cortezo",
+    "marejin",
+    "espumela",
+    "lagunel",
+    "brisel",
+    "cometin",
+    "nocturel"
+   ],
+   "careTarget": 0.9,
+   "traits": {
+    "curiosity": 0.6,
+    "empathy": 0.6,
+    "creativity": 0.6
+   },
+   "activities": {
+    "variety": 1,
+    "affection": 0.8,
+    "play": 0.6
+   },
+   "environment": {
+    "day": 0.7,
+    "home": 0.6
+   },
+   "perk": {
+    "need": "happiness",
+    "decayMultiplier": 0.8
+   },
+   "look": {
+    "body": "pear",
+    "bodyWidth": 1.04,
+    "bodyHeight": 1.18,
+    "headSize": 0.98,
+    "ears": "plume",
+    "earSize": 1.4,
+    "tail": "ribbon",
+    "arms": "wing",
+    "pattern": "stars",
+    "extras": [
+     "glowTips",
+     "collar",
+     "chestStar",
+     "cheekFluff"
+    ],
+    "eyes": "sparkle",
+    "eyeSize": 1.06,
+    "base": "#F7C6A8",
+    "belly": "#FFF8EE",
+    "accent": "#9ED8C8",
+    "detail": "#D98C7A",
+    "eye": "#4A2E3A",
+    "scale": 1.0,
+    "glow": "#FFF0C0"
+   },
+   "requires": {
+    "minCare": 0.8,
+    "minDistinctFoods": 8,
+    "minBondXP": 300
+   }
+  },
+  {
+   "id": "umbrio",
+   "tier": "special",
+   "lineage": "any",
+   "from": [
+    "zarzal",
+    "helechin",
+    "cortezo",
+    "marejin",
+    "espumela",
+    "lagunel",
+    "brisel",
+    "cometin",
+    "nocturel"
+   ],
+   "careTarget": 0.7,
+   "traits": {
+    "independence": 0.8,
+    "sensitivity": 0.6,
+    "courage": 0.5
+   },
+   "activities": {
+    "night": 1,
+    "rest": 0.5
+   },
+   "environment": {
+    "night": 1
+   },
+   "perk": {
+    "need": "energy",
+    "decayMultiplier": 0.8
+   },
+   "look": {
+    "body": "tall",
+    "bodyWidth": 1.0,
+    "bodyHeight": 1.2,
+    "headSize": 0.94,
+    "ears": "leafLong",
+    "earSize": 1.3,
+    "tail": "curl",
+    "arms": "wing",
+    "pattern": "freckles",
+    "extras": [
+     "glowTips",
+     "mane",
+     "browTufts"
+    ],
+    "eyes": "almond",
+    "eyeSize": 1.0,
+    "base": "#3A3F5C",
+    "belly": "#C9C4DC",
+    "accent": "#8FE0D0",
+    "detail": "#22263C",
+    "eye": "#0E1020",
+    "scale": 1.0,
+    "glow": "#9FF0E0"
+   },
+   "requires": {
+    "minNightRatio": 0.45,
+    "minCare": 0.5
+   }
+  },
+  {
+   "id": "floran",
+   "tier": "special",
+   "lineage": "any",
+   "from": [
+    "zarzal",
+    "helechin",
+    "cortezo",
+    "marejin",
+    "espumela",
+    "lagunel",
+    "brisel",
+    "cometin",
+    "nocturel"
+   ],
+   "careTarget": 0.82,
+   "traits": {
+    "patience": 0.8,
+    "order": 0.6,
+    "nature": 0.8
+   },
+   "activities": {
+    "bath": 1,
+    "tidy": 0.8,
+    "rest": 0.5
+   },
+   "environment": {
+    "home": 0.9,
+    "water": 0.5,
+    "forest": 0.5
+   },
+   "perk": {
+    "need": "hygiene",
+    "decayMultiplier": 0.78
+   },
+   "look": {
+    "body": "round",
+    "bodyWidth": 1.1,
+    "bodyHeight": 1.12,
+    "headSize": 1.0,
+    "ears": "plume",
+    "earSize": 1.3,
+    "tail": "leaf",
+    "arms": "paw",
+    "pattern": "spots",
+    "extras": [
+     "collar",
+     "cheekFluff",
+     "chestStar"
+    ],
+    "eyes": "sparkle",
+    "eyeSize": 1.04,
+    "base": "#F4B6C8",
+    "belly": "#FFF6F0",
+    "accent": "#9CC08F",
+    "detail": "#C97A94",
+    "eye": "#4A2A3A",
+    "scale": 1.0,
+    "glow": "#FFE0EC"
+   },
+   "requires": {
+    "minCare": 0.7,
+    "minCounts": {
+     "bath": 12,
+     "tidy": 10
+    }
+   }
+  }
+ ]
+}

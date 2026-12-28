@@ -1,0 +1,2424 @@
+{
+ "intro": {
+  "lluvia": [
+   "Llovía desde el puente.",
+   "El farol iba delante. Detrás, alguien muy pequeño con un hatillo muy grande."
+  ],
+  "etiqueta": [
+   "El hatillo llevaba una etiqueta. La lluvia había borrado casi todo menos el nombre."
+  ],
+  "luces": [
+   "Al otro lado de la colina había tres luces encendidas.",
+   "En este valle, las casas vacías se dejan con una luz puesta. Por si alguien viene de lejos."
+  ],
+  "elegir": "¿Hacia cuál camina?",
+  "casas": {
+   "mistwood": [
+    "La del bosque",
+    "Entre árboles viejos. Por la mañana la niebla llega hasta la puerta y se vuelve."
+   ],
+   "dewmeadow": [
+    "La de la pradera",
+    "Sin una sola valla. El sol entra por la ventana antes que nadie."
+   ],
+   "pearlcove": [
+    "La de la cala",
+    "Con arena en el escalón. Si pones la oreja en la pared, se oye el mar."
+   ]
+  },
+  "amanece": {
+   "mistwood": [
+    "Dejó de llover antes del amanecer.",
+    "El bosque goteaba. Olía a tierra y a pan de alguna parte."
+   ],
+   "dewmeadow": [
+    "Dejó de llover antes del amanecer.",
+    "La hierba estaba tan mojada que parecía otro cielo."
+   ],
+   "pearlcove": [
+    "Dejó de llover antes del amanecer.",
+    "La marea había dejado la orilla lisa, sin una huella."
+   ]
+  },
+  "puerta": [
+   "La luz estaba en la ventana. La puerta, sin cerrar."
+  ],
+  "vacia": [
+   "No había nada.",
+   "Ni una silla. Solo un cuadrado de sol en el suelo, y sitio de sobra."
+  ],
+  "moka": [
+   [
+    "",
+    "Toc, toc. Y un ruido de bandeja."
+   ],
+   [
+    "moka",
+    "¿Hola? ¡Hay luz y hay pies! Entonces es verdad que ha venido alguien."
+   ],
+   [
+    "moka",
+    "Soy Moka. Traigo galletas. Están un poco… Bueno. Están quemadas. Es el horno, que tiene carácter."
+   ],
+   [
+    [
+     "Coger una galleta",
+     [
+      [
+       "yo",
+       "Crac."
+      ],
+      [
+       "moka",
+       "¡La primera persona que se come una entera! Te vas a quedar, ya lo veo."
+      ]
+     ]
+    ],
+    [
+     "Olerla primero",
+     [
+      [
+       "yo",
+       "Snif… snif."
+      ],
+      [
+       "moka",
+       "Haces bien. Yo también las huelo antes. Y después ya no me las como."
+      ]
+     ]
+    ]
+   ],
+   [
+    "moka",
+    "Te cuento cómo va esto. Aquí las casas no se venden. Se prestan a quien las necesita."
+   ],
+   [
+    "moka",
+    "Solo hay una costumbre: quien se va, la deja un poco mejor de como la encontró."
+   ],
+   [
+    "yo",
+    "¿…?"
+   ],
+   [
+    "moka",
+    "¿Quién vivía aquí? Uy. Eso es largo. Otro día."
+   ],
+   [
+    "moka",
+    "Dejó esto para la siguiente persona. Pesa poco, pero suena bien."
+   ]
+  ],
+  "saquito": [
+   "Un saquito de semillas. Cosido a mano, con una puntada torcida."
+  ],
+  "huerto": [
+   [
+    "moka",
+    "Y ven, que falta lo mejor. Detrás hay cuatro parcelas."
+   ],
+   [
+    "moka",
+    "Alguien plantó rábanos antes de irse. Ya están. Tira de uno, no muerden."
+   ]
+  ],
+  "cosecha": [
+   [
+    "moka",
+    "Aquí se paga con semillas: plantas, recoges y ya está. Crecen solas, mires o no mires."
+   ],
+   [
+    "moka",
+    "Lo que no se recoge espera en la cesta. No se estropea nada. Bastante tengo yo con las galletas."
+   ],
+   [
+    "moka",
+    "Ahora, un sitio donde sentarse. Coral tiene el desván abierto. Dile que vas de mi parte y te cobrará lo mismo, pero con una sonrisa."
+   ]
+  ],
+  "coral": [
+   [
+    "coral",
+    "Pasa, pasa. Todo lo que ves lo ha traído la marea. O una carreta. Según a quién preguntes."
+   ],
+   [
+    "coral",
+    "Eres quien se ha quedado la casa de la luz. Se te nota en los pies: vienes de mirar un suelo vacío."
+   ],
+   [
+    "coral",
+    "Elige una cosa. Una casa empieza por una cosa."
+   ]
+  ],
+  "comprada": [
+   [
+    "coral",
+    "Buena elección. Esa perteneció a un capitán. O a su tía. Cuídala."
+   ]
+  ],
+  "colocar": [
+   "Llevadla a casa y buscadle su sitio."
+  ],
+  "final": [
+   "Le dio dos vueltas. Se subió. Se bajó. Se volvió a subir.",
+   "Fuera, alguien apagó la luz de la ventana. Ya no hacía falta: la casa estaba ocupada."
+  ]
+ },
+ "stories": {
+  "coral_recibo": {
+   "p": [
+    "Recibo.",
+    "Vendido: un mueble. Estado: excelente. Historia: larga.",
+    "Devuelto en el cambio: treinta semillas que se cayeron detrás del mostrador. No sé de quién son, así que son tuyas."
+   ],
+   "f": "Coral, El Desván de la Marea"
+  },
+  "primera_noche": {
+   "l": [
+    [
+     "",
+     "Fuera ya es de noche. Una rama roza el tejado."
+    ],
+    [
+     "yo",
+     "¡…!"
+    ],
+    [
+     "",
+     "Ha sido la rama. Se queda mirando el techo un rato, por si acaso."
+    ],
+    [
+     [
+      "Quedarse a su lado",
+      [
+       [
+        "yo",
+        "Mmm."
+       ],
+       [
+        "",
+        "Se acerca un poco. Luego otro poco."
+       ]
+      ]
+     ],
+     [
+      "Encender una luz",
+      [
+       [
+        "",
+        "La sombra de la rama parece ahora una mano que saluda."
+       ],
+       [
+        "yo",
+        "¡Pip!"
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "moka_invita": {
+   "p": [
+    "He puesto una silla más en el café. No te digo que sea para ti, pero es muy bajita.",
+    "Está en la plaza, debajo de la tetera grande. La tetera cojea. No la arregles, que es el nombre del sitio.",
+    "Abro a las ocho. A veces a las ocho y algo."
+   ],
+   "f": "Moka"
+  },
+  "moka_cafe": {
+   "l": [
+    [
+     "moka",
+     "¡Has venido! Siéntate donde quieras. Menos en esa, que es del gato."
+    ],
+    [
+     "yo",
+     "¿…?"
+    ],
+    [
+     "moka",
+     "No tenemos gato. Pero si algún día viene, tendrá sitio."
+    ],
+    [
+     "moka",
+     "Mira la pared de ahí. La gente deja papelitos: que si me falta esto, que si puedes traerme lo otro. Si te apetece, coges uno. Si no, no."
+    ],
+    [
+     "moka",
+     "Y si alguna vez no sabes qué hacer, no hagas nada aquí. Se me da muy bien ver a la gente no hacer nada."
+    ]
+   ]
+  },
+  "trufa_nota": {
+   "p": [
+    "perdona que escriba bajito.",
+    "he visto que riegas. o que lo piensas. las plantas lo notan.",
+    "tengo un invernadero en el Bosque de la Bruma. hay regaderas, macetas y silencio. ven cuando quieras, pero no des portazos: Begoña se asusta."
+   ],
+   "f": "trufa"
+  },
+  "trufa_invernadero": {
+   "l": [
+    [
+     "trufa",
+     "hola. habla bajito, por favor."
+    ],
+    [
+     "trufa",
+     "esta es Begoña. es una begonia. no se me dan bien los nombres."
+    ],
+    [
+     "yo",
+     "Pip."
+    ],
+    [
+     "trufa",
+     "le has caído bien. ha movido una hoja. o ha sido el viento, pero aquí dentro no hay viento."
+    ],
+    [
+     "trufa",
+     "si tus parcelas se te quedan pequeñas, tengo tierra. y semillas de otras cosas. tardan más, pero también dan más. como casi todo."
+    ]
+   ]
+  },
+  "copo_plaza": {
+   "l": [
+    [
+     "copo",
+     "Buenos días. O tardes. ¿Qué hora es?"
+    ],
+    [
+     "copo",
+     "Vengo a darte la bienvenida. Quería llegar el primero."
+    ],
+    [
+     "yo",
+     "¡Pip!"
+    ],
+    [
+     "copo",
+     "Ya. Tres días tarde. Es que salí con tiempo, pero había un caracol en el camino e iba en mi misma dirección. No quise adelantarlo."
+    ],
+    [
+     "copo",
+     "Soy Copo. Vivo en las Cumbres de los Faroles, donde siempre es buen momento para una manta."
+    ]
+   ]
+  },
+  "nispero_medidas": {
+   "p": [
+    "Tu casa mide nueve por nueve. La he medido desde fuera.",
+    "Es pequeña. No es una queja, es un dato.",
+    "Hago ventanas, estanterías y casas más grandes. Taller Níspero, en las Cumbres de los Faroles. No abro antes de las diez y no hago descuentos."
+   ],
+   "f": "Níspero"
+  },
+  "nispero_taller": {
+   "l": [
+    [
+     "nispero",
+     "No."
+    ],
+    [
+     "yo",
+     "¿…?"
+    ],
+    [
+     "nispero",
+     "Digo que no a todo al principio. Así luego puedo pensármelo."
+    ],
+    [
+     "nispero",
+     "¿Quieres una casa más grande? No. Bueno. A ver. ¿Cuánto de grande?"
+    ],
+    [
+     [
+      "Abrir mucho los brazos",
+      [
+       [
+        "nispero",
+        "Eso son dos salones y un problema. Empezaremos por un poco."
+       ]
+      ]
+     ],
+     [
+      "Señalar un rinconcito",
+      [
+       [
+        "nispero",
+        "Un rincón se puede. Los rincones son lo mejor de las casas. No se lo digas a nadie."
+       ]
+      ]
+     ]
+    ],
+    [
+     "nispero",
+     "También hago cosas para el jardín. Un banco. Un pozo. Un molino, si te pones. Yo no me pondría."
+    ]
+   ]
+  },
+  "trufa_bosque": {
+   "l": [
+    [
+     "trufa",
+     "shhh. mira."
+    ],
+    [
+     "",
+     "Entre los helechos hay una fila de hormigas. Llevan un pétalo entero, entre todas."
+    ],
+    [
+     "trufa",
+     "llevan así desde el martes. mañana llegan."
+    ],
+    [
+     "yo",
+     "Ooooh."
+    ],
+    [
+     "trufa",
+     "por el bosque hay cosas caídas. bellotas, plumas, piedras. si algo brilla un poco, es que quiere que lo recojas."
+    ]
+   ]
+  },
+  "moka_horno": {
+   "l": [
+    [
+     "",
+     "Sale humo de la cocina. No mucho. Lo de siempre."
+    ],
+    [
+     "moka",
+     "¡No pasa nada! Hoy tocaban negras."
+    ],
+    [
+     "moka",
+     "¿Sabes que nunca he sacado una bandeja buena? Ni una. Y la gente viene igual."
+    ],
+    [
+     [
+      "Señalar el reloj del horno",
+      [
+       [
+        "moka",
+        "¿El qué? ¿Ese número se puede cambiar?"
+       ],
+       [
+        "",
+        "Se quedan los dos mirando el horno."
+       ],
+       [
+        "moka",
+        "No. No me fío. Así sé a qué atenerme."
+       ]
+      ]
+     ],
+     [
+      "Comerse una",
+      [
+       [
+        "yo",
+        "Crac. Crac."
+       ],
+       [
+        "moka",
+        "Tú y yo nos vamos a llevar muy bien."
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "astra_sobre": {
+   "p": [
+    "No abras esta carta de día.",
+    "¿La has abierto de día? Da igual, funciona igual.",
+    "Cuando el sol se canse, en el Valle de las Luciérnagas hay un toldo azul. Vendo cosas que no hacen falta y que echarás de menos si no las compras.",
+    "Bazar de Media Luna. De cinco de la tarde a una de la madrugada. Después se vuelve un toldo normal."
+   ],
+   "f": "Astra"
+  },
+  "astra_bazar": {
+   "l": [
+    [
+     "astra",
+     "Te esperaba."
+    ],
+    [
+     "astra",
+     "Bueno, esperaba a alguien. Esperar a alguien es muy fácil de acertar."
+    ],
+    [
+     "astra",
+     "Dame la mano. Veo… veo que has tocado un rábano."
+    ],
+    [
+     "yo",
+     "¡!"
+    ],
+    [
+     "astra",
+     "El don es un peso."
+    ],
+    [
+     "astra",
+     "Aquí nada vuelve pronto. Si algo te mira, míralo tú también. Y si no te llega, te lo encargo: tarda más, cuesta un poco más y no hace preguntas."
+    ]
+   ]
+  },
+  "kiwi_jardin": {
+   "l": [
+    [
+     "",
+     "Algo cruza el jardín de punta a punta. Y vuelve. Y otra vez."
+    ],
+    [
+     "kiwi",
+     "¡Veintidós pasos! ¡Tu jardín son veintidós pasos! ¡El mío treinta, pero con charco!"
+    ],
+    [
+     "kiwi",
+     "Soy Kiwi. ¿Una carrera? ¡Ya has perdido! ¡Otra!"
+    ],
+    [
+     [
+      "Echar a correr",
+      [
+       [
+        "yo",
+        "¡Pip, pip, pip!"
+       ],
+       [
+        "kiwi",
+        "¡Eso ha sido trampa y me ha encantado!"
+       ]
+      ]
+     ],
+     [
+      "Sentarse a mirar",
+      [
+       [
+        "kiwi",
+        "Vale, tú eres el público. ¡Es el puesto más difícil!"
+       ],
+       [
+        "yo",
+        "Pip."
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "kiwi_playa": {
+   "p": [
+    "¡¡¡LA PLAYA!!!",
+    "Se me ha olvidado contarte que hay playa. He vuelto a casa solo para escribirte esto y ahora vuelvo a la playa.",
+    "Trae un cubo. O las manos."
+   ],
+   "f": "KIWI (el rápido)"
+  },
+  "coral_verdad": {
+   "l": [
+    [
+     "coral",
+     "¿Ves esa butaca? Viajó en un barco pirata."
+    ],
+    [
+     "coral",
+     "La semana pasada dije que era de una reina. También es verdad."
+    ],
+    [
+     "yo",
+     "¿…?"
+    ],
+    [
+     "coral",
+     "Las cosas usadas no traen papeles. Así que les pongo una historia, para que no lleguen a tu casa sin nada que contar."
+    ],
+    [
+     "coral",
+     "Aunque hay una de la que sí me acuerdo. Una mesa pequeña. Salió de tu casa, hace años. La vendió llorando y riéndose a la vez."
+    ],
+    [
+     "coral",
+     "Ay. Mira qué tarde es."
+    ]
+   ]
+  },
+  "fiesta_farolillos": {
+   "l": [
+    [
+     "",
+     "Han colgado farolillos de una casa a otra. Uno se ha caído dentro de la fuente y sigue encendido."
+    ],
+    [
+     "moka",
+     "¡Es la noche de los faroles! No se celebra nada. Una vez sobraron velas y nos gustó."
+    ],
+    [
+     "copo",
+     "¿Llego a tiempo?"
+    ],
+    [
+     "moka",
+     "Copo, es la primera vez en tu vida."
+    ],
+    [
+     "copo",
+     "Es que salí ayer."
+    ],
+    [
+     [
+      "Encender un farol",
+      [
+       [
+        "",
+        "Le tiembla un poco la mano. La llama no se apaga."
+       ],
+       [
+        "yo",
+        "Ooooh."
+       ]
+      ]
+     ],
+     [
+      "Mirar los reflejos",
+      [
+       [
+        "",
+        "En el agua hay tantos faroles como arriba, pero bailan más."
+       ]
+      ]
+     ]
+    ],
+    [
+     "moka",
+     "Toma. Es para tu puerta. Aquí cada casa tiene el suyo."
+    ]
+   ]
+  },
+  "copo_sopa": {
+   "p": [
+    "Te invito a comer sopa el martes.",
+    "Esta carta la escribí el lunes, pero la he echado hoy. ¿Qué es hoy?",
+    "Da lo mismo. En mi casa hay sopa todos los días por si alguien se equivoca de martes."
+   ],
+   "f": "Copo"
+  },
+  "perla_cala": {
+   "l": [
+    [
+     "perla",
+     "¡Que nadie se mueva! ¡Que nadie respire!"
+    ],
+    [
+     "perla",
+     "He perdido un pendiente. Era de mi abuela. O de mi abuela en el teatro, que para el caso es más."
+    ],
+    [
+     "",
+     "Los dos miran la arena. Hay muchísima arena."
+    ],
+    [
+     [
+      "Señalar su oreja",
+      [
+       [
+        "perla",
+        "…"
+       ],
+       [
+        "perla",
+        "Lo llevaba puesto. No se lo cuentes a nadie. Cuéntaselo a todo el mundo, pero bien contado."
+       ]
+      ]
+     ],
+     [
+      "Buscar a cuatro patas",
+      [
+       [
+        "yo",
+        "Snif, snif."
+       ],
+       [
+        "",
+        "Encuentra una concha, un botón y otra concha."
+       ],
+       [
+        "perla",
+        "Lo tenía en la oreja. Pero qué manera de buscar. Qué entrega."
+       ]
+      ]
+     ]
+    ],
+    [
+     "perla",
+     "Soy Perla. Encantada. Muchísimo."
+    ]
+   ]
+  },
+  "nispero_silla": {
+   "l": [
+    [
+     "nispero",
+     "Esa silla tiene una pata dos milímetros más corta."
+    ],
+    [
+     "nispero",
+     "No la vendo por eso. La guardo desde hace nueve años."
+    ],
+    [
+     "nispero",
+     "La hizo la persona que vivía en tu casa. La primera que le salió. Vino a enseñármela como si fuera un barco."
+    ],
+    [
+     "yo",
+     "¿Mmm?"
+    ],
+    [
+     "nispero",
+     "No me preguntes el nombre. Prometí no decirlo. Y yo a las promesas también les tomo medidas."
+    ]
+   ]
+  },
+  "trufa_trasplante": {
+   "l": [
+    [
+     "trufa",
+     "he traído a Begoña. quería ver mundo."
+    ],
+    [
+     "",
+     "Es la primera vez que la maceta sale del invernadero. Trufa la lleva con las dos manos, muy despacio."
+    ],
+    [
+     "trufa",
+     "ya está. ya lo ha visto. ¿podemos entrar? hay mucho cielo."
+    ],
+    [
+     "yo",
+     "Pip, pip."
+    ],
+    [
+     "trufa",
+     "gracias. dice que tu jardín huele a gente contenta. quédate un esqueje."
+    ]
+   ]
+  },
+  "astra_horoscopo": {
+   "p": [
+    "Tu horóscopo, sin pedirlo:",
+    "Hoy encontrarás algo que habías perdido. Mañana perderás otra cosa. Se compensa.",
+    "Tu color es el que lleves puesto. Tu número, el siete, pero sin obsesionarse.",
+    "Alguien que se fue está mirando la misma luna. Esto último no me lo he inventado."
+   ],
+   "f": "Astra"
+  },
+  "kiwi_apuesta": {
+   "l": [
+    [
+     "kiwi",
+     "He apostado con Copo a ver quién llega antes a la fuente."
+    ],
+    [
+     "kiwi",
+     "Yo he llegado hace dos horas. Estoy esperando para ganar."
+    ],
+    [
+     "",
+     "Al fondo de la calle se ve a Copo. Saluda. Se para a oler una flor."
+    ],
+    [
+     "kiwi",
+     "¡¡¡VENGA!!!"
+    ],
+    [
+     "copo",
+     "¡Ya voy! ¡Qué bonito está todo!"
+    ],
+    [
+     "kiwi",
+     "¿Sabes qué? Creo que va ganando él."
+    ]
+   ]
+  },
+  "brisa_correo": {
+   "l": [
+    [
+     "",
+     "¡Pum! Algo ha caído en el tejado. Luego, una carta entra por la ventana. Luego, otras catorce."
+    ],
+    [
+     "brisa",
+     "¡Perdón! ¡Perdón! ¡Correo aéreo! Lo de «aéreo» va muy bien. Lo de aterrizar, menos."
+    ],
+    [
+     "brisa",
+     "Soy Brisa. Vengo de las Islas de Algodón. Estas son tuyas. Estas no. Esta… pone «para quien viva ahí». Es vieja. Lleva años en el fondo de la saca."
+    ],
+    [
+     [
+      "Coger la carta vieja",
+      [
+       [
+        "yo",
+        "¿…?"
+       ],
+       [
+        "brisa",
+        "Ábrela cuando te apetezca. Lleva tanto esperando que ya no tiene prisa."
+       ]
+      ]
+     ],
+     [
+      "Recoger las demás",
+      [
+       [
+        "brisa",
+        "¡Qué amable! Esa es de Perla. Y esa. Y esas nueve. Perla se escribe a sí misma."
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "carta_vieja": {
+   "p": [
+    "Hola, quien seas.",
+    "Si lees esto, es que la casa ya no está vacía. Me alegro. Una casa vacía cruje por las noches, y no es la madera: es que se aburre.",
+    "La ventana del fondo se atasca si llueve. La tercera tabla canta. En octubre entra un petirrojo; no lo eches, sale solo.",
+    "Te he dejado los rábanos plantados. No sabía qué más dejar."
+   ],
+   "f": "(la tinta está corrida; solo se lee una letra: Z)"
+  },
+  "moka_zeta": {
+   "l": [
+    [
+     "",
+     "Moka mira la carta. Luego mira el horno. Luego sale humo del horno."
+    ],
+    [
+     "moka",
+     "¿De dónde has sacado esto?"
+    ],
+    [
+     "yo",
+     "¡Pip!"
+    ],
+    [
+     "moka",
+     "Es su letra. Sí. Vivió en tu casa. Se sentaba justo ahí y se comía mis galletas mojadas en té, para que no crujieran y yo no me diera cuenta."
+    ],
+    [
+     "moka",
+     "Un día se fue. Sin enfado, ¿eh? Tenía que ver una cosa muy lejos. Dijo que volvería cuando supiera contarla."
+    ],
+    [
+     "moka",
+     "Todos prometimos no hablar de ello. Para que quien viniera después no sintiera que la casa era de otra persona. Es tuya. ¿Lo sabes, verdad?"
+    ]
+   ]
+  },
+  "tinta_plaza": {
+   "l": [
+    [
+     "tinta",
+     "Quieto. Quieta. Lo que seas. No te muevas."
+    ],
+    [
+     "",
+     "Alguien pinta muy deprisa. Mira, pinta, mira. Se para."
+    ],
+    [
+     "tinta",
+     "Ya está. Bueno, no está. Nunca acabo ninguno. Si los acabo, se quedan quietos."
+    ],
+    [
+     [
+      "Mirar el cuadro",
+      [
+       [
+        "",
+        "Eres tú. Falta una oreja."
+       ],
+       [
+        "tinta",
+        "La oreja la dejo a tu imaginación."
+       ]
+      ]
+     ],
+     [
+      "Seguir sin moverse",
+      [
+       [
+        "tinta",
+        "Ya puedes. De verdad. Me estás poniendo de los nervios."
+       ]
+      ]
+     ]
+    ],
+    [
+     "tinta",
+     "Tinta. Con mayúscula, por el oficio. Llévatelo."
+    ]
+   ]
+  },
+  "copo_reloj": {
+   "l": [
+    [
+     "copo",
+     "Pasa, pasa. La sopa está templada. La hice ayer para que diera tiempo."
+    ],
+    [
+     "",
+     "En la pared hay seis relojes. Cada uno marca una hora distinta."
+    ],
+    [
+     "copo",
+     "Ese es la hora de aquí. Ese, la de cuando era pequeño. Ese no sé, pero suena bien."
+    ],
+    [
+     "yo",
+     "Tic."
+    ],
+    [
+     "copo",
+     "Tac. Exacto. Tú lo entiendes."
+    ]
+   ]
+  },
+  "perla_funcion": {
+   "p": [
+    "Estimado público:",
+    "Esta noche represento, en la plaza, la tragedia de una almeja que quiso volar. Dura cuatro horas. He hecho una versión de cinco minutos por si alguien tiene cena.",
+    "Habrá aplausos. Los he traído de casa."
+   ],
+   "f": "Perla, primera actriz de la cala"
+  },
+  "perla_almeja": {
+   "l": [
+    [
+     "",
+     "Perla lleva una concha enorme atada a la espalda."
+    ],
+    [
+     "perla",
+     "¡Oh, cielo! ¡Oh, azul! ¡Oh, qué lejos y qué poco pie tengo!"
+    ],
+    [
+     "nispero",
+     "Esa concha se va a caer."
+    ],
+    [
+     "perla",
+     "¡Níspero, estás en el público!"
+    ],
+    [
+     "nispero",
+     "Es un dato."
+    ],
+    [
+     "",
+     "La concha se cae. Rueda hasta la fuente. Perla la mira."
+    ],
+    [
+     "perla",
+     "…Y así, por fin, voló."
+    ],
+    [
+     [
+      "Aplaudir mucho",
+      [
+       [
+        "yo",
+        "¡Pip! ¡Pip! ¡Pip!"
+       ],
+       [
+        "perla",
+        "Gracias. Gracias. No, de verdad. Más."
+       ]
+      ]
+     ],
+     [
+      "Traerle la concha",
+      [
+       [
+        "perla",
+        "La has rescatado. Tienes papel en la segunda parte."
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "zafiro_llega": {
+   "l": [
+    [
+     "",
+     "Hay alguien junto a la fuente con una maleta muy gastada. Mira las casas una por una, como si las contara."
+    ],
+    [
+     "zafiro",
+     "Hola. ¿Sabes si por aquí hay dónde dormir unos días?"
+    ],
+    [
+     "zafiro",
+     "Me llamo Zafiro. Vengo del Oasis de Cristal. Bueno, vengo de muchos sitios. Ese ha sido el último."
+    ],
+    [
+     "yo",
+     "¿Pip?"
+    ],
+    [
+     "zafiro",
+     "¿Tú vives aquí? ¿En cuál?"
+    ],
+    [
+     [
+      "Señalar la casa",
+      [
+       [
+        "zafiro",
+        "Ah."
+       ],
+       [
+        "zafiro",
+        "Tiene la luz apagada. Eso es bueno. Quiere decir que hay alguien."
+       ]
+      ]
+     ],
+     [
+      "Ofrecerle un rábano",
+      [
+       [
+        "",
+        "Lo coge. Lo mira mucho rato, para ser un rábano."
+       ],
+       [
+        "zafiro",
+        "Hacía años que no comía uno de estos."
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "nispero_zafiro": {
+   "l": [
+    [
+     "nispero",
+     "Ha venido una persona a ver la silla."
+    ],
+    [
+     "nispero",
+     "La de la pata corta. Se ha sentado. Se ha reído. Le ha puesto un papelito doblado debajo."
+    ],
+    [
+     "nispero",
+     "Nueve años. Y era un papelito."
+    ],
+    [
+     "",
+     "Níspero se da la vuelta y se pone a lijar algo que ya estaba lijado."
+    ]
+   ]
+  },
+  "trufa_nombre": {
+   "l": [
+    [
+     "trufa",
+     "Begoña ha tenido una hoja nueva."
+    ],
+    [
+     "trufa",
+     "le he puesto nombre a la hoja. también Begoña. es un lío, pero contestan las dos."
+    ],
+    [
+     "yo",
+     "Pip, pip."
+    ],
+    [
+     "trufa",
+     "eso es. una vez cada una."
+    ]
+   ]
+  },
+  "brisa_perdida": {
+   "p": [
+    "He perdido una carta tuya. Te cuento lo que decía, que la leí sin querer:",
+    "Decía que ha nevado, que el gato está bien y que gracias por los calcetines.",
+    "¿Tienes gato? Si no, igual no era para ti. Avísame, que hay alguien en alguna parte sin saber lo de los calcetines."
+   ],
+   "f": "Brisa"
+  },
+  "lira_cancion": {
+   "l": [
+    [
+     "",
+     "Se oye media canción. Va subiendo, va subiendo… y se para."
+    ],
+    [
+     "lira",
+     "No me sale el final. Llevo así desde antes de tener canas. Bueno, no tengo canas, pero las espero."
+    ],
+    [
+     "lira",
+     "La empezamos entre dos. Yo ponía la música y otra persona la letra. Se fue antes del último verso."
+    ],
+    [
+     [
+      "Tararear algo",
+      [
+       [
+        "yo",
+        "Mm-mmm, mm."
+       ],
+       [
+        "lira",
+        "No. Pero casi. ¡Casi! Hacía mucho que nadie decía casi."
+       ]
+      ]
+     ],
+     [
+      "Escuchar otra vez",
+      [
+       [
+        "",
+        "La toca entera, hasta el hueco. El mar llena el hueco un rato."
+       ],
+       [
+        "lira",
+        "Gracias. Hay quien escucha con las orejas. Tú, con todo."
+       ]
+      ]
+     ]
+    ],
+    [
+     "lira",
+     "Soy Lira. Vivo en el Oasis, pero vengo a que me dé el aire salado."
+    ]
+   ]
+  },
+  "astra_error": {
+   "l": [
+    [
+     "astra",
+     "Voy a confesarte algo. No veo el futuro."
+    ],
+    [
+     "yo",
+     "¡¿…?!"
+    ],
+    [
+     "astra",
+     "Miro mucho a la gente. Es casi lo mismo y duele menos la cabeza."
+    ],
+    [
+     "astra",
+     "Por ejemplo. Esa persona nueva, la de la maleta. Pasa por delante de tu casa todas las tardes. No entra. Se queda en la valla, cuenta las ventanas y se va."
+    ],
+    [
+     "astra",
+     "Yo que tú, un día la invitaba a merendar. Eso tampoco es una predicción. Es un consejo."
+    ]
+   ]
+  },
+  "zafiro_merienda": {
+   "l": [
+    [
+     "zafiro",
+     "¿Puedo? No quería molestar. Pasaba por aquí. Otra vez."
+    ],
+    [
+     "",
+     "Entra despacio. Pisa la tercera tabla del suelo. La tabla canta. Sonríe antes de que cante."
+    ],
+    [
+     "zafiro",
+     "Qué bien la tienes. Está todo tan… puesto."
+    ],
+    [
+     [
+      "Enseñarle la casa",
+      [
+       [
+        "",
+        "La recorren entera. En cada rincón, Zafiro mira primero la pared y luego el mueble."
+       ],
+       [
+        "zafiro",
+        "Aquí daba el sol por la mañana. Da. Da el sol, supongo."
+       ]
+      ]
+     ],
+     [
+      "Ofrecerle el mejor sitio",
+      [
+       [
+        "zafiro",
+        "No, no. Ese es tuyo. Se nota: tiene tu forma."
+       ]
+      ]
+     ]
+    ],
+    [
+     "zafiro",
+     "Gracias. De verdad. Me voy, que se me hace tarde para no tener nada que hacer."
+    ]
+   ]
+  },
+  "kiwi_despacio": {
+   "l": [
+    [
+     "kiwi",
+     "Copo me está enseñando a ir despacio."
+    ],
+    [
+     "kiwi",
+     "Hoy he tardado un minuto entero en cruzar tu jardín."
+    ],
+    [
+     "kiwi",
+     "¿Sabías que tienes un caracol? ¿Y que hay margaritas pequeñas dentro de las margaritas?"
+    ],
+    [
+     "yo",
+     "Pip."
+    ],
+    [
+     "kiwi",
+     "Llevo toda la vida pasando por encima de cosas."
+    ],
+    [
+     "",
+     "Se queda callado tres segundos. Es su récord."
+    ],
+    [
+     "kiwi",
+     "¡¡CARRERA!!"
+    ]
+   ]
+  },
+  "tinta_oreja": {
+   "l": [
+    [
+     "tinta",
+     "He soñado con la oreja que falta."
+    ],
+    [
+     "tinta",
+     "Me levanté, cogí el pincel y no la pinté. Fue una noche muy productiva."
+    ],
+    [
+     "lira",
+     "¿Y si está acabado así?"
+    ],
+    [
+     "tinta",
+     "¿Cómo va a estar acabado algo a lo que le falta un trozo?"
+    ],
+    [
+     "",
+     "Lira no contesta. Mira al mar, que desde la plaza no se ve."
+    ]
+   ]
+  },
+  "zafiro_caja": {
+   "p": [
+    "Me voy unos días a ordenar unas cosas al Oasis. Vuelvo. Esta vez lo digo y vuelvo.",
+    "Te dejo una caja. No es un regalo: es que en la maleta ya no cabía y a ti te sobra pared.",
+    "Si alguna vez encuentras una llave pequeña por casa, no la tires."
+   ],
+   "f": "Zafiro"
+  },
+  "copo_puntual": {
+   "l": [
+    [
+     "",
+     "La puerta se abre a las ocho en punto."
+    ],
+    [
+     "moka",
+     "¿Copo?"
+    ],
+    [
+     "copo",
+     "Buenos días."
+    ],
+    [
+     "moka",
+     "¿Estás enfermo?"
+    ],
+    [
+     "copo",
+     "No. Es que ayer no me fui."
+    ],
+    [
+     "moka",
+     "…"
+    ],
+    [
+     "copo",
+     "Se estaba muy bien."
+    ]
+   ]
+  },
+  "llave": {
+   "l": [
+    [
+     "",
+     "Hay algo brillando entre dos tablas. Justo en la que canta."
+    ],
+    [
+     "yo",
+     "¡Pip!"
+    ],
+    [
+     [
+      "Tirar con cuidado",
+      [
+       [
+        "",
+        "Sale una llave pequeña, con un hilo azul. Por eso cantaba."
+       ]
+      ]
+     ],
+     [
+      "Dar un saltito",
+      [
+       [
+        "",
+        "La tabla canta más fuerte que nunca y escupe una llave pequeña con un hilo azul."
+       ]
+      ]
+     ]
+    ],
+    [
+     "",
+     "No abre la puerta. No abre nada de la casa. La cuelga donde pueda verla."
+    ]
+   ]
+  },
+  "trufa_grito": {
+   "l": [
+    [
+     "trufa",
+     "¡¡HA FLORECIDO!!"
+    ],
+    [
+     "",
+     "Tres pájaros salen volando. Trufa se tapa la boca con las dos manos."
+    ],
+    [
+     "trufa",
+     "perdón. ha florecido. Begoña. siete años. yo creía que no era de las que florecen."
+    ],
+    [
+     "yo",
+     "¡Pip, pip, pip!"
+    ],
+    [
+     "trufa",
+     "ya. ya lo sé. yo también quiero gritar otra vez. ¿lo hacemos bajito?"
+    ],
+    [
+     "",
+     "Gritan bajito. Se oye hasta en la plaza."
+    ]
+   ]
+  },
+  "zafiro_verdad": {
+   "l": [
+    [
+     "",
+     "Zafiro está sentada en el borde de la parcela, con las manos llenas de tierra."
+    ],
+    [
+     "zafiro",
+     "Los planté yo. Los rábanos. La noche antes de irme."
+    ],
+    [
+     "yo",
+     "…"
+    ],
+    [
+     "zafiro",
+     "Viví aquí once años. Me fui porque quería ver un sitio donde la arena suena. Existe. Suena como una copa cuando pasas el dedo."
+    ],
+    [
+     "zafiro",
+     "Pensaba volver a mi casa. Y al llegar vi la luz apagada, y a ti dentro, y pensé: qué bien. Ya no es mi casa. Es la que dejé mejor."
+    ],
+    [
+     [
+      "Enseñarle la llave",
+      [
+       [
+        "zafiro",
+        "¡La tenías tú! Es de una caja de música. La canción se acaba en la caja: ahí guardé el último verso, para no perderlo."
+       ],
+       [
+        "zafiro",
+        "Creo que ya sé a quién dársela."
+       ]
+      ]
+     ],
+     [
+      "Sentarse a su lado",
+      [
+       [
+        "",
+        "No dicen nada durante un rato largo. Pasa una nube con forma de nube."
+       ],
+       [
+        "zafiro",
+        "Hay una caja de música que abre con una llave pequeña. Dentro está el final de una canción. Me ayudarás a llevarla, ¿verdad?"
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "lira_final": {
+   "l": [
+    [
+     "",
+     "Zafiro le da la caja a Lira. No dice nada. Lira tampoco."
+    ],
+    [
+     "lira",
+     "Has tardado."
+    ],
+    [
+     "zafiro",
+     "Copo me ha dicho que eso no es malo."
+    ],
+    [
+     "",
+     "La caja se abre. Suenan cuatro notas. Son muy sencillas."
+    ],
+    [
+     "lira",
+     "¿Era eso? ¿Todo este tiempo? ¿Cuatro notas?"
+    ],
+    [
+     "zafiro",
+     "Me gustaba más con el hueco. Pero ahora somos más para cantarla."
+    ],
+    [
+     "yo",
+     "Mm-mmm, mm, mmm."
+    ],
+    [
+     "lira",
+     "Eso. Exactamente eso. ¡Lo habías dicho tú, hace un mes!"
+    ]
+   ]
+  },
+  "perla_critica": {
+   "l": [
+    [
+     "perla",
+     "Coral, este espejo miente."
+    ],
+    [
+     "coral",
+     "Ese espejo fue de una actriz famosísima."
+    ],
+    [
+     "perla",
+     "Entonces dice la verdad. Me lo quedo."
+    ],
+    [
+     "",
+     "Coral te guiña un ojo. Perla también. No se han visto."
+    ]
+   ]
+  },
+  "cena": {
+   "l": [
+    [
+     "",
+     "Han juntado todas las mesas. Ninguna tiene la misma altura; los platos hacen escalera."
+    ],
+    [
+     "moka",
+     "¡He hecho galletas! Y antes de que digáis nada: están BIEN."
+    ],
+    [
+     "",
+     "Silencio. Copo prueba una. Todos esperan. Copo tarda mucho en masticar."
+    ],
+    [
+     "copo",
+     "Están… buenas."
+    ],
+    [
+     "moka",
+     "¿Buenas?"
+    ],
+    [
+     "nispero",
+     "Demasiado buenas. No me fío."
+    ],
+    [
+     "moka",
+     "¡Zafiro me ha enseñado lo del numerito del horno!"
+    ],
+    [
+     "zafiro",
+     "Las echo de menos quemadas."
+    ],
+    [
+     "moka",
+     "Ya. Yo también. Mañana lo dejo como estaba."
+    ],
+    [
+     [
+      "Pedir otra",
+      [
+       [
+        "yo",
+        "¡Pip!"
+       ],
+       [
+        "moka",
+        "¡Para ti, la bandeja!"
+       ]
+      ]
+     ],
+     [
+      "Mirar a todos",
+      [
+       [
+        "",
+        "Hay once sillas. Hace noventa días, en tu casa no había ninguna."
+       ]
+      ]
+     ]
+    ],
+    [
+     "zafiro",
+     "Me quedo en el Oasis. Está a un paseo. Pero déjame plantar algo de vez en cuando."
+    ]
+   ]
+  },
+  "viga": {
+   "l": [
+    [
+     "",
+     "Al tirar la pared ha salido una viga antigua. Tiene rayas a lápiz, una encima de otra, como cuando se mide a alguien que crece."
+    ],
+    [
+     "",
+     "La más alta está a la altura de la rodilla. Al lado, una letra: Z."
+    ],
+    [
+     "yo",
+     "¿…?"
+    ],
+    [
+     "",
+     "Se pone de espaldas a la viga. Le saca dos rayas."
+    ]
+   ]
+  },
+  "dibujo": {
+   "l": [
+    [
+     "",
+     "Detrás del papel viejo había otro. Y detrás, un dibujo hecho con carboncillo: la casa, con once ventanas."
+    ],
+    [
+     "yo",
+     "Uno, dos…"
+    ],
+    [
+     "",
+     "La casa nunca ha tenido once ventanas. Todavía."
+    ]
+   ]
+  },
+  "botella": {
+   "l": [
+    [
+     "",
+     "Bajo el suelo nuevo ha aparecido una botella con un papel dentro."
+    ],
+    [
+     "",
+     "«Lista de la compra: té, hilo azul, un sitio donde quepan todos.»"
+    ],
+    [
+     "",
+     "Las dos primeras están tachadas."
+    ]
+   ]
+  },
+  "sitio": {
+   "l": [
+    [
+     "moka",
+     "¡Pero si aquí cabe todo el valle!"
+    ],
+    [
+     "moka",
+     "Copo ya ha elegido rincón. Dice que llegará el jueves."
+    ],
+    [
+     "",
+     "En la puerta, alguien ha clavado un papel viejo. Es la lista. La tercera línea está tachada."
+    ]
+   ]
+  },
+  "once": {
+   "l": [
+    [
+     "nispero",
+     "He contado las ventanas. Once, si pones las que faltan."
+    ],
+    [
+     "nispero",
+     "No hay casa más grande. No sé hacerla. Bueno, sé. No quiero."
+    ],
+    [
+     "nispero",
+     "Está bien así. Eso no lo digo nunca."
+    ]
+   ]
+  },
+  "p_bed": {
+   "l": [
+    [
+     "",
+     "Prueba la cama. Primero una esquina. Luego la otra. Luego en diagonal."
+    ],
+    [
+     "yo",
+     "Mmmmm."
+    ],
+    [
+     "",
+     "Se ha dormido con las patas fuera."
+    ]
+   ]
+  },
+  "p_telescope": {
+   "l": [
+    [
+     "astra",
+     "Me han dicho que alguien ha comprado mi telescopio."
+    ],
+    [
+     "astra",
+     "Apunta ahí. No, ahí. Esa es la mía. No la compré: la vi primero."
+    ],
+    [
+     [
+      "Buscar una propia",
+      [
+       [
+        "",
+        "Hay una muy pequeña, medio escondida. Parpadea."
+       ],
+       [
+        "astra",
+        "Esa no tiene nombre. Ya sabes lo que toca."
+       ]
+      ]
+     ],
+     [
+      "Mirar la de Astra",
+      [
+       [
+        "astra",
+        "¿A que sí?"
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "p_piano": {
+   "l": [
+    [
+     "lira",
+     "He oído un piano desde la playa. Bueno, he oído un dedo."
+    ],
+    [
+     "",
+     "Se sienta. Toca con dos manos y deja un hueco en medio, del tamaño de un dedo."
+    ],
+    [
+     "yo",
+     "Plin."
+    ],
+    [
+     "lira",
+     "Perfecto. Ahí iba."
+    ]
+   ]
+  },
+  "p_stove": {
+   "l": [
+    [
+     "moka",
+     "¡Tienes cocina! ¿Puedo?"
+    ],
+    [
+     "",
+     "Diez minutos después sale humo."
+    ],
+    [
+     "moka",
+     "Pues entonces no era mi horno."
+    ]
+   ]
+  },
+  "p_books": {
+   "l": [
+    [
+     "",
+     "Ha abierto un libro del revés. Lleva así media hora."
+    ],
+    [
+     "yo",
+     "Mmm. Mmm, mm."
+    ],
+    [
+     "",
+     "Pasa la página. Está en la mejor parte."
+    ]
+   ]
+  },
+  "p_easel": {
+   "l": [
+    [
+     "tinta",
+     "¿Un caballete? ¿Tú?"
+    ],
+    [
+     "tinta",
+     "Una regla: no lo acabes. Dos reglas: si lo acabas, no me lo digas."
+    ]
+   ]
+  },
+  "p_clock": {
+   "l": [
+    [
+     "copo",
+     "Va dos minutos adelantado."
+    ],
+    [
+     "copo",
+     "¿Me lo prestas un rato? Quiero saber qué se siente."
+    ]
+   ]
+  },
+  "p_fireplace": {
+   "l": [
+    [
+     "",
+     "La primera chispa le ha dado un susto. La segunda, menos."
+    ],
+    [
+     "yo",
+     "Ooooh."
+    ],
+    [
+     "",
+     "Lleva un rato enseñándole las manos al fuego."
+    ]
+   ]
+  },
+  "p_kite": {
+   "l": [
+    [
+     "kiwi",
+     "¡¿Eso es una cometa?! ¡Pero si las cometas son de correr!"
+    ],
+    [
+     "kiwi",
+     "¡La colgáis en la pared! ¡Pobrecita! ¡La saco un rato!"
+    ],
+    [
+     "",
+     "La devuelve al cabo de una hora. Trae hojas y parece más contenta."
+    ]
+   ]
+  },
+  "p_vanity": {
+   "l": [
+    [
+     "perla",
+     "Un tocador. Por fin una casa seria."
+    ],
+    [
+     "",
+     "Se mira. Se mira. Se mira."
+    ],
+    [
+     "perla",
+     "Continúa con lo tuyo, yo tengo para rato."
+    ]
+   ]
+  },
+  "p_tree": {
+   "l": [
+    [
+     "trufa",
+     "has metido un árbol en casa."
+    ],
+    [
+     "trufa",
+     "llevo toda la vida metiendo la casa en los árboles. no se me había ocurrido al revés."
+    ]
+   ]
+  },
+  "p_lighthouse": {
+   "l": [
+    [
+     "coral",
+     "Ese faro es auténtico. Guió a un barco entero. Pequeño. De papel. En una bañera."
+    ],
+    [
+     "yo",
+     "¡Pip!"
+    ],
+    [
+     "coral",
+     "¿Ves? A ti no hace falta que te lo cuente dos veces."
+    ]
+   ]
+  },
+  "ocho": {
+   "l": [
+    [
+     "coral",
+     "Vengo a ver cómo están mis criaturas."
+    ],
+    [
+     "",
+     "Saluda a cada mueble por su nombre. Todos tienen nombre."
+    ],
+    [
+     "coral",
+     "Ocho cosas. Con ocho ya no es un sitio donde duermes. Es un sitio al que vuelves."
+    ]
+   ]
+  },
+  "treinta": {
+   "l": [
+    [
+     "nispero",
+     "Aquí hay treinta piezas y se puede andar."
+    ],
+    [
+     "nispero",
+     "No sabes lo raro que es eso."
+    ]
+   ]
+  },
+  "t_lluvia": {
+   "l": [
+    [
+     "",
+     "Llueve. Ha pegado la nariz al cristal y sigue una gota con el dedo."
+    ],
+    [
+     "yo",
+     "…"
+    ],
+    [
+     "",
+     "La gota gana."
+    ]
+   ]
+  },
+  "t_nieve": {
+   "l": [
+    [
+     "",
+     "Ha salido a la nieve. Da un paso. Mira la huella. Da otro, para que la primera no esté sola."
+    ]
+   ]
+  },
+  "t_niebla": {
+   "l": [
+    [
+     "trufa",
+     "hoy no se ve nada."
+    ],
+    [
+     "trufa",
+     "es mi día favorito. nadie te mira."
+    ],
+    [
+     "",
+     "Se la oye alejarse. O acercarse."
+    ]
+   ]
+  },
+  "t_viento": {
+   "l": [
+    [
+     "brisa",
+     "¡Día de viento! ¡Hoy reparto todo en una hora!"
+    ],
+    [
+     "",
+     "Suelta la saca entera. Las cartas salen volando en todas direcciones."
+    ],
+    [
+     "brisa",
+     "Hecho."
+    ]
+   ]
+  },
+  "e_brote": {
+   "p": [
+    "¡Ya he salido!",
+    "Cada primavera me despierto debajo de algo distinto. Este año, debajo de tu buzón.",
+    "Si ves tierra levantada, soy yo o es un topo. Saluda por si acaso."
+   ],
+   "f": "Brote"
+  },
+  "e_ola": {
+   "p": [
+    "Verano. Por fin.",
+    "He llegado con la marea de las seis. Si oyes chapoteo de noche, no es nada: es que no sé estar en seco.",
+    "Pásate por la playa. Hay sitio, es grande."
+   ],
+   "f": "Ola"
+  },
+  "e_hojarasca": {
+   "p": [
+    "Las hojas ya crujen. Es mi señal.",
+    "Traigo setas, castañas y una manta que pesa como un oso.",
+    "Este año he prometido no rastrillar los jardines de los demás. A ver cuánto aguanto."
+   ],
+   "f": "Hojarasca"
+  },
+  "e_escarcha": {
+   "p": [
+    "He dibujado algo en tu ventana esta noche. Míralo antes de que salga el sol, que es cuando lo borran.",
+    "Me quedo hasta que se derrita el último charco."
+   ],
+   "f": "Escarcha"
+  },
+  "e_invierno": {
+   "l": [
+    [
+     "escarcha",
+     "La fuente se ha helado. No he sido yo."
+    ],
+    [
+     "escarcha",
+     "He sido yo."
+    ],
+    [
+     [
+      "Patinar un poco",
+      [
+       [
+        "",
+        "Da una vuelta. Y otra que no quería dar."
+       ],
+       [
+        "escarcha",
+        "Se llama estilo libre."
+       ]
+      ]
+     ],
+     [
+      "Tocar el hielo",
+      [
+       [
+        "yo",
+        "¡Brrr!"
+       ],
+       [
+        "escarcha",
+        "Gracias. Es lo más bonito que me han dicho."
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "e_primavera": {
+   "l": [
+    [
+     "brote",
+     "He plantado una cosa en tu jardín. No sé qué es. Me la dio un pájaro sin explicarme nada."
+    ],
+    [
+     "yo",
+     "¿Pip?"
+    ],
+    [
+     "brote",
+     "¡Eso mismo le dije yo!"
+    ]
+   ]
+  },
+  "e_verano": {
+   "l": [
+    [
+     "ola",
+     "Shhh. Las olas de noche van de siete en siete. Cuéntalas."
+    ],
+    [
+     "",
+     "Una, dos, tres… cuatro… cinco…"
+    ],
+    [
+     "ola",
+     "¿Lo ves? Nadie llega nunca al siete despierto."
+    ]
+   ]
+  },
+  "e_otono": {
+   "l": [
+    [
+     "",
+     "Hay un montón de hojas perfecto. Ni una fuera de sitio."
+    ],
+    [
+     "hojarasca",
+     "He tardado cuatro días. Ni se te ocurra."
+    ],
+    [
+     [
+      "Saltar",
+      [
+       [
+        "yo",
+        "¡¡PIIIP!!"
+       ],
+       [
+        "hojarasca",
+        "…Apártate, que ahora voy yo."
+       ]
+      ]
+     ],
+     [
+      "No saltar",
+      [
+       [
+        "hojarasca",
+        "Eres buena gente."
+       ],
+       [
+        "hojarasca",
+        "Qué demonios. ¡SALTA!"
+       ]
+      ]
+     ]
+    ]
+   ]
+  },
+  "d_zafiro": {
+   "p": [
+    "La arena ha vuelto a sonar esta mañana. La he grabado en una caracola, pero solo se oye el mar. Las caracolas van a lo suyo.",
+    "¿Qué tal la tercera tabla? ¿Sigue cantando?"
+   ],
+   "f": "Zafiro"
+  },
+  "d_gato": {
+   "l": [
+    [
+     "",
+     "En la silla que no es de nadie hay un gato."
+    ],
+    [
+     "moka",
+     "No digas nada. No te muevas. Lleva ahí desde las ocho."
+    ],
+    [
+     "yo",
+     "…"
+    ],
+    [
+     "moka",
+     "Le he servido una galleta quemada. Se la ha comido."
+    ],
+    [
+     "moka",
+     "Sabía yo que había que guardarle el sitio."
+    ]
+   ]
+  },
+  "d_nispero": {
+   "l": [
+    [
+     "nispero",
+     "Sí."
+    ],
+    [
+     "yo",
+     "¿…?"
+    ],
+    [
+     "nispero",
+     "Nada. Quería probar cómo suena."
+    ]
+   ]
+  },
+  "d_tinta": {
+   "l": [
+    [
+     "tinta",
+     "He acabado uno."
+    ],
+    [
+     "",
+     "Es la plaza, la noche de la cena. Están todos. Están todas las orejas."
+    ],
+    [
+     "tinta",
+     "Y no se ha quedado quieto. Míralo bien."
+    ]
+   ]
+  },
+  "d_copo": {
+   "p": [
+    "Feliz aniversario.",
+    "Todavía no toca. Pero como la mando ahora, llegará justo."
+   ],
+   "f": "Copo"
+  },
+  "d_ano": {
+   "l": [
+    [
+     "",
+     "Hay una vela en la mesa de fuera. Una sola."
+    ],
+    [
+     "moka",
+     "¿Sabes qué día es hoy? Hace un año llovía y tú traías un hatillo más grande que tú."
+    ],
+    [
+     "copo",
+     "¡Felicidades! ¡He llegado el primero!"
+    ],
+    [
+     "moka",
+     "Copo, la fiesta fue ayer. Se nos olvidó a todos. Así que es hoy."
+    ],
+    [
+     "yo",
+     "¡Pip!"
+    ]
+   ]
+  }
+ },
+ "pieces": {
+  "bed_bear": "Tiene orejas. Nadie ha preguntado por qué.",
+  "nightstand": "Un tronco con cajón. Dentro siempre aparece un botón.",
+  "wardrobe": "Huele a lavanda y a decisiones de última hora.",
+  "dresser": "El segundo cajón se atasca. Es parte del encanto, según Coral.",
+  "coat_rack": "Para abrigos, sombreros y alguna telaraña educada.",
+  "armchair": "De esas en las que te sientas un momento y se hace de noche.",
+  "pouf": "Una calabaza que cambió de oficio.",
+  "fireplace": "Cruje como si contara algo. Hay que acercarse.",
+  "table_round": "Sin esquinas, para que nadie se quede en una.",
+  "table_long": "Caben ocho. O dos y muchas migas.",
+  "stool": "Tres patas y ninguna duda.",
+  "chair": "La primera silla de una casa es siempre la de las visitas.",
+  "bowl": "Agua fresca. Refleja el techo si no la mueves.",
+  "rug_round": "Marca dónde se está bien.",
+  "rug_small": "Pequeña, pero los pies lo agradecen igual.",
+  "runner": "Convierte cualquier pasillo en un sitio al que se va.",
+  "rug_bear": "No es un oso. Es una alfombra con opiniones.",
+  "window_round": "Por ella entra un sol redondo a media mañana.",
+  "window_square": "Una ventana normal. Lo especial es lo de fuera.",
+  "clock_wall": "Va cuatro minutos adelantado desde siempre.",
+  "lamp_table": "Da la luz justa para acabar el capítulo.",
+  "bed_cloud": "Se duerme bien. Lo difícil es encontrar el borde.",
+  "sofa_cloud": "Llegó flotando, dice Coral. Y nadie la contradice.",
+  "lamp_moon": "Crece y mengua. O será que pestañeas.",
+  "lamp_crystal": "Reparte trocitos de color por la pared a eso de las cinco.",
+  "telescope": "Apunta donde quieras. El cielo hace el resto.",
+  "rug_star": "Cinco puntas y todas para ti.",
+  "star_lamp": "Una estrella que se quedó a vivir en la pared.",
+  "cloud_lamp": "Nunca llueve de ella. Está comprobado.",
+  "crystal_ball": "Enseña el futuro. Más que nada, la hora de la merienda.",
+  "bed_nest": "Ramas, plumas y una paciencia enorme.",
+  "tent": "Dentro de casa y aun así, de acampada.",
+  "lamp_mushroom": "Se enciende un poco antes de que haga falta.",
+  "fairy_ring": "Un claro del bosque del tamaño de una bandeja. No pises las setas.",
+  "tree_indoor": "Creció dentro porque fuera hacía frío. No ha pedido irse.",
+  "cuckoo": "El cuco sale a su hora. O cuando se aburre.",
+  "terrarium": "Un bosque con tapa. A veces se empaña de contento.",
+  "fireflies": "La tapa tiene agujeros. Se quedan porque quieren.",
+  "bed_canopy": "Perteneció a alguien que dormía hasta las doce y lo defendía.",
+  "vanity": "El espejo favorece. Es su única virtud y le basta.",
+  "mirror_tall": "De cuerpo entero. En algunos casos sobra más de la mitad.",
+  "rocker": "Se mece sola cuando hay corriente. O eso esperamos.",
+  "gramophone": "Solo tiene un disco. Es bueno.",
+  "clock_tall": "Da las horas con mucha ceremonia. A las doce se extiende.",
+  "rug_long": "Alguien la tejió contando los días. Hay ciento doce rayas.",
+  "rug_big": "Hizo falta media plaza para desenrollarla.",
+  "frames_trio": "Tres láminas del mismo árbol, en tres años distintos.",
+  "painting": "Un paisaje. Si te fijas, hay una ventana encendida al fondo.",
+  "tapestry": "Cuenta una historia de izquierda a derecha. El final está descosido.",
+  "candle": "Se compra por si se va la luz. Luego se enciende igual.",
+  "screen": "Para esconder el desorden y saber exactamente dónde está.",
+  "coffee_table": "Baja. Perfecta para poner los pies cuando no mira nadie.",
+  "screen_photo": "Con sitio para trofeos que todavía no existen.",
+  "easel": "Trae un lienzo en blanco. Da menos miedo de lo que parece.",
+  "workbench": "Níspero lo ha medido tres veces. Está recto.",
+  "sewing": "Traquetea como un tren pequeño.",
+  "loom": "Va despacio. Es la gracia.",
+  "potter": "Da vueltas. El primer cuenco siempre sale torcido y es el que se guarda.",
+  "oven_clay": "Barro por fuera, pan por dentro.",
+  "shelf": "Una tabla en la pared. Ya sabrás tú para qué.",
+  "egg_chair": "Se mece un poco y tapa el ruido del mundo.",
+  "hammock": "Subirse es fácil. Bajarse, un proyecto.",
+  "aquarium": "Tres peces. Uno siempre va en dirección contraria.",
+  "chest": "Lo sacaron del agua. Todavía guarda un poco de arena.",
+  "little_lighthouse": "Alumbra una vuelta entera de habitación. Los barcos de papel lo agradecen.",
+  "turtle_pool": "Las tortugas ya venían. Se llaman Prisa y Calma.",
+  "window_big": "Ocupa media pared. La otra media la mira con envidia.",
+  "piano": "Le falta un la. Se toca alrededor.",
+  "guitar": "Afinada por alguien optimista.",
+  "drums": "Tus vecinos te quieren. Recuérdalo al usarla.",
+  "radio": "Coge una emisora de la costa que solo da el tiempo y boleros.",
+  "music_box": "Suena una canción que casi reconoces.",
+  "bookcase": "Con libros hasta arriba. Los mejores están donde no llegas.",
+  "bookcase_low": "Para los libros que se leen sentado en el suelo.",
+  "desk": "Alguien grabó una hoja debajo del tablero.",
+  "globe": "Si lo giras y paras con el dedo, siempre sale el mar.",
+  "frame_face": "Un retrato. Sigue con la mirada a quien lleva galletas.",
+  "frame_print": "Una lámina de botánica. La planta no existe, pero está muy bien dibujada.",
+  "map": "El valle entero. Falta un camino y nadie quiere decir cuál.",
+  "books": "Una pila a medio leer. Como todas.",
+  "photo": "Sale alguien riéndose de algo que está fuera de la foto.",
+  "microscope": "Para ver de cerca una miga. Son preciosas.",
+  "statue_snail": "Lleva años cruzando el jardín. Está a punto.",
+  "bench": "Para dos, o para uno y su siesta.",
+  "fountain": "Suena a verano incluso en enero.",
+  "nest_perch": "Los pájaros lo encontraron antes de que terminaras de colocarlo.",
+  "flower_cart": "Se jubiló del mercado. Las flores no.",
+  "plant_bloom": "Florece cuando le parece. Trufa dice que es timidez.",
+  "plant_leaf": "Verde, tranquila, difícil de ofender.",
+  "plant_topiary": "Podado en forma de bola. El árbol lo lleva con dignidad.",
+  "cactus": "Quiere compañía. A cierta distancia.",
+  "plant_big": "Trufa le puso nombre, pero le da vergüenza decirlo.",
+  "plant_stand": "Cada escalón tiene su inquilina.",
+  "sprouts": "Seis brotes. Uno crece hacia el lado contrario y nadie le dice nada.",
+  "rug_flower": "Un prado que se puede sacudir.",
+  "mirror_flower": "Devuelve la cara con un poco de primavera.",
+  "lights": "Se cuelgan para una fiesta y ya no se quitan.",
+  "garland": "Hojas de papel. En otoño se confunden.",
+  "hanging_plant": "Mira la casa desde arriba. Lo sabe todo.",
+  "vase": "Vacío también está bien.",
+  "counter": "Aquí se posa todo. Absolutamente todo.",
+  "sink": "Gotea en tres por cuatro.",
+  "stove": "Moka tenía una igual. No la culpes a ella, dice.",
+  "fridge": "Con la luz que se apaga al cerrar. O eso se cuenta.",
+  "pantry": "Orden alfabético. Las galletas están en la R, de repuesto.",
+  "island": "Rodeada de cocina por todas partes.",
+  "tea_cart": "Llega a todos lados, siempre que no haya alfombra.",
+  "shelf_spice": "Doce frascos. En uno pone «no».",
+  "bunting": "No hace falta un motivo.",
+  "pans": "Suenan a orquesta cuando alguien busca la pequeña.",
+  "teapot": "Para cuatro tazas, o para una persona con frío.",
+  "bread": "De esta mañana. Siempre es de esta mañana.",
+  "fruit": "Una de las peras es de cera. Suerte.",
+  "spices": "Canela, comino y algo que Moka llama «lo de la abuela».",
+  "mug": "Tiene una mella justo donde no molesta.",
+  "cupcake": "Decorativa. Lo sentimos.",
+  "snack": "Para luego. Ese luego que dura cinco minutos.",
+  "candy": "Un tarro de caramelos de los que se pegan entre ellos.",
+  "cake": "Moka la hizo sin quemarla. Se guarda como prueba.",
+  "tub_sunflower": "Con patas. Por si algún día quiere ver mundo.",
+  "tub_barrel": "Antes guardaba manzanas. Todavía huele un poco.",
+  "toilet": "Cumple. No se le pide conversación.",
+  "basin": "El agua sale fría y luego se lo piensa.",
+  "hamper": "Traga calcetines de uno en uno.",
+  "washer": "Al centrifugar camina un palmo. Vuelve sola.",
+  "drying_rack": "La ropa huele a sol. Aunque esté nublado.",
+  "bath_mat": "Lo primero que pisas y lo mejor del baño.",
+  "shelf_bath": "Para jabones con forma de concha que nadie se atreve a usar.",
+  "towels": "Las de las visitas son las de arriba.",
+  "paper_roll": "Colocado hacia delante. No admite debate.",
+  "toy_box": "Se cierra si te sientas encima.",
+  "rocking_horse": "Galopa mucho y no llega nunca. No le importa.",
+  "dollhouse": "Dentro hay otra casa más pequeña. Mejor no seguir mirando.",
+  "trampoline": "Techo alto recomendado.",
+  "train": "Hace una sola parada: el sofá.",
+  "ball_pit": "Se calcula que hay doscientas. Menos las que están debajo de los muebles.",
+  "music_carousel": "Tres vueltas y una canción. Luego hay que volver a pedírselo.",
+  "kite": "En casa descansa. Es de exterior.",
+  "plush": "Escucha muy bien.",
+  "toy_ball": "Siempre acaba donde no llegas.",
+  "toy_yarn": "Un ovillo. En cinco minutos, un problema.",
+  "toy_plush": "Le falta un ojo. Ve lo importante.",
+  "toy_block_1": "El rojo. Va abajo, que es el valiente.",
+  "toy_block_2": "El verde. Encaja con todos.",
+  "toy_block_3": "El amarillo. El que siempre se pierde.",
+  "blossom_tree": "Una semana al año nieva rosa en el salón.",
+  "winter_fir": "Huele a bosque y a diciembre.",
+  "harvest_cart": "Lleno hasta arriba. Hojarasca jura que es lo que sobró.",
+  "deck_chair": "Montarla es el deporte del verano.",
+  "giftbox": "No la abras. Es más bonito así."
+ },
+ "chats": {
+  "moka": [
+   "Hoy solo se me han quemado los bordes. Estoy en racha.",
+   "Prueba esto y no me digas qué es. Dime si te gusta.",
+   "Si alguien pregunta, el humo era niebla.",
+   "He puesto una taza de más en la mesa. Manías. Siempre viene alguien.",
+   "El horno y yo hemos hablado. No hemos llegado a nada.",
+   "¿Te has fijado en cómo llueve en los cristales? Eso no lo cobro.",
+   "Me gusta la hora en que ya han barrido y aún no ha entrado nadie.",
+   "Un día haré una tarta de tres pisos. Hoy, tostadas.",
+   "Coral dice que mi café resucita a un marinero. Creo que es un halago."
+  ],
+  "coral": [
+   "Esa butaca era de una condesa. O la condesa era la butaca. Lo tengo apuntado.",
+   "Mira sin prisa. Los muebles también te están mirando a ti.",
+   "Ayer vendí un perchero y ahora no sé dónde dejar el sombrero.",
+   "Todo tiene un precio. Menos el gato, que no es mío.",
+   "Se nota quién va a volver: tocan la madera.",
+   "Vino la marea y trajo un cajón. Solo el cajón. Espero al resto.",
+   "Hoy te cuento la verdad de una pieza. Elige tú cuál.",
+   "Limpiar el polvo es leer despacio, ¿sabes?"
+  ],
+  "trufa": [
+   "…hola. Pasa. Despacito.",
+   "Hoy ha salido una hoja nueva. Pequeña. Aquí, ¿la ves?",
+   "Yo no les canto. Bueno. Un poco.",
+   "Begoña está mejor. Es la begonia. Preguntó por ti, a su manera.",
+   "Si una planta se tuerce es que ha visto algo interesante.",
+   "He pasado la mañana trasplantando. Nadie se ha quejado.",
+   "¿Te molesta el silencio? A mí me hace compañía.",
+   "Guardé un esqueje. Por si algún día lo quieres."
+  ],
+  "nispero": [
+   "Esa puerta cierra bien. Lo digo porque no todas pueden decir lo mismo.",
+   "He medido la plaza. Le sobra un palmo.",
+   "No, no estoy enfadado. Es mi cara de pensar en tornillos.",
+   "La madera buena se oye. Da un golpecito. Eso es.",
+   "Me han pedido una mesa redonda con esquinas. Estoy en ello.",
+   "El serrín se te queda en el bolsillo años. Es bonito, si lo piensas. No lo pienses mucho.",
+   "Hoy no he arreglado nada. Ha sido un buen día.",
+   "Si algo cojea, me lo traes. Muebles, digo. Y lo otro también."
+  ],
+  "astra": [
+   "Sabía que vendrías. También lo dije ayer y no viniste.",
+   "Hoy la luna está de tu parte. Ayer estaba de la mía.",
+   "No toques el tarro azul. Bueno, ya lo has mirado, da igual.",
+   "Tu número de hoy es el siete. No sirve para nada, pero es bonito.",
+   "Las estrellas no se equivocan. Quien se equivoca soy yo al leerlas.",
+   "Alguien va a pensar en ti a la hora de cenar. Eso no falla nunca.",
+   "Cuando cierro el toldo se oye el bosque. Quédate un minuto.",
+   "Te haría descuento, pero mi carta astral no lo permite."
+  ],
+  "copo": [
+   "Llego justo a tiempo. ¿A qué era?",
+   "He traído sopa. Estaba caliente cuando salí. El martes.",
+   "Hoy he visto nevar un solo copo. Con uno basta.",
+   "No tengo prisa. La tuve una vez y la dejé en algún sitio.",
+   "¿Sabes qué? Nada. Era eso.",
+   "He quedado contigo mañana y me he adelantado. Es la primera vez.",
+   "Una siesta corta. De las de dos horas.",
+   "Arriba se ha encendido otro farol. No sé quién lo enciende. Me gusta no saberlo."
+  ],
+  "kiwi": [
+   "¡Tres vueltas a la fuente y ni una caída! Bueno, una. ¡Media!",
+   "¿Has visto eso? ¡Ya ha pasado! ¡Tenías que mirar antes!",
+   "¡Hoy voy a ir despacio! Ya está. Ha sido horrible.",
+   "¡He encontrado un palo! ¡Es el mejor palo!",
+   "¡Te echo una carrera hasta ahí! ¿Hasta dónde? ¡Hasta ahí!",
+   "A veces me paro. Se oye el corazón. Bum, bum. ¡Y sigo!",
+   "¡Copo me ha ganado! ¡A quedarse quieto! ¡No vale!",
+   "¡Me sé un atajo que es más largo pero mejor!"
+  ],
+  "perla": [
+   "¡Has venido a verme! Dilo con más emoción. Otra vez.",
+   "Ensayo una escena en la que alguien compra pan. Es desgarradora.",
+   "Anoche el público eran dos gaviotas. Una lloró.",
+   "No es un sombrero grande. Es una cabeza con ambición.",
+   "¿Me ves cansada? Es maquillaje. Interpreto a alguien cansada.",
+   "El secreto es salir despacio y volver enseguida.",
+   "Hoy no actúo. ¿Se nota? ¿Lo hago bien?",
+   "Cuando se apaga todo y nadie aplaude, el mar aplaude. Es muy educado."
+  ],
+  "brisa": [
+   "¡Cuidado abajo! Ah, eres tú. ¡Cuidado arriba, entonces!",
+   "Hoy he entregado todas las cartas. Dos, a quien tocaba.",
+   "Desde arriba tu tejado parece una galleta. De las de Moka, no. De las buenas.",
+   "Hay una carta sin dirección. La llevo a pasear, por si se acuerda.",
+   "El viento del este huele a pan. El del oeste, a que va a llover.",
+   "¡Aterrizaje perfecto! El arbusto dice que no, pero ha sido perfecto.",
+   "Las nubes por dentro están mojadas. Todo el mundo lo pregunta.",
+   "Si me ves pasar muy rápido, es que no he podido frenar."
+  ],
+  "tinta": [
+   "No parpadees. Vale, parpadea. Ya te he pintado con los ojos cerrados.",
+   "Hoy todo es azul. No te enfades, es cosa del día.",
+   "He empezado seis cuadros. Voy muy bien.",
+   "Se me ha caído el agua de los pinceles en el té. Ha mejorado.",
+   "Hay un verde en tu jardín que no sé hacer. Me tiene en vela.",
+   "¿Que cuándo lo acabo? Qué pregunta más fea.",
+   "Mira la sombra, no el árbol. ¿Ves? Es otra cosa.",
+   "Firmo siempre en una esquina distinta. Por si alguien juega a buscarme."
+  ],
+  "zafiro": [
+   "Buenos días. ¿Se dice así también si has dormido poco?",
+   "Tengo la maleta casi vacía. Pesa igual.",
+   "He probado a quedarme quieto en la plaza. La gente te saluda. Es raro. Está bien.",
+   "En otro sitio conocí a alguien que guardaba piedras. Yo guardo billetes.",
+   "Tu casa tiene buena luz. Por la tarde, digo. Me fijé un día.",
+   "Moka me ha puesto taza. Con mi nombre no. Pero la misma dos veces.",
+   "Hoy no he mirado el horario de los barcos.",
+   "Si te pregunto algo y luego me callo, es que ya lo sé."
+  ],
+  "lira": [
+   "La, la, la… No. Eso ya existe.",
+   "He soñado el final de la canción. Al despertar quedaba el ritmo de un grifo.",
+   "Escucha: el muelle cruje en re.",
+   "Hoy toca escuchar. Tocar, otro día.",
+   "Hay canciones que se terminan solas. Yo tengo la otra clase.",
+   "¿Tú tarareas cuando barres? Pues eso. Eso es lo difícil.",
+   "He cambiado una nota. No la notarás. Yo no duermo.",
+   "Cuando hay niebla los sonidos llegan antes que la gente."
+  ],
+  "brote": [
+   "¡Hola desde aquí abajo! ¡Más abajo!",
+   "Hoy he empujado una piedra. Ha ganado la piedra.",
+   "¿Huele a lluvia o soy yo?",
+   "Todo está saliendo a la vez. Es un jaleo precioso.",
+   "He saludado a cada margarita. Voy por la mitad.",
+   "Me ha crecido una hoja aquí. ¿Se nota? ¿Me favorece?"
+  ],
+  "ola": [
+   "Me he secado. No me ha gustado nada.",
+   "Trae los pies. Solo los pies. El resto, cuando quieras.",
+   "He contado olas hasta mil. Luego vino una y me despistó.",
+   "¿Hueles la sal? Es mi colonia.",
+   "Hoy el agua está de buen humor.",
+   "He encontrado una concha con eco. Dice «hola» tarde."
+  ],
+  "hojarasca": [
+   "No voy a rastrillar tu jardín. Solo lo miro. Mucho.",
+   "Las castañas están listas cuando te queman un poco los dedos.",
+   "Escucha cómo cruje. No hay mejor alfombra.",
+   "Hoy una hoja ha tardado un minuto entero en caer. La he aplaudido.",
+   "Traigo setas de las buenas. Las otras las he saludado y las he dejado allí.",
+   "Me gusta cuando empieza a oler a chimenea."
+  ],
+  "escarcha": [
+   "¿Viste el helecho de tu ventana? Me salió torcido. Como los de verdad.",
+   "Camino sin hacer ruido. No es por misterio, es por la nieve.",
+   "Hace un frío estupendo.",
+   "Si soplas en el cristal y dibujas algo, te contesto por la noche.",
+   "Los charcos helados suenan a copa. Písalos con cariño.",
+   "Hoy no he dibujado nada. He mirado."
+  ]
+ }
+}
