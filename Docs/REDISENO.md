@@ -1,6 +1,6 @@
 # NIDO: rediseño
 
-Rama `claude/nido-cozy`. La versión anterior sigue intacta en `claude/amazing-archimedes-5o7kr6` (commit `45f1e59`) y es la que sirve la página pública.
+Es la única versión desde el 28-12-2026: Jaime la probó y pidió retirar la anterior, que queda en el historial (commit `45f1e59`). Se publica desde `claude/amazing-archimedes-5o7kr6`.
 
 ## 1. En una frase
 

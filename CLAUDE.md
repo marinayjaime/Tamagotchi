@@ -1,7 +1,7 @@
 # NIDO: guía breve para quien programa
 
 - App web para Safari. El motor es Swift (`Packages/GameCore`) compilado a WebAssembly; `Web/` solo dibuja y transporta.
-- Diseño vigente: `Docs/REDISENO.md` (vida tranquila, sin castigos ni medidores). La versión anterior sigue en `claude/amazing-archimedes-5o7kr6` y no se toca.
+- Diseño vigente: `Docs/REDISENO.md` (vida tranquila, sin castigos ni medidores). La versión anterior se retiró el 28-12-2026; está en el historial, commit `45f1e59`.
 - Reparto: la dirección artística es de Codex (Paperwood V5, carpeta `ArtDirectionV4/`, commit `e9cf82f`; motor de luz y sombra `Render25D/`, commit `b0b9b4d`, que se importa sin editar) y también los diálogos (`DialogueSystem`). Aquí se integra. Lo que dice la criatura es de Codex; la llegada, las cartas y lo que dicen los vecinos se escriben aquí (`scripts/cuentos.py`, `scripts/charlas.py`).
 - Todo se ve como papel ilustrado en 2D. Nada de modelos 3D, ni brillos, ni mezclar las dos estéticas: three.js solo coloca láminas y recortes con cámara fija.
 - Las reglas y los números viven en Swift y en `Packages/GameCore/Sources/GameCore/Resources/*.json`. JavaScript nunca decide valores del juego.
@@ -11,4 +11,4 @@
 - Antes de publicar algo visual: pasar `llegada.js` y `vuelta.js` de `scripts/navegador`, mirar las fotos y compararlos con lo que pidió Jaime. Que cargue sin errores no basta.
 - Nada se marca como probado en `Docs/ROADMAP.md` sin haber ejecutado la prueba.
 - Especificación completa: `Docs/PROMPT_MAESTRO.md`. Lo que la contradice está en `Docs/DECISIONS.md` y manda.
-- Publicar: `python3 scripts/publicar.py <carpeta>` deja solo lo que el navegador necesita.
+- Publicar: `python3 scripts/publicar.py <carpeta>` deja solo lo que el navegador necesita. La página sale de `claude/amazing-archimedes-5o7kr6`; tras cada cambio, `python3 scripts/publicar.py nuevo` para que `/nuevo/` sirva lo mismo.

@@ -24,9 +24,9 @@ Límites conocidos del arte: cinco hogares, sus jardines, los paseos y 21 criatu
 
 ---
 
-# Versión anterior (rama `claude/amazing-archimedes-5o7kr6`)
+# Versión anterior (retirada; commit `45f1e59`)
 
-Lo que sigue describe la versión estable. En el rediseño, necesidades, clínica, muerte, niveles, misiones, medallas y minijuegos están apagados.
+Lo que sigue describe la versión que se retiró el 28-12-2026. En el rediseño, necesidades, clínica, muerte, niveles, misiones, medallas y minijuegos están apagados.
 
 ## Fase 0: base — hecho
 | Tarea | Estado | Prueba ejecutada |

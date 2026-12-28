@@ -1,10 +1,10 @@
 // Sin conexión: primero la red para el código y los datos; los modelos y el motor llevan versión en la URL
 // y se sirven desde la copia local.
-// La versión anterior y esta comparten dominio: cada una limpia solo lo suyo.
+// Las copias `nido-` eran de la versión retirada. `nido-partida` guarda partidas: no se borra nunca.
 const CACHE = 'cozy-1';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', event => event.waitUntil((async () => {
-  for (const name of await caches.keys()) if (name.startsWith('cozy-') && name !== CACHE) await caches.delete(name);
+  for (const name of await caches.keys()) if (/^(cozy|nido)-/.test(name) && name !== CACHE && name !== 'nido-partida') await caches.delete(name);
   await self.clients.claim();
 })()));
 async function store(cache, url, request, response, versioned) {

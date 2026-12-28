@@ -2,10 +2,12 @@
 
     python3 scripts/publicar.py <carpeta>
 
-La carpeta tiene la misma forma que el repositorio (Web/, Art/, …), así que las rutas de la app no cambian."""
+La carpeta tiene la misma forma que el repositorio (Web/, Art/, …), así que las rutas de la app no cambian.
+
+Dentro del repositorio solo se admite `nuevo`: la dirección /nuevo/, que sirve el mismo juego a quien la añadió a su pantalla de inicio."""
 import pathlib, shutil, sys
 root = pathlib.Path(__file__).resolve().parent.parent; dest = pathlib.Path(sys.argv[1]).resolve()
-if root == dest or root in dest.parents: sys.exit('la carpeta tiene que estar fuera del repositorio')
+if dest != root/'nuevo' and (root == dest or root in dest.parents): sys.exit('la carpeta tiene que estar fuera del repositorio')
 PARTS = ['Web', 'Art', 'Render25D/src', 'Packages/GameCore/Sources/GameCore/Resources', 'DialogueSystem/Sources/NidoDialogue/Resources']
 if dest.exists() and any(dest.iterdir()) and not (dest/'Web'/'cozy.css').exists(): sys.exit(f'{dest} no está vacía y no es una copia de NIDO')
 total = 0

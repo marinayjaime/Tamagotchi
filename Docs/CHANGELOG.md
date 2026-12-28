@@ -1,6 +1,6 @@
 # Cambios
 
-## 0.2.0: rediseño (rama `claude/nido-cozy`)
+## 0.2.0: rediseño (28-12-2026, sustituye a la versión anterior)
 
 - **Otro ritmo.** No hay medidores, enfermedades, muerte, niveles, misiones ni medallas. Se recogen semillas, se compran muebles y se ve qué hace la criatura con ellos.
 - **Llegada ilustrada**: lluvia, farol, nombre en la etiqueta del hatillo, tres casas a elegir, la casa vacía, Moka, la primera cosecha, la tienda de Coral y el primer mueble. Se puede cerrar en cualquier paso y seguir.

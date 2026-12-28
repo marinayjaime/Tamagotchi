@@ -254,7 +254,7 @@ Jaime: «Quiero sustituir completamente la estética 3D anterior por esta nueva 
 
 Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El detalle está en `REDISENO.md`. Sustituye a lo anterior sobre necesidades, muerte, niveles, misiones, medallas, materiales y minijuegos.
 
-- **Se apaga, no se borra.** Los sistemas antiguos siguen en Swift, inactivos cuando la partida tiene `cozy`. Así las partidas de antes se siguen leyendo y la versión estable no se queda sin pruebas. El JavaScript, los estilos y los guiones de la interfaz anterior sí se han quitado de esta rama: están en `claude/amazing-archimedes-5o7kr6`.
+- **Se apaga, no se borra.** Los sistemas antiguos siguen en Swift, inactivos cuando la partida tiene `cozy`. Así las partidas de antes se siguen leyendo y la versión estable no se queda sin pruebas. El JavaScript, los estilos y los guiones de la interfaz anterior sí se han quitado: están en el commit `45f1e59`.
 - **Una moneda y nueve cultivos.** Con el tope de tres cosechas, quien entra una vez al día ganaba seis veces menos que quien entra seis. Los cultivos lentos dan más por visita y los rápidos más por hora.
 - **Las tiendas no cierran del todo.** Fuera de horario falta el tendero, pero se puede comprar. Un horario estricto dejaría fuera a quien solo juega de noche.
 - **Textos narrativos.** Jaime pidió introducción, cartas y conversaciones; van en `story.json` y `Web/i18n/cuentos.es.json` y los dicen los vecinos o el narrador. Lo que dice la criatura sigue siendo de Codex (`DialogueSystem`), sin cambios, y las primeras 24 horas solo hace sonidos.
@@ -263,4 +263,4 @@ Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El deta
 - **Al entrar en casa la criatura está dentro.** Con la casa vacía casi todos sus sitios favoritos caían fuera y se estrenaba la casa sin nadie.
 - **Solo español.** La historia está escrita en español; el inglés se oculta hasta que exista la traducción entera.
 - **La partida antigua no se toca.** La versión nueva guarda aparte y copia la anterior solo si quien juega lo pide.
-
+- **La versión anterior se retira** (28-12-2026, Jaime: «borremos la anterior y nos quedamos con esta»). La dirección principal abre el rediseño y `/nuevo/` sirve lo mismo. Las partidas antiguas guardadas en cada aparato no se borran: se ofrecen al llegar.

@@ -137,7 +137,7 @@ export class Paper {
   async setHome(biome, info) {
     const name = plateOf(biome), out = info?.garden, [home, field, garden, mask] = await Promise.all([sheet(`../Art/paper/home_${name}.webp`), sheet(`../Art/paper/field_${name}.webp`), out && sheet(`../Art/paper/${out.plate}.webp`), out?.front.length ? sheet('../Art/paper/arco.webp') : null]); this.biome = name; this.spec = PLATES[name]; forget(name);
     this.home.show(home); this.field.show(field); this.corner = this.spec.side; this.fit(...this.size); this.lay(info, garden, mask); this.enter(this.place);
-    if (out) sheet(`../Art/paper/prado_${name}.webp`).then(dressed => { if (this.biome === name) this.meadow.show(dressed); });
+    if (out) sheet(`../Art/paper/prado_${name}.webp`).then(dressed => { if (this.biome !== name) return; this.meadow.show(dressed); this.enter(this.place); });
   }
   /** El jardín y el prado, cada uno con su lámina, mirados de frente. */
   lay(info, sheetOf, mask) {

@@ -15,8 +15,13 @@ export class Marks {
       one.still = /tag/.test(item.cls ?? '') ? 1 : 0; one.pin = item.pin; one.at = item.at; one.node.onclick = event => item.tap(event);
     }
   }
+  /** Las pestañas de los lados también ocupan sitio. Medirlas cuesta, y casi no cambian. */
+  tabs() {
+    const now = performance.now(); if (this.edges && now - this.seen < 250) return this.edges; this.seen = now;
+    return this.edges = [...document.querySelectorAll('.edge')].map(node => node.getBoundingClientRect()).filter(r => r.width).map(r => ({ x: r.x, y: r.y, w: r.width, tall: r.height }));
+  }
   place(free, top, low) {
-    this.root.hidden = !free; if (!free) return; const put = [];
+    this.root.hidden = !free; if (!free) return; const put = [...this.tabs()];
     for (const { node, at, pin } of [...this.items.values()].sort((a, b) => b.still - a.still)) {
       const p = at(); node.hidden = !p || !pin && (p.x < -20 || p.x > innerWidth + 20 || p.y < top - 30 || p.y > low + 40); if (node.hidden) continue;
       const w = node.offsetWidth || 44, tall = node.offsetHeight || 44; let x = Math.max(6, Math.min(innerWidth - w - 6, p.x - w / 2)), y = Math.max(top, Math.min(low - tall, p.y - tall));
