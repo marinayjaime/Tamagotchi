@@ -38,7 +38,7 @@ export async function loadArt(url) {
     /** Lo que hace falta para seguir jugando sin conexión: su hogar, su forma y las siguientes, los muebles y los minijuegos de su estanque y su cocina. */
     nearby(biome, form) {
       const forms = new Set([form, ...packs.flatMap(pack => (pack.data.creatures || []).filter(item => (item.from || []).includes(form)).map(item => item.formID))]);
-      const mine = ({ id }) => { const [, kind, name] = id.match(/^(home|field|garden|scene_pond|scene_cook)_(.+)$/) || []; return kind ? name === biome : !/^scene_out|_(beach|forest|market|valle)$/.test(id); };
+      const mine = ({ id }) => { const [, kind, name] = id.match(/^(home|field|garden|prado|scene_pond|scene_cook)_(.+)$/) || []; return kind ? name === biome : !/^scene_out|_(beach|forest|market|valle)$/.test(id); };
       return [this.lot(biome), ...[...forms].map(id => id && this.creature(id)), this.prop('pond_' + biome), this.prop('cook_' + biome), this.pictures(), ...this.paper().filter(mine)].filter(Boolean);
     },
     /** Todo lo que puede llegar a usar la app, sin repetir archivos. */

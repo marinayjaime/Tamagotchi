@@ -476,7 +476,7 @@ function placeWish() {
     node.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
   }
   // La visita también lo dice con un dibujo: tocarlo la atiende.
-  const guest = $('wish-guest'), here = village.here, above = here && !here.away && !outing.on && !village.open && hatched() && !asleep() && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on ? stage.bubbleAnchor(stage.fx.guest) : null;
+  const guest = $('wish-guest'), here = village.here, above = here && $('bubble').hidden && !here.away && !outing.on && !village.open && hatched() && !asleep() && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on ? stage.bubbleAnchor(stage.fx.guest) : null;
   guest.hidden = !above; if (!above) return;
   // Fuera de cuadro no se pierde: se queda en el borde con su cara, y al tocarla la cámara va a buscarla.
   const side = above.x < 20 ? -1 : above.x > innerWidth - 20 ? 1 : 0, far = side || above.y < 150 || above.y > innerHeight - 190, name = here.wish ?? 'more', key = (far ? here.who : '') + name + language;

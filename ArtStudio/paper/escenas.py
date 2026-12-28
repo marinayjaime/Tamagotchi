@@ -33,13 +33,13 @@ def grain(kind, H, W, seed, wide=34):
     c = cloth(kind, H, W, seed); return np.clip(c / np.maximum(nd.gaussian_filter(c, (wide, wide, 0)), .05), .35, 1.9)
 hue = lambda c: (c[..., 1] - np.maximum(c[..., 0] * .97, c[..., 2]))      # >0: verde
 
-def paint(p, water, unit=150, pitch=.60, box=(-6.8, 6.8, -4, 6), over=2, seed=1, thing=230, leafy='hoja', lawn='cesped', sand='arena', bg=None, seacol=None, indoors=False, leaf=5, small=.72):
+def paint(p, water, unit=150, pitch=.60, box=(-6.8, 6.8, -4, 6), over=2, seed=1, thing=230, leafy='hoja', lawn='cesped', sand='arena', bg=None, seacol=None, indoors=False, leaf=5, small=.72, autumn=False):
     t0 = time.time(); base = join(p, *water) if water else p; n0 = len(p['f']); L = layers(base, unit, pitch, box, over); print('  capas', round(time.time() - t0), flush=True)
     h, w = L['key'].shape; n = -(-max(h, w) // (8 * over)) * 8 * over; full = lambda a, fill=0.: np.pad(a, ((0, n - h), (0, n - w)) + ((0, 0),) * (a.ndim - 2), constant_values=fill); solid = L['ident'] >= 0; deep = L['depth'].copy(); deep[~solid] = 1e3
     im = ink_wash(full(L['col']), full(nd.gaussian_filter(L['key'], over * .9)), full(L['ao'], 1.), full(np.where(solid, deep / 7, 9.).astype(F), 9.), full(L['ident'], -1), full(solid.astype(F)), full(L['glow']), over, seed, 1.12, 0., thing / 256)[:h // over, :w // over]
     im = im[..., :3].astype(F) / 255 * (im[..., 3:] / 255.) + (0 if bg is None else 0); H, W = im.shape[:2]; print('  tinta', round(time.time() - t0), flush=True)
     low = lambda a: a[:H * over, :W * over].reshape(H, over, W, over, *a.shape[2:]).mean((1, 3)).astype(F); at = lambda a: a[over // 2::over, over // 2::over][:H, :W]
-    flat = (np.abs(L['N'][..., 1]) > .72) & solid; first = np.bincount(L['ident'][solid].ravel()); land = np.argmax(first); isle = L['ident'] == land; green = hue(L['col']) > .035; leafs = (L['sway'] > .05) & green & (np.abs(L['kind'] - .03) < .03) & ~isle; big = nd.binary_opening(leafs, iterations=5 * over); leafs &= nd.binary_dilation(big, iterations=4 * over)
+    flat = (np.abs(L['N'][..., 1]) > .72) & solid; first = np.bincount(L['ident'][solid].ravel()); land = np.argmax(first); isle = L['ident'] == land; green = (hue(L['col']) > .035) | (autumn & (L['col'][..., 0] - L['col'][..., 2] > .3)); leafs = (L['sway'] > .05) & green & (np.abs(L['kind'] - .03) < .03) & ~isle; big = nd.binary_opening(leafs, iterations=5 * over); leafs &= nd.binary_dilation(big, iterations=4 * over)
     wet = np.zeros((h, w), bool) if not water else (np.isin(L['ident'], [q for q in np.unique(L['ident'][solid]) if L['wet'](q)]) if 'wet' in L else (np.abs(L['kind'] - .99) < .02))
     pal, key, ao = palette(low(L['col'])), low(L['key']), low(L['ao']); shade = lambda k: (.62 + .40 * ss(.05, .75, k))[..., None] * (1 - .34 * np.clip(1 - ao, 0, 1))[..., None] * np.array([1, .985, .97], F)
     if not indoors:

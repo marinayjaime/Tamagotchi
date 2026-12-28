@@ -2,6 +2,16 @@
 
 ## 0.1.0 (sin publicar)
 
+### Paperwood V5: papel ilustrado (28-12-2026)
+- **Todo el juego pasa de 3D a papel ilustrado** con la dirección artística de Codex: casa, jardín, prado, salidas, minijuegos, vecinos, presentación, editor, iconos y menús. Los modelos 3D ya no están en la app.
+- Tres hogares y tres jardines de Codex tal cual; los otros cinco, pintados a partir de sus láminas.
+- 150 muebles ilustrados en el inventario real, con su sitio, su hueco en el suelo y su uso. 20 suelos y papeles.
+- Las criaturas son recortes de papel animados: caminan, comen, duermen y gesticulan como antes.
+- El prado tiene árboles, faroles, setas y un rincón propio en cada hogar.
+- Pantalla principal con tres cosas: su cara, el menú y «Cuidar».
+- La app pesa menos: los dibujos bajan de 71 a 38 MB, y solo se carga el hogar propio.
+- Retirado el columpio del jardín, que no existe en las láminas nuevas. Las partidas guardadas siguen igual.
+
 ### Vida propia, huerto, oficios y etapas largas (27-12-2026)
 - **Hace su vida sola**, con la app abierta o cerrada: 26 actividades con su gesto, su herramienta y su sitio en la casa o el jardín. Elige según su carácter, la hora, lo que hace falta y lo que ya ha hecho hace poco. Primero van siempre sus necesidades.
 - **Huerto** de tres bancales y doce cultivos que crecen en tiempo real. Hay que preparar la tierra, sembrar, regar, quitar hierbas y cosechar; lo hace la criatura o lo haces tú tocando el dibujo que sale sobre el bancal. Las cacas recogidas sirven de abono.

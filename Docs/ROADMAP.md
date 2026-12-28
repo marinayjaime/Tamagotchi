@@ -34,7 +34,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Clínica ficticia: 6 malestares con causa, revisión, cuidados, prevención e historial | hecho (Swift y navegador) |
 | Baño y cepillado arrastrando, orden de juguetes y cama | pendiente |
 | Cacas y pis: digestión, aviso, accidente, limpieza con el dedo, retrete, aprendizaje y consecuencias | hecho (Swift y navegador, `cacas.js`). **Sin probar en un iPhone real** |
-| Física de juguetes, columpio y telas; auditoría de solapes; sombras y faroles coherentes | hecho (navegador, `cacas.js`, `caminos.js`, `solapes.py`). **Sin probar en un iPhone real** |
+| Física de juguetes, telas; sombras y faroles coherentes | hecho (navegador, `cacas.js`, `caminos.js`). **Sin probar en un iPhone real** |
 | Costumbres (beber, comer, ordenar, cepillarse, aseo) y 5 escenas espontáneas según la personalidad | hecho (Swift y navegador) |
 | Vida propia: 26 actividades, huerto, obras, cocina, cuadros y 8 oficios, también con la app cerrada | hecho (Swift y navegador). **Sin probar en un iPhone real** |
 | Huerto con el dedo (cavar, sembrar, regar, quitar hierbas, cosechar) y materiales, sobres y simiente que cuestan | hecho (Swift y navegador, `faenas.js`). **Sin probar en un iPhone real** |
@@ -42,7 +42,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | Editor de la casa: 140 muebles, suelos y papeles por habitación, paredes, puertas y ventanas; 14 niveles de casa y 7 estancias con estrellas y efecto | hecho (Swift y navegador, `decorar.js`; segunda versión del editor, un paso cada vez, probada a 390×844, 320×568 y 844×390). **Sin probar en un iPhone real** |
 | Etapas con lista de tareas y medallas largas | hecho (Swift y simulación) |
 | Estaciones y tiempo: lluvia que riega, nieve que cuaja, niebla, viento y arcoíris; cultivos, actividades, hallazgos, muebles y vecinos de época | hecho (Swift y navegador, `tiempo.js`). El sonido de lluvia y viento no se ha escuchado. **Sin probar en un iPhone real** |
-| Presentación en 3D: valle de islas, relato con las estaciones, hogar girando el valle, entrada en la casa real, crías, nombre y huevo sin cortes | hecho; probado en Chromium (`intro.js`: 390×844, 320×568, horizontal y movimiento reducido). **Sin probar en un iPhone real**: fluidez y memoria |
+| Presentación: valle de islas, relato con las estaciones, hogar girando el valle, entrada en la casa real, crías, nombre y huevo sin cortes | hecho; probado en Chromium (`intro.js`: 390×844, 320×568, horizontal y movimiento reducido). **Sin probar en un iPhone real**: fluidez y memoria |
 | Notificaciones con la app cerrada | fuera sin servidor |
 
 ## Fase 3: juegos y progresión — parcial
@@ -56,7 +56,7 @@ Estados: **hecho** (programado y con la prueba indicada ejecutada), **parcial**,
 | 5 habilidades (0–20) y 20 talentos | hecho (Swift y navegador) |
 | Las otras 11 habilidades | pendiente: llegan con su actividad (cocina, huerto, pesca…) |
 | Cuarto minijuego, «Latidos de luz» | hecho (Swift y navegador) |
-| Pesca en el estanque, Coro de ranas y A la cazuela: escena 3D propia en cada hogar, con la criatura dentro; cuaderno de 12 peces, canciones que luego toca en casa y platos que van a la despensa | hecho (Swift y navegador, `activos.js`). **Sin probar en un iPhone real**; el sonido no se ha escuchado |
+| Pesca en el estanque, Coro de ranas y A la cazuela: escena propia en cada hogar, con la criatura dentro; cuaderno de 12 peces, canciones que luego toca en casa y platos que van a la despensa | hecho (Swift y navegador, `activos.js`). **Sin probar en un iPhone real**; el sonido no se ha escuchado |
 | Bañarla y cepillarle los dientes con el dedo | hecho (Swift y navegador, `aseo.js`). **Sin probar en un iPhone real** |
 
 ## Fases 4 a 6 — pendientes
@@ -68,16 +68,14 @@ Armario, escuela, generaciones y ampliación de contenido. Del mundo explorable 
 ## Arte
 | Tarea | Estado |
 | --- | --- |
-| Kawaii 3D v1: 33 criaturas, casa y jardín | integrado y probado en navegador |
-| Cozy V2, sustituido (`ad270b6`): 33 criaturas, 8 hogares con casa, baño y jardín, huevo, hoja de estilo, tinte y partículas | integrado; probado en Chromium con tamaño de iPhone. **Sin probar en un iPhone real**: rendimiento, memoria y Safari |
-| Entornos propios de los 8 hogares | hecho |
-| Casa de cuento vista de frente, dibujo plano con contorno, criaturas repintadas, efectos de agua, agradecimientos y sonido nuevos (`ArtStudio/`) | hecho; probado en Chromium con tamaño de iPhone, horizontal y ordenador. **Sin probar en un iPhone real**: fluidez, calor, memoria y altavoz |
+| Paperwood V5 (`e9cf82f`): todo el juego en papel ilustrado, sin modelos 3D | hecho; probado en Swift y en Chromium con tamaño de iPhone. **Sin probar en un iPhone real**: fluidez, memoria y Safari |
+| Dibujos de Codex en uso: 3 hogares, 3 jardines, 150 muebles, 20 suelos y papeles, 12 formas | hecho |
+| Lo que Codex no entrega (5 hogares y jardines, 8 prados, salidas, minijuegos, obras, cultivos, comida, huevo y 21 formas), pintado con los pinceles de `ArtStudio/paper` a partir de sus láminas | hecho; si Codex entrega el suyo, se sustituye |
 | Menús con nombre, tarjeta «qué hacer ahora», Camino con dos barras, sonidos de sembrar y andar | hecho; probado en Chromium (390, 360, 320 y horizontal). Los sonidos se han medido, no escuchado |
 | Casa editable con 14 niveles, estancias con estrellas y paredes | hecho; probado en Swift y en Chromium (390×844 y 320×568) |
 | Vecinos: 12, con visitas, meriendas, regalos, paquetes, favores, planes y casas que se visitan y cambian | hecho; probado en Swift y en Chromium (`vecinos.js`). **Sin probar en un iPhone real** |
 | Colección: 72 hallazgos en 12 series (4 de estación), y lo que trae cada nivel | hecho; probado en Swift y en Chromium (`hallazgos.js`, 390×844 y 320×568). **Sin probar en un iPhone real** |
-| Vuelta de diseño: casita, valla, puente, camino, rincones, horizonte, muebles y plano de salida propios en los 8 hogares | hecho; 0 solapes, planos probados en Swift y rodado en Chromium. **Sin probar en un iPhone real**: fluidez y memoria |
-| Salir de casa: bosque, playa y mercado en 3D, puesto que compra y vende, 6 recuerdos | hecho; probado en Swift y en Chromium (`salidas.js`, 390×844, 320×568 y 844×390, de día, de noche, con lluvia y nieve). **Sin probar en un iPhone real**: fluidez y memoria |
+| Salir de casa: bosque, playa y mercado, puesto que compra y vende, 6 recuerdos | hecho; probado en Swift y en Chromium (`salidas.js`, 390×844, 320×568 y 844×390, de día, de noche, con lluvia y nieve). **Sin probar en un iPhone real**: fluidez y memoria |
 | «Prueba del móvil» en Ajustes: fluidez por sitio, avisos, sonidos marcados y copiar el informe; la calidad baja y sube sola y reconoce el límite de 30 por segundo del ahorro de batería | hecho; probado en Chromium con ritmos simulados (`medida.js`). **Falta el informe de un iPhone real** |
 | Retirada única de las partidas anteriores a esta versión | hecho; probado en Chromium (`estreno.js`) |
 

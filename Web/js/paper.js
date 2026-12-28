@@ -122,7 +122,7 @@ export function sheet(url) {
   return cache.get(url);
 }
 /** Suelta de la memoria las láminas de los demás hogares. */
-function forget(keep) { for (const [url, task] of cache) if (/(home|field|garden)_/.test(url) && !url.includes('_' + keep + '.')) { cache.delete(url); task.then(t => t.dispose()).catch(() => {}); } }
+function forget(keep) { for (const [url, task] of cache) if (/(home|field|garden|prado)_/.test(url) && !url.includes('_' + keep + '.')) { cache.delete(url); task.then(t => t.dispose()).catch(() => {}); } }
 
 /** La lámina del hogar y la del campo que lo rodea, y las sombras que echan las cosas sobre ellas. */
 export class Paper {
@@ -135,6 +135,7 @@ export class Paper {
   async setHome(biome, info) {
     const name = plateOf(biome), out = info?.garden, [home, field, garden, mask] = await Promise.all([sheet(`../Art/paper/home_${name}.webp`), sheet(`../Art/paper/field_${name}.webp`), out && sheet(`../Art/paper/${out.plate}.webp`), out?.front.length ? sheet('../Art/paper/arco.webp') : null]); this.biome = name; this.spec = PLATES[name]; forget(name);
     this.home.show(home); this.field.show(field); this.corner = this.spec.side; this.fit(...this.size); this.lay(info, garden, mask); this.enter(this.place);
+    if (out) sheet(`../Art/paper/prado_${name}.webp`).then(dressed => { if (this.biome === name) this.meadow.show(dressed); });
   }
   /** El jardín y el prado, cada uno con su lámina, mirados de frente. */
   lay(info, sheetOf, mask) {
@@ -152,7 +153,7 @@ export class Paper {
   /** Deja `at` donde la vista, de `wide` por `tall` metros y corrida `low` hacia abajo, no se salga de la lámina. `far`: a qué distancia está la cámara, que lo de atrás encoge un poco. */
   leash(place, at, wide, tall, low = 0, far = 60) {
     const s = this.spots[place]; if (!s) return at; const within = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v)), sin = Math.sin(PITCH), cos = Math.cos(PITCH), deep = far * sin / cos;
-    const up = tall / 2 - low, down = tall / 2 + low, back = 1 / (1 - up / deep), above = up * back + .05, below = down / (1 + down / deep) + .05, half = wide / 2 * back + .04;
+    const up = tall / 2 - low, down = tall / 2 + low, back = 1 / (1 - up / deep), above = up * back + .2, below = down / (1 + down / deep) + .05, half = wide / 2 * back + .04;
     const x = s.px[0] / s.unit + at.x - s.world.x, y = s.px[1] / s.unit + (at.z - s.world.z) * sin - at.y * cos; at.x += within(x, half, s.wide - half) - x; at.z += (within(y, above, s.tall - below) - y) / sin; return at;
   }
   /** En casa: que al acercarse no asome el canto de la lámina. `wide`: metros que caben a lo ancho. */

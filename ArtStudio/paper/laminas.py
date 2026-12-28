@@ -236,17 +236,22 @@ def spread(seed, rmin, rmax, ok, tries=2600, pack=.72):
         if r.random() < k and all((x - a) ** 2 + ((y - b) * 1.25) ** 2 > ((s + t) * pack) ** 2 for a, b, t in out): out.append((x, y, s))
     return out
 
-def field(biome):
-    spec = SPEC[biome]; side = spec['side']; d = lawn(side, 21); im = meadow(biome, FH, FW); hem = border(biome, FH, FW); at = lambda e, x, y: float(e[int(min(FH - 1, max(0, y))), int(min(FW - 1, max(0, x)))]); wood = spec['src'] == 'mistwood'
+def glade(a, b, mid, seed):
+    """El claro del prado, visto de frente: metros hasta su borde, negativos dentro. Medidas en puntos de la lámina ya reducida (2048 × 2560)."""
+    k = FW / 2048; yy, xx = np.mgrid[0:FH, 0:FW].astype(np.float32); q = (np.abs((xx / k - 1024) / a) ** 3.2 + np.abs((yy / k - mid) / b) ** 3.2) ** (1 / 3.2) - 1
+    return (q * b * k / U + noise(FH, FW, 90, seed) * .5 + noise(FH, FW, 36, seed + 1) * .22).astype(np.float32)
+def field(biome, yard=False):
+    """El campo que rodea la casa; con `yard`, el del prado, con el claro donde se pisa y el horizonte más atrás."""
+    spec = SPEC[biome]; side = spec['side']; d = glade(960, 500, 1050, 21) if yard else lawn(side, 21); sky = CY - 5.0 * U if not yard else 415 * FW / 2048; im = meadow(biome, FH, FW); hem = border(biome, FH, FW); at = lambda e, x, y: float(e[int(min(FH - 1, max(0, y))), int(min(FW - 1, max(0, x)))]); wood = spec['src'] == 'mistwood'
     coast = biome in ('pearlcove', 'crystaloasis', 'cloudisles')
     if not coast: im = im * (1 - .16 * smooth(.2, 2.5, d))[..., None]
     if biome not in ('mistwood', 'amberwood') and not coast:      # cielo por encima del seto, con el horizonte detrás de la casa
-        line = CY - 5.0 * U + noise(FH, FW, 200, 31)[:1] * 40; k = smooth(1.5, -1.5, np.arange(FH, dtype=np.float32)[:, None] - line); far = beyond(biome, FH, FW); ring = np.exp(-((np.arange(FH, dtype=np.float32)[:, None] - line) / 2.4) ** 2); im = im + (far - im) * k[..., None]; im = im + (INK - im) * (ring * .5)[..., None]
-        hem_y = CY - 5.4 * U
+        line = sky + noise(FH, FW, 200, 31)[:1] * 40; k = smooth(1.5, -1.5, np.arange(FH, dtype=np.float32)[:, None] - line); far = np.roll(beyond(biome, FH, FW), int(sky - CY + 5.0 * U), 0); ring = np.exp(-((np.arange(FH, dtype=np.float32)[:, None] - line) / 2.4) ** 2); im = im + (far - im) * k[..., None]; im = im + (INK - im) * (ring * .5)[..., None]
+        hem_y = sky - .4 * U
         spots = spread(4, 62, 128, lambda x, y, s: 0 if at(d, x, y) < s / U * .95 or y < hem_y + s * .1 else 1 if y < hem_y + 190 else max(.10, 1 - max(0, at(d, x, y) - 2.2) * .5), pack=.66)
         im = crowns(im, hem, spots, 5)
     elif coast:
-        far = beyond(biome, FH, FW); e = lawn(side, 21, 1.3); r = np.random.default_rng(6); yy, xx = np.mgrid[0:FH, 0:FW].astype(np.float32)
+        far = beyond(biome, FH, FW); e = glade(1290, 790, 1080, 21) if yard else lawn(side, 21, 1.3); r = np.random.default_rng(6); yy, xx = np.mgrid[0:FH, 0:FW].astype(np.float32)
         for x, y, s in ((.12, .78, 120), (.86, .86, 150), (.10, .13, 130), (.62, .95, 100), (.93, .10, 110), (.40, .06, 90)): e = np.minimum(e, (np.hypot(xx - x * FW, (yy - y * FH) * 1.7) - s) / U + noise(FH, FW, 60, int(s)) * .22)
         sea = smooth(-.03, .03, e); wet = smooth(-1.0, -.1, e) * (1 - sea); n1, n2 = noise(FH, FW, 24, 5), noise(FH, FW, 24, 6); foam = np.exp(-((e - .06) / .10) ** 2) + .6 * np.exp(-((e - .55 - n1 * .16) / .05) ** 2) + .35 * np.exp(-((e - 1.15 - n2 * .2) / .045) ** 2)
         if biome != 'cloudisles': im = im * (1 - wet * .16)[..., None]; far = far * (1 - .20 * smooth(.5, 5, e))[..., None] + .05 * (1 - smooth(0, 1.6, e))[..., None]
