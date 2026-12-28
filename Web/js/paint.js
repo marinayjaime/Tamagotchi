@@ -14,7 +14,7 @@ export const GRADE = `vec3 grade(vec3 c) { vec3 s = pow(max(c, 0.), vec3(1. / 2.
 /** Lo mismo que hace la lámina con un color bajo la luz del momento: para que el fondo sea el mismo prado que se pisa. */
 export function washed(tone, light) { const s = [tone.r * light.r, tone.g * light.g, tone.b * light.b].map(v => Math.pow(Math.max(0, v), 1 / 2.2)), l = s[0] * .32 + s[1] * .56 + s[2] * .12, k = [1.015, .975, .885]; return tone.setRGB(...s.map((v, i) => Math.pow(Math.min(1, (.045 + (l + (v - l) * .9) * .885) * k[i]), 2.2))); }
 /** Sombra de contacto: el mismo tono que la sombra de rincón grabada en la parcela. */
-export const CORNER = [.74, .64, .68];
+export const CORNER = [.72, .62, .54];
 const LAMPLIGHT = `uniform vec4 uLamps[16]; varying float vLampLit;
   float lampAt(vec3 p, vec3 n) { float sum = 0.; for (int i = 0; i < 16; i++) { vec3 e = uLamps[i].xyz - p; float r = length(e); sum += max(0., dot(n, e / max(r, .05)) * .75 + .25) * uLamps[i].w / (.55 + r * r) * clamp(1. - r / 6.5, 0., 1.); } return min(1., sum * .8); }`;
 

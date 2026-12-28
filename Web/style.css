@@ -651,3 +651,29 @@ html[data-art] body .primary, html[data-art] body .replies button.main { backgro
 @media (prefers-reduced-motion: reduce) { body.drawer-care #dock, body.drawer-menu #hud .side { animation: none; } }
 body.drawer-menu #bubble { visibility: hidden; } #wish { border-radius: 50%; }
 #hud .side { grid-template-columns: auto 1fr; align-items: center; } #hud .side :is(.now, .places) { grid-column: 1 / -1; } #hud .side .doing { justify-self: end; margin: 0; }
+
+/* ---------- Paperwood: papel crema, contorno de tinta y sombra plana, como las tarjetas de `ArtDirectionV4/style.css` ---------- */
+:root { --wood-line: #a48a63; --drop: 0 3px 0 rgb(121 98 66 / .34); --card: #fbf1d9; }
+html[data-art] body .panel { background: var(--weave), #f8ecd0; border-top: 0; box-shadow: 0 0 0 2px var(--line-ink); }
+html[data-art] body .panel > header { padding-top: 18px; } html[data-art] body .panel h2 { font-size: 25px; letter-spacing: -.01em; }
+html[data-art] body :is(.block, .tile-card, .dial:not(.stat), .habit, .trait, .today, .zones button, .detail, .weather, .outing-place, .finds, .talent, .stock > button, .notice, .shelf > *, .folk > button, .plot, .work, .rail > button) { border: 1.5px solid var(--wood-line); box-shadow: var(--drop); }
+html[data-art] body :is(.block, .tile-card, .dial:not(.attention, .low, .critical, .stat), .habit:not(.learned, .locked), .trait, .today:not(.full), .zones button, .outing-place, .notice, .talent[aria-pressed=false], .stock > button) { background: var(--card); }
+html[data-art] body :is(.habit.locked, .folk > button[disabled]) { border-style: dashed; box-shadow: none; }
+html[data-art] body :is(.dial.stat) { border-color: transparent; box-shadow: none; }
+html[data-art] body :is(.tile-card, .zones button, .dial, .folk > button, .rail > button, .stock > button):active { translate: 0 2px; box-shadow: 0 1px 0 rgb(121 98 66 / .34); scale: none; }
+html[data-art] body :is(.price, .quiet.box, .more-row) { border: 1.5px solid var(--wood-line); box-shadow: 0 2px 0 rgb(121 98 66 / .3); background: #f3dfb4; color: var(--ink); }
+html[data-art] body :is(.price.claim, .primary) { background: #6f7f42; border: 1.5px solid var(--line-ink); color: #fffaf0; box-shadow: 0 2px 0 rgb(74 54 43 / .45); }
+html[data-art] body :is(.focus, .now) { background: #e0e2b8; border: 1.5px solid #8e9a5a; box-shadow: var(--drop); } html[data-art] body .focus:is(.to-need, .to-prize) { background: #f8e0a8; border-color: #bd8f3e; } html[data-art] body .focus.to-urgent { background: #f2cdb8; border-color: #b3644a; }
+html[data-art] body .weather.spring { background: #f7e3dc; } html[data-art] body .weather.summer { background: #fae9bd; } html[data-art] body .weather.autumn { background: #f5dcbb; } html[data-art] body .weather.winter { background: #dfe7e0; }
+html[data-art] body .plot { background: var(--card); } html[data-art] body .plot.ripe { background: #f9e7b3; border-color: #bd8f3e; }
+html[data-art] body .meter { background: #dccba8; border-radius: 6px; box-shadow: inset 0 0 0 1px rgb(110 84 50 / .35); }
+html[data-art] body .tabs:not(.pics) { background: #ead7b0; border-radius: 20px; box-shadow: inset 0 0 0 1.5px var(--wood-line); } html[data-art] body .tabs.pics::before { background: #ead7b0; box-shadow: inset 0 0 0 1.5px var(--wood-line); } html[data-art] body .tabs.pics::after { display: none; }
+html[data-art] body .tabs button[aria-selected=true] { background: #fffaf0; box-shadow: 0 0 0 1.5px var(--wood-line), var(--drop); }
+html[data-art] body :is(input[type=text], select, input[type=time]) { border: 1.5px solid var(--wood-line); background: #fffaf0; }
+html[data-art] body #toast { background: #4a362b; border: 1.5px solid #2f211a; } html[data-art] body .round { border: 1.5px solid var(--line-ink); box-shadow: none; }
+html[data-art] body :is(.outing-top, .outing-card, #visit, .how) { border: 2px solid var(--line-ink); box-shadow: none; }
+html[data-art] body .mark.spot { border: 2px solid var(--line-ink); box-shadow: none; } html[data-art] body .mark.spot.saga { background: #f7dc93; }
+html[data-art] body .outing-place .lock { left: 12px; right: 12px; justify-content: center; border: 1.5px solid var(--wood-line); } html[data-art] body .outing-place.shut h3 { bottom: 52px; }
+html[data-art] body .acts button { border: 1.5px solid var(--wood-line); box-shadow: var(--drop); background: var(--card); } html[data-art] body .acts button.wish { background: #f9e7b3; border-color: #bd8f3e; } html[data-art] body .acts button:disabled { box-shadow: none; }
+html[data-art] body .hunt { border: 1.5px solid var(--wood-line); background: #f1e3c4; } html[data-art] body .hunt.cold { background: #d5e0dc; } html[data-art] body .hunt.cool { background: #dbe4c4; } html[data-art] body .hunt.warm { background: #f3d3a9; } html[data-art] body .hunt.found { background: #f9e7b3; }
+#bubble.apart { visibility: hidden; }

@@ -278,6 +278,8 @@ function placeBubble() {
   const node = $('bubble');
   if (sheetName === 'clinic') { liftCreature(); return; }
   if (!bubble || node.hidden) { stage.sinkGoal = 0; return; }
+  // Mirando el jardín mientras está en casa, lo que diga espera a que se vuelva a mirarla.
+  node.classList.toggle('apart', stage.apart); if (stage.apart) { stage.sinkGoal = 0; return; }
   const anchor = stage.bubbleAnchor() || { x: innerWidth / 2, y: tall() * .45 };
   // Los menús de la derecha siempre quedan libres: el bocadillo se estrecha si hace falta.
   const side = document.querySelector('.side')?.getBoundingClientRect(), upright = innerWidth <= tall(), edge = upright && side?.width ? side.left - 8 : innerWidth - 16;
@@ -490,13 +492,15 @@ function placeWish() {
 
 /** Sobre cada bancal que pide algo, el dibujo de lo que pide: tocarlo es hacerlo. */
 function placeMarks() {
-  const free = state?.life && !outing.on && !village.away && !village.shown && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on && !dead() && !sheltered() && ($('bubble').hidden || !$('bubble').querySelector('button')), node = $('marks');
+  const free = state?.life && !outing.on && !village.away && !village.shown && hatched() && !asleep() && !acting && !overlayName && !sheetName && !trayName && !chores?.on && !decor?.on && !dead() && !sheltered() && ($('bubble').hidden || stage.apart || !$('bubble').querySelector('button')), node = $('marks');
   node.hidden = !free;
   if (!free) return;
   state.life.plots.forEach((plot, i) => {
     const mark = node.children[i] ?? node.appendChild(h('button', { class: 'mark', onclick: event => tapPlot(i, event) })), busy = state.life.doing?.plot === i;
     const need = busy ? null : plot.chore, at = need && stage.overBed(i);
-    mark.hidden = !at || at.x < 20 || at.x > innerWidth - 20 || at.y < Math.min(170, innerHeight * .3) || at.y > innerHeight - Math.min(130, innerHeight * .24);
+    // El bancal que cae fuera del encuadre deja su señal en el borde: tocarla lleva hasta él.
+    if (at) at.x = Math.max(34, Math.min(innerWidth - 34, at.x));
+    mark.hidden = !at || at.y < Math.min(170, innerHeight * .3) || at.y > innerHeight - Math.min(130, innerHeight * .24);
     if (mark.hidden) return;
     if (mark.dataset.need !== need + language) { mark.dataset.need = need + language; mark.className = 'mark ' + need; mark.setAttribute('aria-label', t('tend.' + need) + ': ' + t('plot.title', i + 1)); mark.replaceChildren(pic(NEED_ART[need], 42)); }
     mark.style.transform = `translate(${Math.round(at.x - 27)}px, ${Math.round(at.y - 54)}px)`;
@@ -571,7 +575,7 @@ const outing = new Outing($('outing'), { get stage() { return stage; }, sound, s
   toast: (...args) => toast(...args), haptic: () => haptic(state.save.settings.hapticsEnabled), thing: kind => menus.thing(kind), life: tab => openLife(tab), goods: (...args) => village.goods(...args), goodsName: gift => village.goodsName(gift), reveal: (...args) => reveal(...args), render: () => render(), refresh: () => renderSheet() });
 
 /** Vecinos: la barra de la visita y su hoja. */
-const village = new Village($('visit'), { frame: on => { stage.company = on; }, state: () => state, command: (...args) => command(...args), portrait: form => portrait(form), children: (...args) => setChildren(...args), render: () => render(), refresh: () => renderSheet(), sheet: name => openSheet(name), closeSheet: () => closeSheet(),
+const village = new Village($('visit'), { frame: on => { stage.company = on; stage.abroad = village.away && !!village.here.tries && !village.here.found; }, state: () => state, command: (...args) => command(...args), portrait: form => portrait(form), children: (...args) => setChildren(...args), render: () => render(), refresh: () => renderSheet(), sheet: name => openSheet(name), closeSheet: () => closeSheet(),
   tapSound: () => sound.play('tap'), thing: kind => menus.thing(kind), life: tab => openLife(tab), skills: () => openSkills(), ask: (...args) => ask(...args), reveal: (...args) => reveal(...args), biome: id => biomeName(id) });
 function openVillage(friend = null) { village.friend = friend; openSheet('village'); }
 /** Lo que había dentro de un paquete. */
@@ -965,7 +969,7 @@ function startGame(id) {
   }
   game = { id, view: engine.call('gameStart', { id }).extra, started: false, bowl: .5 };
   const canvas = h('canvas'), score = h('span', {}, '0'), left = h('span', {}, '');
-  const root = h('div', { class: 'game', style: `background-image:url("illustrations/${biome || 'mistwood'}.webp")` }, canvas, h('header', {}, score, left, h('button', { class: 'close', id: 'game-close', 'aria-label': t('common.close'), onclick: endGame }, icon('close'))));
+  const root = h('div', { class: 'game', style: `background-image:url("../Art/paper/garden_${biome || 'mistwood'}.webp")` }, canvas, h('header', {}, score, left, h('button', { class: 'close', id: 'game-close', 'aria-label': t('common.close'), onclick: endGame }, icon('close'))));
   Object.assign(game, { canvas, score, left, root });
   if (GAMES[id].board) {
     const current = game;
@@ -1319,7 +1323,7 @@ async function warmCache() {
   if (navigator.connection?.saveData) return true;
   // La primera visita carga antes de que el modo sin conexión esté activo: se repasa todo lo ya usado.
   const seen = performance.getEntriesByType('resource').map(item => item.name).filter(url => url.startsWith(location.origin));
-  for (const url of new Set([location.href.split('?')[0], ...seen, ...worlds.biomes.map(item => item.id).map(name => new URL(`illustrations/${name}.webp`, location.href).href), ...(pet() ? art.nearby(biome, pet().formID).map(item => new URL(item.url, location.href).href) : [])])) {
+  for (const url of new Set([location.href.split('?')[0], ...seen, ...(pet() ? art.nearby(biome, pet().formID).map(item => new URL(item.url, location.href).href) : [])])) {
     try { if (!await caches.match(url)) await (await fetch(url)).arrayBuffer(); } catch { return false; }
   }
   // El arte que este paquete ha sustituido deja de ocupar sitio en el teléfono.

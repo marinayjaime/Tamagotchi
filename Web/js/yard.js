@@ -55,6 +55,8 @@ export class Yard {
     this.beds = info.garden.beds.map((quad, i) => { const bed = new Bed(quad, i); bed.damp = bed.patch('#2c150d'); bed.wild = bed.patch(info.lawn, .0); this.plots.add(bed.damp, bed.wild); return bed; });
     this.furnish(); this.refresh();
   }
+  /** Hacia dónde mirar para ver los bancales que ya son suyos. */
+  get middle() { const own = this.beds.slice(0, Math.max(1, this.life?.plots.length ?? 1)); return own.length ? own.reduce((sum, bed) => sum + bed.at.x, 0) / own.length : 0; }
   clearBeds() { for (const bed of this.beds) { for (const m of [bed.damp, bed.wild]) { this.plots.remove(m); m.geometry.dispose(); m.material.dispose(); } this.uproot(bed); } this.beds = []; }
   uproot(bed) { if (!bed.plants) return; this.plots.remove(bed.plants); bed.plants.geometry.dispose(); bed.plants = null; }
   clearSites() { for (const site of Object.values(this.sites)) { this.meadow.remove(site.root); site.root.traverse(n => { if (n.isMesh && !n.userData.shared && n.material.map) n.material.map.dispose(); }); } this.sites = {}; for (const m of this.decorations) { m.removeFromParent(); m.drop?.(); } this.decorations = []; this.lot = null; }

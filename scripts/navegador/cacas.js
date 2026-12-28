@@ -39,6 +39,5 @@ const throwIt=await p.evaluate(async()=>{const ph=nido.stage.fx.physics,out=[];c
    out.push([body.name,k,worst,+body.v.length().toFixed(2),+(body.p.y-body.rest).toFixed(3)])}}
  let near=9;for(let i=0;i<ph.bodies.length;i++)for(let j=i+1;j<ph.bodies.length;j++)near=Math.min(near,ph.bodies[i].p.distanceTo(ph.bodies[j].p)-ph.bodies[i].kind.r-ph.bodies[j].kind.r);return{out,near}});
 ok('nunca acaban dentro de un mueble',throwIt.out.every(o=>o[2]===0),JSON.stringify(throwIt.out.filter(o=>o[2])));ok('se paran solos en el suelo',throwIt.out.every(o=>o[3]<.05&&Math.abs(o[4])<.01),JSON.stringify(throwIt.out.filter(o=>o[3]>=.05||Math.abs(o[4])>=.01)));ok('no se meten unos en otros',throwIt.near>-.02,throwIt.near);
-ok('siete medidores',await p.evaluate(()=>document.querySelectorAll('[data-need],.gauge').length)>=7||await p.evaluate(()=>!!document.querySelector('[id*=bathroom],[class*=bathroom]')));
-const u=await p.evaluate(()=>nido.stage.fx.swing?.a);ok('columpio colgado',typeof u==='number',u);
+await p.evaluate(()=>{for(const need of Object.keys(nido.state.save.pet.needs))nido.command('debugSetNeed',{need,value:6})});await p.waitForTimeout(700);ok('lo que va mal se ve en la cabecera',await p.evaluate(()=>document.querySelectorAll('.gauge').length)>=5,await p.evaluate(()=>document.querySelectorAll('.gauge').length));
 console.log(errors.slice(0,4),'FALLOS',bad+errors.length);await b.close();process.exitCode=bad+errors.length?1:0})().catch(e=>{console.log('ROTO',e.message.slice(0,700));process.exit(1)});

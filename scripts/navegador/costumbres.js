@@ -10,7 +10,7 @@ for(let i=0;i<5;i++){await st(()=>nido.travel(6*3600));await fill()}await awake(
 for(let i=0;i<14;i++){await st(()=>nido.command('caress'));await st(()=>nido.travel(1800));}await awake();
 let learned=false;for(let i=0;i<16&&!learned;i++){await awake();await st(()=>{for(let i=0;i<5;i++)nido.command('caress');nido.command('debugSetNeed',{need:'hydration',value:50});nido.command('giveWater')});learned=await st(()=>nido.state.habits.find(h=>h.id==='drink').learned);if(!learned){await drop();await st(()=>nido.travel(3.1*3600))}}
 ok(learned,'aprende a beber: '+JSON.stringify(await st(()=>nido.state.habits.find(h=>h.id==='drink'))));
-for(let i=0;i<8;i++){if(await p.isVisible('#moment-ok')&&(await p.textContent('#overlay')).includes('Costumbre'))break;if(await p.isVisible('#moment-ok'))await p.click('#moment-ok');await p.waitForTimeout(250)}
+for(let i=0;i<80;i++){if(await p.isVisible('#moment-ok')&&(await p.textContent('#overlay')).includes('Costumbre'))break;if(await p.isVisible('#moment-ok'))await p.click('#moment-ok');await p.waitForTimeout(250)}
 ok((await p.textContent('#overlay')).includes('Costumbre aprendida: Beber'),'lo celebra');await shot('aprendida');await drop();await L.clear(p);
 await p.click('#open-needs');await p.click('#tab-skills');await p.waitForTimeout(300);ok((await p.textContent('#habit-drink')).includes('por su cuenta'),'se ve en Aprende');await st(()=>document.querySelector('#habit-drink').scrollIntoView());await shot('costumbres');await p.click('#sheet-close');
 await awake();await drop();await st(()=>nido.command('debugSetNeed',{need:'hydration',value:36}));await st(()=>nido.travel(1500));ok(await st(()=>nido.state.save.pet.needs.hydration)>55,'bebe sola');

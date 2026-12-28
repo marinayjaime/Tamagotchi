@@ -79,6 +79,14 @@ def scene(f, names=('land',), pat=None):
 _join = join
 def join(*parts): o = _join(*parts); o['d'] = np.concatenate([q['d'] for q in parts]); return o
 
+def lights(p, w, shot):
+    """Dónde hay algo que se enciende al caer la tarde (ventanas, farolas, hongos): sitio en el mundo y radio."""
+    L = layers(join(p, *w) if w else p, shot['unit'], shot['pitch'], shot['box'], 1); on = L['glow'] > .3; lab, n = nd.label(nd.binary_dilation(on, iterations=6)); out = []
+    for i, box in enumerate(nd.find_objects(lab)):
+        m = (lab[box] == i + 1) & on[box]; area = m.sum()
+        if area >= 10: out.append([*np.round(L['pos'][box][m].mean(0), 2).tolist(), round(float(np.clip(np.sqrt(area) / shot['unit'] * 1.5, .22, 1.1)), 2)])
+    return out, L
+
 SPAN = 24.
 SHOTS = {'pond': dict(unit=150, pitch=.72, box=(-5., 5., -5.4, 5.6), thing=300), 'cook': dict(unit=230, pitch=.74, box=(-2.3, 2.3, -2.4, 3.3), thing=330, indoors=True), 'out': dict(unit=130, pitch=.60, box=(-6.9, 6.9, -4.45, 7.75), thing=270, small=.8)}
 COLD = {'forest': 'hoja'}
@@ -86,19 +94,20 @@ def make(id):
     """La lámina y el relieve de una escena, con lo que de ella se mueve colgado aparte."""
     from glb import GLB
     kind = id.split('_')[0]; shot = dict(SHOTS[kind]); f = f'play/{id}.glb.gz'; m, a, w = scene(f); pad = .1; x0, x1, y0, y1 = shot['box']; shot['box'] = (x0 - pad, x1 + pad, y0 - pad, y1 + pad); p = join(*a); seed = zlib.crc32(id.encode()) % 97
-    if '--relieve' in sys.argv: seen = layers(join(p, *w) if w else p, shot['unit'], shot['pitch'], shot['box'], 1)['seen'][:len(p['f'])]; size = Image.open(f'{ART}paper/scene_{id}.webp').size
+    lamps, L = lights(p, w, shot)
+    if '--relieve' in sys.argv: seen = L['seen'][:len(p['f'])]; size = Image.open(f'{ART}paper/scene_{id}.webp').size
     else: im, seen, solid = paint(p, w, seed=seed, **shot)
     top = next(x for x in m.j['nodes'] if x.get('extras') and x['name'] == id); info = dict(top['extras']); k = round(pad * shot['unit']); 
     if '--relieve' not in sys.argv:
         im = im[k:-k, k:-k]; solid = solid[k:-k, k:-k]; size = (im.shape[1], im.shape[0])
         if solid.min() < .99: sky = np.array(srgb(info['sky']), F); im = im + sky * (1 - solid)[..., None]
         laminas.save(im, f'{ART}paper/scene_{id}.webp', q=86)
-    info['plate'] = {'unit': shot['unit'], 'pitch': shot['pitch'], 'box': [x0, x1, y0, y1], 'size': list(size)}
+    info['glow'] = lamps; info['plate'] = {'unit': shot['unit'], 'pitch': shot['pitch'], 'box': [x0, x1, y0, y1], 'size': list(size)}
     g = GLB(); root = g.node(id, extras=info)
     def put(name, q0, fc, extras=None, t=None):
-        u, i = np.unique(fc, return_inverse=True); i = i.reshape(-1, 3); q, n = q0['v'][u], q0['n'][u]; g.node(name, root, t=t, s=[SPAN] * 3, extras=extras, mesh=g.mesh(name, 'Paper', q, n, i, span=SPAN)); return len(i)
+        u, i = np.unique(fc, return_inverse=True); i = i.reshape(-1, 3); q, n = q0['v'][u], q0['n'][u]; n = np.where((n @ np.array([0, np.sin(shot['pitch']), np.cos(shot['pitch'])]) < -.05)[:, None], -n, n); g.node(name, root, t=t, s=[SPAN] * 3, extras=extras, mesh=g.mesh(name, 'Paper', q, n, i, span=SPAN)); return len(i)
     tri = put('land', p, p['f'][seen])
-    if w: q = _join(*w); tri += put('water', dict(q, n=np.tile([0, -1., 0], (len(q['v']), 1))), q['f'])
+    if w: q = _join(*w); tri += put('water', dict(q, n=np.tile([0, .01, 0], (len(q['v']), 1))), q['f'])
     for name, x in m.nodes.items():
         if not name or name[:3] not in ('st_', 'act'): continue
         if name.startswith('st_'): q = m.part(name); tri += put(name, q, q['f'], x['extras'], x.get('translation'))

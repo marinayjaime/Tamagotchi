@@ -1,7 +1,7 @@
 // Los sitios de papel: bosque, playa, mercado, estanques y cocinas. Cada uno es una lámina que pinta `ArtStudio/paper/escenas.py`.
 // Su relieve no se ve: solo dice qué queda delante de qué, para que la criatura pase por detrás de un árbol pintado. Cada punto del relieve lleva encima el píxel que le toca.
 import * as THREE from '../vendor/three.module.min.js';
-import { Plate, FRAGMENT, sheet } from './paper.js';
+import { Plate, FRAGMENT, sheet, glows } from './paper.js';
 import { card, known, materialOf, sheetOf } from './cards.js';
 
 const VERTEX = `uniform vec4 uFit; uniform vec2 uTilt; uniform vec2 uSize; uniform float uSpan; varying vec2 vAt; varying vec2 vReal; varying float vUp;
@@ -17,6 +17,7 @@ export async function dressScene(gltf, id, uniforms, inside = false) {
     const from = name.startsWith('base_') ? `wheel_${name.slice(5)}_base` : name, item = known(from); if (!item) { console.error('falta el dibujo ' + from); node.visible = false; continue; }
     const [w, h] = sheetOf(item.s); node.material = new THREE.ShaderMaterial({ defines: { PIECE: 1 }, uniforms: { ...back.material.uniforms, uMap: materialOf(item.s).uniforms.uMap, uFit: { value: new THREE.Vector4(item.r[0] + item.o[0], item.r[1] + item.o[1], item.u, 0) }, uTilt: { value: tilt }, uSpan: { value: node.scale.x }, uSize: { value: new THREE.Vector2(w, h) } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -2 }); node.renderOrder = -5;
   }
+  const lit = info.glow?.length ? glows(info.glow, uniforms) : null; if (lit) place.add(lit);
   place.dispose = () => { back.mesh.geometry.dispose(); back.material.dispose(); land.dispose(); for (const node of place.children) if (node.isMesh && node !== back.mesh) { node.geometry.dispose(); node.material.dispose(); } }; return place;
 }
 

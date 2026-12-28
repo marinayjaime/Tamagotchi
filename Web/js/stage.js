@@ -161,6 +161,8 @@ export class Stage {
     if (this.decor || this.egg || this.trial && !this.shown) return 'home'; if (this.preview) return this.placeOf(this.preview.target.z); if (this.close) return this.placeOf(this.close.z);
     if (this.looking) { const at = this.looking.at ?? VIEWS[this.looking.zone]; return typeof at === 'string' ? 'home' : this.placeOf(at[2]); }
     if (this.kept && this.kept.until > this.clock) return this.kept.place; this.kept = null;
+    // En casa ajena se ve primero el jardín, donde reciben, y luego la casa, que es donde hay algo escondido.
+    if (this.abroad) { this.landed ??= this.clock; if (this.clock - this.landed > 8) return 'home'; } else this.landed = null;
     const pet = f[1] > 0, guest = this.company && f[20] > 0; return pet ? this.placeOf(f[4]) : guest ? this.placeOf(f[23]) : this.place;
   }
   follow_(f) {
@@ -353,7 +355,7 @@ export class Stage {
     const f = this.engine.frame(dt);
     if (!f) return;
     if (f[0] !== this.revision || f[14] > 0 !== this.missingFlag) { this.revision = f[0]; this.missingFlag = f[14] > 0; this.applyStage(this.engine.call('poll').stage); }
-    if (f[12] !== this.signalCount) { this.signalCount = f[12]; const stage = this.engine.call('poll').stage, { signals } = stage; this.applyStage(stage); for (const name of signals) { this.fx.signal(name); if (name === 'friend:snack') this.servedGuest(true); if (name.startsWith('thanks')) this.careUntil = this.clock + 2.4; } if (signals.length) this.onSignals?.(signals); }
+    if (f[12] !== this.signalCount) { this.signalCount = f[12]; const stage = this.engine.call('poll').stage, { signals } = stage; this.applyStage(stage); for (const name of signals) { this.fx.signal(name); if (name === 'friend:snack') this.servedGuest(true); if (name.startsWith('thanks') && !this.looking) this.careUntil = this.clock + 2.4; } if (signals.length) this.onSignals?.(signals); }
     // Un juego con sitio propio (estanque o cocina) dibuja su escena con esta misma criatura.
     if (this.play) return this.play.tick(dt, time);
     if (this.cine) return this.cine.tick(dt, time);
@@ -379,7 +381,7 @@ export class Stage {
       const at = this.fx.pet; Object.assign(at, { x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, seen: this.petHolder.visible, height: pet.height * size, girth: pet.girth * size });
       this.petHolder.updateMatrixWorld(true);
       if (pet.crown) pet.crown.getWorldPosition(at.top); else at.top.set(f[2], f[3] + at.height, f[4]);
-      if (visible && CARING.has(clip)) this.careUntil = Math.max(this.careUntil, this.clock + .8);
+      if (visible && CARING.has(clip) && !(this.looking && f[19] > 0)) this.careUntil = Math.max(this.careUntil, this.clock + .8);
     }
     this.tickGuest(f, dt);
     this.yard.update(dt, { clip: visible ? clip : null, time: f[8], length: pet?.actions.get(clip)?.getClip().duration, working: f[19] > 0 && visible, hand: pet?.hand, pet: this.fx.pet, night: this.lighting.phase === 'night' || this.lighting.phase === 'dusk', still: this.fx.still });
@@ -438,7 +440,7 @@ export class Stage {
     if (this.looking && (caring || performance.now() > this.looking.until)) this.looking = null;
     // Lejos se encuadra la parcela entera; cerca manda la criatura.
     const pull = this.preview ? 1 : Math.max(this.near, Math.min(1, Math.max(0, (this.far - this.span) / 4.5))), goal = this.goalFocus ??= new THREE.Vector3();
-    if (this.preview) goal.copy(this.preview.target); else if (this.looking) { const at = this.looking.at || VIEWS[this.looking.zone], p = typeof at === 'string' ? this.fx.anchor[at] : null; p ? goal.set(p.x, .3, p.z + .5) : goal.set(...(Array.isArray(at) ? at : VIEWS.garden)); } else (egg ? goal.copy(egg.root.position) : goal.set(f[16], f[17], f[18])).lerp((this.middle ??= new THREE.Vector3()).set(-this.corner * .5, CENTER.y, CENTER.z), out ? 0 : 1 - pull * .9);
+    if (this.preview) goal.copy(this.preview.target); else if (this.looking) { const at = this.looking.at || VIEWS[this.looking.zone], p = typeof at === 'string' ? this.fx.anchor[at] : null; p ? goal.set(p.x, .3, p.z + .5) : goal.set(...(Array.isArray(at) ? at : VIEWS.garden)); if (this.looking.zone === 'garden') goal.x = this.yard.middle; } else (egg ? goal.copy(egg.root.position) : goal.set(f[16], f[17], f[18])).lerp((this.middle ??= new THREE.Vector3()).set(-this.corner * .5, CENTER.y, CENTER.z), out ? 0 : 1 - pull * .9);
     // Con visita, la cámara mira a las dos; si están lejos, a quien ha venido.
     const guest = this.company && this.fx.guest.visible && !this.preview && !this.decor && !this.looking ? this.fx.guest : null;
     if (guest) { const pet = this.fx.pet, w = pet.visible && Math.hypot(pet.x - guest.x, pet.z - guest.z) < 4.2 ? .5 : 0; goal.set(guest.x + (pet.x - guest.x) * w, .3, guest.z + (pet.z - guest.z) * w + 1); }
@@ -539,7 +541,7 @@ export class Stage {
   /** La cámara baja a un bancal para trabajarlo con el dedo; sin punto, vuelve. */
   focusBed(at, span = 2.3) { this.close = at ? new THREE.Vector3(at.x, .3, at.z + .2) : null; if (at) this.close.span = span; this.pan.set(0, 0, 0); this.looking = null; }
   /** Mirar un rato una zona de la casa. */
-  look(zone) { this.pan.set(0, 0, 0); this.looking = { zone, until: performance.now() + 14000 }; }
+  look(zone) { this.pan.set(0, 0, 0); this.careUntil = 0; this.looking = { zone, until: performance.now() + 14000 }; }
   /** Sigue el dedo con la mirada; al acariciarla, entorna los ojos y salen corazones. */
   attend(clientX, clientY, stroking) {
     const pet = this.fx.pet, ray = this.ray(clientX, clientY), at = this.gaze.at ??= new THREE.Vector3();
@@ -547,6 +549,8 @@ export class Stage {
     this.gaze.until = this.clock + 1.6;
     if (stroking && pet.visible) { this.gaze.fond = this.clock + 1.1; if (Math.random() < .5) this.fx.hearts(pet.top.x, pet.top.y, pet.top.z, 1, .22); }
   }
+  /** Se está mirando otro sitio: la criatura existe, pero no aquí. */
+  get apart() { const f = this.lastFrame; return !!f && !this.egg && !!this.shown && f[1] > 0 && !this.here(f[4]); }
   /** Punto de la pantalla sobre la cabeza de la criatura, para colocar el bocadillo. */
   bubbleAnchor(who = this.fx.pet) {
     if (this.egg) { const e = this.egg.root.position, q = new THREE.Vector3(e.x, e.y + .85, e.z).project(this.camera); return { x: (q.x + 1) / 2 * this.size.width, y: (1 - q.y) / 2 * this.size.height }; }
