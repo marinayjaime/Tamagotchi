@@ -1,17 +1,18 @@
-// El cine de la presentación: un valle de islas sobre las nubes, una luz que lo recorre y la entrada, sin cortes, en el hogar elegido.
-// Todo es la misma escena 3D del juego. Aquí se decide por dónde va la cámara; qué hogar, linaje o nombre se elige lo guarda el motor.
+// El cine de la presentación: un álbum con las láminas de los ocho hogares, una luz que lo recorre y la entrada, sin cortes, en el elegido.
+// Dentro del hogar es la misma escena del juego. Aquí se decide por dónde va la cámara; qué hogar, linaje o nombre se elige lo guarda el motor.
 import * as THREE from '../vendor/three.module.min.js';
-import { fetchModel } from './models.js';
-import { dressValley, worldUniforms } from './world.js';
+import { worldUniforms } from './world.js';
+import { Plate, sheet, glows, PITCH, YAW } from './paper.js';
+import { openCards, card, blob } from './cards.js';
 import { Sprites } from './fx.js';
 import { paint, FOV, HALF as SLIM } from './paint.js';
 import { edgeTone } from './screen.js';
 
-const RING = 9, STEP = Math.PI / 4, TAU = Math.PI * 2, V = (x, y, z) => new THREE.Vector3(x, y, z);
+const STEP = Math.PI / 4, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, smooth = x => { x = clamp(x); return x * x * x * (x * (x * 6 - 15) + 10); }, rand = (a, b) => a + Math.random() * (b - a);
 const wrap = a => Math.atan2(Math.sin(a), Math.cos(a));
-/** El nido del centro del valle, algo más alto que las islas. */
-const NEST = V(0, 1.7, -RING), EGG = V(0, 1.99, -RING);
+/** Dónde queda el huevo en su lámina, en alturas de media pantalla. */
+const EGG = V(0, -.12, 0);
 
 // Las cuatro horas del valle: horizonte, cielo alto, luz, sombra, farolillos, brillo y de dónde viene el sol.
 const HOURS = [
@@ -23,34 +24,7 @@ const HOURS = [
 /** A qué hora luce más cada hogar en el valle. */
 const BEST = { mistwood: 1, dewmeadow: 1, pearlcove: 1, starlitgrove: 2.75, cloudisles: 4.35, amberwood: 1.55, snowlantern: 1, crystaloasis: 1.2 };
 
-// ---------- Cielo, nubes y luz ----------
-function buildSky() {
-  const mesh = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ depthTest: false, depthWrite: false, toneMapped: false,
-    uniforms: { uLow: { value: new THREE.Color() }, uHigh: { value: new THREE.Color() }, uStar: { value: 0 }, uTime: { value: 0 }, uSun: { value: V(0, .1, -1) }, uSunTone: { value: new THREE.Color() } },
-    vertexShader: `varying vec3 vDir; void main() { vec4 v = inverse(projectionMatrix) * vec4(position.xy, 1., 1.); vDir = transpose(mat3(viewMatrix)) * (v.xyz / v.w); gl_Position = vec4(position.xy, 1., 1.); }`,
-    fragmentShader: `varying vec3 vDir; uniform vec3 uLow; uniform vec3 uHigh; uniform float uStar; uniform float uTime; uniform vec3 uSun; uniform vec3 uSunTone;
-      void main() { vec3 d = normalize(vDir); float e = d.y; vec3 c = mix(uLow, uHigh, smoothstep(-.12, .42, e)), warm = pow(uSunTone, vec3(1. / 2.2)); float s = max(0., dot(d, normalize(uSun)));
-        c = mix(c, warm, smoothstep(.90, 1., s) * .55); c = mix(c, vec3(1., .98, .9), smoothstep(.9945, .9955, s));
-        if (uStar > .01) { vec2 q = vec2(atan(d.x, -d.z) * 26., e * 30.), g = floor(q), f = fract(q) - .5; float h = fract(sin(dot(g, vec2(127.1, 311.7))) * 43758.5453), k = fract(h * 57.3); vec2 o = (vec2(fract(h * 13.7), fract(h * 71.9)) - .5) * .6; float r = length(f - o); c += vec3(1., .96, .82) * smoothstep(.10 + .08 * k, .02, r) * step(.70, h) * smoothstep(-.10, .12, e) * uStar * (.6 + .4 * sin(uTime * (1. + 2. * k) + h * 40.)); }
-        gl_FragColor = vec4(c, 1.); }` }));
-  mesh.frustumCulled = false; mesh.renderOrder = -20; return mesh;
-}
-/** Mar de nubes: racimos de bolas que derivan despacio y se pierden en el horizonte. */
-function buildClouds(uniforms) {
-  const ball = new THREE.SphereGeometry(1, 13, 9), g = new THREE.InstancedBufferGeometry(); g.index = ball.index; for (const name of ['position', 'normal']) g.setAttribute(name, ball.attributes[name]);
-  const at = [], puff = []; let seed = 11; const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const cloud = (x, y, z, size, speed, n) => { for (let i = 0; i < n; i++) { const u = (i / (n - 1) - .5) * 2, big = size * (1 - .5 * Math.abs(u)) * (.75 + .4 * r()); at.push(x, y, z, speed); puff.push(u * size * 1.7 + (r() - .5) * size * .4, (r() - .3) * size * .3, (r() - .5) * size * .9, big); } };
-  for (let i = 0; i < 58; i++) cloud(mix(-30, 30, (i * .618034) % 1), -4.7 - r() * .9, mix(5, -38, (i * .754878) % 1), 1.5 + r() * 1.3, .10 + r() * .08, 6);
-  for (let i = 0; i < 9; i++) cloud(mix(-26, 26, (i * .618034 + .2) % 1), 3.4 + r() * 5, mix(-21, -34, r()), .9 + r() * .8, .16 + r() * .12, 5);
-  g.setAttribute('at', new THREE.InstancedBufferAttribute(new Float32Array(at), 4)); g.setAttribute('puff', new THREE.InstancedBufferAttribute(new Float32Array(puff), 4)); g.instanceCount = at.length / 4;
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ toneMapped: false, uniforms: { uTime: uniforms.uTime, uLight: paint.uLight, uShade: paint.uShade, uLow: { value: new THREE.Color() }, uSun: { value: V(0, 1, 0) } },
-    vertexShader: `attribute vec4 at; attribute vec4 puff; uniform float uTime; varying vec3 vN; varying vec3 vP;
-      void main() { vec3 c = at.xyz; c.x = mod(c.x + uTime * at.w + 32., 64.) - 32.; vN = normal; vP = c + puff.xyz + position * puff.w * vec3(1., .82, 1.) * (1. + .03 * sin(uTime * .6 + puff.x * 3.)); gl_Position = projectionMatrix * viewMatrix * vec4(vP, 1.); }`,
-    fragmentShader: `varying vec3 vN; varying vec3 vP; uniform vec3 uLight; uniform vec3 uShade; uniform vec3 uLow; uniform vec3 uSun;
-      void main() { vec3 n = normalize(vN), sunny = pow(uLight, vec3(1. / 2.2)), dim = pow(uShade, vec3(1. / 2.2)); float lit = smoothstep(-.10, .12, dot(n, normalize(uSun))); vec3 c = mix(mix(dim, uLow, .55), mix(sunny, vec3(1.), .35) * vec3(1., .995, .985), lit); c = mix(c, uLow, smoothstep(.15, -.75, n.y) * .75);
-        c = mix(c, uLow, max(smoothstep(12., 30., length(vP.xz - vec2(0., -8.))), smoothstep(-24., -40., vP.z)) * .95); gl_FragColor = vec4(c, 1.); }` }));
-  mesh.frustumCulled = false; mesh.renderOrder = -1; return mesh;
-}
+// ---------- Luz y telón ----------
 /** La luz que recorre el valle: un núcleo claro y dos halos. */
 function buildSpark() {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128; const x = canvas.getContext('2d'), g = x.createRadialGradient(64, 64, 0, 64, 64, 64);
@@ -84,52 +58,68 @@ class Veil {
   }
 }
 
-/** Las ocho islas, el nido y su cielo. Escena propia: no toca la parcela. */
-class Valley {
+const NAMES = ['mistwood', 'dewmeadow', 'pearlcove', 'starlitgrove', 'cloudisles', 'amberwood', 'snowlantern', 'crystaloasis'];
+/** El álbum: las láminas de los ocho hogares, a pantalla completa. Pasan solas, se eligen con el dedo o se entra en una por su puerta. */
+class Album {
   constructor(stage) {
-    this.stage = stage; this.scene = new THREE.Scene(); this.uniforms = worldUniforms(); this.uniforms.uHome.value.set(-99, 0, 0, 0); this.uniforms.uCloud.value = .5;
-    this.sun = new THREE.DirectionalLight(0xffffff, 2.7); this.sun.castShadow = true; this.sun.shadow.mapSize.set(1024, 1024); Object.assign(this.sun.shadow.camera, { left: -7.5, right: 7.5, top: 7.5, bottom: -7.5, near: 1, far: 46 }); Object.assign(this.sun.shadow, { bias: -.0006, normalBias: .05, radius: 3 });
-    this.sky = buildSky(); this.clouds = buildClouds(this.uniforms); this.spark = buildSpark(); this.sprites = new Sprites(this.scene, 260);
-    this.scene.add(this.sun, this.sun.target, this.sky, this.clouds, this.spark); this.isles = []; this.egg = null; this.hour = .02; this.low = new THREE.Color(HOURS[0].low); this.high = new THREE.Color(HOURS[0].high); this.turnGoal = [0, 0, 0, 0]; this.snowGoal = 0; this.tone = null; this.toneBy = 0; this.phi = STEP / 2; this.focus = 0;
+    this.stage = stage; this.scene = new THREE.Scene(); this.camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 40); this.camera.position.z = 20; this.uniforms = worldUniforms(); this.uniforms.uHome.value.set(-99, 0, 0, 0); this.uniforms.uCloud.value = .25;
+    this.spark = buildSpark(); this.sprites = new Sprites(this.scene, 260); this.scene.add(this.spark); this.ring = NAMES.map(name => ({ name })); this.pages = []; this.egg = null; this.hour = .9; this.low = new THREE.Color(HOURS[0].low); this.high = new THREE.Color(HOURS[0].high); this.phi = 0; this.aspect = .5; this.t = 0; this.first = 0;
+    for (let i = 0; i < 3; i++) { const plate = new Plate(-20 + i, this.uniforms); this.scene.add(plate.mesh); this.pages.push({ plate, name: null, used: 0, glow: null }); }
+    this.dim = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({ transparent: true, depthTest: false, depthWrite: false, uniforms: { uK: { value: 0 }, uAspect: { value: .5 } }, vertexShader: 'varying vec2 vAt; void main() { vAt = position.xy; gl_Position = vec4(position.xy, 0., 1.); }', fragmentShader: 'varying vec2 vAt; uniform float uK; uniform float uAspect; void main() { float r = length((vAt + vec2(0., .12)) * vec2(uAspect, 1.)); gl_FragColor = vec4(.10, .07, .16, uK * smoothstep(.30, 1.15, r)); }' })); this.dim.frustumCulled = false; this.dim.renderOrder = -10; this.scene.add(this.dim);
+    this.nest = new THREE.Group(); this.nest.visible = false; this.scene.add(this.nest);
   }
   async load() {
-    const { art, loader } = this.stage, entry = art.prop('valley'); if (!entry) throw new Error('falta el valle');
-    const [model, egg] = await Promise.all([fetchModel(entry).then(buffer => loader.parseAsync(buffer, '')), this.stage.buildEgg().catch(error => { console.error(error); return null; })]);
-    this.isles = dressValley(model, this.uniforms); this.byName = Object.fromEntries(this.isles.map(isle => [isle.name, isle])); this.ring = this.isles.filter(isle => isle.name !== 'nest'); this.nest = this.byName.nest;
-    for (const isle of this.isles) this.scene.add(isle.root);
-    if (egg) { this.egg = egg; egg.root.scale.setScalar(1.35); this.scene.add(egg.root); }
+    [this.book] = await Promise.all([fetch('../Art/paper/album.json').then(r => r.json()), openCards('valle'), this.want('mistwood')]);
+    const nest = card('nest'), flat = Math.cos(PITCH); if (nest) { nest.scale.set(1, flat, 1); nest.position.set(0, 0, 0); this.nest.add(nest); this.nest.wide = nest.wide; }
+    this.egg = await this.stage.buildEgg().catch(error => { console.error(error); return null; }); if (this.egg) { this.egg.stand(0); this.egg.root.scale.set(1.2, 1.2 * flat, 1); this.egg.root.position.set(0, .22, .5); this.nest.add(this.egg.root); }
+  }
+  /** Pide una lámina con tiempo; al entrar ya está. */
+  want(name) { return (this.sheets ??= new Map()).get(name) ?? (this.sheets.set(name, sheet(`../Art/paper/garden_${name}.webp`).then(map => (this.ready ??= new Map()).set(name, map) && map)), this.sheets.get(name)); }
+  /** Una hoja libre con esa lámina, o nada si aún no ha llegado. */
+  page(name) {
+    let page = this.pages.find(p => p.name === name); if (!page) { const map = this.ready?.get(name); if (!map) { this.want(name); return null; } page = this.pages.reduce((a, b) => a.used <= b.used ? a : b); if (page.glow) { page.glow.removeFromParent(); page.glow.geometry.dispose(); page.glow.material.dispose(); page.glow = null; }
+      page.name = name; page.plate.show(map); const info = this.book?.[name]; if (info?.glow.length) { const { width, height } = map.image; page.glow = glows(info.glow.map(([x, y, r]) => [x / height, -y / height, r / height, 1]), this.uniforms, true); page.glow.renderOrder = page.plate.mesh.renderOrder; page.size = [width, height]; this.scene.add(page.glow); } page.size = [map.image.width, map.image.height]; }
+    page.used = ++this.first; return page;
+  }
+  /** Coloca una hoja: el punto `u, v` de la lámina (de 0 a 1) en el centro de lo que dejan libre los textos, a `zoom` veces lo justo para llenar la pantalla. `x`: corrida de lado, en pantallas. */
+  put(page, u, v, zoom, show, x = 0, order = 0) {
+    const [w, h] = page.size, a = this.aspect, H = Math.max(2, 2 * a * h / w) * zoom, W = H * w / h, { x: rx, y: ry } = this.room, cx = (rx - .5) * 2 * a, cy = (.5 - ry) * 2;
+    let left = cx - u * W, top = cy + v * H; left = Math.min(-a, Math.max(a - W, left)); top = Math.max(1, Math.min(H - 1, top)); left += x * (2 * a + .05);
+    const m = page.plate.mesh; m.visible = show > .003; m.rotation.set(0, 0, 0); m.position.set(left, top, 0); m.scale.set(W, H, 1); m.renderOrder = -20 + order; page.plate.material.uniforms.uShow.value = show; page.on = true;
+    if (page.glow) { page.glow.visible = show > .5; page.glow.position.set(left, top, .1); page.glow.scale.setScalar(H); page.glow.renderOrder = -19.5 + order; page.glow.material.uniforms.uK.value = show; }
   }
   /** Las horas solo corren hacia delante, salvo un paso corto. */
   clockTo(goal, dt, rate) { let d = ((goal - this.hour) % 4 + 4) % 4; if (d > 3.3) d -= 4; this.hour = (this.hour + clamp(d, -rate * dt, rate * dt) + 4) % 4; }
   update(dt, time, order) {
-    const { uniforms: u, stage } = this; u.uTime.value = time; u.uWind.value = 1.1;
-    this.clockTo(order.hour, dt, order.pace ?? .9);
-    const i = Math.floor(this.hour) % 4, k = smooth(this.hour - Math.floor(this.hour)), a = HOURS[i], b = HOURS[(i + 1) % 4], at = name => mix(a[name], b[name], k);
-    paint.uLight.value.copy(a.light).lerp(b.light, k); paint.uShade.value.copy(a.shade).lerp(b.shade, k); this.sun.position.copy(a.sun).lerp(b.sun, k);
-    this.toneBy += ((order.tone ? .5 : 0) - this.toneBy) * Math.min(1, dt * 2.2); if (order.tone) (this.tone ??= new THREE.Color(order.tone)).lerp(this.toneTo = new THREE.Color(order.tone), Math.min(1, dt * 3));
-    this.low.copy(a.low).lerp(b.low, k); this.high.copy(a.high).lerp(b.high, k); if (this.tone) { const dark = at('star'); this.low.lerp(this.tone, this.toneBy * (1 - .6 * dark)); this.high.lerp(this.tone, this.toneBy * .3 * (1 - .6 * dark)); }
-    u.uSky.value.copy(this.low).convertLinearToSRGB(); u.uLamp.value = paint.uLampOn.value = at('lamp'); u.uGlow.value = at('glow'); u.uPane.value.copy(this.high).lerp(new THREE.Color('#ffffff'), .35); u.uPaneLow.value.copy(this.low);
-    const s = this.sky.material.uniforms; s.uLow.value.copy(u.uSky.value); s.uHigh.value.copy(this.high).convertLinearToSRGB(); s.uStar.value = at('star'); s.uTime.value = time; s.uSun.value.set(-this.sun.position.x * .05, .10 + .16 * Math.sin(this.hour * Math.PI / 2), -1); s.uSunTone.value.copy(paint.uLight.value);
-    this.clouds.material.uniforms.uLow.value.copy(u.uSky.value); this.clouds.material.uniforms.uSun.value.copy(this.sun.position); edgeTone('#' + this.low.getHexString());
-    // Estaciones.
+    const { uniforms: u, stage } = this, size = stage.size, a = this.aspect = size.width / size.height; this.camera.left = -a; this.camera.right = a; this.camera.updateProjectionMatrix(); u.uTime.value = time; u.uWind.value = 1.1; this.dim.material.uniforms.uAspect.value = a;
+    this.clockTo(order.hour, dt, order.pace ?? .9); const i = Math.floor(this.hour) % 4, k = smooth(this.hour - Math.floor(this.hour)), from = HOURS[i], to = HOURS[(i + 1) % 4], at = name => mix(from[name], to[name], k);
+    paint.uLight.value.copy(from.light).lerp(to.light, k); paint.uShade.value.copy(from.shade).lerp(to.shade, k); this.low.copy(from.low).lerp(to.low, k); this.high.copy(from.high).lerp(to.high, k); u.uSky.value.copy(this.low).convertLinearToSRGB(); u.uLamp.value = paint.uLampOn.value = at('lamp'); edgeTone('#' + this.low.getHexString());
     ['x', 'y', 'z', 'w'].forEach((axis, n) => { u.uTurn.value[axis] += ((order.turn?.[n] ?? 0) - u.uTurn.value[axis]) * Math.min(1, dt * 2.4); }); u.uSnow.value += ((order.turn?.[3] ?? 0) * .8 - u.uSnow.value) * Math.min(1, dt * 1.6);
-    // El anillo.
-    const lift = this.focus += ((order.focus ? 1 : 0) - this.focus) * Math.min(1, dt * 3);
-    (this.ring || []).forEach((isle, n) => {
-      const angle = n * STEP + this.phi, front = clamp((Math.cos(angle) - .86) / .14) * lift; isle.root.position.set(Math.sin(angle) * RING, Math.sin(time * .7 + n * 1.9) * .13 + front * .25, Math.cos(angle) * RING - RING); isle.root.rotation.set(Math.sin(time * .5 + n) * .012, angle, Math.cos(time * .43 + n * 2) * .012); isle.root.scale.setScalar(1 + front * .05);
-      const ink = isle.root.position.z > -10.5; for (const line of isle.inks) line.visible = ink;
-    });
-    if (this.nest) { const y = Math.sin(time * .6) * .08; this.nest.root.position.copy(NEST).setY(NEST.y + y); if (this.egg) this.egg.root.position.copy(EGG).setY(EGG.y + y); }
-    // La sombra sigue a lo que se mira: la isla de delante o el nido.
-    const look = order.nest ? NEST : V(0, 0, 0); this.sun.target.position.lerp(look, Math.min(1, dt * 3)); this.sun.position.multiplyScalar(1.3).add(this.sun.target.position); this.sun.target.updateMatrixWorld();
-    this.sprites.uniforms.uScale.value = stage.fx.sprites.uniforms.uScale.value; this.sprites.update(dt);
-    if (Math.random() < dt * 5) this.sprites.add(order.turn?.[3] > .5 ? 'flake' : order.turn?.[2] > .5 ? 'leaf' : order.turn?.[0] > .5 ? 'petal' : 'sparkle', rand(-5, 5), rand(1, 5), rand(-4, 3), { vx: rand(.1, .5), vy: order.turn ? rand(-.6, -.25) : rand(-.05, .12), size: rand(.07, .14), life: rand(2, 3.6), sway: .4, spin: rand(-1, 1), alpha: .85, color: order.turn?.[3] > .5 ? '#ffffff' : order.turn?.[2] > .5 ? ['#f0a043', '#d9632c', '#e8c04a'][Math.floor(rand(0, 3))] : order.turn?.[0] > .5 ? '#ffc3d3' : '#fff3c4', pop: .4 });
+    for (const page of this.pages) page.on = false; const d = this.dim.material.uniforms.uK; d.value += ((order.nest ? .82 : 0) - d.value) * Math.min(1, dt * 2.5); this.nest.visible = !!order.nest;
+    if (order.isle !== undefined) this.browse(order); else this.leaf(dt, time, order);
+    for (const page of this.pages) if (!page.on) { page.plate.mesh.visible = false; if (page.glow) page.glow.visible = false; }
+    if (this.nest.visible) { const s = Math.min(1.25 * a, .8) / (this.nest.wide || 1.6); this.nest.scale.set(s, s, 1); this.nest.position.set((this.room.x - .5) * 2 * a, EGG.y + (.5 - this.room.y) * 2 + .008 * Math.sin(time * .9), 1); }
+    this.sprites.uniforms.uScale.value = 10 * size.height * stage.renderer.getPixelRatio(); this.sprites.update(dt); const falls = order.turn;
+    if (Math.random() < dt * 6) this.sprites.add(falls?.[3] > .5 ? 'flake' : falls?.[2] > .5 ? 'leaf' : falls?.[0] > .5 ? 'petal' : 'sparkle', rand(-a, a), rand(-.6, 1.05), 2, { vx: rand(.02, .10), vy: falls ? rand(-.22, -.10) : rand(-.02, .04), size: rand(.018, .04), life: rand(2.4, 4.6), sway: .12, spin: rand(-1, 1), alpha: .9, color: falls?.[3] > .5 ? '#ffffff' : falls?.[2] > .5 ? ['#f0a043', '#d9632c', '#e8c04a'][Math.floor(rand(0, 3))] : falls?.[0] > .5 ? '#ffc3d3' : '#fff3c4', pop: .4 });
     if (this.egg) { this.egg.mixer.update(dt); this.egg.warmth = Math.max(order.lit ? .55 + .25 * Math.sin(time * 2.2) : 0, (this.egg.warmth || 0) - dt * .5); this.egg.material.emissiveIntensity += (.03 + this.egg.warmth * .55 - this.egg.material.emissiveIntensity) * Math.min(1, dt * 4); }
   }
-  warm() { const action = this.egg?.actions.Warm; if (!action) return; action.reset().setEffectiveWeight(1).fadeIn(.15).play(); for (let i = 0; i < 26; i++) this.sprites.add(i % 3 ? 'sparkle' : 'heart', EGG.x + rand(-.4, .4), EGG.y + rand(.1, .7), EGG.z + rand(-.2, .4), { vx: rand(-.4, .4), vy: rand(.2, .8), size: rand(.09, .2), life: rand(.9, 1.8), age: -Math.random() * .5, color: ['#ffe9a8', '#fff6dc', '#ffc9b8'][i % 3], pop: .25, fade: .6 }); }
+  /** Las láminas pasan solas: cada una se acerca despacio y se funde con la siguiente. */
+  leaf(dt, time, order) {
+    const { tour, every = 8 } = order; this.at ??= 0; const same = this.tour === tour; if (!same) { this.tour = tour; const now = tour.indexOf(this.now); this.at = now < 0 ? -1 : now; if (now < 0) this.t = every; }
+    const next = tour[(this.at + 1 + tour.length) % tour.length]; this.want(next); if (this.t >= every && (tour.length > 1 || this.at < 0) && this.ready?.has(next)) { this.before = this.now && this.now !== next ? { name: this.now, t: this.t } : null; this.at = (this.at + 1) % tour.length; this.now = next; this.t = 0; }
+    this.t += dt; const show = this.before ? smooth(this.t / 1.5) : 1, pose = (name, t) => { const n = NAMES.indexOf(name), k = Math.min(1, t / (every + 1.5)), side = n % 2 ? 1 : -1; return order.nest ? [.5, .8, 1.5 + .1 * k] : [.5 + side * mix(.16, -.10, k), mix(.42, .56, k), 1.04 + .16 * (n % 3 ? k : 1 - k)]; };
+    if (this.before && show < 1) { const old = this.page(this.before.name); if (old) this.put(old, ...pose(this.before.name, this.before.t += dt), 1, 0, 0); } else this.before = null;
+    const page = this.now && this.page(this.now); if (page) this.put(page, ...pose(this.now, this.t), show, 0, 1);
+  }
+  /** Las láminas en fila, para elegir: la de delante y las que asoman a los lados. */
+  browse(order) {
+    const { dive = 0 } = order, near = -this.phi / STEP, n0 = Math.round(near); this.now = NAMES[((n0 % 8) + 8) % 8]; this.t = 0; this.before = null; this.tour = null;
+    for (const n of [n0, n0 + (near > n0 ? 1 : -1)]) { const name = NAMES[((n % 8) + 8) % 8], x = n - near; this.want(name); if (Math.abs(x) >= 1 && n !== n0) continue; const page = this.page(name); if (!page) continue; const door = this.book?.[name].door ?? [561, 500], k = n === n0 ? smooth(dive) : 0; this.put(page, mix(.5, door[0] / page.size[0], k), mix(.47, (door[1] - 90) / page.size[1], k), mix(1, 5.5, k ** 1.6), 1, x, n === n0 ? 1 : 0); }
+    this.want(NAMES[(((n0 + 1) % 8) + 8) % 8]); this.want(NAMES[(((n0 - 1) % 8) + 8) % 8]);
+  }
+  warm() { const action = this.egg?.actions.Warm; if (!action) return; action.reset().setEffectiveWeight(1).fadeIn(.15).play(); const p = this.nest.position; for (let i = 0; i < 26; i++) this.sprites.add(i % 3 ? 'sparkle' : 'heart', p.x + rand(-.14, .14), p.y + rand(.1, .4), 3, { vx: rand(-.12, .12), vy: rand(.06, .26), size: rand(.03, .06), life: rand(.9, 1.8), age: -Math.random() * .5, color: ['#ffe9a8', '#fff6dc', '#ffc9b8'][i % 3], pop: .25, fade: .6 }); }
   drop() {
-    this.scene.traverse(node => { if (!node.isMesh && !node.isPoints && !node.isSprite) return; if (!node.isSprite) node.geometry.dispose(); for (const material of [].concat(node.material)) { material.map?.dispose(); material.dispose(); } });
-    this.sun.shadow.map?.dispose(); this.sprites.uniforms.uAtlas.value.dispose?.(); this.sun.dispose();
+    for (const { plate, glow } of this.pages) { plate.mesh.geometry.dispose(); plate.material.dispose(); if (glow) { glow.geometry.dispose(); glow.material.dispose(); } } this.sheets?.clear(); this.egg?.dispose?.(); this.spark.material.map.dispose(); this.spark.material.dispose(); this.sprites.uniforms.uAtlas.value.dispose?.();
   }
 }
 
@@ -162,19 +152,16 @@ class Actor {
 
 // ---------- Planos ----------
 // Cada plano dice, en cada instante, qué mira la cámara (`at`), desde dónde (`yaw`, `pitch`) y cuánto tiene que caber a lo ancho y a lo alto.
+// Las del álbum no llevan cámara. En el hogar se mira siempre como en el juego: de frente en el jardín y a escuadra en la casa.
 const SHOTS = {
-  cover: t => ({ at: [0, .55, -3.4], yaw: Math.sin(t * .11) * .16, pitch: .34, span: 8.9, tall: 7.2 }),
-  valley: (t, c) => { const p = c.sparkAt; return { at: [p.x * .45, .9 + (p.y - 1.5) * .3, -1.1 + (p.z + 1) * .2], yaw: Math.sin(t * .23) * .22, pitch: .46 + .06 * Math.sin(t * .31), span: 7.6 - Math.min(1, t / 9) * .8, tall: 6 }; },
-  nest: t => ({ at: [0, 2.16, -RING], yaw: -.34 + Math.min(1, t / 14) * .5, pitch: .50 - Math.min(1, t / 10) * .12, span: 3.0 - smooth(t / 9) * .7, tall: 2.3 }),
-  above: t => ({ at: [0, 0, -7.4], yaw: Math.sin(t * .15) * .12, pitch: .74, span: 15.5, tall: 17 }),
-  isle: t => ({ at: [0, .34, .1], yaw: Math.sin(t * .35) * .10, pitch: .42, span: 7.3, tall: 6.1 }),
-  dive: t => ({ at: [0, .7, 0], yaw: 0, pitch: .44 + .3 * smooth(t / 1.2), span: Math.max(.9, 6.2 - 5.6 * clamp(t / 1.05) ** 2), tall: Math.max(.8, 4.8 - 4.2 * clamp(t / 1.05) ** 2) }),
-  cast: (t, c) => { const k = 1 - Math.exp(-t * 1.1), p = c.spot; return { at: [p.x, mix(1.6, .40, k), p.z + mix(-3, .1, k)], yaw: c.yaw + mix(-.5, 0, k), pitch: mix(1.08, .46, k), span: mix(13, 3.25, k), tall: mix(11, 1.6, k) }; },
-  name: (t, c) => { const p = c.lead?.at || c.spot; return { at: [p.x, .42, p.z], yaw: c.yaw + Math.sin(t * .4) * .10, pitch: .42, span: 1.9, tall: 1.3 }; },
-  dusk: (t, c) => ({ at: [c.spot.x * .3, .4, 1.5], yaw: Math.sin(t * .17) * .2, pitch: .66, span: c.stage.house.width * 2 + 1.6, tall: 9 }),
-  egg: (t, c) => { const p = c.bed, k = smooth((t - 1.1) / 2.6), from = c.lead?.home || c.spot; return { at: [mix(from.x, p.x, k), mix(.5, p.y + .22, k), mix(from.z, p.z, k)], yaw: mix(c.yaw + .12, 0, k), pitch: mix(.52, .62, k), span: mix(4.6, 2.5, k) - .35 * smooth((t - 4) / 6), tall: mix(4, 1.7, k) }; },
+  cast: (t, c) => { const k = 1 - Math.exp(-t * 1.1), p = c.spot; return { at: [p.x, mix(1.2, .42, k), p.z + mix(-2.4, .1, k)], span: mix(9, 3.1, k), tall: mix(9, 1.7, k) }; },
+  name: (t, c) => { const p = c.lead?.at || c.spot; return { at: [p.x, .42, p.z], span: 1.9, tall: 1.35 }; },
+  dusk: (t, c) => { const m = c.stage.heart; return { at: [m.x, m.y, m.z], yaw: c.stage.corner * YAW, span: c.stage.far * .98, tall: 5 }; },
+  egg: (t, c) => { const p = c.bed, k = smooth((t - .4) / 3), m = c.stage.heart; return { at: [mix(m.x, p.x, k), mix(m.y, p.y + .22, k), mix(m.z, p.z, k)], yaw: c.stage.corner * YAW, span: mix(c.stage.far * .98, 2.9, k) - .3 * smooth((t - 4) / 6), tall: mix(5, 1.9, k) }; },
 };
-const LOT = new Set(['cast', 'name', 'dusk', 'egg']), PHASE = { cast: 'day', name: 'day', dusk: 'dusk', egg: 'dusk' };
+const LOT = new Set(['cast', 'name', 'dusk', 'egg']), PHASE = { cast: 'day', name: 'day', dusk: 'dusk', egg: 'dusk' }, PLACE = { cast: 'garden', name: 'garden', dusk: 'home', egg: 'home' };
+/** Por dónde pasea el álbum en cada parte del relato. */
+const TOURS = { cover: ['mistwood', 'pearlcove', 'starlitgrove', 'dewmeadow', 'snowlantern', 'crystaloasis', 'amberwood', 'cloudisles'], valley: ['dewmeadow', 'mistwood', 'amberwood', 'snowlantern'], nest: ['starlitgrove'], above: ['pearlcove', 'mistwood', 'crystaloasis', 'cloudisles', 'snowlantern', 'amberwood', 'dewmeadow', 'starlitgrove'] };
 
 export class Cine {
   constructor(stage) {
@@ -193,12 +180,13 @@ export class Cine {
         await this.veil.to(0, this.set ? fast ? .01 : 1.0 : .01); if (this.token !== token) return;
         this.empty(); try { await this.stage.premiere(biome); this.biome = biome; this.failed = false; } catch (error) { console.error(error); this.failed = true; }
         if (this.token !== token) return;
-        this.set = this.failed ? this.set || 'valley' : 'lot'; if (this.set === 'lot') { this.findSpot(); this.stage.applyLighting(true); this.cam = null; }
+        this.set = this.failed ? this.set || 'valley' : 'lot'; if (this.set === 'lot') { this.stage.enter(PLACE[shot]); this.findSpot(); this.stage.applyLighting(true); this.cam = null; }
       } else if (!lot && this.set !== 'valley') {
         await this.veil.to(0, this.set ? fast ? .01 : .8 : .01); if (this.token !== token) return;
-        if (!this.valley) { const valley = this.valley = new Valley(this.stage); try { await valley.load(); } catch (error) { console.error(error); this.failed = true; } if (this.token !== token && this.over) return; }
+        if (!this.valley) { const valley = this.valley = new Album(this.stage); try { await valley.load(); } catch (error) { console.error(error); this.failed = true; } if (this.token !== token && this.over) return; }
         this.empty(); this.set = 'valley'; this.cam = null;
       }
+      else if (lot && this.stage.place !== PLACE[shot]) { await new Promise(done => { const go = () => { this.stage.enter(PLACE[shot]); this.cam = null; this.mixing = 1; done(); }; if (fast || this.stage.page.busy) go(); else { this.onCue?.('page'); this.stage.page.turn(go, .45); } }); }
       if (this.token !== token) return;
       if (lead) this.picked = lead; if (forms) this.cast(forms); if (lead) this.choose(lead, shot === 'cast');
       this.cut(shot, fast ? .01 : takes); if (lot) this.stage.setLighting(PHASE[shot], true, true);
@@ -210,33 +198,16 @@ export class Cine {
 
   // ---------- Elegir hogar ----------
   face(index, now = false) { this.index = index; const goal = -index * STEP; if (this.valley) { this.phiGoal = this.valley.phi + wrap(goal - this.valley.phi); if (now) this.valley.phi = this.phiGoal; } else this.phiGoal = goal; }
-  drag(dx) { if (!this.valley || this.shot !== 'isle') return; const by = dx / Math.max(320, this.stage.size.width * this.room.w) * 1.05; this.valley.phi += by; this.spin = mix(this.spin, by, .5); this.phiGoal = null; }
+  drag(dx) { if (!this.valley || this.shot !== 'isle') return; const by = dx / this.stage.size.width * STEP; this.valley.phi += by; this.spin = mix(this.spin, by, .5); this.phiGoal = null; }
   /** Suelta el valle: se para en la isla más cercana, contando el impulso. */
   release() { if (this.phiGoal !== null || !this.valley) return this.index; const n = Math.round(-(this.valley.phi + this.spin * 9) / STEP), before = this.index; this.spin = 0; this.index = ((n % 8) + 8) % 8; this.phiGoal = -n * STEP; if (Math.abs(this.phiGoal - this.valley.phi) > STEP * 1.4 && this.index === before) this.phiGoal = this.valley.phi + wrap(this.phiGoal - this.valley.phi); return this.index; }
 
   // ---------- Las crías ----------
-  /** Un claro del jardín donde quepan las tres. De los mejores se elige, con rayos hacia la cámara, el sitio y el ángulo en que nada las tape. */
+  /** Un claro del jardín donde quepan las tres, delante de la puerta. */
   findSpot() {
-    const g = this.stage.houseGround || this.stage.walkable(), open = (x, z) => { const c = Math.round((x - g.x0) / g.cell), r = Math.round((z - g.z0) / g.cell); return c >= 0 && c < g.cols && g.free[r * g.cols + c] === '1'; }, list = [];
-    for (const yaw of [0, -.4, .4]) for (let z = 2.4; z < 7; z += .3) for (let x = -3.6; x <= 3.61; x += .3) {
-      let far = Math.abs(x) * .5 + Math.abs(z - 4) * .6 + Math.abs(yaw) * 2.5; const c = Math.cos(yaw), s = Math.sin(yaw);
-      for (let u = -1.2; u <= 1.21; u += .2) for (let v = -.3; v <= .71; v += .2) if (!open(x + u * c + v * s, z - u * s + v * c)) far += Math.abs(u) < 1.05 && v < .5 ? 1.6 : .5;
-      list.push({ x, z, yaw, far });
-    }
-    // Lo que se ve de la parcela entre el jardín y la cámara, en puntos sueltos: con eso se sabe qué quedaría delante de ellas.
-    const dots = [], a = V(0, 0, 0), b = V(0, 0, 0), c3 = V(0, 0, 0), shown = node => { for (; node; node = node.parent) if (!node.visible) return false; return true; }, near = p => p.y > .15 && p.y < 3.4 && p.z > 2 && p.z < 10.5 && Math.abs(p.x) < 6;
-    const edge = (p, q) => { const n = Math.min(12, Math.ceil(p.distanceTo(q) / .16)); for (let i = 0; i < n; i++) dots.push(mix(p.x, q.x, i / n), mix(p.y, q.y, i / n), mix(p.z, q.z, i / n)); };
-    for (const node of this.stage.world?.solid || []) {
-      if (!shown(node)) continue; const { position } = node.geometry.attributes, { index } = node.geometry; if (!index) continue; node.updateWorldMatrix(true, false);
-      for (let i = 0; i < index.count; i += 3) { a.fromBufferAttribute(position, index.getX(i)).applyMatrix4(node.matrixWorld); if (!near(a)) continue; b.fromBufferAttribute(position, index.getX(i + 1)).applyMatrix4(node.matrixWorld); c3.fromBufferAttribute(position, index.getX(i + 2)).applyMatrix4(node.matrixWorld); edge(a, b); edge(b, c3); edge(c3, a); }
-    }
-    let best = null; const seen = new Uint8Array(13 * 5), up = Math.sin(.46), flat = Math.cos(.46);
-    for (const spot of list.sort((a, b) => a.far - b.far).slice(0, 90)) {
-      if (best && spot.far >= best.far) break; seen.fill(0); let hidden = 0; const c = Math.cos(spot.yaw), s = Math.sin(spot.yaw);
-      for (let i = 0; i < dots.length; i += 3) { const x = dots[i] - spot.x, z = dots[i + 2] - spot.z, ahead = (x * s + z * c) / flat; if (ahead < .3 || ahead > 6) continue; const side = x * c - z * s, high = dots[i + 1] - ahead * up; if (Math.abs(side) >= 1.3 || high < .02 || high >= .92) continue; const k = Math.floor((side + 1.3) / .2) * 5 + Math.floor((high - .02) / .18); if (!seen[k]) { seen[k] = 1; hidden++; } }
-      spot.far += hidden * .5; if (!best || spot.far < best.far) best = spot;
-    }
-    this.spot.set(best.x, .02, best.z); this.yaw = best.yaw; this.bed.copy(this.stage.fx.anchor.bed || this.bed);
+    const g = this.stage.world?.info.ground, anchor = this.stage.fx.anchor, door = anchor.exit || V(0, 0, 2.5), near = V(door.x, 0, door.z + .5), open = (x, z) => { const c = Math.floor((x - g.x0) / g.cell), r = Math.floor((z - g.z0) / g.cell); return c >= 0 && c < g.cols && g.free[r * g.cols + c] === '1'; }; let best = null;
+    for (let z = near.z - .6; z <= near.z + 1.6; z += .1) for (let x = near.x - 1.4; x <= near.x + 1.41; x += .1) { let far = Math.abs(x - near.x) * .6 + Math.abs(z - near.z) * .5; for (let u = -1.1; u <= 1.11; u += .2) for (const v of [-.1, .15, .4]) if (!open(x + u, z + v)) far += .22; if (!best || far < best.far) best = { x, z, far }; }
+    this.spot.set(best.x, .02, best.z); this.yaw = 0; this.bed.copy(anchor.bed || this.bed);
   }
   cast(forms) {
     const alone = this.wanted !== 'cast', need = forms.map((f, i) => ({ ...f, i })).filter(f => (!alone || f.id === this.picked) && !this.actors.some(actor => actor.id === f.id)), { stage } = this, token = this.castToken ??= {};
@@ -255,7 +226,7 @@ export class Cine {
   /** Al escribir su nombre, responde. */
   react(filled) { const actor = this.lead; if (!actor || this.clock - (this.reacted || 0) < .55) return; this.reacted = this.clock; actor.play(filled ? ['Jump', 'Happy', 'Wave', 'Curious'][this.times = ((this.times ?? -1) + 1) % 4] : 'Curious'); if (filled) this.stage.fx.notes(actor.at.x, .75, actor.at.z, 1); }
   /** La cría vuelve a ser luz, entra en casa y se posa en el huevo. */
-  toEgg() { const from = this.lead?.at || this.spot; this.flight = { t: 0, from: V(from.x, .45, from.z), sent: false }; if (this.lead) { this.lead.play('Happy'); this.lead.leaving = 1.0; } }
+  toEgg() { this.flight = { t: 0, from: V(0, .5, 1.1), sent: false }; if (this.lead) { this.lead.play('Happy'); this.lead.leaving = 1.0; } }
   empty() { this.picked = null; this.castToken = null; for (const actor of this.actors) actor.remove(); this.actors = []; this.lead = null; }
   /** Dónde queda en pantalla cada cría: ahí van sus nombres. */
   marks() { const { width, height } = this.stage.size; return this.actors.map(actor => { const p = V(actor.at.x, actor.at.y - .06, actor.at.z + .1).project(this.stage.camera); return { id: actor.id, x: (p.x + 1) / 2 * width, y: (1 - p.y) / 2 * height, shown: actor.grown > .6 && !actor.gone && this.set === 'lot' && this.veil.open > .6 }; }); }
@@ -264,56 +235,57 @@ export class Cine {
 
   // ---------- Fotograma ----------
   order() {
-    const t = this.since, isle = this.valley?.ring?.[this.index];
+    const t = this.since, isle = this.valley?.ring?.[this.index], tour = TOURS[this.shot];
     switch (this.shot === 'dive' ? 'isle' : this.shot) {
-      case 'valley': { const s = t / 4.2 + .15, w = [0, 1, 2, 3].map(i => clamp(1.25 - Math.abs(((s - i + 6) % 4) - 2) * 1.25)); return { hour: (.55 + t * .30) % 4, pace: 1.2, turn: w, spark: true }; }
-      case 'nest': return { hour: 2.85, pace: 1.3, nest: true, spark: this.landing < 1, lit: this.landing >= 1 };
-      case 'above': return { hour: .7, pace: 1.0, lit: true };
-      case 'isle': return { hour: BEST[isle?.name] ?? 1, pace: 1.6, focus: this.shot === 'isle', tone: isle?.sky, lit: true };
-      default: return { hour: .22, pace: .5, spark: true };
+      case 'valley': { const s = t / 6.5, w = [0, 1, 2, 3].map(i => +(Math.floor(s) % 4 === i)); return { tour, every: 6.5, hour: [.9, 1.1, 1.7, 1.2][Math.floor(s) % 4], pace: 1.2, turn: [w[0], w[1], w[2], w[3]], spark: true }; }
+      case 'nest': return { tour, hour: 2.85, pace: 1.3, nest: true, spark: this.landing < 1, lit: this.landing >= 1 };
+      case 'above': return { tour, every: 4.2, hour: .9, pace: 1.0 };
+      case 'isle': return { isle: this.index, dive: this.shot === 'dive' ? clamp(t / 1.05) : 0, hour: BEST[isle?.name] ?? 1, pace: 1.6 };
+      default: return { tour: tour ?? TOURS.cover, every: 9, hour: .95, pace: .5, spark: true };
     }
   }
   sparkle(dt, time, on, scene, sprites) {
     const spark = this.valley?.spark || (this.ownSpark ??= buildSpark()); if (spark.parent !== scene) scene.add(spark);
-    spark.visible = on; if (!on) return; spark.position.copy(this.sparkAt); spark.scale.setScalar(1.15 + .14 * Math.sin(time * 7));
-    this.trail += dt * 34; while (this.trail > 1) { this.trail -= 1; const p = this.sparkAt; sprites.add('sparkle', p.x + rand(-.1, .1), p.y + rand(-.1, .1), p.z + rand(-.1, .1), { vx: rand(-.12, .12), vy: rand(-.28, .06), size: rand(.05, .15), life: rand(.6, 1.6), color: ['#ffe08a', '#fff3c9', '#ffd0a0'][Math.floor(rand(0, 3))], pop: .1, fade: .8, spin: rand(-2, 2) }); }
+    spark.visible = on; if (!on) return; spark.position.copy(this.sparkAt); const flat = scene === this.valley?.scene, s = flat ? .24 : 1; spark.scale.setScalar(s * (1.15 + .14 * Math.sin(time * 7)));
+    this.trail += dt * 34; while (this.trail > 1) { this.trail -= 1; const p = this.sparkAt; sprites.add('sparkle', p.x + rand(-.1, .1) * s, p.y + rand(-.1, .1) * s, p.z + rand(-.1, .1), { vx: rand(-.12, .12) * s, vy: rand(-.28, .06) * s, size: rand(.05, .15) * (flat ? .34 : 1), life: rand(.6, 1.6), color: ['#ffe08a', '#fff3c9', '#ffd0a0'][Math.floor(rand(0, 3))], pop: .1, fade: .8, spin: rand(-2, 2) }); }
   }
   tick(dt, time) {
     const { stage } = this, { renderer, camera, size } = stage; this.clock += dt; this.since += dt; const t = this.still ? 6 : this.since;
     stage.petHolder.visible = stage.guest.petHolder.visible = false; this.onFrame?.(dt);
-    if (this.set === 'valley') this.playValley(dt, t); else if (this.set === 'lot') this.playLot(dt, time);
+    if (this.set !== 'lot') {
+      const r = this.roomNow, quick = this.still ? 1 : Math.min(1, dt * 3.2); for (const key in r) r[key] += (this.room[key] - r[key]) * quick;
+      if (this.set === 'valley') this.playValley(dt, t); if (this.set === 'valley' && (this.veil.open > 0 || this.veil.goal > 0)) renderer.render(this.valley.scene, this.valley.camera); else renderer.clear();
+      this.veil.draw(renderer, dt, size, this.low); stage.measure(time); return;
+    }
+    this.playLot(dt, time);
     // Encuadre: lo que mira queda en el centro de lo que dejan libre los textos.
-    const goal = SHOTS[this.shot](t, this); goal.at = V(...goal.at); goal.room = this.room;
+    const goal = { yaw: 0, pitch: PITCH, ...SHOTS[LOT.has(this.shot) ? this.shot : 'cast'](t, this) }; goal.at = V(...goal.at); goal.room = this.room;
     if (this.mixing < 1) this.mixing = Math.min(1, this.mixing + dt / this.takes); const k = smooth(this.mixing), o = this.old, now = this.cam = o && k < 1 ? { at: o.at.clone().lerp(goal.at, k), yaw: mix(o.yaw, goal.yaw, k), pitch: mix(o.pitch, goal.pitch, k), span: Math.exp(mix(Math.log(o.span), Math.log(goal.span), k)), tall: Math.exp(mix(Math.log(o.tall), Math.log(goal.tall), k)) } : goal;
     const r = this.roomNow, quick = this.still ? 1 : Math.min(1, dt * 3.2); for (const key in r) r[key] += (this.room[key] - r[key]) * quick;
-    // El valle es un paisaje y se mira con más ángulo; el hogar, igual que en el juego.
-    camera.fov = this.set === 'lot' ? FOV : 40; const HALF = this.half = this.set === 'lot' ? SLIM : Math.tan(Math.PI / 9);
-    const distance = Math.max(now.span / (2 * HALF * camera.aspect * r.w), now.tall / (2 * HALF * r.h)), flat = Math.cos(now.pitch) * distance, sway = this.still ? 0 : 1;
-    camera.position.set(now.at.x + Math.sin(now.yaw) * flat + Math.sin(this.clock * .5) * .012 * distance * sway * .3, now.at.y + Math.sin(now.pitch) * distance + Math.sin(this.clock * .37) * .010 * distance * sway * .3, now.at.z + Math.cos(now.yaw) * flat);
-    camera.near = this.set === 'lot' ? distance * .4 : .5; camera.far = distance + 110; camera.lookAt(now.at); this.offset = { x: size.width * (.5 - r.x), y: size.height * (.5 - r.y) }; camera.setViewOffset(size.width, size.height, this.offset.x, this.offset.y, size.width, size.height); camera.updateMatrixWorld(true); this.distance = distance;
-    this.beat = (this.beat || 0) + 1; if (this.beat % [2, 3, 4][stage.quality] === 0) renderer.shadowMap.needsUpdate = true;
-    if (this.veil.open > 0 || this.veil.goal > 0) { if (this.set === 'valley') stage.drawing.render(this.valley.scene, camera, this.distance); else if (this.set === 'lot') { stage.house.open(now.yaw); stage.drawing.render(stage.scene, camera, distance); } else renderer.clear(); } else renderer.clear();
+    camera.fov = FOV; const HALF = this.half = SLIM, place = stage.place, out = place !== 'home', tallest = out ? stage.paper.room(place, camera.aspect) / 2 / HALF : 1e9;
+    const distance = Math.min(tallest, Math.max(now.span / (2 * HALF * camera.aspect * r.w), now.tall / (2 * HALF * r.h))), flat = Math.cos(now.pitch) * distance; this.offset = { x: size.width * (.5 - r.x), y: size.height * (.5 - r.y) };
+    if (out) { const tall = distance * 2 * HALF, ox = this.offset.x / size.height * tall; now.at.x += ox; stage.paper.leash(place, now.at, tall * camera.aspect, tall, this.offset.y / size.height * tall, distance); now.at.x -= ox; stage.sky.goOut(now.at); }
+    camera.position.set(now.at.x + Math.sin(now.yaw) * flat, now.at.y + Math.sin(now.pitch) * distance, now.at.z + Math.cos(now.yaw) * flat);
+    camera.near = distance * .4; camera.far = distance + 110; camera.lookAt(now.at); camera.setViewOffset(size.width, size.height, this.offset.x, this.offset.y, size.width, size.height); camera.updateMatrixWorld(true); this.distance = distance;
+    if (this.veil.open > 0 || this.veil.goal > 0) { if (!out) stage.house.open(now.yaw); renderer.render(stage.scene, camera); stage.page.draw(renderer, dt, camera.aspect); } else renderer.clear();
     this.veil.draw(renderer, dt, size, this.low); stage.measure(time);
   }
   playValley(dt, t) {
-    const { valley } = this, order = this.order(); valley.time = (valley.time || 0) + (this.still ? 0 : dt);
-    // El valle gira despacio solo; al elegir, va a la isla pedida.
-    if (this.shot === 'isle' || this.shot === 'dive') { if (this.phiGoal !== null) valley.phi += (this.phiGoal - valley.phi) * (this.still ? 1 : Math.min(1, dt * 4.2)); }
-    else if (this.shot === 'nest') { const gap = (Math.round((valley.phi - STEP / 2) / STEP) + .5) * STEP; valley.phi += (gap - valley.phi) * Math.min(1, dt * 1.2); }
-    else if (!this.still) valley.phi -= dt * (this.shot === 'valley' ? .30 : .045);
-    // Por dónde va la luz: entre las islas, y al final al huevo.
-    const time = valley.time, p = this.sparkAt; let at;
-    if (this.shot === 'nest') { this.landing = Math.min(1, (this.landing || 0) + dt / 3.4); const k = smooth(this.landing), turn = this.clock * 2.6, wide = (1 - k) * 1.7; at = V(EGG.x + Math.sin(turn) * wide, EGG.y + .35 + (1 - k) * 1.5, EGG.z + Math.cos(turn) * wide); if (this.landing >= 1 && !this.landed) { this.landed = true; valley.warm(); this.onCue?.('sparkle'); } }
-    else { this.landed = false; const deep = this.shot === 'valley' ? 1 : 1.6; at = V(Math.sin(time * .62) * 2.7 * deep, 1.75 + .55 * Math.sin(time * 1.13), .5 + Math.cos(time * .81) * 1.9 - (deep - 1) * 5); }
+    const { valley } = this, order = this.order(); valley.time = (valley.time || 0) + (this.still ? 0 : dt); valley.room = this.roomNow;
+    if ((this.shot === 'isle' || this.shot === 'dive') && this.phiGoal !== null) valley.phi += (this.phiGoal - valley.phi) * (this.still ? 1 : Math.min(1, dt * 7));
+    // Por dónde va la luz: de lado a lado de la lámina y, al final, al huevo.
+    const time = valley.time, p = this.sparkAt, a = valley.aspect; let at;
+    if (this.shot === 'nest') { this.landing = Math.min(1, (this.landing || 0) + dt / 3.4); const k = smooth(this.landing), turn = this.clock * 2.6, wide = (1 - k) * .6 * a, n = valley.nest.position; at = V(n.x + Math.sin(turn) * wide, n.y + .3 + (1 - k) * .5 + .1 * Math.cos(turn) * (1 - k), 4); if (this.landing >= 1 && !this.landed) { this.landed = true; valley.warm(); this.onCue?.('sparkle'); } }
+    else { this.landed = false; at = V(Math.sin(time * .62) * .72 * a, .15 + .42 * Math.sin(time * .53 + 1) + .10 * Math.sin(time * 1.13), 4); }
     p.lerp(at, Math.min(1, dt * (this.shot === 'nest' ? 5 : 2.4)));
-    valley.update(dt, time, order); this.sparkle(dt, time, !!order.spark && !!valley.ring, valley.scene, valley.sprites); this.low.copy(valley.uniforms.uSky.value);
+    valley.update(dt, time, order); this.sparkle(dt, time, !!order.spark, valley.scene, valley.sprites); this.low.copy(valley.uniforms.uSky.value);
   }
   playLot(dt, time) {
     const { stage } = this, dark = stage.lighting.phase !== 'day'; if (stage.egg) stage.tickEgg(dt, time);
     for (const actor of [...this.actors]) {
       if (actor.leaving !== undefined && (actor.leaving -= dt) < 0 && !actor.gone) { actor.gone = true; stage.fx.sparkles(actor.at.x, .5, actor.at.z, 34, .5); this.onCue?.('rise'); }
       if (actor.watch && Math.sin(this.clock * .8 + actor.home.x) > -.3 && actor.watch.top) { (actor.who.gaze.at ??= V(0, 0, 0)).copy(actor.watch.top); actor.who.gaze.until = stage.clock + .2; }
-      actor.update(dt); if (actor.done) { this.actors.splice(this.actors.indexOf(actor), 1); actor.remove(); if (this.lead === actor) this.lead = { at: actor.at, home: actor.home, play() {} }; }
+      actor.update(dt); if (stage.place === 'home') actor.who.petHolder.visible = false; if (actor.done) { this.actors.splice(this.actors.indexOf(actor), 1); actor.remove(); if (this.lead === actor) this.lead = { at: actor.at, home: actor.home, play() {} }; }
     }
     const f = this.flight; let on = false;
     if (f) { f.t += dt; const k = smooth((f.t - 1.1) / 2.5), to = this.bed; on = f.t > 1.05 && k < 1; if (on) { const side = Math.sin(k * Math.PI); this.sparkAt.set(mix(f.from.x, to.x, k) + side * .5 * Math.sin(f.t * 3), mix(f.from.y, to.y + .35, k) + side * .75, mix(f.from.z, to.z, k)); } else if (k >= 1 && !f.sent && stage.egg) { f.sent = true; stage.playEgg('Warm'); this.onCue?.('sparkle'); } }
@@ -325,7 +297,7 @@ export class Cine {
   /** Acaba el cine: la cámara del juego sigue justo donde estaba la de aquí. */
   finish() {
     const { stage, cam } = this, seamless = this.set === 'lot' && cam && !this.failed; this.over = true; this.token = null; this.empty(); this.ownSpark?.removeFromParent(); this.valley?.spark.removeFromParent(); this.valley?.drop(); this.valley = null; stage.cine = null;
-    if (seamless) { const { size } = stage; stage.focus.copy(cam.at); stage.span = this.distance * 2 * this.half * Math.min(size.width / size.height, .8); stage.tilt = cam.pitch; stage.facing = cam.yaw; stage.turn = 0; stage.orbit = 0; stage.near = 1; stage.careUntil = stage.clock + 2.5; stage.sink = size.height * .03 - this.offset.y; }
+    if (seamless) { const { size } = stage; stage.focus.copy(cam.at); stage.span = this.distance * 2 * this.half * Math.min(size.width / size.height, .8); stage.orbit = 0; stage.near = 1; stage.careUntil = stage.clock + 2.5; stage.sink = size.height * .03 - this.offset.y; }
     if (stage.asked) stage.setLighting(...stage.asked); else stage.applyLighting(); stage.applyMotes();
   }
 }

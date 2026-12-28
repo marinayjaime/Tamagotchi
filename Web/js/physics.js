@@ -126,7 +126,12 @@ export class Physics {
       for (const o of [a, b]) o.p.y = Math.max(o.p.y, o.rest);
     }
   }
-  pose(b) { if (b.ghost) b.node.visible = b.ruled; const q = Math.max(-.3, Math.min(.3, b.squash)), k = b.size; this.m.compose(new THREE.Vector3(b.p.x, b.p.y - b.kind.r * Math.max(0, q) * .9, b.p.z), new THREE.Quaternion(), this.s.set(1 + q * .5, 1 - q, 1 + q * .5)); b.node.matrix.copy(this.m).multiply(new THREE.Matrix4().compose(new THREE.Vector3(), b.turn, new THREE.Vector3(k, k, k))); b.node.matrixWorldNeedsUpdate = true; }
+  /** Un juguete de papel mira siempre a la cámara y rueda sobre sí mismo. */
+  leaf(b, dt) {
+    const { right, up, near } = this.view, q = Math.max(-.3, Math.min(.3, b.squash)), m = b.node.matrix, k = b.size; if (b.node.userData.rolls && dt > 0) { const go = b.was ? (b.p.x - b.was.x) * right.x + (b.p.z - b.was.z) * right.z : 0; b.roll = (b.roll || 0) - go / b.kind.r; } (b.was ??= new THREE.Vector3()).copy(b.p);
+    const c = Math.cos(b.roll || 0), s = Math.sin(b.roll || 0), X = k * (1 + q * .5), Y = k * (1 - q), low = b.node.userData.low || 0; m.makeBasis(right, up, near).scale(this.s.set(X, Y, 1)).multiply(this.m.set(c, -s, 0, 0, s, c, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1)); m.setPosition(b.p.x + up.x * low, b.p.y + up.y * low - b.kind.r * Math.max(0, q) * .9, b.p.z + up.z * low); b.node.matrixWorldNeedsUpdate = true;
+  }
+  pose(b, dt = 0) { if (b.ghost) b.node.visible = b.ruled; if (b.node.userData.paper && this.view) return this.leaf(b, dt); const q = Math.max(-.3, Math.min(.3, b.squash)), k = b.size; this.m.compose(new THREE.Vector3(b.p.x, b.p.y - b.kind.r * Math.max(0, q) * .9, b.p.z), new THREE.Quaternion(), this.s.set(1 + q * .5, 1 - q, 1 + q * .5)); b.node.matrix.copy(this.m).multiply(new THREE.Matrix4().compose(new THREE.Vector3(), b.turn, new THREE.Vector3(k, k, k))); b.node.matrixWorldNeedsUpdate = true; }
 
   /** El guion la coge en brazos (`ruled`) y luego la suelta con el impulso que llevaba. */
   rule(b, on, v) { if (b.ruled === on) return; b.ruled = on; if (!on && v) { b.v.copy(v).clampLength(0, 3); this.spinFrom(b); } }

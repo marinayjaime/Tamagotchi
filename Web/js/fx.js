@@ -170,7 +170,7 @@ export class Effects {
     this.physics = new Physics(uniforms); this.physics.onHit = (name, force) => { if (this.clock - (this.knocked || 0) > .07) { this.knocked = this.clock; this.onCue?.(name, force); } };
     this.messes = new Messes(scene, this); this.contacts = new Contacts(scene);
     this.flags = { bath: false, ball: false }; this.level = { shower: 0, foam: 0, hat: 0, wet: 0, meal: 0, ball: 0 };
-    this.clock = 0; this.owed = {}; this.anchor = {}; this.movers = {}; this.air = null; this.still = false; this.onCue = null; this.last = null; this.step = 0;
+    this.clock = 0; this.owed = {}; this.anchor = {}; this.movers = {}; this.air = null; this.still = false; this.onCue = null; this.last = null; this.step = 0; this.place = 'home'; this.area = { x: [-4.5, 7], z: [-4.5, 6.5] };
     this.pet = { x: 0, y: 0, z: 0, height: 1, yaw: .785, top: new THREE.Vector3(), visible: false };
     this.guest = { x: 0, y: 0, z: 0, height: 1, girth: .3, top: new THREE.Vector3(), visible: false };
     this.plan = Array.from({ length: 84 }, (_, i) => { const a = i * 2.39996, ring = i < 52, r = ring ? .84 + .1 * Math.sin(i * 7.3) : Math.sqrt((i - 52) / 32) * .72; return { x: Math.cos(a) * r * .86, z: Math.sin(a) * r * .5, y: ring ? .02 + .05 * ((i * .37) % 1) : 0, size: (ring ? .075 : .05) + .055 * ((i * .618) % 1), late: (i * .618034) % 1 * .7 }; });
@@ -198,6 +198,8 @@ export class Effects {
     if (shower && bath) { this.shower.material.uniforms.uFrom.value.copy(shower); this.shower.material.uniforms.uTo.value.set(bath.x, .47, bath.z); }
     this.physics.setWorld(ground, this.movers); this.held = null; this.reset();
   }
+  /** Dónde se está: lo que ocurre en otro sitio no se ve, y el aire y las mariposas van donde se mira. */
+  setPlace(place, info, here) { this.place = place; this.here = here; const v = info?.[place]?.view; this.area = place !== 'home' && v ? { x: [v[0] + .3, v[1] - .3], z: [Math.max(v[2] + 2.2, 1.6), v[3] - .6] } : { x: [-4.5, 7], z: [-4.5, 6.5] }; for (const b of this.butterflies.items) { b.wait = 0; b.at.set(rand(...this.area.x), rand(.5, 1.6), rand(...this.area.z)); } this.sprites.list.length = 0; }
   reset() { this.flags.bath = this.flags.ball = false; for (const k in this.level) this.level[k] = 0; }
 
   setAir(kind, tones) { this.air = AIR[kind] || null; this.butterflies.tones = tones; }
@@ -312,9 +314,9 @@ export class Effects {
     // Columpio: un péndulo de verdad. Lo empuja quien se sienta y, vacío, apenas lo mueve el aire.
     if (this.movers.swing) { const w = this.swing ??= { a: 0, v: 0, long: .95 }; const push = w.busy ? .75 * Math.sign(w.v || 1) * (Math.abs(w.a) < .16 ? 1 : 0) : .06 * Math.sin(this.clock * .7); w.v += (-w.a * 9.8 / w.long - w.v * .5 + push) * dt; w.a += w.v * dt; this.movers.swing.rotation.x = w.a; }
     this.messes.update(dt);
-    const shade = [], high = y > .15; if (seen && !flags.bath) shade.push([x, y, z, (pet.girth || .3) * (high ? .7 : 1.1), 0]); const other = this.guest; if (other.visible) shade.push([other.x, other.y, other.z, other.girth * (other.y > .15 ? .7 : 1.1), 0]);
-    for (const b of this.physics.bodies) shade.push([b.p.x, b.rest - b.kind.r, b.p.z, b.kind.r * .95, b.p.y - b.rest]);
-    for (const m of this.messes.discs()) shade.push([m.x, m.y - .028, m.z, m.r, 0]);
+    const home = this.place === 'home', shade = [], high = y > .15; if (pet.seen && !flags.bath) shade.push([x, y, z, (pet.girth || .3) * (high ? .7 : 1.1), 0]); const other = this.guest; if (other.visible) shade.push([other.x, other.y, other.z, other.girth * (other.y > .15 ? .7 : 1.1), 0]);
+    if (home) for (const b of this.physics.bodies) shade.push([b.p.x, b.rest - b.kind.r, b.p.z, b.kind.r * .95, b.p.y - b.rest]);
+    for (const m of this.messes.discs()) if (this.here?.(m.z)) shade.push([m.x, m.y - .028, m.z, m.r, 0]);
     this.contacts.draw(shade);
     const flame = this.movers.flame; if (flame) { const c = this.clock; flame.scale.set(flame.size * (1 + .05 * Math.sin(c * 7.3)), flame.size * (1 + .12 * Math.sin(c * 9.1) * Math.sin(c * 3.7) + .04 * Math.sin(c * 17)), flame.size); for (let i = this.often('ember', 1.1 * calm, dt); i--;) this.sprites.add('puff', flame.home.x + rand(-.12, .12), flame.home.y + .35, flame.home.z + .05, { vx: rand(-.04, .04), vy: rand(.35, .6), size: rand(.03, .05), life: rand(.5, .9), color: '#ffb347', alpha: .9, fade: .5 }); }
     if (flame && anchor.chimney) for (let i = this.often('smoke', 1.3 * calm, dt); i--;) this.sprites.add('puff', anchor.chimney.x, anchor.chimney.y, anchor.chimney.z, { vx: rand(.05, .2), vy: rand(.35, .55), size: rand(.25, .4), grow: 2.6, life: rand(2.6, 3.8), alpha: .3, sway: .15, color: '#fff6ea', pop: .4, fade: .9 });
@@ -334,17 +336,17 @@ export class Effects {
       if (clip === 'Sad') for (let i = this.often('tear', 1.4, dt); i--;) { const [fx, fz] = this.front(.26); this.drops(fx, y + pet.height * .62, fz, 1, .3, 0); }
       if (clip === 'Walk' || clip === 'Run') {
         const beat = Math.floor(time / (clip === 'Run' ? .21 : .31));
-        if (beat !== this.step) { this.step = beat; const inside = x < 3.1 && z < -1.5 || x < -1.5 && z < 2.9; if (clip === 'Run' || !inside) this.dust(x, y, z, clip === 'Run' ? 2 : 1, inside ? '#fff6e6' : '#e9f0c8'); this.cue(inside ? 'step' : 'grass'); }
+        if (beat !== this.step) { this.step = beat; const inside = z < 1.3; if (clip === 'Run' || !inside) this.dust(x, y, z, clip === 'Run' ? 2 : 1, inside ? '#fff6e6' : '#e9f0c8'); this.cue(inside ? 'step' : 'grass'); }
       }
     }
 
     // ---------- Vida del jardín ----------
-    if (anchor.splash) { const s = anchor.splash; for (let i = this.often('mist', 2.4 * calm, dt); i--;) this.steam(s.x + rand(-.3, .3), .15, s.z + rand(-.1, .3), .13); for (let i = this.often('spray', 9 * calm, dt); i--;) this.drops(s.x + rand(-.3, .3), .06, s.z + rand(-.05, .25), 1, .9, .02); for (let i = this.often('pool', 2.5 * calm, dt); i--;) this.rings.add(s.x + rand(-.3, .3), .03, s.z + rand(0, .6), rand(.2, .4), 1.3); }
+    if (anchor.splash && home) { const s = anchor.splash; for (let i = this.often('mist', 2.4 * calm, dt); i--;) this.steam(s.x + rand(-.3, .3), .15, s.z + rand(-.1, .3), .13); for (let i = this.often('spray', 9 * calm, dt); i--;) this.drops(s.x + rand(-.3, .3), .06, s.z + rand(-.05, .25), 1, .9, .02); for (let i = this.often('pool', 2.5 * calm, dt); i--;) this.rings.add(s.x + rand(-.3, .3), .03, s.z + rand(0, .6), rand(.2, .4), 1.3); }
     const air = this.air;
-    if (air && !this.still) for (let i = this.often('air', 1.6, dt); i--;) { const falls = air.fall > 0; sprites.add(air.cell, rand(-4.5, 7), falls ? rand(2.4, 4.2) : rand(.2, 2), rand(-4.5, 6.5), { vy: -air.fall * rand(.7, 1.3), size: rand(...air.size), life: falls ? 7 : 5, sway: air.sway, spin: air.spin ? rand(-air.spin, air.spin) : 0, alpha: air.alpha, color: any(air.color), floor: .03, pop: .8, fade: .3 }); }
-    this.butterflies.visible = !night && !this.still && !!this.butterflies.tones;
+    if (air && !this.still) for (let i = this.often('air', 1.6, dt); i--;) { const falls = air.fall > 0; sprites.add(air.cell, rand(...this.area.x), falls ? rand(2.4, 4.2) : rand(.2, 2), rand(...this.area.z), { vy: -air.fall * rand(.7, 1.3), size: rand(...air.size), life: falls ? 7 : 5, sway: air.sway, spin: air.spin ? rand(-air.spin, air.spin) : 0, alpha: air.alpha, color: any(air.color), floor: .03, pop: .8, fade: .3 }); }
+    this.butterflies.visible = !home && !night && !this.still && !!this.butterflies.tones;
     if (this.butterflies.visible) for (const b of this.butterflies.items) {
-      b.wait -= dt; if (b.wait < 0) { b.wait = rand(1.5, 4); b.to.set(rand(-4.6, 4.6), rand(.5, 1.7), rand(2.6, 7.4)); if (Math.random() < .35) b.to.set(...['garden_bed_1_look', 'garden_bed_2_look', 'garden_bed_3_look'].map(k => anchor[k]).filter(Boolean).slice(0, 1).flatMap(p => [p.x + rand(-.6, .6), .55, p.z + rand(-.4, .4)]).concat([1, .6, 4]).slice(0, 3)); }
+      b.wait -= dt; if (b.wait < 0) { b.wait = rand(1.5, 4); b.to.set(rand(...this.area.x), rand(.4, 1.5), rand(...this.area.z)); }
       const p = b.at, dx = b.to.x - p.x, dz = b.to.z - p.z, far = Math.hypot(dx, dz), v = Math.min(1, far) * .75 * dt / Math.max(far, .01);
       p.x += dx * v; p.z += dz * v; p.y += (b.to.y - p.y) * dt * .8; b.one.position.set(p.x, p.y + .07 * Math.sin(this.clock * 5 + b.seed), p.z); b.one.rotation.y = Math.atan2(dx, dz) + .4 * Math.sin(this.clock + b.seed);
       const flap = Math.sin(this.clock * (far < .25 ? 5 : 19) + b.seed) * .6 + .55; b.wings[0].rotation.z = flap; b.wings[1].rotation.z = -flap;

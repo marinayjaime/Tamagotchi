@@ -19,22 +19,24 @@ const AIRS = {
 /** Aire de cada estación cuando no llueve ni nieva. */
 const MOTES = { spring: 'petals', autumn: 'leaves' };
 
+/** Fuera de casa, el tiempo cae alrededor de lo que se mira: x, z y si se está fuera. */
+const OUT = { value: new THREE.Vector3() };
 /** Lo que cae: `count` piezas repartidas por el jardín, que se saltan la casa para que no llueva dentro. */
 function falling(count, uniforms, own, vertex, fragment, order = 7) {
   const g = new THREE.InstancedBufferGeometry(), seeds = new Float32Array(count * 4);
   g.setAttribute('position', new THREE.Float32BufferAttribute([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0], 3)); g.setIndex([0, 1, 2, 0, 2, 3]);
   for (let i = 0; i < count; i++) seeds.set([(i * .7548777 + .13) % 1, (i * .5698403 + .41) % 1, (i * .6180340) % 1, (i * .3819660 + .27) % 1], i * 4);
   g.setAttribute('seed', new THREE.InstancedBufferAttribute(seeds, 4)); g.instanceCount = count;
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uTime: uniforms.uTime, uHome: uniforms.uHome, uOn: { value: 0 }, uSlant: { value: 0 }, uShine: { value: new THREE.Color(1, 1, 1) }, ...own }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
-    vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec4 uHome; uniform float uOn; uniform float uSlant; varying vec2 vQ; varying float vK; varying float vS;
-      float open(vec2 p) { return 1. - step(abs(p.x), uHome.x + .5) * step(uHome.y - .3, p.y) * step(p.y, uHome.z + .1); }
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uTime: uniforms.uTime, uHome: uniforms.uHome, uOn: { value: 0 }, uSlant: { value: 0 }, uShine: { value: new THREE.Color(1, 1, 1) }, uOut: OUT, ...own }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
+    vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec4 uHome; uniform float uOn; uniform float uSlant; uniform vec3 uOut; varying vec2 vQ; varying float vK; varying float vS;
+      float open(vec2 p) { return uOut.z > .5 ? 1. : 1. - step(abs(p.x), uHome.x + .5) * step(uHome.y - .3, p.y) * step(p.y, uHome.z + .1); }
       void main() { vQ = position.xy; vS = seed.w; ${vertex} }`,
     fragmentShader: `varying vec2 vQ; varying float vK; varying float vS; uniform vec3 uShine; ${fragment}` }));
   mesh.frustumCulled = false; mesh.renderOrder = order; mesh.visible = false; mesh.count_ = count;
   return mesh;
 }
 const buildRain = uniforms => falling(1100, uniforms, {}, `
-  vec3 land = vec3(mix(-10., 10., seed.x), 0., mix(uHome.y - 3., 8.6, seed.y));
+  vec3 land = uOut.z > .5 ? vec3(uOut.x + mix(-5., 5., seed.x), 0., uOut.y + mix(-6., 8., seed.y)) : vec3(mix(-10., 10., seed.x), 0., mix(uHome.y - 3., 8.6, seed.y));
   float speed = .95 + .35 * seed.w, t = fract(seed.z + uTime * speed), high = 6.2;
   vec3 way = vec3(uSlant, -1., .06); vec3 a = land - way * high * (1. - t), b = a - way * (.30 + .22 * seed.w);
   vec4 A = viewMatrix * vec4(a, 1.), B = viewMatrix * vec4(b, 1.); vec2 dir = normalize(A.xy - B.xy + vec2(1e-5)); vec4 p = mix(A, B, position.y * .5 + .5);
@@ -42,14 +44,14 @@ const buildRain = uniforms => falling(1100, uniforms, {}, `
   gl_Position = vK > 0. ? projectionMatrix * p : vec4(2., 2., 2., 1.);`,
   `void main() { float a = (1. - abs(vQ.x)) * smoothstep(1., -.6, vQ.y) * .8 * vK; if (a < .01) discard; gl_FragColor = vec4(mix(vec3(.72, .84, .96), vec3(1.), .4) * uShine, a); }`);
 const buildSnow = uniforms => falling(720, uniforms, {}, `
-  vec3 land = vec3(mix(-10., 10., seed.x), .04, mix(uHome.y - 3., 8.6, seed.y)); float t = fract(seed.z + uTime * (.085 + .06 * seed.w)), k = 1. - t, high = 6.4, ph = seed.w * 40.;
+  vec3 land = uOut.z > .5 ? vec3(uOut.x + mix(-5., 5., seed.x), .04, uOut.y + mix(-6., 8., seed.y)) : vec3(mix(-10., 10., seed.x), .04, mix(uHome.y - 3., 8.6, seed.y)); float t = fract(seed.z + uTime * (.085 + .06 * seed.w)), k = 1. - t, high = 6.4, ph = seed.w * 40.;
   vec3 p = land + vec3(-uSlant * high * k, high * k, 0.); p.x += sin(uTime * .8 + ph) * .28 * k + sin(uTime * 1.9 + ph * 2.) * .07 * k; p.z += cos(uTime * .7 + ph * 1.3) * .24 * k;
   vec4 v = viewMatrix * vec4(p, 1.); float turn = uTime * (seed.w - .5) * 1.6 + ph; vec2 q = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) * position.xy; v.xy += q * mix(.028, .075, seed.w * seed.w); vK = step(fract(seed.w * 7.3), uOn) * open(land.xz) * smoothstep(0., .08, t) * smoothstep(1., .96, t);
   gl_Position = vK > 0. ? projectionMatrix * v : vec4(2., 2., 2., 1.);`,
   `void main() { float d = length(vQ), a; if (vS > .72) { float s = abs(sin(atan(vQ.y, vQ.x) * 3.)); a = max(smoothstep(.30, .16, d), smoothstep(.34, .12, s * d * 2.2) * smoothstep(1., .8, d)); } else a = smoothstep(1., .45, d); a *= vK * .95; if (a < .02) discard; gl_FragColor = vec4(uShine, a); }`);
 /** Jirones de niebla a ras de suelo, siempre fuera de la casa. */
 const buildMist = uniforms => falling(16, uniforms, {}, `
-  float side = seed.x < .5 ? -1. : 1.; vec3 p = seed.y < .55 ? vec3(mix(-8., 8., fract(seed.x + uTime * .006 * (.6 + seed.w))), .35 + .3 * seed.w, mix(uHome.z + 1.6, 8.2, seed.z)) : vec3(side * mix(uHome.x + 2.6, uHome.x + 5., seed.z), .5, mix(uHome.y - 1., 4., fract(seed.w + uTime * .004)));
+  float side = seed.x < .5 ? -1. : 1.; vec3 p = seed.y < .55 ? vec3(mix(-8., 8., fract(seed.x + uTime * .006 * (.6 + seed.w))), .35 + .3 * seed.w, mix(uHome.z + 1.6, 8.2, seed.z)) : vec3(side * mix(uHome.x + 2.6, uHome.x + 5., seed.z), .5, mix(uHome.y - 1., 4., fract(seed.w + uTime * .004))); if (uOut.z > .5) p = vec3(uOut.x + mix(-5., 5., fract(seed.x + uTime * .008 * (.6 + seed.w))), .4 + .3 * seed.w, uOut.y + mix(-5., 6., seed.z));
   vec4 v = viewMatrix * vec4(p, 1.); v.xy += position.xy * vec2(2.5 + seed.w, .85 + .4 * seed.z); v.z += .4; vK = uOn * (.7 + .3 * sin(uTime * .3 + seed.w * 20.)); gl_Position = projectionMatrix * v;`,
   `void main() { float a = smoothstep(1., .0, length(vQ)); a = a * a * .30 * vK; if (a < .004) discard; gl_FragColor = vec4(uShine, a); }`, 8);
 
@@ -60,9 +62,9 @@ function buildGusts(uniforms) {
   for (let i = 0; i < steps; i++) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
   g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(index);
   g.setAttribute('seed', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: count }, (_, i) => [(i * .618) % 1, (i * .755) % 1, (i * .381 + .2) % 1, (i * .57) % 1]).flat()), 4)); g.instanceCount = count;
-  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uTime: uniforms.uTime, uHome: uniforms.uHome, uOn: { value: 0 } }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
-    vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec4 uHome; varying vec2 vQ; varying float vT;
-      vec3 path(float u) { float k = u * 9. - 4.5, y = 1.1 + 1.5 * seed.y + .18 * sin(k * 1.1 + seed.x * 9.), z = mix(uHome.z + .7, 6.8, seed.z) + .4 * sin(k * .5 + seed.w * 6.); vec3 p = vec3(k + (seed.x - .5) * 5., y, z);
+  const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uTime: uniforms.uTime, uHome: uniforms.uHome, uOut: OUT, uOn: { value: 0 } }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
+    vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec4 uHome; uniform vec3 uOut; varying vec2 vQ; varying float vT;
+      vec3 path(float u) { float k = u * 9. - 4.5, y = 1.1 + 1.5 * seed.y + .18 * sin(k * 1.1 + seed.x * 9.), z = mix(uHome.z + .7, 6.8, seed.z) + .4 * sin(k * .5 + seed.w * 6.); if (uOut.z > .5) z = uOut.y + mix(-3.5, 4., seed.z); vec3 p = vec3(uOut.x * uOut.z + k + (seed.x - .5) * 5., y, z);
         float c = smoothstep(.52, .60, u) * smoothstep(.86, .78, u), a = (u - .52) / .34 * 6.283; if (u > .52 && u < .86) { p.x += -(u - .52) * 9. * .8 + sin(a) * .42; p.y += (1. - cos(a)) * .42; } else if (u >= .86) p.x -= .34 * 9. * .8; return p; }
       void main() { float u = position.x; vec4 a = viewMatrix * vec4(path(u), 1.), b = viewMatrix * vec4(path(u + .01), 1.); vec2 d = normalize(b.xy - a.xy + vec2(1e-5)); vQ = position.xy; float cycle = 5.5 + 2. * seed.w; vT = fract(uTime / cycle + seed.x) * 2.4 - .3;
         a.xy += vec2(-d.y, d.x) * position.y * .016; gl_Position = projectionMatrix * a; }`,
@@ -110,6 +112,8 @@ export class Sky {
     if (this.report.season === 'winter') goal.light.lerp(new THREE.Color('#eef2ff'), .22 * dark); if (this.report.season === 'autumn') goal.light.lerp(new THREE.Color('#ffe9c8'), .3 * dark);
     return goal;
   }
+  /** `at`: lo que se mira fuera de casa; nada, si se está dentro. */
+  goOut(at) { OUT.value.set(at?.x ?? 0, at?.z ?? 0, at ? 1 : 0); }
   setHouse(width, back) { this.uniforms.uHome.value.set(width, back, 1.2, 2.44); const r = Math.max(6.4, width + 2.6); this.bow.scale.set(r, r * .86, 1); this.bow.position.set(.6, -.4, back - 3.4); this.bow.rotation.x = -.34; }
 
   update(dt, still, phase) {
@@ -120,10 +124,10 @@ export class Sky {
     // El viento no sopla igual todo el rato: va por rachas.
     this.clock = (this.clock || 0) + dt; const puff = level.gust * (.5 + .5 * Math.sin(this.clock * .5) * Math.sin(this.clock * .23 + 1)); this.force = puff; u.uWind.value = still ? 0 : level.wind * (1 - level.gust * .35) + puff * 1.1;
     const thin = [1, .7, .42][this.quality] * (still ? .35 : 1), slant = .10 + level.gust * .3, dim = phase === 'night' ? [.62, .68, .95] : phase === 'dusk' ? [1, .88, .9] : [1, 1, 1];
-    for (const [mesh, on] of [[this.rain, level.rain], [this.snow, level.snow], [this.mist, level.mist > .1 ? level.mist : 0], [this.gusts, level.gust], [this.bow, level.bow]]) { mesh.visible = on > .01; const own = mesh.material.uniforms; own.uOn.value = on; own.uSlant && (own.uSlant.value = slant); own.uShine?.value.setRGB(...dim); if (mesh.count_) mesh.geometry.instanceCount = Math.ceil(mesh.count_ * (mesh === this.mist ? 1 : thin)); }
+    for (const [mesh, on] of [[this.rain, level.rain], [this.snow, level.snow], [this.mist, level.mist > .1 ? level.mist : 0], [this.gusts, level.gust], [this.bow, OUT.value.z ? 0 : level.bow]]) { mesh.visible = on > .01; const own = mesh.material.uniforms; own.uOn.value = on; own.uSlant && (own.uSlant.value = slant); own.uShine?.value.setRGB(...dim); if (mesh.count_) mesh.geometry.instanceCount = Math.ceil(mesh.count_ * (mesh === this.mist ? 1 : thin)); }
     this.now = false;
     if (!report || still) return;
     // Hojas y pétalos que arrastra el viento.
-    this.owed += dt * (5 * puff + (season === 'autumn' ? 1.2 : 0) * level.gust); while (this.owed > 1) { this.owed -= 1; const leaf = season === 'autumn' || season === 'winter'; this.fx.sprites.add(leaf ? 'leaf' : 'petal', rand(-7.5, -3), rand(.5, 2.6), rand(u.uHome.value.z + .8, 6.6), { vx: rand(1.5, 2.8), vy: rand(-.1, .15), size: rand(.07, .12), life: rand(3.5, 5), sway: .7, spin: rand(-4, 4), color: leaf ? any(['#d98a3d', '#c96a35', '#e6b04c', '#a9803e']) : any(['#ffd3dc', '#fff1c4', '#cfe8a0']), pop: .4, fade: .3 }); }
+    this.owed += dt * (5 * puff + (season === 'autumn' ? 1.2 : 0) * level.gust); while (this.owed > 1) { this.owed -= 1; const leaf = season === 'autumn' || season === 'winter'; this.fx.sprites.add(leaf ? 'leaf' : 'petal', OUT.value.x + rand(-5.5, -3), rand(.5, 2.6), OUT.value.z ? OUT.value.y + rand(-3, 3) : rand(u.uHome.value.z + .8, 6.6), { vx: rand(1.5, 2.8), vy: rand(-.1, .15), size: rand(.07, .12), life: rand(3.5, 5), sway: .7, spin: rand(-4, 4), color: leaf ? any(['#d98a3d', '#c96a35', '#e6b04c', '#a9803e']) : any(['#ffd3dc', '#fff1c4', '#cfe8a0']), pop: .4, fade: .3 }); }
   }
 }

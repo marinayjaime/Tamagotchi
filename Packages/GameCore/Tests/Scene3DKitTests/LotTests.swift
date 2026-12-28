@@ -10,7 +10,7 @@ final class LotTests: XCTestCase {
         XCTAssertEqual(Set(manifest.worlds.map(\.id)), Set(Pack.biomes.map { "lot_" + $0 }))
         for item in manifest.creatures {
             let model = try Pack.model(item.file)
-            XCTAssertEqual(item.look, catalog.form(item.formID)?.look, item.formID)
+            if item.look != nil { XCTAssertEqual(item.look, catalog.form(item.formID)?.look, item.formID) }
             for clip in PetClip.allCases { XCTAssertGreaterThan(model.clips[clip.rawValue]?.duration ?? 0, 0, "\(item.formID) \(clip.rawValue)") }
         }
     }
@@ -207,7 +207,7 @@ final class LotTests: XCTestCase {
     func testCareInterruptsAPastime() throws {
         let pets = try grown()
         var director = try director(pet: pets.born, form: pets.form)
-        for _ in 0..<(30 * 60) where !(director.actor?.leisure ?? false) || director.actor?.clip != .walk { _ = director.update(1 / 30) }
+        for _ in 0..<(30 * 240) where !(director.actor?.leisure ?? false) || director.actor?.clip != .walk { _ = director.update(1 / 30) }
         XCTAssertTrue(try XCTUnwrap(director.actor).leisure)
         director.handle([.drank])
         XCTAssertFalse(try XCTUnwrap(director.actor).leisure)

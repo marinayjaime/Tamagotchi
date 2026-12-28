@@ -87,6 +87,8 @@ extension Balance {
         public var craftMax: Int
         public var craftXP: Int
         public var plots: Int
+        /// Nivel del hogar con el que se abre cada bancal de más.
+        public var morePlots: [Int]
         public var dryHours: Double
         public var dryGrowth: Double
         public var weedMinHours: Double
@@ -122,6 +124,9 @@ extension Balance {
         public var recipes: [Recipe]
         public var projects: [Project]
 
+        /// Bancales abiertos con ese nivel del hogar.
+        public func plots(at level: Int) -> Int { plots + morePlots.filter { $0 <= level }.count }
+
         func validate(_ catalog: Catalog?) -> [String] {
             var out: [String] = []
             if activities.isEmpty { return out }
@@ -129,6 +134,7 @@ extension Balance {
             unique(activities.map(\.id), "actividades"); unique(crops.map(\.id), "cultivos"); unique(recipes.map(\.food), "recetas"); unique(projects.map(\.id), "obras")
             if presentMin <= 0 || presentMax < presentMin || awayMin <= 0 || awayMax < awayMin || presentRestMin <= 0 || awayRestMin <= 0 || awayRestMax < awayRestMin || presentRestMax < presentRestMin { out.append("life: ritmo imposible") }
             if plots < 1 || dryHours <= 0 || weedMinHours <= 0 || weedMaxHours < weedMinHours || craftMinutes <= 0 || craftMax < 1 { out.append("life: huerto u oficios imposibles") }
+            if morePlots != morePlots.sorted() || morePlots.contains(where: { $0 < 2 }) { out.append("life: bancales de más imposibles") }
             for item in activities {
                 if item.at.isEmpty || item.weight <= 0 || item.beats.isEmpty { out.append("life: \(item.id) incompleta") }
                 for need in item.needs.keys where NeedKind(rawValue: need) == nil { out.append("life: \(item.id) usa la necesidad \(need)") }

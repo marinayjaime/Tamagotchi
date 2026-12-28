@@ -149,6 +149,8 @@ public struct LifeReport: Codable, Equatable, Sendable {
     public var materials: [String: Int]
     public var materialMax: Int
     public var tillCost: [String: Int]
+    /// Con qué nivel del hogar se abren los bancales que aún no lo están.
+    public var closedPlots: [Int]
     public var asked: String?
     public var compost: Int
     public var artworks: [Artwork]
@@ -425,6 +427,9 @@ extension GameEngine {
         guard !life.activities.isEmpty, var pet = save.pet, pet.hasHatched else { return false }
         var state = pet.life ?? LifeState(rng: SeededRNG(seed: pet.genome.seed).derived("life"))
         if save.yard == nil { save.yard = freshYard(at: t, &state.rng); pet.life = state; save.pet = pet; return true }
+        // Una casa mayor abre más huerto. Las partidas de antes lo reciben igual.
+        let room = life.plots(at: dwelling(of: save).level)
+        while let count = save.yard?.plots.count, count < room { save.yard!.plots.append(Plot(since: t)) }
         let ready = able(save, pet)
         if let doing = state.doing {
             guard ready else {
@@ -703,7 +708,7 @@ extension GameEngine {
                                                   likes: ($0.likes ?? []).map(\.rawValue), season: $0.season?.rawValue, open: open($0, today), brisk: $0.likes?.contains(today) ?? false) },
             projects: life.projects.map { ProjectReport(id: $0.id, level: $0.level, done: yard.works[$0.id] ?? 0, sessions: $0.sessions, phase: phaseDone($0, yard), materials: $0.materials, known: $0.level <= building, current: $0.id == current) },
             recipes: life.recipes.map { RecipeReport(food: $0.food, uses: $0.uses, level: $0.level, times: yard.cooked[$0.food] ?? 0, known: $0.level <= kitchen) },
-            materials: yard.materials, materialMax: life.materialMax, tillCost: life.tillCost, asked: yard.asked, compost: save.home.compost ?? 0, artworks: yard.artworks,
+            materials: yard.materials, materialMax: life.materialMax, tillCost: life.tillCost, closedPlots: Array(life.morePlots.dropFirst(max(0, yard.plots.count - life.plots))), asked: yard.asked, compost: save.home.compost ?? 0, artworks: yard.artworks,
             likes: life.activities.filter { $0.job == .none || $0.job == .paint }.sorted { fondness($0.id, pet) > fondness($1.id, pet) }.prefix(3).map(\.id)
         )
     }

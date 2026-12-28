@@ -69,7 +69,7 @@ export class Messes {
 
   /** Pone la escena de acuerdo con el motor. */
   sync(list, full, toilet) {
-    this.full = !!full; this.bowl.visible = this.full && !!toilet;
+    this.full = !!full; this.bowl.at = toilet; this.bowl.visible = this.full && !!toilet;
     if (toilet) this.bowl.position.set(toilet.x, toilet.y + .03, toilet.z - .02);
     const seen = new Set();
     for (const mess of list) {
@@ -117,7 +117,7 @@ export class Messes {
   hit(ray) {
     let best = null;
     const sphere = new THREE.Sphere(), at = new THREE.Vector3();
-    for (const item of this.items.values()) { sphere.set(new THREE.Vector3(item.x, item.y + item.height * .6, item.z), item.kind === 'poop' ? .26 : .32); if (ray.intersectSphere(sphere, at)) { const far = at.distanceTo(ray.origin); if (!best || far < best.far) best = { far, target: 'mess:' + item.id }; } }
+    for (const item of this.items.values()) { if (!item.group.visible) continue; sphere.set(new THREE.Vector3(item.x, item.y + item.height * .6, item.z), item.kind === 'poop' ? .26 : .32); if (ray.intersectSphere(sphere, at)) { const far = at.distanceTo(ray.origin); if (!best || far < best.far) best = { far, target: 'mess:' + item.id }; } }
     if (this.bowl.visible) { sphere.set(this.bowl.position, .36); if (ray.intersectSphere(sphere, at)) { const far = at.distanceTo(ray.origin); if (!best || far < best.far) best = { far, target: 'flush' }; } }
     return best;
   }
@@ -143,6 +143,7 @@ export class Messes {
     let fly = 0;
     const m = new THREE.Matrix4(), now = Date.now();
     for (const item of this.items.values()) {
+      item.group.visible = !this.hidden && (this.fx.here?.(item.z) ?? true);
       // Al caer se aplasta y rebota; un charco se extiende.
       item.v += (-item.squash * 190 - item.v * 11) * dt; item.squash += item.v * dt; item.grow = Math.min(1, item.grow + dt * (item.kind === 'poop' ? 5 : 1.3));
       const s = item.size * (.25 + .75 * item.grow), q = Math.max(-.4, Math.min(.5, item.squash * .5)), thin = 1 - item.rub * .55;

@@ -109,7 +109,7 @@ final class ModelLoadingTests: XCTestCase {
             XCTAssertEqual(model.triangleCount, entry.triangles, entry.formID)
             XCTAssertEqual(model.vertexCount, entry.vertices, entry.formID)
             XCTAssertEqual(model.sourceMeshCount, entry.meshCount, entry.formID)
-            XCTAssertLessThan(model.parts.count, entry.meshCount, "\(entry.formID): agrupar debe reducir lotes")
+            XCTAssertLessThan(model.parts.count, entry.meshCount ?? 0, "\(entry.formID): agrupar debe reducir lotes")
             XCTAssertEqual(model.markers(prefix: "socket_"), sockets, entry.formID)
             XCTAssertEqual(model.joints.first?.name, "\(entry.formID)_ROOT")
             for clip in PetClip.required {
@@ -187,7 +187,7 @@ final class TintTests: XCTestCase {
         let manifest = try Assets.manifest()
         for entry in manifest.creatures {
             let model = try Assets.model(entry.file)
-            let tint = GeneticTint(look: entry.look, genome: nil)
+            let tint = GeneticTint(look: entry.look!, genome: nil)
             XCTAssertEqual(tint.scale, 1)
             for material in model.materials {
                 guard let expected = tint.roles[material.role] else { continue }

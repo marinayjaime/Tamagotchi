@@ -190,7 +190,7 @@ final class ActorTests: XCTestCase {
         actor.nav = try Pack.stage().nav
         for _ in 0..<(60 * 180) {
             _ = actor.update(frame)
-            XCTAssertTrue((-5.9...5.9).contains(actor.position.x) && (-5.4...8.5).contains(actor.position.z), "\(actor.position)")
+            XCTAssertTrue((-6.4...6.4).contains(actor.position.x) && (-5.4...20.5).contains(actor.position.z), "\(actor.position)")
             XCTAssertTrue(actor.pose.locals.allSatisfy { $0.t.x.isFinite && $0.r.w.isFinite && $0.s.x.isFinite })
         }
     }

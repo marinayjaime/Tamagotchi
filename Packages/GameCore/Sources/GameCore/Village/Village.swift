@@ -585,7 +585,7 @@ extension GameEngine {
             let level = houseLevel(friend, at: trip.from), n = balance.life.projects.count
             out.works = (0..<min(n, level)).map { balance.life.projects[($0 * 5 + who.seed) % n].id }
             var rng = SeededRNG(seed: UInt64(who.seed)).derived("yard\(friend.trips)")
-            out.plots = (0..<balance.life.plots).map { i in
+            out.plots = (0..<balance.life.plots(at: level)).map { i in
                 let id = i == 0 ? who.crop : rng.pick(balance.life.crops.filter { $0.level <= level && $0.season == nil })?.id ?? who.crop, grown = rng.nextDouble(in: 0.25...1)
                 let stage = grown < 0.35 ? "sprout" : grown < 0.65 ? "young" : grown < 0.95 ? "grown" : "ripe"
                 return PlotReport(index: i, crop: id, food: crop(id)?.food, stage: stage, progress: grown, secondsLeft: nil, moisture: trip.helped ? 1 : 0.2, weeds: false, fed: false, stars: 3, yieldMin: 1, yieldMax: 1, chore: nil)

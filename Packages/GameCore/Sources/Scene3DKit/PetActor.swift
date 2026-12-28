@@ -141,7 +141,7 @@ public struct SceneLayout: Equatable, Sendable {
             ("stove", .kitchen, .admire), ("stool", .kitchen, .sit), ("fridge", .kitchen, .peek),
             ("mirror", .care, .admire), ("mat", .care, .gaze), ("bath_approach", .care, .peek),
             ("photo", .garden, .sit), ("fountain", .garden, .gaze), ("bridge", .garden, .gaze), ("bench", .garden, .sit), ("garden_bed_1", .garden, .peek),
-            ("garden_bed_2", .garden, .peek), ("garden_bed_3", .garden, .admire), ("cottage", .garden, .peek), ("chest", .garden, .admire), ("meadow", .garden, .chase),
+            ("garden_bed_2", .garden, .peek), ("garden_bed_3", .garden, .admire), ("garden_bed_4", .garden, .peek), ("garden_bed_5", .garden, .admire), ("garden_bed_6", .garden, .peek), ("cottage", .garden, .peek), ("chest", .garden, .admire), ("meadow", .garden, .chase),
         ]
         let world = model.worldMatrices(for: model.restPose)
         var places: [String: V3] = [:]

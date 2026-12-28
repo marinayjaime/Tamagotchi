@@ -1,112 +1,43 @@
-// La casa, levantada sobre el plano que manda el motor: suelos, papeles, muros, tejado y muebles.
-// En juego todo lo quieto va en unas pocas mallas; decorando, cada mueble es una pieza suelta que se puede coger.
+// La casa, sobre el plano que manda el motor. La arquitectura es la lámina del hogar; suelos, papeles, medianeras y los 150 muebles
+// son las ilustraciones de Paperwood V5: hojas de papel de cara a quien mira, cada una con su sitio en el suelo para que lo de delante tape a lo de detrás.
 import * as THREE from '../vendor/three.module.min.js';
-import { looseMaterial, waterMaterial } from './world.js';
-import { outline, paint, smoothInk } from './paint.js';
+import { Sprites, Leaves, art, openSprites, paperMaterial, glowMaterial } from './sprites.js';
+import { YAW, PITCH } from './paper.js';
 
-const SPAN = 24, U = .3, COLS = 19, ROWS = 17, TALL = 2.5, LOW = .92, LEAN = 0, HEDGE = .5, STEP = .1, OX = -7, OZ = -10.4, GW = 140, GH = 128;
-const A = 'a'.charCodeAt(0);
-/** Lo que ya trae pintado la lámina de cada hogar, y lo alto que sube el papel que se elige. */
-const OWN_FLOOR = 'planks', OWN_PAPER = new Set(['motif', 'bath']), FRIEZE = 1.05, BLANK = new THREE.MeshBasicMaterial({ visible: false });
-const letter = (text, c, r) => text.charCodeAt(r * COLS + c) - A;
-/** Alto de los muros laterales a cada profundidad; la misma curva que usa el motor. */
-export const sideHeight = () => TALL;
+const U = .3, COLS = 19, ROWS = 17, TALL = 2.5, LOW = .8, HEDGE = .62, STEP = .1, OX = -7, OZ = -10.4, GW = 140, GH = 128, A = 'a'.charCodeAt(0);
+/** Del dibujo de Codex a la escena: sus ejes miden cos 30° en horizontal y los nuestros cos 45°. */
+const SCALE = Math.SQRT1_2 / Math.cos(Math.PI / 6);
+/** El suelo que ya trae pintado la lámina de cada hogar. */
+const OWN_FLOOR = 'planks', BLANK = new THREE.MeshBasicMaterial({ visible: false });
+/** Maderas de Codex: remate, canto, línea y paso de puerta. */
+const hex = value => { const c = new THREE.Color(value).convertLinearToSRGB(); return [c.r, c.g, c.b, 1]; }, CAP = hex('#b48a60'), EDGE = hex('#8d6849'), LINE = hex('#71543c'), DOOR = hex('#ae875d'), RAIL = hex('#98704a');
+const letter = (text, c, r) => text.charCodeAt(r * COLS + c) - A, V = (x, y, z) => new THREE.Vector3(x, y, z);
 const spin = (x, z, turn) => [[x, z], [z, -x], [-x, -z], [-z, x]][((turn % 4) + 4) % 4];
-
-/** Va juntando piezas en una sola malla. */
-class Bag {
-  constructor() { this.size = 0; this.count = 0; this.room(4096); this.index = new Uint32Array(12288); }
-  room(n) {
-    const grow = (old, T, k) => { const a = new T(n * k); if (old) a.set(old.subarray(0, this.size * k)); return a; };
-    this.p = grow(this.p, Float32Array, 3); this.n = grow(this.n, Int8Array, 3); this.c = grow(this.c, Uint8Array, 4); this.d = grow(this.d, Uint8Array, 4); this.max = n;
-  }
-  vertex(px, py, pz, nx, ny, nz, c, ci, d, di, axis) {
-    if (this.size >= this.max) this.room(this.max * 2);
-    const i = this.size++;
-    this.p[i * 3] = px / SPAN; this.p[i * 3 + 1] = py / SPAN; this.p[i * 3 + 2] = pz / SPAN;
-    this.n[i * 3] = nx * 127; this.n[i * 3 + 1] = ny * 127; this.n[i * 3 + 2] = nz * 127;
-    for (let k = 0; k < 4; k++) { this.c[i * 4 + k] = c[ci + k]; this.d[i * 4 + k] = d[di + k]; }
-    if (axis) this.d[i * 4] = axis(this.d[i * 4]);
-    return i;
-  }
-  face(a, b, c) {
-    if (this.count + 3 > this.index.length) { const q = new Uint32Array(this.index.length * 2); q.set(this.index); this.index = q; }
-    this.index[this.count++] = a; this.index[this.count++] = b; this.index[this.count++] = c;
-  }
-  /** `move(x, y, z)` coloca cada punto; `cut` = [a, b, c] deja lo que cumple a·x + b·y ≤ c en medidas de la pieza. */
-  add(piece, turn, move, cut) {
-    const { p, n, c, d, index } = piece, odd = turn & 1, axis = odd && piece.grain ? v => { const code = Math.round(v / 255 * 32), kind = Math.floor(code / 3), way = code - kind * 3; return way === 1 ? v : Math.round((kind * 3 + 2 - way) / 32 * 255); } : null;
-    const put = (x, y, z, nx, ny, nz, C, ci, D, di) => { const [mx, mz] = spin(nx, nz, turn), at = move(x, y, z); return this.vertex(at[0], at[1], at[2], mx, ny, mz, C, ci, D, di, axis); };
-    const map = new Int32Array(p.length / 3).fill(-1), take = i => map[i] >= 0 ? map[i] : (map[i] = put(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], n[i * 3], n[i * 3 + 1], n[i * 3 + 2], c, i * 4, d, i * 4));
-    if (!cut) { for (let i = 0; i < index.length; i += 3) this.face(take(index[i]), take(index[i + 1]), take(index[i + 2])); return; }
-    const over = i => cut[0] * p[i * 3] + cut[1] * p[i * 3 + 1] - cut[2], between = (i, j) => {
-      const a = over(i), b = over(j), t = a / (a - b), mix = (L, k, s) => L[i * s + k] + (L[j * s + k] - L[i * s + k]) * t;
-      return put(mix(p, 0, 3), mix(p, 1, 3), mix(p, 2, 3), mix(n, 0, 3), mix(n, 1, 3), mix(n, 2, 3), [0, 1, 2, 3].map(k => mix(c, k, 4)), 0, [d[i * 4], mix(d, 1, 4), mix(d, 2, 4), mix(d, 3, 4)], 0);
-    };
-    for (let i = 0; i < index.length; i += 3) {
-      const t = [index[i], index[i + 1], index[i + 2]], o = t.map(over), poly = [];
-      if (o.every(v => v <= 1e-5)) { this.face(take(t[0]), take(t[1]), take(t[2])); continue; }
-      if (o.every(v => v >= -1e-5)) continue;
-      for (let k = 0; k < 3; k++) { const j = (k + 1) % 3; if (o[k] <= 0) poly.push(take(t[k])); if ((o[k] < 0 && o[j] > 0) || (o[k] > 0 && o[j] < 0)) poly.push(between(t[k], t[j])); }
-      for (let k = 2; k < poly.length; k++) this.face(poly[0], poly[k - 1], poly[k]);
-    }
-  }
-  /** Cuatro esquinas en metros, de un color. */
-  quad(corners, normal, color, code = 0) { const d = [code, 0, 0, 0], v = corners.map(q => this.vertex(...q, ...normal, color, 0, d, 0)); this.face(v[0], v[1], v[2]); this.face(v[0], v[2], v[3]); }
-  /** Listón redondo que sigue una línea. */
-  tube(line, r, color, code, sides = 10, caps = true) {
-    const rings = [], V = THREE.Vector3, pts = line.map(q => new V(...q)), d = [code, 0, 0, 0];
-    pts.forEach((q, i) => {
-      const way = new V().subVectors(pts[Math.min(i + 1, pts.length - 1)], pts[Math.max(0, i - 1)]).normalize(), u = new V().crossVectors(Math.abs(way.y) > .9 ? new V(1, 0, 0) : new V(0, 1, 0), way).normalize(), v = new V().crossVectors(way, u);
-      rings.push(Array.from({ length: sides }, (_, k) => { const a = k / sides * 6.2832, m = u.clone().multiplyScalar(Math.cos(a)).addScaledVector(v, Math.sin(a)); return this.vertex(q.x + m.x * r, q.y + m.y * r, q.z + m.z * r, m.x, m.y, m.z, color, 0, d, 0); }));
-    });
-    for (let i = 1; i < rings.length; i++) for (let k = 0; k < sides; k++) { const j = (k + 1) % sides, a = rings[i - 1], b = rings[i]; this.face(a[k], a[j], b[j]); this.face(a[k], b[j], b[k]); }
-    if (caps) for (const [ring, flip] of [[rings[0], true], [rings[rings.length - 1], false]]) for (let k = 2; k < sides; k++) flip ? this.face(ring[0], ring[k], ring[k - 1]) : this.face(ring[0], ring[k - 1], ring[k]);
-  }
-  mesh(material, ink) {
-    if (!this.count) return null;
-    const g = new THREE.BufferGeometry(), take = (a, k) => a.slice(0, this.size * k);
-    g.setAttribute('position', new THREE.BufferAttribute(take(this.p, 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(take(this.n, 3), 3, true));
-    g.setAttribute('color', new THREE.BufferAttribute(take(this.c, 4), 4, true)); g.setAttribute('_detail', new THREE.BufferAttribute(take(this.d, 4), 4, true));
-    g.setIndex(new THREE.BufferAttribute(this.size < 65535 ? Uint16Array.from(this.index.subarray(0, this.count)) : this.index.slice(0, this.count), 1));
-    const mesh = new THREE.Mesh(g, material); mesh.scale.setScalar(SPAN); mesh.receiveShadow = true;
-    if (ink) { const line = new THREE.Mesh(smoothInk(g, SPAN), ink); line.name = 'ink'; mesh.add(line); }
-    return mesh;
-  }
-}
-
-/** Una pieza del paquete, en metros y lista para copiar. */
-function readPiece(node) {
-  const g = node.geometry, k = node.scale.x, at = g.attributes, n = at.position.count, p = new Float32Array(n * 3), nn = new Float32Array(n * 3), c = new Uint8Array(n * 4), d = new Uint8Array(n * 4);
-  for (let i = 0; i < n; i++) { p[i * 3] = at.position.getX(i) * k; p[i * 3 + 1] = at.position.getY(i) * k; p[i * 3 + 2] = at.position.getZ(i) * k; nn[i * 3] = at.normal.getX(i); nn[i * 3 + 1] = at.normal.getY(i); nn[i * 3 + 2] = at.normal.getZ(i); for (let j = 0; j < 4; j++) { c[i * 4 + j] = Math.round(at.color.getComponent(i, j) * 255); d[i * 4 + j] = Math.round(at._detail.getComponent(i, j) * 255); } }
-  g.computeBoundingBox(); const box = g.boundingBox.clone(); box.min.multiplyScalar(k); box.max.multiplyScalar(k);
-  let grain = false; for (let i = 0; i < n && !grain; i++) grain = Math.floor(Math.round(d[i * 4] / 255 * 32) / 3) === 1;
-  return { p, n: nn, c, d, index: g.index.array, grain, box };
-}
 
 export class House {
   constructor(uniforms) {
-    this.uniforms = { ...uniforms, uNook: { value: null } };
-    this.root = new THREE.Group(); this.root.name = 'house';
-    this.solid = looseMaterial(this.uniforms, true); this.loose = looseMaterial(uniforms); this.water = waterMaterial(uniforms); this.ink = outline(.011);
+    this.uniforms = { ...uniforms, uNook: { value: null } }; this.root = new THREE.Group(); this.root.name = 'house';
     this.nook = new Uint8Array(GW * GH); const map = new THREE.DataTexture(this.nook, GW, GH, THREE.RedFormat); map.magFilter = map.minFilter = THREE.LinearFilter; map.needsUpdate = true; this.uniforms.uNook.value = map;
-    Object.assign(this, { theme: null, nodes: {}, pieces: {}, info: {}, floors: [], papers: [], plan: null, anchors: {}, movers: {}, lamps: [], items: new Map(), editing: false, floor: [], width: 3.9, back: -5.4 });
+    this.sprites = new Sprites(); this.floorPaper = paperMaterial(this.sprites.map, uniforms, { cut: false }); this.paper = paperMaterial(this.sprites.map, uniforms); this.shine = glowMaterial(uniforms); this.toyPaper = paperMaterial(this.sprites.map, uniforms);
+    Object.assign(this, { theme: null, info: {}, floors: [], papers: [], plan: null, anchors: {}, movers: {}, lamps: [], items: new Map(), editing: false, floor: [], width: 3.9, back: -5.4, corner: 1, lifts: new Map(), held: null, seats: [], boxes: new Map() });
+    const deck = this.deck = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), BLANK); deck.name = 'ground'; this.root.add(deck); this.look();
   }
   /** `rules`: las medidas de `home.json`, las mismas que lee el motor. */
   setRules(rules) { this.info = Object.fromEntries(rules.items.map(item => [item.id, item])); this.floors = rules.floors.map(f => f.id); this.papers = rules.papers.map(f => f.id); }
+  async setTheme(biome) { await openSprites(); this.theme = biome || 'mistwood'; this.plan = null; }
+  /** El hueco que ocupa un mueble, sin girar. */
+  piece(kind) { const i = this.info[kind]; return i && { box: new THREE.Box3(V(-i.w * U / 2, i.y0 || 0, -i.d * U / 2), V(i.w * U / 2, Math.max(i.y1, .05), i.d * U / 2)) }; }
 
-  setKit(gltf, theme) {
-    const top = gltf.scene.getObjectByName('home');
-    this.nodes = Object.fromEntries(top.children.map(node => [node.name, node])); this.pieces = {}; this.parts = {}; this.theme = theme; this.shots = {};
-    for (const name of Object.keys(this.nodes)) if (name.includes('__')) (this.parts[name.split('__')[0]] ??= []).push(name);
-    this.plan = null;
-  }
-  piece(name) { return this.pieces[name] ??= this.nodes[name] ? readPiece(this.nodes[name]) : null; }
-  variants(name) { let n = 0; while (this.nodes[`${name}_${n}`]) n++; return n; }
+  // ---------- Hacia dónde se mira ----------
+  /** Ejes de la vista: derecha, arriba y hacia quien mira. */
+  look() { const yaw = this.corner * YAW, s = Math.sin(yaw), c = Math.cos(yaw), S = Math.sin(PITCH), C = Math.cos(PITCH); this.right = V(c, 0, -s); this.up = V(-s * S, C, -c * S); this.near = V(s * C, S, c * C); this.fore = V(s, 0, c); for (const m of [this.paper, this.floorPaper, this.toyPaper]) m.uniforms.uRight.value.copy(this.right); }
+  /** El punto del mundo que se ve `a` a la derecha y `b` más arriba que `at`, sobre un plano vertical. */
+  onto(at, a, b, plane) { const q = at.clone().addScaledVector(this.right, a).addScaledVector(this.up, b), t = (plane.at.clone().sub(q)).dot(plane.way) / this.near.dot(plane.way); return q.addScaledVector(this.near, t); }
+  depth(x, z) { return x * this.fore.x + z * this.fore.z; }
 
   // ---------- Dónde va cada mueble ----------
   rect(item) { const i = this.info[item.kind], odd = item.turn % 2; return { x: item.x, z: item.z, w: odd ? i.d : i.w, d: odd ? i.w : i.d }; }
-  /** Posición, giro y si cuelga de un muro inclinado. */
+  /** Posición, giro y si cuelga de un muro. */
   spot(item, plan = this.plan) {
     const info = this.info[item.kind];
     if (info.slot === 'top') {
@@ -117,145 +48,137 @@ export class House {
     if (info.slot === 'wall' || info.slot === 'window') { const [bx, bz] = spin(0, -.15, item.turn); at.x += bx; at.z += bz; at.lean = item.turn === 1 ? -1 : item.turn === 3 ? 1 : 0; }
     return at;
   }
-  matrix(at) {
-    const m = new THREE.Matrix4(), c = [1, 0, -1, 0][at.turn], s = [0, 1, 0, -1][at.turn], l = at.lean * LEAN;
-    return m.set(c, l, s, at.x + l * at.y, 0, 1, 0, at.y, -s, 0, c, at.z, 0, 0, 0, 1);
+  matrix(at) { const m = new THREE.Matrix4(), c = [1, 0, -1, 0][at.turn], s = [0, 1, 0, -1][at.turn]; return m.set(c, 0, s, at.x, 0, 1, 0, at.y, -s, 0, c, at.z, 0, 0, 0, 1); }
+  mover(at) { const c = [1, 0, -1, 0][at.turn], s = [0, 1, 0, -1][at.turn]; return (x, y, z) => [at.x + c * x + s * z, at.y + y, at.z - s * x + c * z]; }
+  placed(item) { const at = this.spot(item); return at && this.matrix(at); }
+  /** Lo que mide el dibujo en la vista. Las proporciones son las de Codex (`house-plan2d.js`). */
+  measure(kind) {
+    const info = this.info[kind], one = art(kind), ratio = one.r[2] / one.r[3], I = Math.cos(Math.PI / 6); let w = (info.w + info.d) * U * I * .9, h = w / ratio;
+    if (info.slot === 'top' || info.slot === 'toy') { h = Math.max(.22, info.y1); w = h * ratio; } else if (info.slot !== 'rug') { h = Math.min(h * 1.35, Math.max((info.y1 || .4) * .92, h * .72)); w = h * ratio; }
+    return [w * SCALE, h * SCALE];
   }
-  mover(at) { const c = [1, 0, -1, 0][at.turn], s = [0, 1, 0, -1][at.turn], l = at.lean * LEAN; return (x, y, z) => [at.x + c * x + s * z + l * (y + at.y), at.y + y, at.z - s * x + c * z]; }
+  /** El mismo dibujo vale para las cuatro vueltas: se da la vuelta como una hoja cuando mira al otro lado. */
+  flipped(turn) { return this.corner > 0 ? turn === 1 || turn === 2 : turn === 0 || turn === 1; }
 
   // ---------- Levantar la casa ----------
-  /** Rehace lo que haga falta. `edit`: muebles sueltos. */
+  /** Rehace lo que haga falta. `edit`: se está decorando. */
   build(plan, anchors, edit = false) {
-    const shell = JSON.stringify([plan.cols, plan.rows, plan.floor, plan.paper, plan.across, plan.along]);
-    this.plan = plan; if (anchors) this.anchors = anchors;
-    if (!this.shell || this.shellKey !== shell || this.shellTheme !== this.theme) { this.clear(this.shell); this.shell = new THREE.Group(); this.root.add(this.shell); this.raise(this.shell); this.shellKey = shell; this.shellTheme = this.theme; }
-    this.furnish(edit); this.shade(); this.light();
-  }
-  clear(group) { if (!group) return; this.root.remove(group); group.traverse(node => { if (node.isMesh && node.userData.own) node.geometry.dispose(); }); }
-
-  /** De la casa solo se levanta lo que Jaime cambia: suelos y papeles distintos de los de la lámina, y las medianeras. Muros, tejado y suelo de siempre ya están pintados. */
-  raise(group) {
-    const { plan } = this, W = plan.cols * U, back = 1.2 - plan.rows * .6, first = (COLS - plan.cols) / 2, last = first + plan.cols - 1, floor = new Bag(), wall = new Bag(), trim = new Bag();
-    this.width = W; this.back = back;
-    const trimCode = Math.round(3 / 32 * 255), tone = name => { const p = this.piece(name); return [p.c[0], p.c[1], p.c[2], 255]; }, wood = tone('trim_rail'), hash = (c, r) => (c * 7 + r * 13 + (c * r) % 5) & 1023;
-    const across = (c, r) => c < first || c >= last || r < 0 || r >= plan.rows ? '.' : plan.across[r * (COLS - 1) + c], along = (c, r) => c < first || c > last || r < 0 || r + 1 >= plan.rows ? '.' : plan.along[r * COLS + c];
-    const floorAt = (c, r) => c < first || c > last || r < 0 || r >= plan.rows ? OWN_FLOOR : this.floors[letter(plan.floor, c, r)], paperAt = (c, r) => this.papers[letter(plan.paper, c, r)], paper = (c, r, k) => { const id = 'paper_' + paperAt(c, r); return this.piece(`${id}_${k % this.variants(id)}`); };
-    for (let r = 0; r < plan.rows; r++) for (let c = first; c <= last; c++) {
-      const kind = floorAt(c, r); if (kind === OWN_FLOOR) continue; const id = 'floor_' + kind, x = (2 * c - 18) * U, z = (3 - 2 * r) * U; floor.add(this.piece(`${id}_${hash(c, r) % this.variants(id)}`), 0, (a, b, d) => [a + x, b, d + z]);
-      // Un listón fino donde el suelo cambia, para que el parche se lea como una habitación.
-      for (const [dc, dr, x0, z0, x1, z1] of [[-1, 0, -.3, .3, -.3, -.3], [1, 0, .3, .3, .3, -.3], [0, -1, -.3, .3, .3, .3], [0, 1, -.3, -.3, .3, -.3]]) if (floorAt(c + dc, r + dr) !== kind) trim.quad(x0 === x1 ? [[x + x0 - .035, .016, z + z0], [x + x0 + .035, .016, z + z0], [x + x1 + .035, .016, z + z1], [x + x1 - .035, .016, z + z1]] : [[x + x0, .016, z + z0 + .035], [x + x1, .016, z + z1 + .035], [x + x1, .016, z + z1 - .035], [x + x0, .016, z + z0 - .035]], [0, 1, 0], wood, trimCode);
-    }
-    // Papel elegido: un friso a media altura con su remate; el de la lámina no se toca.
-    const flank = { [-1]: new Bag(), 1: new Bag() };
-    for (let c = first; c <= last; c++) { if (OWN_PAPER.has(paperAt(c, plan.rows - 1))) continue; const x = (2 * c - 19) * U; wall.add(paper(c, plan.rows - 1, c + 40), 0, (a, b, d) => [a + x, b, d + back], [0, 1, FRIEZE]); trim.add(this.piece('trim_cap'), 0, (a, b, d) => [a + x + .3, b + FRIEZE - .01, d + back]); }
-    for (const side of [-1, 1]) for (let r = 0; r < plan.rows; r++) {
-      const c = side > 0 ? last : first; if (OWN_PAPER.has(paperAt(c, r))) continue; const turn = side > 0 ? 3 : 1, z0 = (2 - 2 * r) * U, z1 = z0 + .6, put = (a, d) => { const [x, z] = spin(a, d, turn); return [side * W + x, (side > 0 ? z0 : z1) + z]; };
-      flank[side].add(paper(c, r, r), turn, (a, b, d) => { const [x, z] = put(a, d); return [x, b, z]; }, [0, 1, FRIEZE]); flank[side].add(this.piece('trim_cap'), turn, (a, b, d) => { const [x, z] = put(a + .3, d); return [x, b + FRIEZE - .01, z]; });
-    }
-    this.inner(wall, trim, { across, along, paper, first, last, back, wood, trimCode });
-    for (const [name, mesh] of [['deck', floor.mesh(this.solid)], ['walls', wall.mesh(this.solid)], ['trims', trim.mesh(this.solid, this.ink)]]) { if (!mesh) continue; mesh.name = name; mesh.userData.own = true; mesh.castShadow = name !== 'deck'; group.add(mesh); }
-    this.flanks = {}; for (const side of [-1, 1]) { const one = this.flanks[side] = new THREE.Group(), mesh = flank[side].mesh(this.solid, this.ink); if (mesh) { mesh.userData.own = true; one.add(mesh); } group.add(one); }
-    // El suelo entero, sin dibujar: sirve para saber qué se toca.
-    const deck = this.deck = new THREE.Mesh(new THREE.PlaneGeometry(W * 2, 1.2 - back).rotateX(-Math.PI / 2), BLANK); deck.position.set(0, 0, (1.2 + back) / 2); deck.userData.own = true; deck.name = 'ground'; group.add(deck);
-  }
-  post(bag, x, z, tall, thick = 1, side = 0) {
-    const l = (a, b) => a + side * LEAN * b, post = this.piece('trim_post');
-    bag.add(post, 0, (a, b, d) => [l(a * thick + x, b * tall), b * tall, d * thick + z]);
-  }
-  /** Medianeras: muretes bajos con su papel y su remate, para que se vea lo de detrás. */
-  inner(wall, trim, { across, along, paper, first, last, back, wood, trimCode }) {
-    const { plan } = this, tallAt = () => HEDGE;
-    const X = c => (2 * c - 17) * U, Z = r => (2 - 2 * r) * U, joints = new Map(), touch = (x, z, h, way) => { const k = Math.round(x / U) + ',' + Math.round(z / U), j = joints.get(k) || { x, z, h: 0, ways: '' }; j.h = Math.max(j.h, h); j.ways += way; joints.set(k, j); };
-    // Hacia el fondo
-    for (let c = first; c < last; c++) {
-      let top = plan.rows - 1, joined = true;
-      for (let r = plan.rows - 1; r >= 0; r--) {
-        const kind = across(c, r); if (kind !== 'w') joined = false;
-        if (kind === '.') continue;
-        const x = X(c), z0 = Z(r), z1 = z0 + .6, h = z => joined ? tallAt(z - back) : HEDGE;
-        if (kind === 'd') { trim.quad([[x - .12, .012, z1], [x + .12, .012, z1], [x + .12, .012, z0], [x - .12, .012, z0]], [0, 1, 0], wood, trimCode); touch(x, z0, HEDGE, ''); touch(x, z1, HEDGE, ''); continue; }
-        if (kind === 'w') {
-          for (const side of [-1, 1]) { const turn = side > 0 ? 1 : 3, start = side > 0 ? z1 : z0, [ha, hb] = side > 0 ? [h(z1), h(z0)] : [h(z0), h(z1)]; wall.add(paper(side > 0 ? c + 1 : c, r, r), turn, (a, b, d) => { const [ox, oz] = spin(a, d * .4, turn); return [x + side * .076 + ox, b, start + oz]; }, [-(hb - ha) / .6, 1, ha]); }
-          trim.tube([0, 1, 2, 3, 4].map(i => { const z = z0 - .02 + .64 * i / 4; return [x, h(Math.max(back, z)), z]; }), .115, wood, trimCode, 10, true);
-        } else this.fence(trim, [x, z0], [x, z1], kind, wood, trimCode);
-        touch(x, z0, z0 <= back + .01 ? 0 : h(z0), 'v'); touch(x, z1, h(z1), 'v');
-      }
-    }
-    // De lado a lado
-    for (let r = 0; r + 1 < plan.rows; r++) for (let c = first; c <= last; c++) {
-      const kind = along(c, r); if (kind === '.') continue;
-      const z = Z(r), x0 = (2 * c - 19) * U, x1 = x0 + .6, ends = () => { for (const x of [x0, x1]) if (Math.abs(x) < this.width - .01) touch(x, z, HEDGE, kind === 'd' ? '' : 'h'); };
-      if (kind === 'd') { trim.quad([[x0, .012, z + .12], [x1, .012, z + .12], [x1, .012, z - .12], [x0, .012, z - .12]], [0, 1, 0], wood, trimCode); ends(); continue; }
-      if (kind === 'w') {
-        wall.add(paper(c, r, c), 0, (a, b, d) => [a + x0, b, z + .076 + d * .4], [0, 1, HEDGE - .03]); wall.add(paper(c, r + 1, c), 2, (a, b, d) => [x1 - a, b, z - .076 - d * .4], [0, 1, HEDGE - .03]);
-        trim.add(this.piece('trim_cap'), 0, (a, b, d) => [a + x0 + .3, b + HEDGE - .01, d + z]);
-      } else this.fence(trim, [x0, z], [x1, z], kind, wood, trimCode);
-      ends();
-    }
-    for (const { x, z, h, ways } of joints.values()) { const straight = ways === 'vv' || ways === 'hh'; if (h < 1.6 && !straight && ways) this.post(trim, x, z, h + .05, 1); }
-  }
-  /** Barandilla de palos o celosía de listones cruzados. */
-  fence(bag, [ax, az], [bx, bz], kind, wood, code) {
-    const at = t => [ax + (bx - ax) * t, az + (bz - az) * t], tall = kind === 'g' ? 1.02 : .66, bar = (t0, y0, t1, y1, r) => bag.tube([[at(t0)[0], y0, at(t0)[1]], [at(t1)[0], y1, at(t1)[1]]], r, wood, code, 7);
-    bar(-.03, tall, 1.03, tall, .05); bar(-.03, .1, 1.03, .1, .035);
-    if (kind === 'r') for (const t of [.17, .5, .83]) bar(t, .02, t, tall, .035);
-    else for (const [a, b] of [[0, 1], [1, 0]]) for (const y of [.1, .56]) bar(a, y, b, y + .46, .024);
+    this.plan = plan; if (anchors) this.anchors = anchors; this.editing = edit; this.width = plan.cols * U; this.back = 1.2 - plan.rows * .6;
+    this.deck.scale.set(this.width * 2, 1, 1.2 - this.back); this.deck.position.set(0, 0, (1.2 + this.back) / 2); this.deck.updateMatrixWorld(true); this.floor = [this.deck];
+    // Qué dibujos hacen falta y a qué tamaño: 260 puntos por metro es lo más cerca que se llega a ver.
+    const want = {}; for (const { kind } of plan.items) if (art(kind)) want[kind] = Math.max(48, Math.round(this.measure(kind)[1] * 290)); want.toy_ball ??= 110;
+    for (let r = 0; r < plan.rows; r++) for (let c = 0; c < COLS; c++) { const f = this.floors[letter(plan.floor, c, r)], p = this.papers[letter(plan.paper, c, r)]; if (f) want['floor_' + f] = 256; if (p) want['paper_' + p] = 256; }
+    this.ready = this.sprites.need(want).then(fresh => { if (this.plan === plan) { this.draw(); if (!this.editing && this.dirtyToys) this.dressToys(); } return fresh; }).catch(error => console.error(error));
+    this.draw(); this.loosen(edit); this.shade(); this.light();
   }
 
-  /** Desde qué lado se mira: el muro de ese lado, con lo que cuelga de él, se quita de en medio. */
-  open(turn) {
-    const near = turn > .25 ? 1 : turn < -.25 ? -1 : 0; if (near) paint.uSide.value = near; for (const side of [-1, 1]) { if (this.flanks?.[side]) this.flanks[side].visible = side !== near; const hung = this.rooms?.children.find(node => node.name === 'side' + side); if (hung) hung.visible = side !== near; }
-    if (this.editing) for (const item of this.plan.items) { const node = this.items.get(item.id); if (node && ['wall', 'window'].includes(this.info[item.kind].slot) && item.turn % 2) node.visible = (item.turn === 1 ? -1 : 1) !== near; }
+  /** Vuelve a colocar todas las hojas. Son unas decenas de cuadriláteros: se rehacen enteros cada vez que algo se mueve. */
+  draw() {
+    const { plan } = this; if (!plan) return; this.look(); this.boxes.clear(); this.seats = [];
+    const ground = new Leaves(), stand = new Leaves(), glow = new Leaves(), first = (COLS - plan.cols) / 2, last = first + plan.cols - 1; this.white = { u0: .001, v0: .001, u1: .002, v1: .002 };
+    this.lay(ground, first, last); this.walls(stand, ground, first, last);
+    const list = plan.items.map(item => ({ item, at: this.spot(item), info: this.info[item.kind] })).filter(o => o.at && art(o.item.kind) && this.sprites.at(o.item.kind)), order = o => o.info.slot === 'rug' ? -1e3 : this.depth(o.at.x, o.at.z);
+    list.sort((a, b) => order(a) - order(b)); for (const one of list) this.leaf(one, ground, stand, glow);
+    const put = (key, leaves, material, rank) => { this[key] = leaves.mesh(material, this[key]); if (!this[key].parent) { this[key].renderOrder = rank; this[key].name = key; this.root.add(this[key]); } };
+    put('ground', ground, this.floorPaper, -9); put('stand', stand, this.paper, 1); put('glow', glow, this.shine, 14);
   }
-  // ---------- Muebles ----------
-  furnish(edit) {
-    this.clear(this.rooms); const group = this.rooms = new THREE.Group(); this.root.add(group); if (edit && this.flat) { group.scale.y = .1; group.position.y = .03; }
-    this.items = new Map(); this.movers = {}; this.editing = edit; const bags = {}, toys = [], names = {};
-    for (const item of this.plan.items) {
-      const info = this.info[item.kind], at = this.spot(item); if (!at || edit && this.flat && ['wall', 'window', 'top'].includes(info.slot)) continue;
-      if (info.slot === 'toy') { toys.push([item, at]); if (edit) this.loosen(item, at, group); continue; }
-      if (edit) this.loosen(item, at, group);
-      else { const key = info.slot === 'rug' ? 'rugs' : ['wall', 'window'].includes(info.slot) && at.turn % 2 ? 'side' + (at.turn === 1 ? -1 : 1) : (at.x < 0 ? 'l' : 'r') + (at.z < -2.2 ? 'b' : 'f'); (bags[key] ??= new Bag()).add(this.piece(item.kind), at.turn, this.mover(at)); }
-      const m = this.matrix(at);
-      for (const name of this.parts[item.kind] || []) {
-        const node = this.nodes[name], part = name.split('__')[1];
-        if (edit && !part.startsWith('water')) { const p = node.userData.at, mesh = this.part(name); mesh.position.set(...p); this.items.get(item.id).add(mesh); continue; }
-        if (part.startsWith('water')) { const mesh = new THREE.Mesh(node.geometry, this.water); mesh.receiveShadow = true; mesh.renderOrder = 1; if (edit) this.items.get(item.id).add(mesh); else { mesh.applyMatrix4(m); group.add(mesh); } continue; }
-        const p = new THREE.Vector3(...node.userData.at).applyMatrix4(m), mesh = this.part(name); mesh.position.copy(p); mesh.rotation.y = at.turn * Math.PI / 2; group.add(mesh);
-        const id = names[part] = (names[part] || 0) + 1; this.movers[id > 1 ? `${part}_${id}` : part] = mesh;
-      }
+  flatQuad(bag, corners, color, alpha = 1) { bag.quad(corners.map(q => V(...q)), this.white, { tint: [color[0], color[1], color[2], alpha] }); }
+  /** Suelos elegidos: la loseta de Codex en cada casilla, y un listón fino donde cambia. */
+  lay(bag, first, last) {
+    const { plan } = this, at = (c, r) => c < first || c > last || r < 0 || r >= plan.rows ? OWN_FLOOR : this.floors[letter(plan.floor, c, r)] || OWN_FLOOR, strips = [];
+    for (let r = plan.rows - 1; r >= 0; r--) for (let c = first; c <= last; c++) {
+      const kind = at(c, r), tile = this.sprites.at('floor_' + kind); if (kind === OWN_FLOOR || !tile) continue; const x0 = (2 * c - 19) * U, x1 = x0 + 2 * U, z0 = (2 - 2 * r) * U, z1 = z0 + 2 * U, y = .004, e = .002;
+      bag.quad([V(x0 - e, y, z0 - e), V(x1 + e, y, z0 - e), V(x1 + e, y, z1 + e), V(x0 - e, y, z1 + e)], tile); const w = .028;
+      if (at(c - 1, r) !== kind) strips.push([[x0 - w, y, z0], [x0 + w, y, z0], [x0 + w, y, z1], [x0 - w, y, z1]]); if (at(c + 1, r) !== kind) strips.push([[x1 - w, y, z0], [x1 + w, y, z0], [x1 + w, y, z1], [x1 - w, y, z1]]);
+      if (at(c, r - 1) !== kind) strips.push([[x0, y, z1 - w], [x1, y, z1 - w], [x1, y, z1 + w], [x0, y, z1 + w]]); if (at(c, r + 1) !== kind) strips.push([[x0, y, z0 - w], [x1, y, z0 - w], [x1, y, z0 + w], [x0, y, z0 + w]]);
     }
-    for (const [name, bag] of Object.entries(bags)) { const mesh = bag.mesh(this.solid, name === 'rugs' ? null : this.ink); if (!mesh) continue; mesh.name = name; mesh.userData.own = true; mesh.castShadow = name !== 'rugs'; group.add(mesh); }
-    // Juguetes: van sueltos por el suelo y se pueden coger.
-    if (!edit) {
-      for (const [item, at] of toys) { const part = item.kind.slice(4), id = names[part] = (names[part] || 0) + 1; this.toy(item.kind, id > 1 ? `${part}_${id}` : part, at.x, at.z, group); }
-      if (!this.movers.ball) { const p = this.anchors.play_look || [0, 0, 0]; this.toy('toy_ball', 'ball', p[0], p[2], group).userData.ghost = true; }
-      const dish = new THREE.Mesh(this.nodes.trim_meal.geometry, this.loose), plate = this.anchors.food_plate; dish.scale.setScalar(SPAN); dish.add(new THREE.Mesh(dish.geometry, this.ink)); if (plate) { dish.position.set(...plate); group.add(dish); this.movers.meal = dish; }
-    }
-    this.floor = [this.deck, ...group.children.filter(node => node.name === 'rugs')];
+    for (const strip of strips) this.flatQuad(bag, strip, DOOR);
   }
-  part(name) { const node = this.nodes[name], mesh = new THREE.Mesh(node.geometry, this.loose); mesh.scale.setScalar(SPAN); mesh.castShadow = mesh.receiveShadow = true; mesh.add(new THREE.Mesh(node.geometry, this.ink)); return mesh; }
-  /** Un juguete con el centro en su sitio, para que gire bien. */
-  toy(kind, name, x, z, group) {
-    const node = this.nodes[kind], box = this.piece(kind).box, mid = box.getCenter(new THREE.Vector3());
-    if (!node.userData.centred) { node.geometry = node.geometry.clone(); const p = node.geometry.attributes.position, q = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) { q[i * 3] = p.getX(i) - mid.x / SPAN; q[i * 3 + 1] = p.getY(i) - mid.y / SPAN; q[i * 3 + 2] = p.getZ(i) - mid.z / SPAN; } node.userData.centred = node.geometry; node.geometry.setAttribute('position', new THREE.BufferAttribute(q, 3)); node.userData.offset = mid.toArray(); }
-    const mesh = this.part(kind); mesh.position.set(x, mid.y - box.min.y, z); mesh.userData.item = kind; group.add(mesh); this.movers[name] = mesh; return mesh;
-  }
-  /** Mueble suelto, para decorar. */
-  loosen(item, at, group) {
-    const holder = new THREE.Group(), node = this.nodes[item.kind], mesh = new THREE.Mesh(node.geometry, this.loose), off = node.userData.offset; mesh.scale.setScalar(SPAN); if (off) mesh.position.set(...off); mesh.castShadow = this.info[item.kind].slot !== 'rug'; mesh.receiveShadow = true; const line = new THREE.Mesh(node.geometry, this.ink); mesh.add(line);
-    holder.add(mesh); holder.matrixAutoUpdate = false; holder.matrix.copy(this.matrix(at)); holder.userData.item = item.id; group.add(holder); this.items.set(item.id, holder); return holder;
+  /** Papel elegido, en friso sobre el muro de la lámina, y las medianeras con su papel por los dos lados. */
+  walls(stand, ground, first, last) {
+    const { plan, back, width: W, corner } = this, tile = (c, r) => this.sprites.at('paper_' + this.papers[letter(plan.paper, c, r)]) || this.white;
+    // Muros del fondo con su papel, a la altura de Codex: el de atrás entero y el lateral bajando hacia delante para poder mirar dentro.
+    const sideAt = z => LOW + (TALL - LOW) * Math.min(1, Math.max(0, (.9 - z) / 3)), slope = (a, b, ha, hb, q, shade) => { const top = Math.max(ha, hb); for (let k = 0; k * .6 < top - .01; k++) { const y0 = k * .6, ya = Math.min(ha, y0 + .6), yb = Math.min(hb, y0 + .6); if (ya <= y0 && yb <= y0) continue; const n = (y, u, x) => stand.point(V(x[0], y, x[1]), u, q.v1 + (q.v0 - q.v1) * (Math.max(y, y0) - y0) / .6, [shade, shade * .985, shade * .97, 1]), i = [n(Math.max(y0, ya), q.u0, a), n(Math.max(y0, yb), q.u1, b), n(y0, q.u1, b), n(y0, q.u0, a)]; stand.i.push(i[0], i[2], i[1], i[0], i[3], i[2]); } };
+    const beam = (a, b, ha, hb, n) => { const w = .09, t = .07; this.flatQuad(stand, [[a[0], ha + t, a[1]], [b[0], hb + t, b[1]], [b[0] + n[0] * w, hb + t, b[1] + n[1] * w], [a[0] + n[0] * w, ha + t, a[1] + n[1] * w]], CAP); this.flatQuad(stand, [[a[0] + n[0] * w, ha + t, a[1] + n[1] * w], [b[0] + n[0] * w, hb + t, b[1] + n[1] * w], [b[0] + n[0] * w, hb - .03, b[1] + n[1] * w], [a[0] + n[0] * w, ha - .03, a[1] + n[1] * w]], EDGE); const s = .02; this.flatQuad(stand, [[a[0] + n[0] * s, .16, a[1] + n[1] * s], [b[0] + n[0] * s, .16, b[1] + n[1] * s], [b[0] + n[0] * s, 0, b[1] + n[1] * s], [a[0] + n[0] * s, 0, a[1] + n[1] * s]], CAP); this.flatQuad(stand, [[a[0] + n[0] * s * 1.2, .185, a[1] + n[1] * s], [b[0] + n[0] * s * 1.2, .185, b[1] + n[1] * s], [b[0] + n[0] * s * 1.2, .155, b[1] + n[1] * s], [a[0] + n[0] * s * 1.2, .155, a[1] + n[1] * s]], EDGE); };
+    for (let c = first; c <= last; c++) { const x = (2 * c - 19) * U, a = [x, back + .005], b = [x + .6, back + .005]; slope(a, b, TALL, TALL, tile(c, plan.rows - 1), 1); beam(a, b, TALL, TALL, [0, 1]); }
+    const side = -corner, edge = side > 0 ? last : first; for (let r = 0; r < plan.rows; r++) { const z = (2 - 2 * r) * U, x = side * (W - .005), a = side < 0 ? [x, z + .6] : [x, z], b = side < 0 ? [x, z] : [x, z + .6], ha = sideAt(a[1]), hb = sideAt(b[1]); slope(a, b, ha, hb, tile(edge, r), .93); beam(a, b, ha, hb, [-side, 0]); }
+    { const x = side * W, h = sideAt(1.2); this.flatQuad(stand, [[x - .06, h + .07, 1.2], [x + .06, h + .07, 1.2], [x + .06, 0, 1.2], [x - .06, 0, 1.2]], EDGE); const z = back; this.flatQuad(stand, corner > 0 ? [[W, TALL + .07, z + .07], [W, TALL + .07, z - .05], [W, 0, z - .05], [W, 0, z + .07]] : [[-W, TALL + .07, z - .05], [-W, TALL + .07, z + .07], [-W, 0, z + .07], [-W, 0, z - .05]], EDGE); }
+    // Medianeras: a media altura para que se vea lo de detrás, y más altas donde nacen del muro del fondo.
+    const T = .05, tallAt = (r, joined) => joined && r === plan.rows - 1 ? 1.8 : HEDGE, wall = (a, b, along, cs, ha, hb) => {
+      // `along`: corre de lado a lado; si no, hacia el fondo. Se dibujan la cara que se ve, el remate y el canto.
+      const n = along ? [0, 1] : [corner, 0], q = cs, p0 = [a[0] + n[0] * T, a[1] + n[1] * T], p1 = [b[0] + n[0] * T, b[1] + n[1] * T], m0 = [a[0] - n[0] * T, a[1] - n[1] * T], m1 = [b[0] - n[0] * T, b[1] - n[1] * T], shade = along ? 1 : .93;
+      slope(p0, p1, ha, hb, q, shade);
+      this.flatQuad(stand, [[m0[0], ha + .03, m0[1]], [m1[0], hb + .03, m1[1]], [p1[0], hb + .03, p1[1]], [p0[0], ha + .03, p0[1]]], CAP); this.flatQuad(stand, [[p0[0], ha + .03, p0[1]], [p1[0], hb + .03, p1[1]], [p1[0], hb - .03, p1[1]], [p0[0], ha - .03, p0[1]]], EDGE);
+      for (const [c0, c1, y] of [[m0, p0, ha], [m1, p1, hb]]) this.flatQuad(stand, [[c0[0], y + .03, c0[1]], [c1[0], y + .03, c1[1]], [c1[0], 0, c1[1]], [c0[0], 0, c0[1]]], EDGE);
+    };
+    const bar = (a, b, w) => { const d = this.up.clone().multiplyScalar(w / 2), dir = V(b[0] - a[0], b[1] - a[1], b[2] - a[2]), n = new THREE.Vector3().crossVectors(dir, this.near).normalize().multiplyScalar(w / 2), p = V(...a), q = V(...b); stand.quad([p.clone().add(n), q.clone().add(n), q.clone().sub(n), p.clone().sub(n)], this.white, { tint: LINE }); const m = n.clone().multiplyScalar(.62), f = this.near.clone().multiplyScalar(.004); stand.quad([p.clone().add(m).add(f), q.clone().add(m).add(f), q.clone().sub(m).add(f), p.clone().sub(m).add(f)], this.white, { tint: RAIL }); void d; };
+    const fence = (a, b, kind) => { const tall = kind === 'g' ? 1.02 : .66, at = (t, y) => [a[0] + (b[0] - a[0]) * t, y, a[1] + (b[1] - a[1]) * t]; if (kind === 'g') { bar(at(0, .1), at(1, tall), .035); bar(at(1, .1), at(0, tall), .035); } for (let t = 0; t <= 1; t += .25) bar(at(t, 0), at(t, tall), .042); bar(at(0, .1), at(1, .1), .045); bar(at(0, tall), at(1, tall), .075); };
+    const door = (a, b, along) => { const w = .11; this.flatQuad(ground, along ? [[a[0], .005, a[1] - w], [b[0], .005, b[1] - w], [b[0], .005, b[1] + w], [a[0], .005, a[1] + w]] : [[a[0] - w, .005, a[1]], [a[0] + w, .005, a[1]], [b[0] + w, .005, b[1]], [b[0] - w, .005, b[1]]], DOOR); };
+    for (let c = first; c < last; c++) { let joined = true; for (let r = plan.rows - 1; r >= 0; r--) { const kind = plan.across[r * (COLS - 1) + c]; if (kind !== 'w') joined = false; if (kind === '.') continue; const x = (2 * c - 17) * U, z = (2 - 2 * r) * U, a = [x, z], b = [x, z + .6]; if (kind === 'd') door(a, b, false); else if (kind === 'w') { const high = joined && r === plan.rows - 1; wall(a, b, false, tile(corner > 0 ? c + 1 : c, r), high ? tallAt(r, true) : HEDGE, HEDGE); } else fence(a, b, kind); } }
+    for (let r = 0; r + 1 < plan.rows; r++) for (let c = first; c <= last; c++) { const kind = plan.along[r * COLS + c]; if (kind === '.') continue; const z = (2 - 2 * r) * U, x = (2 * c - 19) * U, a = [x, z], b = [x + .6, z]; if (kind === 'd') door(a, b, true); else if (kind === 'w') wall(a, b, true, tile(c, r), HEDGE, HEDGE); else fence(a, b, kind); }
   }
 
-  /** Una muestra para el catálogo: el mueble entero, cuatro baldosas o cuatro tiras de papel. */
-  sample(name) {
-    const group = new THREE.Group(), add = (node, x = 0, z = 0) => { const mesh = new THREE.Mesh(node.geometry, this.loose); mesh.scale.setScalar(SPAN); mesh.position.set(x, 0, z); const o = node.userData.offset; if (o) mesh.position.add(new THREE.Vector3(...o)); group.add(mesh); return mesh; };
-    if (/^(floor|paper)_/.test(name)) { const n = this.variants(name); if (!n) return null; for (let i = 0; i < 4; i++) name[0] === 'f' ? add(this.nodes[`${name}_${i % n}`], (i % 2) * .6, Math.floor(i / 2) * .6) : add(this.nodes[`${name}_${i % n}`], i * .6); return group; }
-    if (!this.nodes[name]) return null;
-    add(this.nodes[name]).add(new THREE.Mesh(this.nodes[name].geometry, this.ink));
-    for (const part of this.parts[name] || []) { const node = this.nodes[part], mesh = part.includes('__water') ? new THREE.Mesh(node.geometry, this.water) : this.part(part); if (!part.includes('__water')) mesh.position.set(...node.userData.at); group.add(mesh); }
-    return group;
+  /** Una pieza: su hoja, su brillo, su sitio para sentarse y el recuadro donde se toca. */
+  leaf({ item, at, info }, ground, stand, glow) {
+    const { kind } = item, one = art(kind), q = this.sprites.at(kind), lift = this.lifts.get(item.id) || 0, seed = item.id * 2.4 % 6.28, picked = this.held?.id === item.id, tint = picked ? this.held.bad ? [1, .62, .55, 1] : [1.06, 1.05, 1, 1] : [1, 1, 1, 1], sketch = this.editing && this.flat;
+    if (info.slot === 'toy' && !this.editing) return;
+    if (info.slot === 'wall' || info.slot === 'window') {
+      if (sketch || item.turn % 2 && (item.turn === 1 ? -1 : 1) === this.corner) return; const [ax, az] = spin(1, 0, at.turn), [nx, nz] = spin(0, 1, at.turn), room = info.w * U; let h = Math.max(.2, info.y1 - info.y0), w = h * q.ratio * SCALE / Math.SQRT1_2, n = 1;
+      if (info.w >= 9) { n = 2; w = room / n; h = w / q.ratio * .92; } else if (w > room) { h *= room / w; w = room; }
+      const y = at.y + lift + (info.w >= 9 ? info.y1 - h : (info.y0 + info.y1) / 2 - h / 2), out = .02 + (picked ? .05 : 0), p = (u, v) => V(at.x + ax * u + nx * out, y + v * h, at.z + az * u + nz * out);
+      // El muro lateral se ve más en sombra que el del fondo.
+      const dim = at.turn % 2 ? .95 : 1; for (let k = 0; k < n; k++) { const l = -w * n / 2 + k * w; stand.quad([p(l, 1), p(l + w, 1), p(l + w, 0), p(l, 0)], q, { tint: [tint[0] * dim, tint[1] * dim, tint[2] * dim, 1], sway: one.sway || 0, phase: seed + k }); if (one.glow) this.gleam(glow, p(l + w * one.glow[0], one.glow[1]), info.lamp?.[3] || 1); }
+      const c = [p(-w * n / 2, 1), p(w * n / 2, 1), p(w * n / 2, 0), p(-w * n / 2, 0)], as = c.map(v => v.dot(this.right)), bs = c.map(v => v.dot(this.up)); this.boxes.set(item.id, { l: Math.min(...as), r: Math.max(...as), b: Math.min(...bs), t: Math.max(...bs), depth: this.depth(at.x, at.z) - .3, plane: V(at.x, y, at.z), top: p(0, 1), rect: true }); return;
+    }
+    const [w, h] = this.measure(kind);
+    if (info.slot === 'rug') {
+      const flip = one.turned ? !this.flipped(at.turn) : this.flipped(at.turn), y = .008 + lift; let c;
+      if (one.flat) { const [ax, az] = spin(1, 0, at.turn % 2), W = info.w * U / 2, D = info.d * U / 2; const p = (a, b) => V(at.x + ax * a - az * b, y, at.z + az * a + ax * b); c = [p(-W, -D), p(W, -D), p(W, D), p(-W, D)]; }
+      else { const long = Math.abs(info.w - info.d) > 3, k = long ? .62 : .5, W = w * (long ? .60 : .52), D = h * (long ? .62 : .5) * .55 / Math.sin(PITCH), f = this.fore, r = this.right, p = (a, b) => V(at.x + r.x * a - f.x * b, y, at.z + r.z * a - f.z * b); void k; c = [p(-W, D), p(W, D), p(W, -D), p(-W, -D)]; }
+      ground.quad(c, q, { flip, tint: sketch ? [1, 1, 1, .55] : tint }); this.boxes.set(item.id, { rug: this.rect(item), depth: -1e3, top: V(at.x, .05, at.z) }); return;
+    }
+    let P = V(at.x, at.y + lift, at.z), plane, flip = this.flipped(at.turn), b0;
+    if (info.slot === 'top') {
+      if (sketch) return; const host = this.plan.items.find(o => o.id === item.host), base = host && this.boxes.get(host.id), spot = art(host?.kind)?.tops?.[item.spot]; if (!base?.where || !spot) return;
+      P = base.where(base.flip ? 1 - spot[0] : spot[0], spot[1]).addScaledVector(this.near, .12 + (1 - spot[1]) * .1); plane = { at: P, way: this.fore }; b0 = -h * .07 + (this.lifts.get(item.id) || 0);
+    } else {
+      const g = this.rect(item), W = g.w * U / 2, D = g.d * U / 2, front = V((this.corner > 0 ? W : -W), 0, D), edge = V((this.corner > 0 ? -W : W), 0, D), line = edge.clone().sub(V(-edge.x, 0, -D)).normalize(), way = V(-line.z, 0, line.x); if (way.dot(this.fore) < 0) way.negate();
+      // La hoja va en la diagonal del hueco: así lo que está delante la tapa y lo que está detrás queda detrás, píxel a píxel.
+      plane = { at: P.clone().addScaledVector(this.fore, -.12), way }; b0 = front.dot(this.up) * (one.foot ?? .9) * Math.min(1, w / ((info.w + info.d) * U * .636) + .1);
+    }
+    const p = (a, b) => this.onto(P, a, b, plane), corners = [p(-w / 2, b0 + h), p(w / 2, b0 + h), p(w / 2, b0), p(-w / 2, b0)], where = (u, v) => p((u - .5) * w, b0 + v * h);
+    (sketch ? ground : stand).quad(corners, q, { flip, tint: sketch ? [1, 1, 1, .42] : tint, sway: one.sway || 0, phase: seed });
+    const a0 = P.dot(this.right), bb = P.dot(this.up) + b0; this.boxes.set(item.id, { l: a0 - w / 2, r: a0 + w / 2, b: bb, t: bb + h, depth: this.depth(P.x, P.z), plane: P, flip, where, name: kind, top: where(.5, 1) });
+    if (one.glow && !sketch) this.gleam(glow, where(flip ? 1 - one.glow[0] : one.glow[0], one.glow[1]), info.lamp?.[3] || 1);
+    // Dónde se apoya quien lo usa y lo que le queda por delante.
+    const use = info.uses?.find(u => u.seat); if (one.seat && use && !sketch) {
+      const seat = V(...this.mover(at)(...use.seat)), to = where(flip ? 1 - one.seat[0] : one.seat[0], one.seat[1]), d = to.clone().sub(seat), shift = this.right.clone().multiplyScalar(d.dot(this.right)).addScaledVector(this.up, d.dot(this.up)); this.seats.push({ at: seat, shift, id: item.id, kind, role: use.role });
+      if (one.rim) { const front = { at: seat.clone().addScaledVector(this.fore, .62), way: this.fore }; for (const shape of one.rim) stand.piece(shape, q, (u, v) => this.onto(P, (u - .5) * w, b0 + v * h, front), { flip, tint }); }
+    }
   }
+  gleam(bag, at, power) { const r = .55 + .42 * power, a = this.right.clone().multiplyScalar(r), b = this.up.clone().multiplyScalar(r); bag.quad([at.clone().sub(a).add(b), at.clone().add(a).add(b), at.clone().add(a).sub(b), at.clone().sub(a).sub(b)], { u0: 0, u1: 1, v0: 1, v1: 0 }, { tint: [1, 1, 1, .16 + .10 * power] }); }
+  /** Quien se sube a un mueble se dibuja donde está pintado el asiento. Devuelve cuánto se desplaza su hoja. */
+  perch(x, y, z, out = new THREE.Vector3()) {
+    out.set(0, 0, 0); let best = 0; for (const s of this.seats) { const d = Math.hypot(x - s.at.x, (y - s.at.y) * 1.3, z - s.at.z); if (d > .5) continue; const k = 1 - Math.min(1, Math.max(0, (d - .06) / .44)), w = k * k * (3 - 2 * k); if (w > best) { best = w; out.copy(s.shift).multiplyScalar(w).addScaledVector(this.fore, .42 * w); this.sat = s; } } if (!best) this.sat = null; return best;
+  }
+
+  /** Desde qué esquina se mira. */
+  open(yaw) { const corner = yaw < 0 ? -1 : 1; if (corner === this.corner) return; this.corner = corner; this.draw(); }
+
+  // ---------- Lo que se mueve ----------
+  loosen(edit) {
+    for (const node of Object.values(this.movers)) node.removeFromParent(); this.movers = {}; if (edit) return; const names = {}, { plan } = this;
+    for (const item of plan.items) if (this.info[item.kind]?.slot === 'toy') { const at = this.spot(item), part = item.kind.slice(4), id = names[part] = (names[part] || 0) + 1; this.toy(item.kind, id > 1 ? `${part}_${id}` : part, at.x, at.z); }
+    if (!this.movers.ball) { const p = this.anchors.play_look || [0, 0, 0]; this.toy('toy_ball', 'ball', p[0], p[2]).userData.ghost = true; }
+    // El fuego: sin dibujo propio (ya está en la chimenea), pero de ahí salen las pavesas.
+    const fire = plan.items.find(o => o.kind === 'fireplace'), box = fire && this.boxes.get(fire.id); if (fire) { const flame = new THREE.Object3D(), at = this.spot(fire); box?.where ? flame.position.copy(box.where(.5, .36)) : flame.position.set(at.x, .5, at.z + .3); this.movers.flame = flame; this.root.add(flame); }
+    const plate = this.anchors.food_plate; if (plate) { const meal = new THREE.Object3D(); meal.position.set(...plate); const seat = this.seats.find(s => s.role === 'food'); if (seat) meal.position.copy(seat.at).add(seat.shift).addScaledVector(this.near, .4); this.movers.meal = meal; this.root.add(meal); }
+  }
+  toy(kind, name, x, z) {
+    const [w, h] = this.measure(kind), r = { toy_ball: .2, toy_yarn: .13, toy_plush: .2 }[kind] || .14, size = Math.max(h, r * 2 * .9), geometry = new THREE.PlaneGeometry(size * w / h, size), mesh = new THREE.Mesh(geometry, this.toyPaper); this.cover(mesh, kind); mesh.position.set(x, r, z); mesh.frustumCulled = false; mesh.renderOrder = 2; mesh.userData.item = kind; mesh.userData.paper = true; mesh.userData.low = size / 2 - r; mesh.userData.rolls = kind === 'toy_ball' || kind === 'toy_yarn'; this.root.add(mesh); this.movers[name] = mesh; return mesh;
+  }
+  cover(mesh, kind) { const q = this.sprites.at(kind), g = mesh.geometry, uv = g.attributes.uv, n = uv.count; if (!g.attributes.tint) { g.setAttribute('tint', new THREE.Float32BufferAttribute(new Array(n * 4).fill(1), 4)); g.setAttribute('sway', new THREE.Float32BufferAttribute(new Array(n * 2).fill(0), 2)); } if (!q) { this.dirtyToys = true; mesh.visible = false; return; } mesh.visible = true; [[q.u0, q.v0], [q.u1, q.v0], [q.u0, q.v1], [q.u1, q.v1]].forEach(([u, v], i) => uv.setXY(i, u, v)); uv.needsUpdate = true; }
+  dressToys() { this.dirtyToys = false; for (const node of Object.values(this.movers)) if (node.userData.item) this.cover(node, node.userData.item); }
 
   // ---------- Luz ----------
   /** Rincones en penumbra: lo que hay pegado a paredes y muebles se oscurece un poco. */
@@ -263,7 +186,7 @@ export class House {
     const solid = new Float32Array(GW * GH), { plan } = this, fill = (x, z, w, d) => { for (let r = Math.max(0, Math.round((z - OZ) / STEP)); r < Math.min(GH, Math.round((z + d - OZ) / STEP)); r++) for (let c = Math.max(0, Math.round((x - OX) / STEP)); c < Math.min(GW, Math.round((x + w - OX) / STEP)); c++) solid[r * GW + c] = 1; };
     const W = this.width; fill(-W - .6, this.back - .5, 2 * W + 1.2, .5); fill(-W - .6, this.back, .6, 1.2 - this.back); fill(W, this.back, .6, 1.2 - this.back);
     for (let r = 0; r < plan.rows; r++) for (let c = 0; c < COLS; c++) { if (c < COLS - 1 && plan.across[r * (COLS - 1) + c] === 'w') fill((2 * c - 17) * U - .1, (2 - 2 * r) * U, .2, .6); if (r + 1 < plan.rows && plan.along[r * COLS + c] === 'w') fill((2 * c - 19) * U, (2 - 2 * r) * U - .1, .6, .2); }
-    for (const item of plan.items) if (this.info[item.kind].slot === 'floor' && item.id !== this.lifted) { const q = this.rect(item); fill(q.x * U + .06, q.z * U + .06, q.w * U - .12, q.d * U - .12); }
+    for (const item of plan.items) if (this.info[item.kind].slot === 'floor') { const q = this.rect(item); fill(q.x * U + .06, q.z * U + .06, q.w * U - .12, q.d * U - .12); }
     const pass = (a, dx, dz) => { const b = new Float32Array(a.length), R = 4; for (let r = 0; r < GH; r++) for (let c = 0; c < GW; c++) { let sum = 0, w = 0; for (let k = -R; k <= R; k++) { const x = c + dx * k, z = r + dz * k; if (x < 0 || z < 0 || x >= GW || z >= GH) continue; const g = 5 - Math.abs(k); sum += a[z * GW + x] * g; w += g; } b[r * GW + c] = sum / w; } return b; };
     const soft = pass(pass(solid, 1, 0), 0, 1); for (let i = 0; i < soft.length; i++) this.nook[i] = Math.min(255, soft[i] * 255);
     this.uniforms.uNook.value.needsUpdate = true;
@@ -276,19 +199,24 @@ export class House {
   }
 
   // ---------- Decorar ----------
-  /** Coloca un mueble sin rehacer nada más. */
-  place(item, float = 0) { const node = this.items.get(item.id), at = this.spot(item); if (!node || !at) return; at.y += float; node.matrix.copy(this.matrix(at)); node.matrixWorldNeedsUpdate = true; for (const o of this.plan.items) if (o.host === item.id) this.place(o, float); }
-  /** Mueble bajo el dedo: el más cercano a la cámara cuya caja toque el rayo. */
-  /** Dónde está un mueble: el que se decora tiene su nodo; los demás van fundidos en una sola malla y se calcula. */
-  placed(item) { const node = this.items.get(item.id); if (node) return node.matrix; const at = this.spot(item); return at && this.matrix(at); }
+  /** Coloca un mueble sin rehacer nada más. `float`: lo que se levanta mientras se lleva. */
+  place(item, float = 0) { if (float) this.lifts.set(item.id, float); else this.lifts.delete(item.id); this.draw(); }
+  /** Señala el que se tiene cogido. */
+  hold(id, bad = false) { if (this.held?.id === id && this.held?.bad === bad || !this.held && id == null) return; this.held = id == null ? null : { id, bad }; this.lifts.clear(); this.draw(); }
+  /** Mueble bajo el dedo: el dibujo de más adelante que esté pintado en ese punto. */
   hit(ray, only) {
-    let best = null; const inverse = new THREE.Matrix4(), own = new THREE.Ray(), at = new THREE.Vector3();
+    let best = null; const at = V(0, 0, 0);
     for (const item of this.plan.items) {
-      const id = item.id, info = this.info[item.kind]; if (!info || (only && !only(info, item))) continue;
-      const matrix = this.placed(item); if (!matrix) continue;
-      own.copy(ray).applyMatrix4(inverse.copy(matrix).invert()); const box = this.piece(item.kind).box; if (!own.intersectBox(box, at)) continue;
-      const far = at.applyMatrix4(matrix).distanceTo(ray.origin) + (info.slot === 'rug' ? .6 : 0); if (!best || far < best.far) best = { id, far };
+      const info = this.info[item.kind], box = this.boxes.get(item.id); if (!info || !box || only && !only(info, item)) continue; let on = false;
+      if (box.rug) { const k = -ray.origin.y / ray.direction.y, x = ray.origin.x + ray.direction.x * k, z = ray.origin.z + ray.direction.z * k, q = box.rug; on = x > q.x * U && x < (q.x + q.w) * U && z > q.z * U && z < (q.z + q.d) * U; }
+      else {
+        at.copy(ray.origin).addScaledVector(ray.direction, (box.plane.clone().sub(ray.origin)).dot(this.near) / ray.direction.dot(this.near)); const a = at.dot(this.right), b = at.dot(this.up), pad = info.slot === 'top' ? .10 : .03; if (a < box.l - pad || a > box.r + pad || b < box.b - pad || b > box.t + pad) continue;
+        const u = (a - box.l) / (box.r - box.l), v = (b - box.b) / (box.t - box.b); on = box.rect || info.slot === 'top' || this.sprites.solid(box.name, box.flip ? 1 - u : u, v);
+      }
+      const near = box.depth + (info.slot === 'top' ? .4 : 0); if (on && (!best || near > best.near)) best = { id: item.id, near };
     }
     return best;
   }
+  /** El punto de arriba de un mueble, para poner algo encima. */
+  above(id) { return this.boxes.get(id)?.top?.clone() || null; }
 }

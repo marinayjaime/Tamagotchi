@@ -232,6 +232,14 @@ final class LifeTests: XCTestCase {
         old.save.watchedAt = nil
         old.advance(hour)
         XCTAssertEqual(old.save.yard?.plots.count, 3)
+        // Con una casa mayor se abre más huerto, también en una partida de antes, y lo plantado sigue igual.
+        let before = old.save.yard!.plots
+        XCTAssertEqual(old.engine.lifeReport(of: old.save, at: old.now, timeZone: old.tz)?.closedPlots, [2, 4, 6])
+        var bigger = old.engine.dwelling(of: old.save); bigger.level = 4; old.save.home.dwelling = bigger
+        old.advance(hour)
+        XCTAssertEqual(old.save.yard?.plots.count, 5)
+        XCTAssertEqual(old.save.yard?.plots.prefix(3).map(\.crop), before.map(\.crop))
+        XCTAssertEqual(old.engine.lifeReport(of: old.save, at: old.now, timeZone: old.tz)?.closedPlots, [6])
         let harvested = h.save.yard?.harvested
         h.save.pet?.status = .dead
         h.save.pet?.vital = VitalState()

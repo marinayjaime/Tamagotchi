@@ -114,7 +114,7 @@ public struct StageDirector: Sendable {
         for r in 0..<rows { for c in 0..<cols {
             let x = x0 + (Float(c) + 0.5) * cell, z = z0 + (Float(r) + 0.5) * cell
             // Delante de la casa, las jardineras y el escalón: solo se pasa por en medio.
-            if z < 1.75, abs(x) < half || z < 1.2 {
+            if z < 1.4, abs(x) < half || z < 1.2 {
                 free[r * cols + c] = z < 1.2 ? HomeSpace.index(Double(x), Double(z)).map { home.free[$0] } ?? false : abs(x) < 0.8
             } else { free[r * cols + c] = yard.isFree(V3(x, 0, z), radius: 0.01) }
         } }

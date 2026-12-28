@@ -32,12 +32,11 @@ export class Decor {
     this.marks = new THREE.Group(); this.marks.visible = false;
     const glass = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
     this.foot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glass('#8fd14f', .85)); this.foot.material.depthTest = true; this.foot.renderOrder = 2;
-    this.shell = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glass('#fff3c4', .2)); this.shell.renderOrder = 21; this.shell.matrixAutoUpdate = false;
     this.line = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glass('#7fbf4d', .55)); this.line.renderOrder = 21;
     this.area = new THREE.Mesh(new THREE.BufferGeometry(), glass('#fff3b0', 0)); this.area.renderOrder = 18;
     this.rim = new THREE.Mesh(new THREE.BufferGeometry(), glass('#ffffff', .95)); this.rim.material.depthTest = true; this.rim.renderOrder = 19;
     this.net = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#5a3a22', transparent: true, opacity: .3, depthTest: false })); this.net.renderOrder = 19;
-    this.marks.add(this.foot, this.shell, this.line, this.net, this.area, this.rim); app.stage.scene.add(this.marks);
+    this.marks.add(this.foot, this.line, this.net, this.area, this.rim); app.stage.scene.add(this.marks);
     this.bind();
   }
   get info() { return this.app.stage.house.info; }
@@ -337,9 +336,8 @@ export class Decor {
   }
   mark() {
     const item = this.item(), { house } = this.app.stage, bad = !!this.drag?.bad, info = item && this.info[item.kind]; this.net.visible = this.mode === 'walls' || this.mode === 'paint' && !!this.room && !this.whole || !!this.drag?.from; this.line.visible = false; this.area.visible = this.rim.visible = this.mode === 'paint' && !!this.room;
-    this.foot.visible = this.shell.visible = !!item && this.mode === 'item'; if (!this.foot.visible) return;
-    const at = house.spot(item), box = house.piece(item.kind).box, size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3()), tone = bad ? '#e0533d' : '#8fd14f';
-    this.shell.matrix.copy(house.matrix(at)).multiply(new THREE.Matrix4().makeTranslation(mid.x, mid.y, mid.z)).scale(size.addScalar(.05)); this.shell.material.color.set(bad ? '#e0533d' : '#fff3c4'); this.shell.material.opacity = bad ? .38 : ['floor', 'toy', 'rug'].includes(info.slot) ? 0 : .22; this.shell.matrixWorldNeedsUpdate = true;
+    this.foot.visible = !!item && this.mode === 'item'; house.hold(this.foot.visible ? item.id : null, bad); if (!this.foot.visible) return;
+    const tone = bad ? '#e0533d' : '#8fd14f';
     const flat = info.slot === 'wall' || info.slot === 'window' || info.slot === 'top'; this.foot.visible = !flat; if (flat) return;
     const q = house.rect(item); const rug = info.slot === 'rug' ? .24 : .1; this.foot.position.set((q.x + q.w / 2) * U, info.slot === 'rug' ? .012 : .03, (q.z + q.d / 2) * U); this.foot.scale.set(q.w * U + rug, 1, q.d * U + rug); this.foot.material.color.set(tone);
   }

@@ -101,7 +101,8 @@ export async function loadEngine(url, onProgress, bytes = 0) {
     /** Avanza la escena y devuelve el fotograma (colocación, clip y tiempos). */
     frame(dt) {
       if (engine.crashed) return null;
-      try { return new Float32Array(ex.memory.buffer, ex.nido_frame(dt), 32); } catch (error) { fail(error); return null; }
+      // Primero se avanza y luego se mira la memoria: si el motor la amplía por el camino, la de antes deja de valer.
+      try { const at = ex.nido_frame(dt); return new Float32Array(ex.memory.buffer, at, 32); } catch (error) { fail(error); return null; }
     },
   };
 

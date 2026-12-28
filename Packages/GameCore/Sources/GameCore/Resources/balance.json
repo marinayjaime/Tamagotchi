@@ -2135,6 +2135,11 @@
     "craftMax": 12,
     "craftXP": 25,
     "plots": 3,
+    "morePlots": [
+      2,
+      4,
+      6
+    ],
     "dryHours": 10,
     "dryGrowth": 0.25,
     "weedMinHours": 12,

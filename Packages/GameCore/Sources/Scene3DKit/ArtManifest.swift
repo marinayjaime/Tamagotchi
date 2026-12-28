@@ -11,8 +11,8 @@ import GameCore
 public struct ArtManifest: Decodable, Sendable {
     public struct ClipInfo: Decodable, Sendable {
         public var durationSeconds: Double
-        public var channels: Int
-        public var movingChannels: Int
+        public var channels: Int?
+        public var movingChannels: Int?
         public var loop: Bool
     }
 
@@ -20,16 +20,17 @@ public struct ArtManifest: Decodable, Sendable {
         public var file: String
         public var bytes: Int
         public var sha256: String
-        public var vertices: Int
-        public var triangles: Int
-        public var meshCount: Int
+        /// Solo los paquetes con malla; un dibujo de papel no tiene.
+        public var vertices: Int?
+        public var triangles: Int?
+        public var meshCount: Int?
         public var attachments: [String]
         public var animations: [String: ClipInfo]
         public var formID: String
         public var lineage: String
         public var tier: String
         public var from: [String]
-        public var look: CreatureLook
+        public var look: CreatureLook?
     }
 
     public struct World: Decodable, Sendable {
