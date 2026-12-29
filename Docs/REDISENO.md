@@ -49,28 +49,29 @@ Todos los números están en `cozy.json` y `home.json`; se simulan con `python3 
 | Melón | 190 | 3 400 |
 | Carambola | 200 | 5 000 |
 
-Con cuatro parcelas la primera cosecha da **500** (Jaime, 29-12-2026); con seis y carambola, 1 200. Mejoras: quinta y sexta parcela (1 500 y 4 000) y cesta de cuatro y cinco cosechas (500 y 2 600). Los precios no han subido: una pieza sencilla vale entre 50 y 450.
+Con cuatro parcelas la primera cosecha da **500** (Jaime, 29-12-2026); con seis y carambola, 1 200. Mejoras: quinta y sexta parcela (1 500 y 4 000) y cesta de cuatro y cinco cosechas (500 y 2 600). Una pieza sencilla vale entre 50 y 450.
 
 **Otros ingresos.** Hallazgos (uno cada dos horas y media, hasta ocho esperando), encargos opcionales, regalos en cartas, vender muebles a mitad de precio.
 
-**Precios.** Los pedidos: objetos pequeños 50–120, básicos 180–450, diseño 500–1 100, raros 1 500–3 500, ampliaciones 5 000–12 000. Tener una pieza de cada cuesta 106 700 semillas; con ampliaciones, jardín y plantación, unas 195 000.
+**Precios.** Los pedidos: objetos pequeños 50–120, básicos 180–450, diseño 500–1 100, raros 1 500–3 500, ampliaciones 5 000–12 000. Con la cosecha de 500, Jaime aprobó subir solo lo grande (29-12-2026): **raros 9 000–21 000** (seis veces más) y **ampliaciones 20 000, 40 000, 65 000, 95 000 y 130 000**. Lo pequeño, las piezas de temporada, el jardín y la plantación siguen igual. Tener una pieza de cada cuesta 288 140 semillas; las cinco ampliaciones, 350 000.
 
 **Resultado simulado** (mediana de 24 partidas, hitos en días, salida con 150 semillas; es una estimación con un jugador que gasta con sensatez, no una medida de jugadores reales):
 
 | | 1 vez al día | 3 veces | 6 veces |
 |---|---|---|---|
-| Ingreso el día 1 / 7 / 30 | 1 575 / 4 477 / 6 112 | 4 935 / 13 314 / 13 326 | 5 624 / 14 530 / 14 538 |
+| Ingreso el día 1 / 7 / 30 | 1 575 / 4 453 / 6 126 | 4 935 / 13 316 / 13 330 | 5 624 / 14 528 / 14 544 |
 | Primera pieza | el primer rato | el primer rato | el primer rato |
 | 8 piezas | 2 | 1 | el primer día |
-| 25 piezas | 12 | 4 | 4 |
-| Primera ampliación | 9 | 3 | 2 |
-| 60 piezas | 23 | 9 | 8 |
-| Casa al máximo | 26 | 11 | 9 |
-| 120 piezas | 35 | 14 | 11 |
+| 25 piezas | 15 | 5 | 5 |
+| Primera ampliación | 12 | 4 | 4 |
+| 60 piezas | 54 | 23 | 21 |
+| Primera pieza rara | 76 | 35 | 32 |
+| Casa al máximo | 76 | 33 | 30 |
+| 120 piezas | 85 | 36 | 32 |
 
 Jugar 16 horas seguidas el primer día da unas 5 700 semillas.
 
-Con estos precios, quien entra tres veces al día lo tiene casi todo en dos semanas, mientras que la historia dura tres meses. Si se queda corto, lo que hay que tocar son los precios de ampliaciones y piezas raras, no la cosecha.
+Quien entra tres veces al día tiene la casa al máximo en un mes largo; la historia dura tres. Si se queda corto, se tocan los precios de ampliaciones y piezas raras, no la cosecha.
 
 La simulación no cuenta los regalos de la historia ni las piezas repetidas (sillas, lámparas), que tiran en direcciones contrarias.
 

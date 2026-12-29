@@ -33,11 +33,11 @@
   "home": {
     "levels": [
       {"cols": 9, "rows": 9, "pieces": 40, "price": 0, "hours": 0},
-      {"cols": 11, "rows": 10, "pieces": 56, "price": 5000, "hours": 8},
-      {"cols": 13, "rows": 11, "pieces": 74, "price": 6500, "hours": 12},
-      {"cols": 15, "rows": 13, "pieces": 96, "price": 8000, "hours": 16},
-      {"cols": 17, "rows": 14, "pieces": 118, "price": 10000, "hours": 20},
-      {"cols": 19, "rows": 17, "pieces": 150, "price": 12000, "hours": 24}
+      {"cols": 11, "rows": 10, "pieces": 56, "price": 20000, "hours": 8},
+      {"cols": 13, "rows": 11, "pieces": 74, "price": 40000, "hours": 12},
+      {"cols": 15, "rows": 13, "pieces": 96, "price": 65000, "hours": 16},
+      {"cols": 17, "rows": 14, "pieces": 118, "price": 95000, "hours": 20},
+      {"cols": 19, "rows": 17, "pieces": 150, "price": 130000, "hours": 24}
     ]
   },
   "shops": {

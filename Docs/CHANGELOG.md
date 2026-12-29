@@ -2,7 +2,8 @@
 
 ## 0.4.1 (29-12-2026)
 
-- **La cosecha da 500 semillas cada 2 horas** desde el primer cultivo y con las cuatro parcelas de salida; antes daba 32. Con mejores cultivos y las seis parcelas llega a 1 200. Los precios no cambian y las partidas empezadas lo notan al abrirlas.
+- **La cosecha da 500 semillas cada 2 horas** desde el primer cultivo y con las cuatro parcelas de salida; antes daba 32. Con mejores cultivos y las seis parcelas llega a 1 200. Las partidas empezadas lo notan al abrirlas.
+- **Suben las ampliaciones** (de 5 000–12 000 a 20 000–130 000) **y los muebles raros** (de 1 500–3 500 a 9 000–21 000). El resto cuesta lo mismo y lo ya comprado se queda.
 
 ## 0.4.0: poses y cinco casas propias (29-12-2026)
 
