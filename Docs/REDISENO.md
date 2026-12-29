@@ -39,17 +39,17 @@ Todos los números están en `cozy.json` y `home.json`; se simulan con `python3 
 
 | Cultivo | Semillas por parcela | Cuesta |
 |---|---|---|
-| Rábano | 8 | — |
-| Lechuga | 9 | 60 |
-| Zanahoria | 10 | 140 |
-| Fresa | 12 | 300 |
-| Tomate | 14 | 700 |
-| Maíz | 16 | 1 300 |
-| Calabaza | 18 | 2 200 |
-| Melón | 20 | 3 400 |
-| Carambola | 22 | 5 000 |
+| Rábano | 125 | — |
+| Lechuga | 130 | 60 |
+| Zanahoria | 135 | 140 |
+| Fresa | 145 | 300 |
+| Tomate | 155 | 700 |
+| Maíz | 165 | 1 300 |
+| Calabaza | 175 | 2 200 |
+| Melón | 190 | 3 400 |
+| Carambola | 200 | 5 000 |
 
-Con cuatro parcelas la primera cosecha da 32; con seis y carambola, 132. Mejoras: quinta y sexta parcela (1 500 y 4 000) y cesta de cuatro y cinco cosechas (500 y 2 600). La cantidad no se copia de Tsuki porque sus precios son otros: aquí una pieza sencilla vale entre 50 y 450.
+Con cuatro parcelas la primera cosecha da **500** (Jaime, 29-12-2026); con seis y carambola, 1 200. Mejoras: quinta y sexta parcela (1 500 y 4 000) y cesta de cuatro y cinco cosechas (500 y 2 600). Los precios no han subido: una pieza sencilla vale entre 50 y 450.
 
 **Otros ingresos.** Hallazgos (uno cada dos horas y media, hasta ocho esperando), encargos opcionales, regalos en cartas, vender muebles a mitad de precio.
 
@@ -59,16 +59,18 @@ Con cuatro parcelas la primera cosecha da 32; con seis y carambola, 132. Mejoras
 
 | | 1 vez al día | 3 veces | 6 veces |
 |---|---|---|---|
-| Ingreso el día 1 / 7 / 30 | 171 / 258 / 470 | 390 / 756 / 1 564 | 440 / 892 / 1 720 |
+| Ingreso el día 1 / 7 / 30 | 1 575 / 4 477 / 6 112 | 4 935 / 13 314 / 13 326 | 5 624 / 14 530 / 14 538 |
 | Primera pieza | el primer rato | el primer rato | el primer rato |
-| 8 piezas | 14 | 4 | 2 |
-| 25 piezas | 69 | 32 | 28 |
-| Primera ampliación | 56 | 25 | 24 |
-| 60 piezas | 136 | 61 | 56 |
-| Casa al máximo | 154 | 71 | 64 |
-| 120 piezas | 188 | 91 | 83 |
+| 8 piezas | 2 | 1 | el primer día |
+| 25 piezas | 12 | 4 | 4 |
+| Primera ampliación | 9 | 3 | 2 |
+| 60 piezas | 23 | 9 | 8 |
+| Casa al máximo | 26 | 11 | 9 |
+| 120 piezas | 35 | 14 | 11 |
 
-Jugar 16 horas seguidas el primer día da unas 440 semillas: dos o tres piezas, no la casa.
+Jugar 16 horas seguidas el primer día da unas 5 700 semillas.
+
+Con estos precios, quien entra tres veces al día lo tiene casi todo en dos semanas, mientras que la historia dura tres meses. Si se queda corto, lo que hay que tocar son los precios de ampliaciones y piezas raras, no la cosecha.
 
 La simulación no cuenta los regalos de la historia ni las piezas repetidas (sillas, lámparas), que tiran en direcciones contrarias.
 

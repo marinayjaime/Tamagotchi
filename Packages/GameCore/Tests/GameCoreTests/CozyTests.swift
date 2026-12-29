@@ -40,7 +40,9 @@ final class CozyTests: XCTestCase {
         XCTAssertEqual(rules.farm.crops[0].minutes, 120)
         XCTAssertTrue(rules.farm.crops.allSatisfy { $0.minutes == 120 }, "se recoge cada 2 horas")
         XCTAssertEqual(rules.shops.hours, 6)
-        XCTAssertEqual(rules.farm.crops[0].seeds, 8)
+        // Jaime: 500 semillas cada 2 horas desde el primer cultivo, con las parcelas de salida.
+        XCTAssertEqual(rules.farm.crops[0].seeds * rules.farm.plots.filter { $0 == 0 }.count, 500)
+        XCTAssertTrue(rules.farm.crops.allSatisfy { $0.minutes == 120 })
         XCTAssertEqual(rules.farm.baskets[0].harvests, 3)
     }
 
@@ -59,7 +61,7 @@ final class CozyTests: XCTestCase {
         XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start)
         XCTAssertEqual(c.report.farm.ready, 3)
         try c.do(.harvest)
-        XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start + 96)
+        XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start + 1500)
         XCTAssertEqual(c.report.intro, "shop")
         XCTAssertEqual(c.report.shops.first { $0.id == "general" }!.offers.map(\.piece).sorted(), c.engine.cozy!.shop("general")!.first.sorted())
         try c.do(.buy(shop: "general", piece: "pouf"))
@@ -84,13 +86,13 @@ final class CozyTests: XCTestCase {
         var c = try Calm(); try c.settle()
         XCTAssertEqual(c.report.farm.ready, 0)
         c.wait(119 * 60); XCTAssertEqual(c.report.farm.ready, 0)
-        c.wait(61); XCTAssertEqual(c.report.farm.seeds, 32)
-        c.wait(2 * 3600); XCTAssertEqual(c.report.farm.seeds, 64)
-        c.wait(90 * 86400); XCTAssertEqual(c.report.farm.seeds, 96)
+        c.wait(61); XCTAssertEqual(c.report.farm.seeds, 500)
+        c.wait(2 * 3600); XCTAssertEqual(c.report.farm.seeds, 1000)
+        c.wait(90 * 86400); XCTAssertEqual(c.report.farm.seeds, 1500)
         XCTAssertNil(c.report.farm.next)
         let before = c.save.wallet.seeds
         try c.do(.harvest)
-        XCTAssertEqual(c.save.wallet.seeds, before + 96)
+        XCTAssertEqual(c.save.wallet.seeds, before + 1500)
         XCTAssertThrowsError(try c.do(.harvest))
         // Lo que llevaba la siguiente no se pierde.
         c.wait(150 * 60); try c.do(.harvest); c.wait(90 * 60 + 1)
@@ -104,7 +106,7 @@ final class CozyTests: XCTestCase {
         try c.do(.unlockCrop("lettuce")); try c.do(.plant("lettuce"))
         try c.do(.buyPlot); try c.do(.buyBasket)
         c.wait(86400)
-        XCTAssertEqual(c.report.farm.seeds, 9 * 5 * 4)
+        XCTAssertEqual(c.report.farm.seeds, 130 * 5 * 4)
         try c.do(.buyPlot)
         XCTAssertEqual(c.report.farm.ready, 0, "la parcela nueva no multiplica lo que ya esperaba")
         XCTAssertThrowsError(try c.do(.buyPlot))

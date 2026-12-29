@@ -1,5 +1,9 @@
 # Cambios
 
+## 0.4.1 (29-12-2026)
+
+- **La cosecha da 500 semillas cada 2 horas** desde el primer cultivo y con las cuatro parcelas de salida; antes daba 32. Con mejores cultivos y las seis parcelas llega a 1 200. Los precios no cambian y las partidas empezadas lo notan al abrirlas.
+
 ## 0.4.0: poses y cinco casas propias (29-12-2026)
 
 - **Ilustraciones enteras para cada momento.** 64 de los vecinos y 48 de la criatura, de Codex (`ArtDirectionPoses/`). Se ven comiendo, jugando, leyendo, tejiendo, tocando, bañándose o durmiendo según la hora, el sitio, su rutina y lo que se les ha visitado. Quien se queda en el mismo rato sigue igual al volver.

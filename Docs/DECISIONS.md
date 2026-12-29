@@ -281,6 +281,7 @@ Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El deta
 ### Escenas fijas (28-12-2026)
 
 - **Ningún personaje camina nunca** (Jaime). Contradice el documento maestro (caminar, trotar, seguir el dedo) y manda esto. Se han quitado las rutas, los paseos, los pasos y sus sonidos. Los gestos `Walk` y `Run` siguen en los datos de cada forma porque el motor comprueba que existan, pero nada los usa.
+- **500 semillas por cosecha desde el primer día** (Jaime, 29-12-2026). Se había puesto cada 2 horas pero con 32, y no se avanzaba. Los precios se quedan igual hasta que Jaime diga otra cosa.
 - **Cosecha cada 2 horas y tiendas cada 6** (Jaime). Con todos los cultivos iguales en tiempo desaparece la elección rápido o lento: queda una mejora detrás de otra, más fácil de entender.
 - **La lámina de casa es la de Codex entera.** Antes se recortaba por su silueta y se pegaba sobre un prado: quedaba resaltada y sin tejado. Alrededor sigue el paisaje con trozos de sus propias láminas (`hogares.py`).
 - **Se coloca en el suelo dibujado, no en una cuadrícula** (`HomeShell`): el contorno del suelo y los muros está medido en cada lámina. Con ello se van los tabiques (se devuelve lo que costaron) y el botón de ver desde otra esquina, y el suelo y el papel son los mismos en toda la casa. Las guirnaldas se recogen para caber en muros cortos.

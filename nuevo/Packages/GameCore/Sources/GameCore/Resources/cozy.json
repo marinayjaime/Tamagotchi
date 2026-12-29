@@ -7,15 +7,15 @@
       {"harvests": 5, "price": 2600}
     ],
     "crops": [
-      {"id": "radish", "minutes": 120, "seeds": 8, "price": 0},
-      {"id": "lettuce", "minutes": 120, "seeds": 9, "price": 60},
-      {"id": "carrot", "minutes": 120, "seeds": 10, "price": 140},
-      {"id": "strawberry", "minutes": 120, "seeds": 12, "price": 300},
-      {"id": "tomato", "minutes": 120, "seeds": 14, "price": 700},
-      {"id": "corn", "minutes": 120, "seeds": 16, "price": 1300},
-      {"id": "pumpkin", "minutes": 120, "seeds": 18, "price": 2200},
-      {"id": "melon", "minutes": 120, "seeds": 20, "price": 3400},
-      {"id": "starfruit", "minutes": 120, "seeds": 22, "price": 5000}
+      {"id": "radish", "minutes": 120, "seeds": 125, "price": 0},
+      {"id": "lettuce", "minutes": 120, "seeds": 130, "price": 60},
+      {"id": "carrot", "minutes": 120, "seeds": 135, "price": 140},
+      {"id": "strawberry", "minutes": 120, "seeds": 145, "price": 300},
+      {"id": "tomato", "minutes": 120, "seeds": 155, "price": 700},
+      {"id": "corn", "minutes": 120, "seeds": 165, "price": 1300},
+      {"id": "pumpkin", "minutes": 120, "seeds": 175, "price": 2200},
+      {"id": "melon", "minutes": 120, "seeds": 190, "price": 3400},
+      {"id": "starfruit", "minutes": 120, "seeds": 200, "price": 5000}
     ]
   },
   "wild": {
