@@ -1,13 +1,19 @@
 {
   "complete": false,
-  "state": "two-batches-published",
-  "stationaryPoses": 32,
-  "neighborsCompleted": 8,
+  "state": "all-neighbor-poses-published",
+  "stationaryPoses": 64,
+  "neighborsCompleted": 16,
   "neighborsTotal": 16,
   "playerFormsCompleted": 0,
   "playerFormsTotal": 12,
-  "missingNeighbors": ["brisa","tinta","zafiro","lira","brote","ola","hojarasca","escarcha"],
-  "missingPlayerHomeBiomes": ["amberwood","cloudisles","crystaloasis","dewmeadow","snowlantern"],
-  "validation": "32 WebP alpha images, dimensions and mobile preview checked; in-engine calibration pending",
+  "missingNeighbors": [],
+  "missingPlayerHomeBiomes": [
+    "amberwood",
+    "cloudisles",
+    "crystaloasis",
+    "dewmeadow",
+    "snowlantern"
+  ],
+  "validation": "64 WebP alpha images, dimensions, ground anchors and mobile preview checked; in-engine calibration pending",
   "integration": "asset pack only; no application code modified"
 }

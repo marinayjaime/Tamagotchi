@@ -1,6 +1,6 @@
-# NIDO · Paperwood V5 · poses estáticas (tandas 1 y 2)
+# NIDO · Paperwood V5 · poses estáticas (catálogo de vecinos completo)
 
-**Estado:** 32 ilustraciones nuevas para ocho de los 16 vecinos: Moka, Coral, Trufa, Níspero, Astra, Copo, Kiwi y Perla. No es todavía la ampliación completa de los 28 personajes ni las cinco casas del jugador.
+**Estado:** 64 ilustraciones nuevas para los 16 vecinos de NIDO (4 por vecino). Incluyen los comerciantes y los vecinos residenciales. Quedan pendientes las 12 formas del jugador y las cinco casas de bioma.
 
 ## Archivos
 
@@ -31,6 +31,6 @@ Usar únicamente cuando el personaje esté en un lugar apropiado: de pie detrás
 
 ## Pendiente
 
-Quedan ocho vecinos (Brisa, Tinta, Zafiro, Lira, Brote, Ola, Hojarasca y Escarcha) y las 12 formas del jugador; después crear láminas independientes de Amberwood, Cloudisles, Crystaloasis, Dewmeadow y Snowlantern, conservando el sistema de máscaras editables y proyectando el suelo/puerta de cada casa a la geometría real de la escena.
+El catálogo de vecinos está completo. Quedan las 12 formas del jugador; después crear láminas independientes de Amberwood, Cloudisles, Crystaloasis, Dewmeadow y Snowlantern, conservando el sistema de máscaras editables y proyectando el suelo/puerta de cada casa a la geometría real de la escena.
 
 Esta carpeta está aislada; no modifica Web, Art, Packages, ni las otras carpetas de dirección artística.
