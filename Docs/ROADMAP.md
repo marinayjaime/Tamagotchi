@@ -111,6 +111,9 @@ Armario, escuela, generaciones y ampliación de contenido. Del mundo explorable 
 | Partidas de la versión de la cuadrícula: la casa pasa a la lámina entera al abrirlas | hecho; probado en Swift (301 pruebas, ocho casas) y en Chromium con `heredada.js` y partidas hechas con la versión anterior en cuatro casas. **Sin probar en un iPhone** |
 | 112 poses de Codex: 64 de vecinos y 48 de la criatura, según hora, sitio, rutina y visitas | hecho; probado en Swift (307 pruebas) y en Chromium: las 64 y las 48 una a una, y en su rutina a tres horas. **Sin probar en Safari ni en un iPhone real** |
 | Las cinco casas propias: suelo, muros, revestimientos, ampliaciones, oclusión y partidas anteriores | hecho; probado en Swift y en Chromium a 390×844 y 1440×900, con partidas hechas en la versión publicada en las cinco. **Sin probar en Safari ni en un iPhone real** |
+| Piloto V6 en la Pradera del Rocío: casa de dos plantas, ocho muebles de cuatro caras, árboles y agua que responden, plaza nueva | hecho; probado en Swift y en Chromium (`llegada.js` de noche, `heredada.js` con una partida de la versión publicada, decorar en las dos plantas). **Sin probar en Safari ni en un iPhone real** |
+| Mochila, martillo y móvil: mapa, recompensas, Momentos, colecciones, enciclopedia y correo | hecho; probado en Swift y en Chromium a 390×844, 320×568, 844×390 y 1280×800. **Sin probar en Safari ni en un iPhone real** |
+| V6 en los otros siete biomas y cuatro caras en el resto del catálogo | pendiente del visto bueno de Jaime al piloto y de los dibujos de Codex |
 
 ## Siguiente tarea
 **Recibir el informe de «Prueba del móvil» de Jaime** y ajustar fluidez y sonidos con esos datos. Después, **F3-06, quinto minijuego**.

@@ -8,6 +8,9 @@ let data = null, about = null; const images = new Map();
 /** Qué hay en cada atlas y cómo se usa cada mueble. */
 export function openSprites() { return about ??= fetch(HOME + 'muebles.json').then(r => { if (!r.ok) throw new Error('faltan las ilustraciones'); return r.json(); }).then(d => data = d).catch(error => { about = null; throw error; }); }
 export const art = kind => data?.items[kind];
+/** En los hogares de NIDO V6 hay piezas con cuatro caras de verdad: `dresser@0` de frente, `@1` lado derecho, `@2` por detrás, `@3` lado izquierdo, `@i` la miniatura. Fuera de ahí, el dibujo de siempre. */
+const faces = { on: false }; export const useFaces = on => { faces.on = !!on; };
+export const faceOf = (kind, face = 'i') => faces.on && data?.items[`${kind}@${face}`] ? `${kind}@${face}` : kind;
 /** Un atlas, recién pedido o de los últimos que se han usado. */
 export function atlas(file) {
   let one = images.get(file); if (one) { images.delete(file); images.set(file, one); return one.task; }
@@ -48,7 +51,7 @@ export class Sprites {
 }
 /** Dibuja un mueble, un suelo o un papel en un lienzo del catálogo. */
 export async function portray(name, canvas) {
-  await openSprites(); const from = source(name); if (!from) return false; const [file, x, y, w, h] = from, image = await atlas(file), side = canvas.width = canvas.height = 224, g = canvas.getContext('2d'), tile = /^(floor|paper)_/.test(name);
+  await openSprites(); name = faceOf(name); const from = source(name); if (!from) return false; const [file, x, y, w, h] = from, image = await atlas(file), side = canvas.width = canvas.height = 224, g = canvas.getContext('2d'), tile = /^(floor|paper)_/.test(name);
   if (tile) { g.beginPath(); g.roundRect(14, 14, side - 28, side - 28, 34); g.clip(); for (const [i, j] of [[0, 0], [1, 0], [0, 1], [1, 1]]) g.drawImage(image, x, y, w, h, 14 + i * (side - 28) / 2, 14 + j * (side - 28) / 2, (side - 28) / 2 + 1, (side - 28) / 2 + 1); return true; }
   const k = Math.min((side - 16) / w, (side - 16) / h); g.drawImage(image, x, y, w, h, (side - w * k) / 2, (side - h * k) / 2, w * k, h * k); return true;
 }

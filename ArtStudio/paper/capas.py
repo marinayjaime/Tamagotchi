@@ -107,7 +107,7 @@ def field(name):
         if a.any(): ys, xs = np.nonzero(a); casts.append([int(at[1].start + xs.min()) // 2, int(at[0].start + ys.min()) // 2, int(at[1].start + xs.max()) // 2 + 1, int(at[0].start + ys.max()) // 2 + 1, v])
     return out[1::2, 1::2], casts
 
-HOMES = [*RAILS, 'amberwood', 'cloudisles', 'crystaloasis', 'dewmeadow', 'snowlantern']
+HOMES = [*RAILS, 'amberwood', 'cloudisles', 'crystaloasis', 'snowlantern']      # la de la Pradera del Rocío, en `rocio.py`
 def main():
     want = sys.argv[1:] or ['prados', 'jardines', 'casas']; path = ART + 'capas.json'; book = json.load(open(path)) if os.path.exists(path) else {'reach': REACH, 'de': FROM, 'prados': {}}; done = []
     keep = lambda name, im: (Image.fromarray(im).convert('RGB').save(f'{ART}{name}.webp', lossless=True, quality=100, method=6), done.append((name, os.path.getsize(f'{ART}{name}.webp') // 1024)))

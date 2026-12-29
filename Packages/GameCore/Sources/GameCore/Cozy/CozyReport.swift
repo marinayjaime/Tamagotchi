@@ -52,6 +52,10 @@ public struct CozyReport: Codable, Equatable, Sendable {
     public var orderExtra: Double
     /// En qué se encuentra a la criatura en la plaza, el bosque y la playa.
     public var outside: [String: Vignette]
+    /// La hoja de sellos: lo que deja cada uno, cuántos hay puestos y si el de hoy ya está.
+    public struct Sheet: Codable, Equatable, Sendable { public var days: [Int], filled: Int, today: Bool, total: Int }
+    public var stamps: Sheet
+    public var moments: [Moment]
 }
 
 extension GameEngine {
@@ -68,7 +72,7 @@ extension GameEngine {
                         crops: rules.farm.crops.map { .init(id: $0.id, minutes: $0.minutes, seeds: $0.seeds, price: $0.price, owned: state.farm.crops.contains($0.id)) }),
             shops: rules.shops.list.map { shop in
                 let mine = state.shops[shop.id]
-                return .init(id: shop.id, keeper: shop.keeper, biome: shop.biome, known: mine != nil, open: keeping(shop, at: now, tz), from: shop.open, to: shop.close % 24, renew: renew,
+                return .init(id: shop.id, keeper: shop.keeper, biome: shop.biome, known: mine != nil, open: state.intro != .done || keeping(shop, at: now, tz) /* quien llega de noche también encuentra a Coral */, from: shop.open, to: shop.close % 24, renew: renew,
                              offers: (mine?.offers ?? []).map { .init(piece: $0.piece, price: $0.price, sold: $0.sold, rarity: catalog.home.item($0.piece)?.rarity ?? "common", left: max(0, $0.until.timeIntervalSince(now)),
                                                                      owned: home.owned($0.piece), new: !state.seen.contains($0.piece), star: $0.star == true) },
                              order: mine?.order.map { .init(piece: $0.piece, left: max(0, $0.readyAt.timeIntervalSince(now))) }, visits: mine?.visits ?? 0)
@@ -82,7 +86,9 @@ extension GameEngine {
                 return .init(id: work.id, price: work.price, hours: work.hours, state: done >= all ? "done" : done > 0 ? "building" : "open", left: state.works[work.id].map { max(0, $0.until.timeIntervalSince(now)) })
             },
             garden: state.garden, spots: rules.garden.spots, seen: state.seen, had: state.had, chatted: state.chats.filter { $0.value == today }.keys.sorted(), orderExtra: rules.economy.orderExtra,
-            outside: Dictionary(uniqueKeysWithValues: ["plaza", "forest", "beach"].compactMap { place in vignette(of: "yo", in: place, save, at: now, timeZone: tz).map { (place, $0) } })
+            outside: Dictionary(uniqueKeysWithValues: ["plaza", "forest", "beach"].compactMap { place in vignette(of: "yo", in: place, save, at: now, timeZone: tz).map { (place, $0) } }),
+            stamps: .init(days: rules.pocket.stamps, filled: stamped(save, at: now, tz).filled, today: stamped(save, at: now, tz).today, total: state.stamps?.count ?? 0),
+            moments: moments(of: save, at: now, timeZone: tz)
         )
     }
 

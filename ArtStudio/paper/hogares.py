@@ -167,6 +167,7 @@ def ember(im):      # Bosque ámbar: la copa del árbol, del naranja de los arce
     n = lam.noise(H, W, 60, 4) * .5 + .5; hs = rgb2hsv(im); hs[..., 0] = .040 + .055 * n; hs[..., 1] = np.clip(hs[..., 1] * 1.18 + .06, 0, 1); hs[..., 2] = np.clip(hs[..., 2] * 1.04 + .02, 0, 1); return hsv2rgb(hs).astype(np.float32)
 OWN = {      # `land`: por debajo de qué línea la lámina es ya suelo de fuera; `path`: el camino desde el último escalón; `ground`: de dónde sale el jardín
     'amberwood': dict(land=[(0, 1190), (240, 1260), (820, 1260), (880, 1215), (1122, 1150)], path=[('cafe', 0, 640, 1330), ('hojarasca', 0, 560, 1500), ('moka', 1, 620, 1680), ('cafe', 1, 540, 1840)], ground=['moka', 'hojarasca', 'cafe']),
+    # La de la Pradera del Rocío ya no sale de aquí: la hace `rocio.py` con la lámina V6. Queda para poder comparar.
     'dewmeadow': dict(match=.25, land=[(0, 1290), (240, 1340), (700, 1345), (760, 1370), (1122, 1290)], path=[('kiwi', 0, 830, 1360), ('brote', 0, 760, 1520), ('kiwi', 1, 830, 1690), ('brote', 1, 740, 1850)], ground=['kiwi', 'brote', 'nursery']),
     'snowlantern': dict(land=[(0, 1300), (370, 1330), (560, 1350), (900, 1350), (1122, 1290)], path=[('escarcha', 0, 260, 1350), ('workshop', 0, 330, 1520), ('escarcha', 1, 280, 1690), ('workshop', 1, 340, 1850)], ground=['copo', 'escarcha', 'workshop']),
     'cloudisles': dict(land=[(0, 1330), (300, 1330), (460, 1310), (1122, 1200)], path=[], ground=[]),
@@ -229,4 +230,4 @@ def sky(q, biome, base, im, yy, xx, lap=0):
     lofty = side & (yy < 150); fill(q, zone(0, oy + 60), [(im[:, ::f], lofty[:, ::f]) for f in (1, -1)], seed=6, most=140, lap=lap, curvy=lap > 0)
 
 if __name__ == '__main__':
-    for b in sys.argv[1:] or lam.SPEC: out = (own if b in OWN else build)(b); lam.save(out, f'{ART}home_{b}.webp', q=86); print(b, os.path.getsize(f'{ART}home_{b}.webp') // 1024, 'KB', flush=True)
+    for b in sys.argv[1:] or [b for b in lam.SPEC if b != 'dewmeadow']: out = (own if b in OWN else build)(b); lam.save(out, f'{ART}home_{b}.webp', q=86); print(b, os.path.getsize(f'{ART}home_{b}.webp') // 1024, 'KB', flush=True)

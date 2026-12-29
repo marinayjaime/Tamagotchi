@@ -25,5 +25,7 @@ export class Farm {
     if (!one.owned) return app.ask(t('crop.' + one.id), t('c.farm.unlock', one.price), t('c.shop.buy'), () => { if (app.cozyDo('unlockCrop', { id: one.id }).ok) this.plant(one); });
     this.plant(one);
   }
+  /** La página de la enciclopedia: lo que se ha sembrado alguna vez, y la sombra de lo demás. */
+  guide() { return [h('div', { class: 'folk' }, this.app.cozy().farm.crops.map(one => h('div', { class: 'card' + (one.owned ? '' : ' unmet') }, crop(one.id, 74), h('b', {}, one.owned ? t('crop.' + one.id) : '· · ·'), one.owned && h('small', {}, t('c.farm.gives', one.seeds * this.app.cozy().farm.plots, duration(one.minutes * 60))))))]; }
   plant(one) { if (this.app.cozyDo('plant', { id: one.id }, { silent: true }).ok) this.app.toast(t('c.farm.planted', t('crop.' + one.id)), crop(one.id, 34)); }
 }

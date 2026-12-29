@@ -260,5 +260,11 @@
         {"id": "play", "at": ["out"], "hours": [[10, 20]], "weight": 1.2}
       ]
     }
+  },
+  "pocket": {
+    "stamps": [200, 250, 300, 350, 400, 450, 0], "prizes": ["common", "uncommon"],
+    "days": 3, "hours": [9.6, 13.4, 17.2, 21], "spread": 70,
+    "skies": ["rain", "snow"], "skyChance": 0.45, "news": ["outing", "guest", "project", "homeLevel", "stage", "findGroup"],
+    "plaza": {"plate": "scene_dewmeadow_plaza", "unit": 104, "at": [[395, 800], [560, 760], [712, 985]]}
   }
 }

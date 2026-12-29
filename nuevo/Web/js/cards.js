@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { paint, underfoot, SHADE, CUTOUT } from './paint.js';
 import { sheet } from './paper.js';
-import { openSprites, art, source, atlas } from './sprites.js';
+import { openSprites, art, source, atlas, faceOf } from './sprites.js';
 
 let list = null; const about = () => list ??= fetch('../Art/paper/cosas.json').then(r => r.json()).then(j => book = j);
 let book = null; const materials = new Map(), geometries = new Map(), clock = { value: 0 };
@@ -90,7 +90,7 @@ export async function sketch(name, canvas, side = 224) {
 
 /** Una ilustración de Codex (tienda, tumbona, carrito…) puesta de pie en el prado. `radius`: lo que ocupa. */
 export async function picture(kind, wide) {
-  await openSprites(); const it = art(kind), from = source(kind); if (!it || !from) return null; const canvas = document.createElement('canvas'), [file, x, y, w, h] = from, image = await atlas(file); canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(image, x, y, w, h, 0, 0, w, h);
+  await openSprites(); kind = faceOf(kind); const it = art(kind), from = source(kind); if (!it || !from) return null; const canvas = document.createElement('canvas'), [file, x, y, w, h] = from, image = await atlas(file); canvas.width = w; canvas.height = h; canvas.getContext('2d').drawImage(image, x, y, w, h, 0, 0, w, h);
   const map = new THREE.CanvasTexture(canvas); map.premultiplyAlpha = true; map.anisotropy = 4; const unit = w / wide, foot = h * (1 - (it.mid ?? .3) * .5), r = wide / 2, up = foot / unit, low = (h - foot) / unit, g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(12), 3)); g.setAttribute('corner', new THREE.Float32BufferAttribute([-r, up, r, up, r, -low, -r, -low], 2)); g.setAttribute('uv', new THREE.Float32BufferAttribute([0, 1, 1, 1, 1, 0, 0, 0], 2)); g.setAttribute('sway', new THREE.Float32BufferAttribute(new Float32Array(8), 2)); g.setAttribute('edge', new THREE.Float32BufferAttribute([-low, up, -low, up, -low, up, -low, up], 2)); g.setIndex([0, 2, 1, 0, 3, 2]);
   const mesh = new THREE.Mesh(g, open_(flat(map))); mesh.frustumCulled = false; mesh.name = kind; mesh.userData.frame = { wide, up, low }; mesh.drop = () => { map.dispose(); mesh.material.dispose(); g.dispose(); }; return mesh;

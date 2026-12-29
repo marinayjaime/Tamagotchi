@@ -9,6 +9,8 @@ Los dibujos son de ArtDirectionV4/assets/full, copiados byte a byte. Aquí solo 
   rim   lo que queda por delante de ella: el borde de la bañera, la manta de la cama…
   tops  dónde se posan los objetos pequeños, en el orden de `tops` en home.json
   glow  de dónde sale la luz
+Las piezas de NIDO V6 traen cuatro caras de verdad y van en su propia hoja, con el nombre de la pieza y la cara: `dresser@0` de frente, `@1` lado derecho,
+`@2` por detrás, `@3` lado izquierdo y `@i` la miniatura. `tall`: metros de alto, los mismos en las cuatro caras. Solo se usan donde la casa es de esa entrega.
 """
 import json, shutil
 from pathlib import Path
@@ -40,6 +42,42 @@ SWAY = dict.fromkeys('plant_bloom plant_leaf plant_big tree_indoor blossom_tree 
 TURNED = {'runner'}
 
 
+# ---------- NIDO V6: cuatro caras ----------
+SIX = ROOT / 'NIDOV6/assets/objects'
+# Pieza del juego: [dibujo de Codex, cuánto ocupa de su hueco a lo ancho]. En las que tienen respaldo, sus caras 1 y 3 lo llevan al lado contrario que las demás.
+FACES = dict(dresser=('dresser', 1), bed_bear=('bed', .86), sofa_cloud=('sofa', .96), bookcase=('bookcase', 1.08), coffee_table=('tea-table', 1.18), chest=('chest', 1.2), bench=('bench', 1), rug_long=('rug', 1))
+SWAP = {'bed_bear', 'sofa_cloud', 'bench'}
+ALL = [[(0, 1), (1, 1)] + FLOOR]
+mirror = lambda shapes: [[(round(1 - u, 3), v) for u, v in s][::-1] for s in shapes]
+_bed, _sofa, _bench = [[(0, .60), (.12, .60), (.13, .50), (1, .50)] + FLOOR], [[(0, .64), (.72, .64), (.76, .5), (.76, 0), (0, 0)]], [[(0, .62), (.72, .62), (.72, .50), (.25, .50), (.25, 0), (0, 0)]]
+# Caras 0 a 3 tal como las dibuja Codex (el respaldo de la 1, a la derecha).
+SIT = dict(bed_bear=[(.5, .42), (.50, .50), (.5, .42), (.50, .50)], sofa_cloud=[(.5, .30), (.42, .36), (.5, .36), (.58, .36)], bench=[(.5, .35), (.40, .38), (.5, .36), (.60, .38)])
+OVER = dict(bed_bear=[[[(0, .48), (.13, .48), (.17, .33), (.3, .385), (.5, .41), (.7, .385), (.83, .33), (.87, .48), (1, .48)] + FLOOR], _bed, ALL, mirror(_bed)], sofa_cloud=[None, _sofa, ALL, mirror(_sofa)], bench=[None, _bench, ALL, mirror(_bench)])
+SET = dict(dresser=[[(.2, .95), (.5, .95), (.8, .95)], [(.24, .95), (.5, .95), (.76, .95)], [(.8, .95), (.5, .95), (.2, .95)], [(.76, .95), (.5, .95), (.24, .95)]], coffee_table=[[(.10, .47), (.91, .47)], [(.14, .46), (.88, .46)], [(.91, .47), (.08, .47)], [(.88, .46), (.12, .46)]], chest=[[(.5, .86)]] * 4)
+
+
+def six(sheets, items, rules):
+    """La hoja con las cuatro caras, una al lado de otra, sin tocar los dibujos."""
+    tiles = []
+    for kind, (name, wide) in FACES.items():
+        front = Image.open(SIX / f'{name}-0.webp').width; metre = rules[kind]['w'] * .3 * wide / front
+        for face in range(4):
+            n = 4 - face if kind in SWAP and face % 2 else face; im = Image.open(SIX / f'{name}-{n}.webp').convert('RGBA'); one = dict(tall=round(im.height * metre, 3), foot=1)
+            if name == 'rug': one = dict(flat=1)
+            if kind in SIT: one['seat'] = SIT[kind][n]
+            if kind in OVER and OVER[kind][n]: one['rim'] = OVER[kind][n]
+            if kind in SET: one['tops'] = SET[kind][n]
+            if name != 'rug' or face == 1: tiles.append((f'{kind}@{face}', im, one))
+        tiles.append((f'{kind}@i', Image.open(next(f for f in (SIX / f'{name}.webp', SIX / f'{name}-0.webp') if f.exists() and name != 'rug' or f.stem == 'rug-0')).convert('RGBA'), {}))
+    side = 1536; x = y = 4; row = 0; spots = []; tiles.sort(key=lambda t: -t[1].height)
+    for name, im, one in tiles:
+        if x + im.width + 4 > side: x = 4; y += row + 8; row = 0
+        spots.append((name, im, one, x, y)); x += im.width + 8; row = max(row, im.height)
+    sheet = Image.new('RGBA', (side, y + row + 4))
+    for name, im, one, x, y in spots: sheet.paste(im, (x, y)); wide, mid = base(im); items[name] = dict(a=len(sheets), r=[x, y, im.width, im.height], base=wide, mid=mid, **one)
+    sheet.save(TO / 'caras_v6.webp', quality=92, alpha_quality=100, method=6); sheets.append('caras_v6.webp')
+
+
 def base(sprite):
     """Ancho del pie frente al ancho entero: se mira el tercio de abajo."""
     a = np.asarray(sprite)[..., 3] > 90; h = a.shape[0]; low = np.flatnonzero(a[int(h * .72):].any(0)); full = np.flatnonzero(a.any(0))
@@ -63,6 +101,7 @@ def main():
     shutil.copyfile(FROM.parent.parent / manifest['surfaces']['file'], TO / 'suelos.webp')
     rules = {i['id']: i for i in RULES['items']}; assert set(rules) == set(items), 'faltan dibujos: ' + ', '.join(set(rules) ^ set(items))
     for kind, one in items.items(): assert len(one.get('tops', [])) == len(rules[kind].get('tops', [])), 'apoyos de ' + kind
+    six(sheets, items, rules)
     out = dict(sheets=sheets, items=items, surfaces={k: v['rect'] for k, v in manifest['surfaces']['items'].items()})
     (TO / 'muebles.json').write_text(json.dumps(out, separators=(',', ':'))); print(len(items), 'muebles,', len(out['surfaces']), 'suelos y papeles,', len(manifest['scenes']), 'escenas')
 

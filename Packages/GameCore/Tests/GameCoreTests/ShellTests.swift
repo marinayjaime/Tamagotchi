@@ -129,7 +129,7 @@ final class ShellTests: XCTestCase {
             game.save.home.dwelling = old
             game.wait(60)
             let home = game.engine.dwelling(of: game.save)
-            XCTAssertEqual(home.plan.shell, biome + ".v5")
+            XCTAssertEqual(home.plan.shell, HomeShell.house(of: biome))
             XCTAssertEqual((home.plan.items.map(\.kind) + home.stock.flatMap { Array(repeating: $0.key, count: $0.value) }).sorted(), had, biome)
             XCTAssertEqual(home.plan.problems(catalog).filter { ![.unreachable, .missing].contains($0.code) }.map(\.code), [], biome)
         }
@@ -164,5 +164,82 @@ final class ShellTests: XCTestCase {
                 XCTAssertGreaterThan(shell.inside(at.x + shell.near.x * 0.9, at.z + shell.near.z * 0.9), 0, "\(biome) \(role)")
             }
         }
+    }
+
+    // MARK: La casa de dos plantas
+
+    private func tall(_ cols: Int = 9, _ rows: Int = 9) -> HomePlan { var plan = HomePlan(cols: cols, rows: rows); plan.shell = "dewmeadow.v6"; return plan }
+
+    func testDewmeadowHasALoftThatFurnitureFitsIn() throws {
+        let catalog = try cozy().catalog.home
+        XCTAssertEqual(HomeShell.house(of: "dewmeadow"), "dewmeadow.v6")
+        for (cols, rows) in [(9, 9), (13, 11), (19, 17)] {
+            var plan = tall(cols, rows); let shell = try XCTUnwrap(plan.painted)
+            XCTAssertEqual(shell.stories, 2); XCTAssertGreaterThan(shell.rise(1), 2.2)
+            for kind in ["bed_bear", "rug_small", "lamp_mushroom"] {
+                let item = try XCTUnwrap(plan.spot(for: kind, nearX: 3, z: -8, catalog, level: 1), "\(cols) \(kind)")
+                XCTAssertEqual(item.level, 1); plan.items.append(item)
+            }
+            XCTAssertEqual(plan.problems(catalog).map(\.code), [], "\(cols)")
+            // Duerme arriba, y a la cama se llega por arriba.
+            let space = HomeSpace(plan, catalog)
+            XCTAssertEqual(try XCTUnwrap(space.anchors["bed_approach"]).y, shell.rise(1), accuracy: 1e-9)
+            XCTAssertGreaterThan(try XCTUnwrap(space.anchors["bed"]).y, shell.rise(1))
+            XCTAssertEqual(space.anchors["spawn"]?.y, 0)
+        }
+    }
+
+    /// Lo de arriba y lo de abajo no se estorban aunque compartan sitio en el plano; en la misma planta, sí.
+    func testTheTwoFloorsDoNotCollide() throws {
+        let catalog = try cozy().catalog.home
+        var plan = tall()
+        let up = try XCTUnwrap(plan.spot(for: "bed_bear", nearX: 3, z: -8, catalog, level: 1)); plan.items = [up]
+        var down = up; down.id = 2; down.level = nil; down.kind = "chest"; down.x += 2; down.z += 2
+        plan.items.append(down)
+        XCTAssertEqual(plan.problems(catalog).filter { $0.code == .overlap }.count, 0)
+        plan.items[1].level = 1
+        XCTAssertEqual(plan.problems(catalog).filter { $0.code == .overlap }.count, 1)
+        // Una casa sin altillo no admite piezas arriba.
+        var flat = HomePlan(cols: 9, rows: 9); flat.shell = "mistwood"; flat.items = [HomeItem(id: 1, kind: "chest", x: 0, z: -4, level: 1)]
+        XCTAssertEqual(flat.problems(catalog).first?.code, .outside)
+    }
+
+    /// Arrimado a un muro, el mueble lo toca; en medio de la sala no se mueve.
+    func testNewFurnitureComesInFacingYou() throws {
+        let catalog = try cozy().catalog.home; var plan = HomePlan(cols: 13, rows: 11); plan.shell = HomeShell.house(of: "dewmeadow")
+        for kind in ["dresser", "bed_bear", "sofa_cloud", "bookcase", "coffee_table", "chest", "bench"] {
+            for level in 0...1 { XCTAssertEqual(try XCTUnwrap(plan.spot(for: kind, nearX: 0, z: -2, catalog, level: level)).turn, 3, "\(kind) \(level)") }
+        }
+    }
+
+    func testFurnitureSnugsAgainstTheWall() throws {
+        let catalog = try cozy().catalog.home, info = try XCTUnwrap(catalog.item("dresser")), plan = tall(), shell = try XCTUnwrap(plan.painted)
+        var snug = 0
+        for x in shell.box.x..<(shell.box.x + shell.box.w) { for z in shell.box.z..<(shell.box.z + 6) {
+            let item = HomeItem(id: 1, kind: "dresser", x: x, z: z)
+            guard shell.holds(plan.rect(item, info)) else { continue }
+            let by = plan.nudge(item, info); XCTAssertEqual(by.x, 0, accuracy: 1e-9); XCTAssertLessThan(abs(by.z), 0.3)
+            if by.z < 0 { snug += 1 }
+        } }
+        XCTAssertGreaterThan(snug, 4)
+        let middle = HomeItem(id: 1, kind: "dresser", x: 6, z: -12)
+        XCTAssertTrue(plan.nudge(middle, info).x == 0 && plan.nudge(middle, info).z == 0)
+    }
+
+    /// Quien ya vivía en la lámina anterior de Dewmeadow se muda con todo; lo que no quepa queda en el baúl.
+    func testAnOldDewmeadowHomeMovesToTheTwoFloors() throws {
+        let engine = try cozy(), catalog = engine.catalog.home
+        var game = try CozyTests.Calm(biome: "dewmeadow"); try game.settle()
+        var old = game.save.home.dwelling!
+        old.plan.shell = "dewmeadow.v5"; old.plan.items = []
+        for kind in ["bed_bear", "dresser", "rug_small", "sofa_cloud", "coffee_table", "frame_face", "chest"] { if let item = old.plan.spot(for: kind, nearX: 0, z: -2, catalog) { old.plan.items.append(item) } }
+        XCTAssertGreaterThan(old.plan.items.count, 4)
+        let had = (old.plan.items.map(\.kind) + old.stock.flatMap { Array(repeating: $0.key, count: $0.value) }).sorted()
+        game.save.home.dwelling = old; game.wait(60)
+        let home = game.engine.dwelling(of: game.save)
+        XCTAssertEqual(home.plan.shell, "dewmeadow.v6")
+        XCTAssertEqual((home.plan.items.map(\.kind) + home.stock.flatMap { Array(repeating: $0.key, count: $0.value) }).sorted(), had)
+        XCTAssertGreaterThanOrEqual(home.plan.items.count, old.plan.items.count - 1)
+        XCTAssertEqual(home.plan.problems(catalog).filter { ![.unreachable, .missing].contains($0.code) }.map(\.code), [])
     }
 }

@@ -112,7 +112,7 @@ export class Ground {
     if (plate) {
       const layer = { value: null }, mirror = { value: spec.mirror ? 1 : 0 }, flip = plate.material.uniforms.uFlip; floor.layer = layer;
       floor.sheet = add(new THREE.Mesh(plate.mesh.geometry, underfoot(new THREE.ShaderMaterial({ defines: { PLATE: 1 }, uniforms: { ...this.shared, uLayer: layer, uMirror: mirror, uFlip: flip }, vertexShader: PLATE_VERTEX, fragmentShader: LAY, depthTest: false, toneMapped: false })))); floor.sheet.renderOrder = -8;
-      floor.peg = { value: new THREE.Vector4() }; floor.relief = add(new THREE.Mesh(plate.mesh.geometry, new THREE.ShaderMaterial({ uniforms: { uLayer: layer, uMirror: mirror, uFlip: flip, uPin: floor.peg, uTilt: { value: new THREE.Vector2(COS, SIN) } }, vertexShader: DEPTH_VERTEX, fragmentShader: DEPTH, colorWrite: false, toneMapped: false }))); floor.relief.renderOrder = -7;
+      floor.peg = { value: new THREE.Vector4() }; floor.relief = add(new THREE.Mesh(plate.mesh.geometry, new THREE.ShaderMaterial({ uniforms: { uLayer: layer, uMirror: mirror, uFlip: flip, uPin: floor.peg, uTilt: { value: new THREE.Vector2(Math.cos(spec.pitch ?? PITCH), Math.sin(spec.pitch ?? PITCH)) } }, vertexShader: DEPTH_VERTEX, fragmentShader: DEPTH, colorWrite: false, toneMapped: false }))); floor.relief.renderOrder = -7;
       if (spec.casts?.length) floor.pieces = this.painted(floor);
     } else for (const level of spec.levels ?? [spec.level ?? 0]) {
       const at = spec.scene, uniforms = { ...this.shared }; if (at) Object.assign(uniforms, { uMap: { value: at.map }, uFit: { value: at.fit }, uTilt: { value: at.tilt }, uSize: { value: at.size } }); else Object.assign(uniforms, { uFit: { value: new THREE.Vector4(0, 0, 1, 0) }, uTilt: { value: new THREE.Vector2(COS, SIN) }, uSize: { value: new THREE.Vector2(1, 1) } });
@@ -132,7 +132,7 @@ export class Ground {
   async lay(paper, biome, info) {
     if (!await this.kit.open()) return; const name = plateOf(biome), { base, mirror = 0 } = PLATES[name], out = info?.garden, field = info?.meadow, back = this.kit.layers.de, garden = out && back[name], names = ['capa_home_' + base, garden && 'capa_garden_' + garden, field && 'capa_prado_' + name]; this.kit.forget(names); const { reach } = this.kit.layers, mine = this.biome = {};
     const set = (key, spec, layer) => { const floor = this.floor(key, spec), sized = floor.peg; if (sized) sized.value.w = reach; this.kit.layer(layer).then(map => { if (this.biome !== mine || this.floors[key] !== floor) return; floor.layer.value = map; if (this.now === key) this.show(key); }).catch(error => this.kit.fail(error)); };
-    set('home', { plate: paper.home, mirror, foot: () => paper.spec.door[1] }, names[0]);
+    set('home', { plate: paper.home, mirror, pitch: paper.look.pitch, foot: () => paper.spec.door[1] }, names[0]);
     if (out) set('garden', { plate: paper.garden, foot: () => out.door[1] }, names[1]);
     if (field) set('meadow', { plate: paper.meadow, foot: () => field.pin[1], casts: this.kit.layers.prados[name], size: [1024, 1280], pin: field.pin.map(v => v / 2), unit: field.unit / 2, at: field.at, reach }, names[2]);
     this.show(this.now);

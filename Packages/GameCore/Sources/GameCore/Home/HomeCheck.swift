@@ -17,7 +17,7 @@ struct HomeJudge {
         for item in plan.items { guard let one = seat(item) else { return nil }; placed.append(one) }
     }
     func seat(_ item: HomeItem) -> Placed? {
-        guard let info = catalog.item(item.kind), (0...3).contains(item.turn), abs(item.x) <= 60, abs(item.z) <= 60, abs(item.lift ?? 0) <= 20 else { return nil }
+        guard let info = catalog.item(item.kind), (0...3).contains(item.turn), abs(item.x) <= 60, abs(item.z) <= 60, abs(item.lift ?? 0) <= 20, (0...1).contains(item.level ?? 0) else { return nil }
         return (item, info, plan.rect(item, info))
     }
     /// Alguna pared pasa por en medio.
@@ -74,8 +74,9 @@ struct HomeJudge {
             }
             return nil
         }
-        guard shell.holds(a.rect) else { return HomeProblem(.outside, item: item.id) }
-        for b in others where b.info.slot != .top && !hangs(b) && (info.slot == .rug) == (b.info.slot == .rug) && a.rect.touches(b.rect) { return HomeProblem(.overlap, item: item.id, other: b.item.id) }
+        let story = item.level ?? 0
+        guard shell.holds(a.rect, story) else { return HomeProblem(.outside, item: item.id) }
+        for b in others where b.info.slot != .top && !hangs(b) && (b.item.level ?? 0) == story && (info.slot == .rug) == (b.info.slot == .rug) && a.rect.touches(b.rect) { return HomeProblem(.overlap, item: item.id, other: b.item.id) }
         return nil
     }
 }
@@ -90,7 +91,7 @@ extension HomePlan {
               Set(floor.utf8).allSatisfy({ catalog.floor($0) != nil }), Set(paper.utf8).allSatisfy({ catalog.paper($0) != nil }),
               Set(items.map(\.id)).count == items.count, items.count <= 400 else { return [HomeProblem(.broken)] }
         var out: [HomeProblem] = []
-        guard let judge = HomeJudge(self, catalog) else { return [HomeProblem(.broken, item: items.first { catalog.item($0.kind) == nil || !(0...3).contains($0.turn) || abs($0.x) > 60 || abs($0.z) > 60 || abs($0.lift ?? 0) > 20 }?.id)] }
+        guard let judge = HomeJudge(self, catalog) else { return [HomeProblem(.broken, item: items.first { catalog.item($0.kind) == nil || !(0...3).contains($0.turn) || abs($0.x) > 60 || abs($0.z) > 60 || abs($0.lift ?? 0) > 20 || !(0...1).contains($0.level ?? 0) }?.id)] }
         let placed = judge.placed
         for i in placed.indices { if let wrong = judge.fault(placed[i], among: placed[..<i]) { out.append(wrong) } }
         for role in catalog.bare ? [] : HomePlan.essentials where !placed.contains(where: { $0.info.uses.contains { $0.role == role } }) { out.append(HomeProblem(.missing, what: role)) }
@@ -105,9 +106,14 @@ extension HomePlan {
     }
 
     /// Dónde cabe una pieza nueva, lo más cerca posible de un punto (en metros). Prefiere sitios en los que todo se pueda seguir usando.
-    public func spot(for kind: String, nearX x: Double, z: Double, _ catalog: HomeCatalog) -> HomeItem? {
+    /// `level`: en qué planta se busca; sin decirlo, abajo y, si no cabe, en el altillo.
+    public func spot(for kind: String, nearX x: Double, z: Double, _ catalog: HomeCatalog, level: Int? = nil) -> HomeItem? {
+        guard let level else {
+            let low = spot(for: kind, nearX: x, z: z, catalog, level: 0)
+            return low == nil && (painted?.stories ?? 1) > 1 ? spot(for: kind, nearX: x, z: z, catalog, level: 1) : low
+        }
         guard let info = catalog.item(kind), !problems(catalog).contains(where: { $0.code == .broken }), let judge = HomeJudge(self, catalog) else { return nil }
-        let id = nextID, shell = painted, box = shell?.box ?? area
+        let id = nextID, shell = painted, box = shell?.box(level) ?? area
         var tries: [(HomeItem, Double)] = []
         func add(_ item: HomeItem, _ bias: Double = 0) {
             let at = rect(item, info).center
@@ -115,7 +121,7 @@ extension HomePlan {
         }
         switch info.slot {
         case .top:
-            for host in items { guard let base = catalog.item(host.kind), let tops = base.tops else { continue }
+            for host in items { guard let base = catalog.item(host.kind), let tops = base.tops, story(host) == level else { continue }
                 for spot in tops.indices where !items.contains(where: { $0.host == host.id && $0.spot == spot }) {
                     let at = point(tops[spot], of: host, base)
                     tries.append((HomeItem(id: id, kind: kind, host: host.id, spot: spot), (at.x - x) * (at.x - x) + (at.z - z) * (at.z - z)))
@@ -123,7 +129,7 @@ extension HomePlan {
         case .wall, .window:
             if let shell {
                 for (wall, line) in shell.walls.enumerated() {
-                    guard let wide = shell.cells(wall, info), !line.isEmpty else { continue }
+                    guard shell.story(of: wall) == level, let wide = shell.cells(wall, info), !line.isEmpty else { continue }
                     let cells = max(0, Int((shell.length(wall) / HomePlan.unit).rounded(.down)) - wide)
                     for i in 0...cells { for lift in -8...14 {
                         let item = HomeItem(id: id, kind: kind, x: i, z: wall, turn: 0, lift: lift == 0 ? nil : lift)
@@ -146,10 +152,12 @@ extension HomePlan {
                 }
             }
         case .floor, .rug, .toy:
+            // Donde los muebles se ven por sus cuatro caras, entran de frente.
+            let bias = shell?.snug == true ? [12, 18, 12, 0] : [0, 0.5, 2, 0.5]
             for turn in 0..<(info.slot == .toy ? 1 : 4) {
                 let w = turn % 2 == 0 ? info.w : info.d, d = turn % 2 == 0 ? info.d : info.w
                 guard w <= box.w, d <= box.d else { continue }
-                for i in box.x...(box.x + box.w - w) { for j in box.z...(box.z + box.d - d) { add(HomeItem(id: id, kind: kind, x: i, z: j, turn: turn), [0, 0.5, 2, 0.5][turn]) } }
+                for i in box.x...(box.x + box.w - w) { for j in box.z...(box.z + box.d - d) { add(HomeItem(id: id, kind: kind, x: i, z: j, turn: turn, level: level == 0 ? nil : level), info.slot == .toy ? 0 : bias[turn]) } }
             }
         }
         // En una casa por amueblar nada es imprescindible, pero lo que se pone tiene que poder usarse y no estorbar a lo demás.

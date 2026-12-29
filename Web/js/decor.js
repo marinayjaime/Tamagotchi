@@ -177,9 +177,15 @@ export class Decor {
       const at = best.turn === 0 ? { x: clamp(n, -cols, cols - info.w), z: deep } : { x: best.turn === 1 ? -cols : cols - info.d, z: clamp(n, deep, 4 - info.w) };
       const lo = Math.ceil((.93 - info.y0) * 10 - .01); return { ...at, turn: best.turn, lift: lift == null ? null : Math.max(lo, lift) || null };
     }
-    const k = -ray.origin.y / ray.direction.y, x = ray.origin.x + ray.direction.x * k - grab.x, z = ray.origin.z + ray.direction.z * k - grab.z, c = this.plan.cols, r = this.plan.rows, { box } = house;
-    if (this.shell) return { x: clamp(Math.round(x / U - q.w / 2), Math.floor(box.x0 / U), Math.ceil(box.x1 / U) - q.w), z: clamp(Math.round(z / U - q.d / 2), Math.floor(box.z0 / U), 4 - q.d) };
+    const level = this.floorAt(ray, item.level || 0), k = ((this.shell?.rises?.[level] ?? 0) - ray.origin.y) / ray.direction.y, x = ray.origin.x + ray.direction.x * k - grab.x, z = ray.origin.z + ray.direction.z * k - grab.z, c = this.plan.cols, r = this.plan.rows, box = house.boxOf(level);
+    if (this.shell) return { level: level || null, x: clamp(Math.round(x / U - q.w / 2), Math.floor(box.x0 / U), Math.ceil(box.x1 / U) - q.w), z: clamp(Math.round(z / U - q.d / 2), Math.floor(box.z0 / U), (this.shell.snug ? Math.ceil(box.z1 / U) : 4) - q.d) };
     return { x: clamp(Math.round(x / U - q.w / 2), -c, c - q.w), z: clamp(Math.round(z / U - q.d / 2), 4 - 2 * r, 4 - q.d) };
+  }
+  /** Qué planta hay bajo el dedo: el altillo tapa lo de abajo, así que gana si se toca su suelo. Con algo de margen para no saltar de una a otra en el canto. */
+  floorAt(ray, now) {
+    const { shell } = this; if (!(shell?.rises?.length > 1)) return 0; const line = shell.floors[1], k = (shell.rises[1] - ray.origin.y) / ray.direction.y, x = ray.origin.x + ray.direction.x * k, z = ray.origin.z + ray.direction.z * k; let inside = false, far = Infinity;
+    for (let i = 0, j = line.length - 1; i < line.length; j = i++) { const [ax, az] = line[i], [bx, bz] = line[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) inside = !inside; const l = (bx - ax) ** 2 + (bz - az) ** 2, t = l ? clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l, 0, 1) : 0; far = Math.min(far, Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t)); }
+    return inside && (now || far > .12) || !inside && now && far < .3 ? 1 : 0;
   }
   /** Coge la pieza por donde se ha tocado. */
   grip(d) {
@@ -187,7 +193,7 @@ export class Decor {
     Object.assign(d, { mode: 'carry', from: JSON.stringify(this.plan), turn: item.turn, wall: null, grab: { x: 0, z: 0, along: 0, y: 0 } }); stage.decor.rate = 14; const first = this.aim(ray, { clientX: d.x, clientY: d.y });
     if (mural && this.shell) { if (first?.z === item.z) d.grab = { along: (first.x - item.x) * U, y: ((first.lift || 0) - (item.lift || 0)) * .1 }; d.wall = item.z; }
     else if (mural) { const q = house.rect(first ? { ...item, ...first } : item), p = house.rect(item); d.grab = first?.turn === item.turn ? { along: (item.turn === 0 ? q.x - p.x : q.z - p.z) * U, y: ((first.lift || 0) - (item.lift || 0)) * .1 } : { along: 0, y: 0 }; }
-    else if (info.slot !== 'top') { const k = -ray.origin.y / ray.direction.y; d.grab = { x: ray.origin.x + ray.direction.x * k - at.x, z: ray.origin.z + ray.direction.z * k - at.z }; }
+    else if (info.slot !== 'top') { const k = (house.rise(item) - ray.origin.y) / ray.direction.y; d.grab = { x: ray.origin.x + ray.direction.x * k - at.x, z: ray.origin.z + ray.direction.z * k - at.z }; }
     this.app.root.classList.add('moving'); this.app.haptic(); this.mark(); this.draw();
   }
   carry(event) {
@@ -203,9 +209,9 @@ export class Decor {
     this.app.root.classList.remove('moving'); this.panel.classList.remove('over'); const item = this.item(), back = () => { this.plan = JSON.parse(d.from); this.verdict(); };
     if (d.over) { back(); if (this.trial) return this.decline(); return this.store(); }
     if (d.bad) {
-      const at = this.app.stage.house.spot(item), bare = copy(this.plan), was = { ...item }; bare.items = bare.items.filter(o => o.id !== item.id); const near = this.app.spot(bare, item.kind, at.x, at.z), { bad } = d; back();
+      const at = this.app.stage.house.spot(item), bare = copy(this.plan), was = { ...item }; bare.items = bare.items.filter(o => o.id !== item.id); const near = this.app.spot(bare, item.kind, at.x, at.z, this.shell?.rises?.length > 1 ? this.app.stage.house.story(item) : null), { bad } = d; back();
       const next = copy(this.plan), o = near && next.items.find(i => i.id === was.id); let good = false;
-      if (o) { for (const k of ['x', 'z', 'lift', 'host', 'spot']) if (near[k] == null) delete o[k]; else o[k] = near[k]; o.turn = near.turn; const p = this.app.stage.house.spot(o, next); good = p && Math.hypot(p.x - at.x, p.z - at.z) < 1.6 && !this.judge(next).problems.some(q => HERE.has(q.code)); }
+      if (o) { for (const k of ['x', 'z', 'lift', 'host', 'spot', 'level']) if (near[k] == null) delete o[k]; else o[k] = near[k]; o.turn = near.turn; const p = this.app.stage.house.spot(o, next); good = p && Math.hypot(p.x - at.x, p.z - at.z) < 1.6 && !this.judge(next).problems.some(q => HERE.has(q.code)); }
       if (!good) { this.nope(bad); return this.refresh(); }
       this.plan = next;
     }
@@ -390,7 +396,7 @@ export class Decor {
   }
   show_item() {
     const item = this.item(), { slot } = this.info[item.kind], mural = slot === 'wall' || slot === 'window', turn = !mural && h('button', { class: 'dact', id: 'decor-turn', onclick: () => this.rotate() }, sign('turn'), t('decor.turn'));
-    return [h('div', { class: 'dheld' }, this.shot(item.kind), h('div', { class: 'grow' }, h('b', {}, this.name(item.kind)), h('small', {}, t(this.trial ? 'decor.trying' : 'decor.drag'))), this.trial && turn), this.trial ? this.offer()
+    return [h('div', { class: 'dheld' }, this.shot(item.kind), h('div', { class: 'grow' }, h('b', {}, this.name(item.kind)), h('small', {}, this.shell?.snug && this.app.stage.house.drawn(item) !== item.kind && slot !== 'rug' ? t('decor.face.' + (item.turn + 1) % 4) : t(this.trial ? 'decor.trying' : 'decor.drag'))), this.trial && turn), this.trial ? this.offer()
       : h('div', { class: 'dacts' }, turn, h('button', { class: 'dact', id: 'decor-store', onclick: () => this.store() }, sign('store'), t('decor.store')), h('button', { class: 'dact ok', id: 'decor-drop', onclick: () => this.hold(null) }, h('span', { class: 'yes' }, '✓'), t('decor.done')))];
   }
   show_shop() {

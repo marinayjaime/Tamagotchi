@@ -2,7 +2,7 @@
 // Lo que cambia con cada historia son piezas de la propia escena (`from` y `to`); lo que toca hoy lo dice el motor.
 import * as THREE from '../vendor/three.module.min.js';
 import { fetchModel } from './models.js';
-import { dressScene, Turning, Wheel } from './scene.js';
+import { dressScene, dressSheet, SHEETS, Turning, Wheel } from './scene.js';
 import { card, openCards } from './cards.js';
 import { Playset, HALF } from './playset.js';
 import { paint } from './paint.js';
@@ -14,18 +14,18 @@ const WAITS = new Set(['turtle']);
 
 /** Puestos elegidos sobre cada lámina, donde nada tapa a quien se pone ni queda tapado: `me`, la criatura; `by`, quien está a su lado; `eye`, hacia dónde se mira para que quepan los dos. */
 export const POSTS = {
-  market: [{ me: [.35, 3.1], by: [-1.6, .6], eye: -.6 }, { me: [-1.6, .5], by: [.4, 3.1], eye: -.6 }, { me: [-4.1, .3], by: [-1.6, .6], eye: -2.9 }],
+  market: SHEETS.market.posts,
   forest: [{ me: [.4, 2.7], by: [-2.3, 3.8], eye: -.95 }, { me: [-2.3, 3.8], by: [.4, 2.7], eye: -.95 }, { me: [-4, .55], by: [-2.3, 3.8], eye: -3.1 }],
   beach: [{ me: [.2, 3.6], by: [-1.9, 3], eye: -.85 }, { me: [2.3, .3], by: [.2, 3.6], eye: 1.25 }, { me: [-3.2, .6], by: [-1.6, 3.2], eye: -2.4 }, { me: [-1.9, 3], by: [.2, 3.6], eye: -.85 }]
 };
 /** Dónde queda lo que se puede recoger: suelo a la vista, lejos de los puestos. */
-export const THINGS = { market: [[1.6, 3.2], [3.2, .1], [-3.3, 2.7], [1.7, -.2]], forest: [[1.9, 2.3], [2, -.6], [-.9, .4], [-4.9, 2.6]], beach: [[3.6, 3], [-.3, -1.4], [-3, 3.9], [3.7, -.4]] };
+export const THINGS = { market: SHEETS.market.things, forest: [[1.9, 2.3], [2, -.6], [-.9, .4], [-4.9, 2.6]], beach: [[3.6, 3], [-.3, -1.4], [-3, 3.9], [3.7, -.4]] };
 
 export class Outdoors extends Playset {
   constructor(stage, id) { super(stage, 'out', id); this.id = id; this.pan = V(0, 0, 0); this.span = null; this.steps = {}; this.states = []; this.movers = {}; this.turn = 0; this.lift = 0; this.spin = 0; this.owed = {}; this.beat = 0; this.vignette = null; }
   async load() {
-    const { art, loader } = this.stage, entry = art.prop('out_' + this.id); if (!entry) throw new Error('falta out_' + this.id);
-    const [gltf] = await Promise.all([fetchModel(entry).then(buffer => loader.parseAsync(buffer, '')), openCards(this.id, 'juego'), this.stage.loadKit()]), dressed = await dressScene(gltf, 'out_' + this.id, this.uniforms); if (this.over) return dressed.dispose();
+    const { art, loader } = this.stage, sheet = SHEETS[this.id], entry = !sheet && art.prop('out_' + this.id); if (!sheet && !entry) throw new Error('falta out_' + this.id);
+    const [gltf] = await Promise.all([entry && fetchModel(entry).then(buffer => loader.parseAsync(buffer, '')), openCards(...(sheet ? [] : [this.id]), 'juego'), this.stage.loadKit()]), dressed = await (sheet ? dressSheet(sheet, this.uniforms) : dressScene(gltf, 'out_' + this.id, this.uniforms)); if (this.over) return dressed.dispose();
     this.place = dressed; this.pitch = dressed.userData.plate.pitch; this.scene.add(this.place); const info = this.info = this.place.userData; this.sites = info.sites; this.scene.background.set(info.sky);
     for (const node of [...this.place.children]) if (node.userData.story) {
       const { name } = node, one = { node, ...node.userData, home: node.position.clone(), scale: node.scale.x, k: 0 }; node.visible = false; this.states.push(one); if (!name.startsWith('act_')) continue;
@@ -98,7 +98,7 @@ export class Outdoors extends Playset {
     for (const name of ['uSnow', 'uWet', 'uRain', 'uCloud', 'uMist', 'uWind']) this.uniforms[name].value = this.stage.uniforms[name].value;
     if (this.vignette) { this.live(dt, this, this.vignette, (clip, keep) => { this.act(clip, keep ? null : 'Idle', true); return this.stage.shown?.actions.get(clip)?.getClip().duration; }); this.stage.yard.grip(this.mine ??= {}, this.vignette.hold, this.stage.shown?.hand, dt); }
     this.face(.25 * Math.sin(this.clock * .3), dt, 1.6);
-    this.animate(dt); for (const one of this.states) if (one.on ? one.k < 1 : one.k > 0) { one.k = clamp(one.k + dt * (one.on ? 2 : -3)); this.size_(one); }
+    this.place.back?.tick(dt); this.animate(dt); for (const one of this.states) if (one.on ? one.k < 1 : one.k > 0) { one.k = clamp(one.k + dt * (one.on ? 2 : -3)); this.size_(one); }
   }
   face(yaw, dt, rate) { let d = yaw - this.turn; d = Math.atan2(Math.sin(d), Math.cos(d)); this.turn += d * ease(dt, rate); }
   often(key, rate, dt) { this.owed[key] = (this.owed[key] ?? 0) + rate * dt; if (this.owed[key] < 1) return false; this.owed[key] %= 1; return true; }
@@ -111,9 +111,15 @@ export class Outdoors extends Playset {
     if (this.stage.sky?.report?.kind === 'snow' && uSnow.value > .05 && this.often('snow', 18, dt)) this.sprites.add('flake', x + rand(-4, 4), 4.4, rand(-4, 4), { vy: -.9, life: 4.6, size: .09, sway: .4, spin: .6 });
     if (this.often('air', 1.6, dt)) { const night = uGlow.value > .6; this.sprites.add('glow', x + rand(-3.5, 3.5), rand(.3, 1.8), rand(-3, 3.4), { vy: .07, life: 3, size: night ? .09 : .05, alpha: night ? .95 : .5, sway: .25, color: night ? '#fff08a' : '#fff6cf' }); }
   }
+  /** Se toca el paisaje: 'tree' o 'water' si la lámina responde. */
+  stir(x, y) {
+    if (!this.ready || !this.place.back) return null; const { width, height } = this.stage.size; this.ray.setFromCamera(new THREE.Vector2(x / width * 2 - 1, 1 - y / height * 2), this.camera); const { back } = this.place, what = back.touch(this.ray.ray);
+    if (what === 'tree' && !this.stage.fx.still) for (let i = 0; i < 6; i++) this.sprites.add('leaf', back.felt.x + rand(-.7, .7), back.felt.y + rand(-.25, .3), back.felt.z, { vx: rand(-.15, .15), vy: rand(-.55, -.3), drag: .1, size: rand(.10, .16), life: rand(1.8, 2.8), age: -i * .09, sway: .5, turn: rand(-1.5, 1.5), color: ['#8fa653', '#a9b85f', '#6f8a45'][i % 3] });
+    return what;
+  }
   drag(dx, dy) { const { width, height } = this.stage.size, wide = this.at?.wide ?? 6; this.pan.x -= dx / width * wide; this.pan.z -= dy / height * wide * .8; this.hold = this.clock; }
   zoom(k) { this.span = clamp((this.span ?? this.best()) * k, 3.6, this.info.wide); }
-  best() { const { width, height } = this.stage.size; return width > height ? 9 : 5.6; }
+  best() { const { width, height } = this.stage.size; if (this.place.back) return this.info.wide; return width > height ? 9 : 5.6; }
   get eye() { return POSTS[this.id][(this.vignette?.spot ?? 0) % this.posts.length].eye; }
   shot() {
     const wide = Math.min(this.span ?? this.best(), this.info.wide), edge = Math.max(0, this.info.wide / 2 - wide / 2);

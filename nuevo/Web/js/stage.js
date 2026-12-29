@@ -3,13 +3,13 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { fetchModel } from './models.js';
-import { raisePet, raiseEgg } from './pet.js';
+import { raisePet, raiseEgg, tilt, stretched } from './pet.js';
 import { dressWorld, worldUniforms } from './world.js';
 import { Effects } from './fx.js';
 import { Yard } from './yard.js';
 import { House } from './house.js';
 import { RoomPlate } from './room.js';
-import { portray } from './sprites.js';
+import { portray, useFaces } from './sprites.js';
 import { Sky } from './sky.js';
 import { paint, washed, FOV, HALF } from './paint.js';
 import { edgeTone, tall } from './screen.js';
@@ -139,7 +139,7 @@ export class Stage {
     world.root.updateMatrixWorld(true);
     this.fx.setWorld(world.root);
     this.yard.setWorld(world.root); this.loadKit();
-    await this.paper.setHome(biome || 'mistwood', world.info); this.corner = this.paper.side; this.house.open(this.corner); this.enter('home'); this.ground.lay(this.paper, biome || 'mistwood', world.info).then(() => { this.paper.layered = this.fx.grounded = this.ground.ok; if (this.house.plan) this.house.draw(); });
+    await this.paper.setHome(biome || 'mistwood', world.info); this.corner = this.paper.side; useFaces(this.paper.spec.lamps); this.house.open(this.paper.look); this.enter('home'); this.ground.lay(this.paper, biome || 'mistwood', world.info).then(() => { this.paper.layered = this.fx.grounded = this.ground.ok; if (this.house.plan) this.house.draw(); });
     this.worldKey = entry.id;
     const ready = this.engine.call('ground', this.walkable());
     this.raiseHouse(true); await this.house.ready;
@@ -169,7 +169,7 @@ export class Stage {
   here(z) { return this.placeOf(z) === this.place; }
   /** Se va a ese sitio sin más. La lámina, lo que hay en él y la cámara cambian a la vez. */
   enter(place) {
-    this.place = place; const home = place === 'home'; const away = !!this.local.room; this.paper.enter(place); this.paper.group.visible = !away; this.sky.now ||= !!this.sky.inside !== away; this.sky.inside = away; this.facing = home && !away ? this.corner * YAW : 0; this.house.root.visible = home; this.shadow.visible = home && !away; this.yard.group.visible = !home; this.yard.show(place); this.ground.show(away ? 'room' : place); this.fx.setPlace(place, this.world?.info, z => this.here(z)); this.sky.goOut(home ? null : this.focus);
+    this.place = place; const home = place === 'home'; const away = !!this.local.room; this.paper.enter(place); this.paper.group.visible = !away; this.sky.now ||= !!this.sky.inside !== away; this.sky.inside = away; this.facing = home && !away ? this.paper.look.yaw : 0; this.house.root.visible = home; this.shadow.visible = home && !away; this.yard.group.visible = !home; this.yard.show(place); this.ground.show(away ? 'room' : place); this.fx.setPlace(place, this.world?.info, z => this.here(z)); this.sky.goOut(home ? null : this.focus);
     if (home) { this.near = 0; this.careUntil = 0; this.span = this.zoom; } this.settled = false; this.looking = null; this.pan.set(0, 0, 0); this.onPlace?.(place);
   }
   /** Lo que decide la luz de las sombras: el hogar, la hora, el tiempo y la nieve. */
@@ -228,8 +228,8 @@ export class Stage {
     paint.uLamps.value.forEach((lamp, i) => lamp.set(...(lamps[i] || [0, -50, 0, 0])));
     this.paper.fit(width, back); const { box } = this.house; this.sky.setHouse(Math.max(-box.x0, box.x1), box.z0); { const { x, z } = this.paper.heart; CENTER.set(x, .3, z); }
     // La sala ocupa siempre casi todo el ancho, mida lo que mida la casa. Si ha crecido, se vuelve a encuadrar.
-    const size = (width * 2 + 1.2 - back) / 14.4; if (size !== this.sized) { this.sized = size; this.zoom = HOME_SPAN * size; }
-    this.far = FAR * size; this.shadow.material.uniforms.uHouse.value.set(width, back);
+    const { wide } = this.paper.spec, size = wide ? wide / this.paper.unit / HOME_SPAN : (width * 2 + 1.2 - back) / 14.4; if (size !== this.sized) { this.sized = size; this.zoom = HOME_SPAN * size; }
+    this.far = (wide ? HOME_SPAN : FAR) * size; this.shadow.material.uniforms.uHouse.value.set(width, back);
   }
 
   /** Herramientas y cultivos. Si no llegan, la criatura sigue con sus gestos y se vuelve a intentar al cambiar de hogar. */
@@ -441,7 +441,7 @@ export class Stage {
       this.soak = (this.soak || 0) + (soak - (this.soak || 0)) * Math.min(1, dt * 8);
       this.petHolder.position.y += this.soak; this.perched = this.house.perch(f[2], f[3], f[4], this.perchAt ??= new THREE.Vector3()); if (this.perched) this.petHolder.position.add(this.perchAt);
       const own = this.groom?.posed ? this.groom : null; pet.face_(Math.sin(f[5] - this.facing)); pet.stand(this.facing, f[5]); this.follow(pet, own ? own.clip : clip, own ? own.time : f[8], own ? true : f[15] > 0, this.clipNames[f[10]] === 'Blink', dt);
-      const at = this.fx.pet; Object.assign(at, { grown: f[6], x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, seen: this.petHolder.visible, height: pet.stature * size, girth: pet.girth * size });
+      const at = this.fx.pet; Object.assign(at, { grown: f[6], x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, seen: this.petHolder.visible, height: pet.stature * size * stretched(), girth: pet.girth * size });
       this.petHolder.updateMatrixWorld(true);
       if (pet.crown) pet.crown.getWorldPosition(at.top); else at.top.set(f[2], f[3] + at.height, f[4]);
       if (visible && CARING.has(clip) && !(this.looking && f[19] > 0)) this.careUntil = Math.max(this.careUntil, this.clock + .8);
@@ -452,7 +452,7 @@ export class Stage {
     (this.fx.eye ??= new THREE.Vector3()).setFromMatrixColumn(this.camera.matrixWorld, 2); this.fx.update(dt, visible && !this.groom ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
     if (pet) { const s = pet.dress.shared; s.uWet.value = this.fx.level.wet; s.uIndoor.value = this.place === 'home' && f[4] < 1.5 ? .94 : 0; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2); }
     this.uniforms.uTime.value = this.clock; this.sky.update(dt, this.fx.still, this.lighting.phase);
-    this.glide(Math.min(1, dt * 1.8));
+    this.glide(Math.min(1, dt * 1.8)); this.paper.tick(dt);
     if (this.preview) { this.preview.mixer.update(dt); this.preview.dress.face(this.preview.clip, dt, false, null); }
     this.frame(dt, f);
     this.beat = (this.beat || 0) + 1;
@@ -472,7 +472,7 @@ export class Stage {
     const pet = this.fx.pet, near = pet.visible && Math.hypot(pet.x - at.x, pet.z - at.z) < 2.6, glance = Math.sin(this.clock * .7) > -.45;
     if (near && glance) { (guest.gaze.at ??= new THREE.Vector3()).copy(pet.top); guest.gaze.until = this.clock + .2; if (this.gaze.until < this.clock + .2) { (this.gaze.at ??= new THREE.Vector3()).copy(at.top); this.gaze.until = this.clock + .2; } }
     record.face_(Math.sin(f[24] - this.facing)); record.stand(this.facing, f[24]); this.follow(record, clip, says ? this.clock : f[26], says || f[27] > 0, this.clipNames[f[28]] === 'Blink', dt, guest);
-    Object.assign(at, { x: f[21], y: f[22], z: f[23], height: record.stature * size, girth: record.girth * size });
+    Object.assign(at, { x: f[21], y: f[22], z: f[23], height: record.stature * size * stretched(), girth: record.girth * size });
     holder.updateMatrixWorld(true);
     if (record.crown) record.crown.getWorldPosition(at.top); else at.top.set(at.x, at.y + at.height, at.z);
     const s = record.dress.shared; s.uIndoor.value = this.place === 'home' && f[23] < 1.5 ? .94 : 0; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2);
@@ -519,9 +519,9 @@ export class Stage {
     // También por el camino: ni a medio acercarse se ve lo que hay más allá de la lámina.
     if (!this.settled) this.focus.copy(goal); this.paper.keep(this.focus.lerp(goal, k(this.decor ? this.decor.rate ?? 14 : work ? 4.5 : 2.6)), tall_ * aspect, tall_, low); }
     this.settled = true; if (out) this.sky.goOut(this.focus);
-    const { width, height } = this.size, yaw = this.facing = out ? 0 : this.corner * YAW, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(PITCH) * distance;
-    this.camera.position.set(this.focus.x + Math.sin(yaw) * flat, this.focus.y + Math.sin(PITCH) * distance, this.focus.z + Math.cos(yaw) * flat);
-    if (!out) this.house.open(yaw); this.reach = distance;
+    const { width, height } = this.size, look = out ? { yaw: 0, pitch: PITCH } : this.paper.look, yaw = this.facing = look.yaw, distance = this.span / 2 / HALF / Math.min(width / height, WIDE), flat = Math.cos(look.pitch) * distance;
+    this.camera.position.set(this.focus.x + Math.sin(yaw) * flat, this.focus.y + Math.sin(look.pitch) * distance, this.focus.z + Math.cos(yaw) * flat);
+    if (!out) this.house.open(look); tilt(look.pitch); this.reach = distance;
     this.camera.fov = FOV; this.camera.lookAt(this.focus);
     this.camera.near = Math.max(.5, distance - 40); this.camera.far = distance + 60;
     this.aside = (this.aside || 0) + ((this.decor?.aside || 0) - (this.aside || 0)) * k(5);
@@ -534,7 +534,7 @@ export class Stage {
     const { width, height } = this.size, aspect = width / height, most = this.local.tall(aspect), goal = this.goalFocus ??= new THREE.Vector3(), narrow = Math.min(aspect, WIDE);
     if (performance.now() - this.touched > 9000) this.pan.multiplyScalar(1 - k(1.4));
     const tall_ = this.tallNow = this.settled && this.tallNow ? this.tallNow + (most * this.outZoom - this.tallNow) * k(3.2) : most * this.outZoom; this.span = tall_ * narrow;
-    this.local.aim(goal, this.pan, tall_, aspect, .03 * tall_ - this.sink / height * tall_); if (!this.settled) this.focus.copy(goal); this.focus.lerp(goal, k(5)); this.settled = true; this.facing = 0;
+    this.local.aim(goal, this.pan, tall_, aspect, .03 * tall_ - this.sink / height * tall_); if (!this.settled) this.focus.copy(goal); this.focus.lerp(goal, k(5)); this.settled = true; this.facing = 0; tilt(PITCH);
     const distance = this.reach = tall_ / 2 / HALF; this.camera.position.set(this.focus.x, this.focus.y + Math.sin(PITCH) * distance, this.focus.z + Math.cos(PITCH) * distance); this.camera.fov = FOV; this.camera.lookAt(this.focus); this.camera.near = Math.max(.5, distance - 40); this.camera.far = distance + 60;
     this.sink += (this.sinkGoal - this.sink) * k(5); this.aside = 0; this.camera.setViewOffset(width, height, 0, height * .03 - this.sink, width, height); this.camera.updateMatrixWorld(true);
     const inner = this.fx.physics.room ??= {}; inner.wide = this.house.width; inner.back = this.house.back; inner.line = null;
@@ -621,6 +621,11 @@ export class Stage {
     for (const far of [10, 20]) for (let i = 0; i < 8; i++) { const near = look(Math.cos(i * Math.PI / 4) * far, Math.sin(i * Math.PI / 4) * far); if (near) return near.id; }
     return null;
   }
+  /** Se toca el paisaje: si es un árbol o agua de la lámina, responde. Devuelve qué era. */
+  stir(clientX, clientY) {
+    if (this.place !== 'home' || this.local.room || this.decor) return null; const ray = this.ray(clientX, clientY).clone(), what = this.paper.touch(ray); if (!what) return null;
+    if (what === 'tree' && !this.fx.still) this.fx.shed(this.paper.felt, this.house.right); return what;
+  }
   /** Dónde está un mueble, para dibujar algo encima. */
   overItem(id) { return this.place === 'home' ? this.house.above(id) : null; }
   /** La cámara va a un punto del suelo, para ver lo que se limpia. */
@@ -678,10 +683,11 @@ export class Stage {
   snap(list) { for (const [name, canvas] of list) portray(name, canvas).catch(error => console.error(error)); return true; }
   /** Un dedo arrastra la vista por la parcela. */
   drag(dx, dy) {
-    if (this.decor) { const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, at = this.decor.at, yaw = this.facing, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / Math.sin(PITCH); at.x -= (dx * c + deep * s) * unit; at.z -= (-dx * s + deep * c) * unit; this.leash(); return; }
-    const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, yaw = this.facing, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / Math.sin(PITCH);
+    const sin = Math.sin(this.place === 'home' && !this.local.room ? this.paper.look.pitch : PITCH);
+    if (this.decor) { const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, at = this.decor.at, yaw = this.facing, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / sin; at.x -= (dx * c + deep * s) * unit; at.z -= (-dx * s + deep * c) * unit; this.leash(); return; }
+    const unit = this.span * Math.max(1, this.size.width / this.size.height / WIDE) / this.size.width, yaw = this.facing, c = Math.cos(yaw), s = Math.sin(yaw), deep = dy / sin;
     this.pan.x -= (dx * c + deep * s) * unit; this.pan.z -= (-dx * s + deep * c) * unit;
-    this.pan.clampLength(0, 9);
+    this.pan.clampLength(0, 5.1 / sin);
     this.touched = performance.now();
   }
   /** Al decorar no se pierde la casa de vista. */

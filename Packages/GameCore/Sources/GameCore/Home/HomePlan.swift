@@ -20,9 +20,11 @@ public struct HomeItem: Codable, Equatable, Sendable {
     /// Pieza sobre la que está y hueco que ocupa en ella.
     public var host: Int?
     public var spot: Int?
+    /// La planta: nada o 0, abajo; 1, el altillo. Lo de encima de un mueble está en la de su mueble, y lo colgado, en la de su muro.
+    public var level: Int?
 
-    public init(id: Int, kind: String, x: Int = 0, z: Int = 0, turn: Int = 0, lift: Int? = nil, host: Int? = nil, spot: Int? = nil) {
-        self.id = id; self.kind = kind; self.x = x; self.z = z; self.turn = turn; self.lift = lift; self.host = host; self.spot = spot
+    public init(id: Int, kind: String, x: Int = 0, z: Int = 0, turn: Int = 0, lift: Int? = nil, host: Int? = nil, spot: Int? = nil, level: Int? = nil) {
+        self.level = level; self.id = id; self.kind = kind; self.x = x; self.z = z; self.turn = turn; self.lift = lift; self.host = host; self.spot = spot
     }
 }
 
@@ -80,13 +82,26 @@ public struct HomePlan: Codable, Equatable, Sendable {
         item.turn % 2 == 0 ? HomeRect(x: item.x, z: item.z, w: info.w, d: info.d) : HomeRect(x: item.x, z: item.z, w: info.d, d: info.w)
     }
 
+    /// En qué planta está una pieza que se apoya en el suelo.
+    func story(_ item: HomeItem) -> Int { (item.host.flatMap { self.item($0) } ?? item).level ?? 0 }
+
+    /// Cuánto se arrima un mueble al muro que tiene detrás, en metros: el dibujo no va recto y las casillas sí. Nunca llega a una casilla entera, así que no puede pisar a otro.
+    public func nudge(_ item: HomeItem, _ info: HomeCatalog.Item) -> (x: Double, z: Double) {
+        guard info.slot == .floor, let shell = painted, shell.snug else { return (0, 0) }
+        let (bx, bz) = HomePlan.turned(0, -1, item.turn), (rx, rz) = HomePlan.turned(1, 0, item.turn), at = rect(item, info).center
+        let half = Double(info.w) * HomePlan.unit / 2 - 0.08, deep = Double(info.d) * HomePlan.unit / 2 - 0.15, story = item.level ?? 0
+        let far = [-half, 0, half].map { shell.reach(at.x + rx * $0 + bx * deep, at.z + rz * $0 + bz * deep, bx, bz, story) - 0.15 }.min()!
+        return far > -0.13 && far < 0.45 ? (bx * min(far, 0.28), bz * min(far, 0.28)) : (0, 0)
+    }
+
     /// Un punto de la pieza, girado con ella y ya en metros.
     public func point(_ local: [Double], of item: HomeItem, _ info: HomeCatalog.Item) -> (x: Double, y: Double, z: Double) {
         if info.slot == .wall || info.slot == .window, let on = painted?.hung(item, info) {
-            return (on.x + on.dx * local[0] - on.dz * local[2], local[1] + Double(item.lift ?? 0) * 0.1, on.z + on.dz * local[0] + on.dx * local[2])
+            return (on.x + on.dx * local[0] - on.dz * local[2], on.base + local[1] + Double(item.lift ?? 0) * 0.1, on.z + on.dz * local[0] + on.dx * local[2])
         }
         let at = rect(item, info).center, (x, z) = HomePlan.turned(local[0], local[2], item.turn)
-        return (at.x + x, local[1] + Double(item.lift ?? 0) * 0.1, at.z + z)
+        let up = painted?.rise(story(item)) ?? 0, by = nudge(item, info)
+        return (at.x + x + by.x, up + local[1] + Double(item.lift ?? 0) * 0.1, at.z + z + by.z)
     }
     static func turned(_ x: Double, _ z: Double, _ turn: Int) -> (Double, Double) {
         switch ((turn % 4) + 4) % 4 {

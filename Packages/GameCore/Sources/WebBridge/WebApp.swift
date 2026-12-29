@@ -380,7 +380,7 @@ public final class WebApp {
     }
     /// El suelo y los muros de la lámina, en metros.
     private func shell(_ one: HomeShell) -> J {
-        .obj(["scale": .num(one.scale), "floor": .arr(one.floor.map { .arr([.num($0.x), .num($0.z)]) }), "walls": .arr(one.walls.map { .arr($0.map { .arr([.num($0.x), .num($0.z), .num($0.top)]) }) })])
+        .obj(["scale": .num(one.scale), "snug": .bool(one.snug), "floor": .arr(one.floor.map { .arr([.num($0.x), .num($0.z)]) }), "floors": .arr(one.floors.map { .arr($0.map { .arr([.num($0.x), .num($0.z)]) }) }), "rises": .arr(one.rises.map { .num($0) }), "stories": .arr(one.walls.indices.map { .num(Double(one.story(of: $0))) }), "walls": .arr(one.walls.map { .arr($0.map { .arr([.num($0.x), .num($0.z), .num($0.top)]) }) })])
     }
     private func anchors(_ home: HomeSpace) -> J { .obj(home.anchors.mapValues { .arr([.num($0.x), .num($0.y), .num($0.z)]) }) }
     private func ground() -> J { director.ground.map { .obj(["x0": .num(Double($0.x0)), "z0": .num(Double($0.z0)), "cell": .num(Double($0.cell)), "cols": .num(Double($0.cols)), "free": .str($0.map)]) } ?? .null }
@@ -713,7 +713,7 @@ public final class WebApp {
         case "homeSpot":
             guard let data = try? JSONEncoder().encode(args["plan"]), let plan = try? JSONDecoder().decode(HomePlan.self, from: data),
                   let kind = args["kind"].string, let x = args["x"].double, let z = args["z"].double else { return failure("badRequest") }
-            return encode(Reply(extra: plan.spot(for: kind, nearX: x, z: z, session.engine.catalog.home).map { WebApp.json($0) } ?? .null))
+            return encode(Reply(extra: plan.spot(for: kind, nearX: x, z: z, session.engine.catalog.home, level: args["level"].double.map { Int($0) }).map { WebApp.json($0) } ?? .null))
         case "companion":
             guard let form = args["form"].string else { return failure("badRequest") }
             do { director.addCompanion(try Model3D.load(glb: Data(binary), geometry: false), formID: form, radius: Float(args["radius"].double ?? 0.35)) } catch { return failure("badModel", ["\(error)"]) }
@@ -1073,6 +1073,8 @@ public final class WebApp {
         case "chat": return .chat(id)
         case "claimErrand": return .claimErrand
         case "dropErrand": return .dropErrand
+        case "stamp": return .stamp
+        case "like": return .like(id)
         case "debugStory": return .debugStory(id)
         case "debugAway": return .debugAway(id, minutes: a["minutes"].double ?? 60)
         case "debugShop": return .debugShop(id)

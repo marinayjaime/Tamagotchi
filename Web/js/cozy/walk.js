@@ -3,6 +3,8 @@
 import * as THREE from '../../vendor/three.module.min.js';
 import { Outdoors, POSTS } from '../outdoors.js';
 import { fetchModel } from '../models.js';
+import { SHEETS } from '../scene.js';
+import { sheet } from '../paper.js';
 
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** Sitio del juego → escena. */
@@ -12,7 +14,7 @@ const DONE = ['nest', 'glade', 'turtle', 'lighthouse', 'carousel', 'boat', 'fair
 
 export class Walk extends Outdoors {
   constructor(stage, place, stories) { super(stage, OUT[place]); this.tell([...new Set([...DONE.map(one => one.id), ...stories])].map(id => ({ id, state: 'done', chapter: 9, tasks: [] }))); }
-  static preload(stage, place) { return fetchModel(stage.art.prop('out_' + OUT[place])); }
+  static preload(stage, place) { return SHEETS[OUT[place]] ? sheet(`../Art/paper/scene_${SHEETS[OUT[place]].name}.webp`) : fetchModel(stage.art.prop('out_' + OUT[place])); }
   /** Quien espera aquí: tiene su sitio al lado de la criatura y está a lo suyo. */
   async host(form, scene = null) {
     if (this.friend?.form === form) return; if (this.calling === form) return this.coming; this.calling = form; return this.coming = this.seat_(form, scene);
@@ -20,7 +22,7 @@ export class Walk extends Outdoors {
   async seat_(form, scene) {
     const record = await this.stage.raise(form); await record.prepare(scene?.pose); if (this.over || this.calling !== form) return;
     const holder = new THREE.Group(); holder.add(record.root); const next = { form, record, petHolder: holder, clip: 'Idle', time: 0, turn: .3, beat: 0, left: 0, scene, talk: 0, gaze: { yaw: 0, pitch: 0, at: null, until: 0 }, spring: { x: 0, vx: 0, z: 0, vz: 0, lastY: 0, lastYaw: 0, lastV: 0 }, mood: ['sparkle', 'open'] };
-    const size = this.stage.presence(record); holder.scale.set(size, size * Math.cos(.6) / Math.cos(this.pitch), size);
+    const size = this.stage.presence(record); holder.scale.set(size, size, size);
     // Si ya se está mirando, llega al pasar la hoja, no de golpe.
     this.flip(() => { this.unseat(); record.strike(scene?.pose ?? null); next.foot = this.stage.stepIn(this.ground, holder, { feet: () => record.soles, kind: () => record.look, level: () => 0, strength: 1 }); holder.position.copy(this.beside()); this.scene.add(holder); this.friend = next; this.key = JSON.stringify([this.empty ? null : this.vignette, scene]); });
   }

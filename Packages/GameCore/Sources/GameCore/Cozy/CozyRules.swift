@@ -71,6 +71,7 @@ public struct CozyRules: Codable, Sendable {
     public var stories: Pace
     public var routine: Routine
     public var folk: Folk
+    public var pocket: Pocket
 
     #if !os(WASI)
     public static func load() throws -> (CozyRules, StoryBook) {
@@ -110,7 +111,7 @@ public struct CozyRules: Codable, Sendable {
         for item in catalog.home.items where shop(item.shop ?? "") == nil || shops.weights[item.rarity ?? ""] == nil || item.set == nil { out.append("catálogo: \(item.id) sin tienda, rareza o colección") }
         for work in works where !balance.life.projects.contains(where: { $0.id == work.id }) { out.append("obras: \(work.id)") }
         for stage in LifeStage.allCases where stage != .egg && stage != .veteran && stages[stage.rawValue] == nil { out.append("edades: \(stage.rawValue)") }
-        return out + scenesProblems(balance) + book.validate(self, balance, catalog)
+        return out + scenesProblems(balance) + pocketProblems() + book.validate(self, balance, catalog)
     }
 }
 

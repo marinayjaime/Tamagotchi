@@ -1,12 +1,12 @@
 // NIDO, la pantalla: una casa, un jardín y los sitios del valle. Las reglas viven en el motor Swift; aquí se mandan órdenes y se enseña lo que responde.
-// Lo que se abre encima está en módulos cortos: conversaciones (`talker`), llegada (`film`), tiendas (`shop`), mapa (`map`), cuaderno, baúl y ajustes (`book`) y huerto (`farm`).
+// Lo que se abre encima está en módulos cortos: conversaciones (`talker`), llegada (`film`), tiendas (`shop`), móvil (`phone`, con el mapa en `map` y las páginas en `book`), mochila y ajustes (`book`) y huerto (`farm`).
 import { loadEngine } from '../core.js';
 import * as vault from '../vault.js';
 import { loadArt } from '../art.js';
 import { Stage, portraits } from '../stage.js';
 import { Sound, haptic } from '../sound.js';
 import { fillScreen, tall } from '../screen.js';
-import { t, h, has, icon, drawing, pic, usePictures, setTexts, duration, formName } from '../ui.js';
+import { t, h, has, icon, drawing, pic, usePictures, setTexts, formName } from '../ui.js';
 import { Talker, Letters } from './talker.js';
 import { Marks } from './marks.js';
 import { Walk, OUT, OUT_BIOME } from './walk.js';
@@ -17,6 +17,7 @@ import { Shop } from './shop.js';
 import { ValleyMap } from './map.js';
 import { Book, Trunk, Settings } from './book.js';
 import { Farm } from './farm.js';
+import { Phone, tool } from './phone.js';
 
 fillScreen();
 const DEBUG = new URLSearchParams(location.search).has('debug');
@@ -41,7 +42,7 @@ export const app = {
   DEBUG, pref, sound, texts: () => tales, get stage() { return stage; }, get engine() { return engine; }, get art() { return art; }, get view() { return view; }, get offers() { return offers; }, get biome() { return biome; },
   state: () => state, cozy: () => state?.cozy, seeds: () => state?.save.wallet.seeds ?? 0, pet: () => state?.save.pet, name: () => state?.save.pet?.name ?? '',
   haptic: () => haptic(state?.save.settings.hapticsEnabled), still: () => document.body.classList.contains('still'),
-  send, command, cozyDo, toast, errorText, ask, open: openSheet, close: closeSheet, refresh: () => renderSheet(true), render, go, view_, portrait, piece, face, friend, who, scene, letter, waiting, placeName, stop: stopped, fly, vault, startOver, importBackup, earlier, talker: () => talker, above: id => { const p = stage.overItem(Number(id)); return p ? project(p.x, p.y, p.z) : null; },
+  send, command, cozyDo, toast, errorText, ask, open: openSheet, close: closeSheet, refresh: () => renderSheet(true), render, go, view_, portrait, piece, face, friend, who, scene, letter, waiting, placeName, stop: stopped, gifts, asleep: () => asleep(), fly, vault, startOver, importBackup, earlier, talker: () => talker, above: id => { const p = stage.overItem(Number(id)); return p ? project(p.x, p.y, p.z) : null; },
 };
 
 function friend(id) { return state?.village?.friends.find(item => item.id === id); }
@@ -255,8 +256,7 @@ export function children(node, key, build) {
 app.children = children;
 function released() { pressed = null; if (postponed) setTimeout(() => { if (!pressed) { postponed = false; render(); } }, 60); }
 
-const button = (id, art_, label, action, news = 0) => h('button', { id, class: news ? 'news' : '', 'aria-label': news ? t('c.news', label) : null, onclick: () => { sound.play('tap'); action(); } }, drawing(art_, 38), h('span', {}, label));
-const unread = () => (state.cozy.letters ?? []).filter(item => !item.read).length;
+const button = (id, art_, label, action, news = false) => h('button', { id, 'aria-label': news ? t('c.news', label) : null, onclick: () => { sound.play('tap'); action(); } }, h('i', { class: news ? 'news' : '' }, art_.startsWith('ui_') ? pic(art_, 46) : tool(art_, 50)), h('span', {}, label));
 function render() {
   if (!state || !stage) return; const { save, cozy } = state;
   if (document.body.classList.contains('still') !== save.settings.reduceMotion) { document.body.classList.toggle('still', save.settings.reduceMotion); stage.applyMotes(); }
@@ -277,24 +277,23 @@ function yardView() { const { life, village } = state; return view.startsWith('h
 function beds() { const { farm } = state.cozy, ripe = farm.ready > 0; return Array.from({ length: farm.plots }, (_, index) => ({ index, crop: farm.crop, stage: ripe ? 'ripe' : farm.part < .12 ? 'sprout' : farm.part < .5 ? 'young' : 'grown', progress: ripe ? 1 : farm.part, moisture: .7, weeds: 0, fed: false })); }
 
 function top() {
-  const { cozy } = state, seeds = app.seeds(), mail = unread(), full = view === 'home' || view === 'garden' || view === 'meadow';
-  children($('hud'), JSON.stringify([seeds, mail, language, view, arriving()]), () => [
+  const seeds = app.seeds(), full = view === 'home' || view === 'garden' || view === 'meadow';
+  children($('hud'), JSON.stringify([seeds, language, view]), () => [
     h('div', { class: 'purse', id: 'purse', role: 'status', 'aria-label': t('c.seeds', seeds) }, drawing('goldSeed', 30), h('b', {}, seeds.toLocaleString('es'))),
     !full && h('b', { class: 'where' }, placeName(view)),
-    h('div', { class: 'corner' }, mail > 0 && !arriving() && h('button', { class: 'coin news', id: 'open-mail', 'aria-label': t('c.mail', mail), onclick: () => { sound.play('tap'); letter([...cozy.letters].reverse().find(item => !item.read).id); } }, pic('ui_letter', 34)),
-      h('button', { class: 'coin', id: 'open-settings', 'aria-label': t('settings.title'), onclick: () => { sound.play('tap'); openSheet('settings'); } }, drawing('gear', 30)))]);
+    h('div', { class: 'corner' }, h('button', { class: 'coin', id: 'open-settings', 'aria-label': t('settings.title'), onclick: () => { sound.play('tap'); openSheet('settings'); } }, drawing('gear', 30)))]);
 }
 function bottom() {
   const { cozy } = state, at = HERE.indexOf(view), kept = Object.values(state.home.stock).reduce((a, b) => a + b, 0), away = gone(), here = cozy.away, roam = at >= 0 && !away && stage.world ? stage.placeOf(stage.fx.pet.z) : view;
-  const spots = [...new Set(cozy.scenes.map(item => item.at))].filter(place => !HERE.includes(place)).length;
-  children($('nav'), JSON.stringify([view, language, kept > 0, away, here, roam, spots, cozy.intro, state.village?.parcels.length, asleep()]), () => {
+  const news = phone.waiting, handset = () => button('open-phone', 'pocket', t('c.nav.phone'), () => openSheet('phone'), news);
+  children($('nav'), JSON.stringify([view, language, kept > 0, away, here, roam, news, cozy.intro, state.village?.parcels.length, asleep()]), () => {
     if (arriving() && cozy.intro !== 'place') return [];
     const chip = !arriving() && roam !== view ? h('button', { class: 'chip', id: 'find-pet', onclick: () => { sound.play('tap'); go(roam); } }, h('span', { class: 'face mini' }, portrait(app.pet().formID)), h('span', {}, t('c.where.away', t('c.place.' + roam)))) : away && !arriving() && h('button', { class: 'chip', id: 'find-pet', onclick: () => { sound.play('tap'); if (here && !asleep()) go(here); else if (!HERE.includes(view)) go('home'); } }, h('span', { class: 'face mini' }, portrait(app.pet().formID)), h('span', {}, asleep() ? t('c.where.asleep') : here ? t('c.where.away', placeName(here)) : t('c.where.home')));
-    if (at < 0) return [chip, h('div', { class: 'bar' }, button('go-home', 'home', t('c.nav.home'), () => go('home')), button('open-map', 'map', t('c.nav.map'), () => openSheet('map'), spots), view.startsWith('shop.') && button('open-shelf', 'bag', t('c.nav.shelf'), () => openSheet('shelf')))];
+    if (at < 0) return [chip, h('div', { class: 'bar' }, button('go-home', 'ui_home', t('c.nav.home'), () => go('home')), view.startsWith('shop.') && button('open-shelf', 'ui_bag', t('c.nav.shelf'), () => openSheet('shelf')), handset())];
     const side = (to, way) => HERE[to] && h('button', { class: 'edge ' + way, id: 'edge-' + way, 'aria-label': t('c.place.' + HERE[to]), onclick: () => go(HERE[to]) }, icon(way), h('span', {}, t('c.place.' + HERE[to])));
     return [arriving() ? null : side(at - 1, 'left'), arriving() ? null : side(at + 1, 'right'), chip, h('div', { class: 'bar' },
-      !arriving() && button('open-map', 'map', t('c.nav.map'), () => openSheet('map'), spots), !arriving() && button('open-trunk', 'bag', t('c.nav.trunk'), () => openSheet('trunk')),
-      view === 'home' && button('open-decor', 'lamp', t('c.nav.decor'), () => decorate(), arriving() ? 1 : 0), view !== 'home' && button('open-farm', 'garden', t('c.nav.farm'), () => openSheet('farm')), !arriving() && button('open-book', 'book', t('c.nav.book'), () => openSheet('book')))];
+      !arriving() && button('open-trunk', 'satchel', t('c.nav.trunk'), () => openSheet('trunk')),
+      view === 'home' ? button('open-decor', 'mallet', t('c.nav.decor'), () => decorate(), arriving()) : button('open-farm', 'ui_garden', t('c.nav.farm'), () => openSheet('farm')), !arriving() && handset())];
   });
 }
 
@@ -326,8 +325,8 @@ function pins() {
 /** Un sitio elegido no baila: se queda mientras no cambien la casa, el lugar o el bioma. */
 const spots_ = new Map();
 function still(id, find) { const key = stage.place + stage.worldKey + (stage.place === 'home' ? stage.houseKey : '') + (id.startsWith('box') ? [stage.fx.pet, stage.fx.guest].map(one => one.visible ? one.x.toFixed(1) + one.z.toFixed(1) : '') : ''), had = spots_.get(id); if (had?.key === key) return had.at; const at = find(); spots_.set(id, { key, at }); return at; }
-/** Los paquetes se dejan en la esquina de delante, por donde casi no se pasa, en suelo libre y cada uno en su sitio. */
-function boxSpot(i) { return still('box' + i, () => stage.clearing(stage.corner * (2.7 - i * .9), 1.2, .3, [...[stage.fx.pet, stage.fx.guest].filter(one => one.visible).map(({ x, z }) => ({ x, z, far: 1.1 })), ...(i ? [{ ...boxSpot(0), far: .8 }] : [])], 46)); }
+/** Los paquetes se dejan en la esquina de delante, en suelo libre (donde hay barandilla, más adentro) y cada uno en su sitio. */
+function boxSpot(i) { const snug = stage.house.shell?.snug; return still('box' + i + !!snug, () => stage.clearing(stage.corner * ((snug ? 1.3 : 2.7) - i * .9), snug ? -1.1 : 1.2, .3, [...[stage.fx.pet, stage.fx.guest].filter(one => one.visible).map(({ x, z }) => ({ x, z, far: 1.1 })), ...(i ? [{ ...boxSpot(0), far: .8 }] : [])], 46)); }
 function loose(one) {
   if (walk?.ready) { const list = THINGS[walk.id], [x, z] = list[one.id % list.length]; return walk.screen(V().set(x, .15, z)); }
   const [x, z] = LOOSE.garden[one.id % LOOSE.garden.length], p = still('wild' + one.id, () => stage.clearing(x, z, .12)), at = project(p.x, .06, p.z); at.y += 18; return at;
@@ -357,11 +356,14 @@ function fly(from, count) {
 
 // ---------- Hojas ----------
 
-const shop = new Shop(app), farm = new Farm(app), map = new ValleyMap(app), book = new Book(app), trunk = new Trunk(app), settings = new Settings(app);
-const SHEETS = { map, book, trunk, settings, farm, shelf: shop, piece: shop.card };
+const shop = new Shop(app), farm = new Farm(app), map = new ValleyMap(app), book = new Book(app), trunk = new Trunk(app), settings = new Settings(app), phone = new Phone(app, { map, book, farm });
+const SHEETS = { phone, trunk, settings, farm, shelf: shop, piece: shop.card };
 let sheetArgs = null, returnTo = null;
+/** Lo que ahora vive en el móvil se puede seguir abriendo por su nombre. */
+const INSIDE = { map: 'map', stamps: 'stamps', moments: 'moments', album: 'album', guide: 'guide', mail: 'mail', book: 'moments' };
 function openSheet(name, args = null) {
-  if (talker.on || travelling) return; hideBubble(); if (!sheetName) returnTo = document.activeElement; sheetName = name; sheetArgs = args; SHEETS[name].enter?.(args); $('sheet').hidden = false; $('sheet').className = 'on ' + (SHEETS[name].look ?? ''); $('sheet').dataset.key = ''; stage.covered = SHEETS[name].look === 'page'; renderSheet(); render();
+  if (INSIDE[name]) { args = { app: INSIDE[name], ...args }; name = 'phone'; }
+  if (talker.on || travelling) return; hideBubble(); if (!sheetName) returnTo = document.activeElement; sheetName = name; sheetArgs = args; SHEETS[name].enter?.(args); $('sheet').hidden = false; $('sheet').className = 'on ' + (SHEETS[name].look ?? ''); $('sheet').dataset.key = ''; stage.covered = !!SHEETS[name].look?.startsWith('page'); renderSheet(); render();
   $('sheet').querySelector('.shut')?.focus({ preventScroll: true });
 }
 function closeSheet() { if (!sheetName) return; SHEETS[sheetName].leave?.(); sheetName = null; $('sheet').hidden = true; $('sheet').replaceChildren(); $('sheet').dataset.key = ''; stage.covered = false; if (returnTo?.isConnected) returnTo.focus?.({ preventScroll: true }); returnTo = null; render(); }
@@ -369,7 +371,7 @@ function renderSheet(force = false) {
   if (!sheetName) return; const node = $('sheet'), one = SHEETS[sheetName], page = one.page(sheetArgs); if (!page) return closeSheet();
   if (!force && node.dataset.key === page.key) return; if (node.dataset.key && pressed && node.contains(pressed) && !force) { postponed = true; return; }
   const body = node.querySelector('.body'), at = body?.scrollTop ?? 0, same = node.dataset.page === sheetName + (page.tab ?? ''), focused = node.contains(document.activeElement) ? document.activeElement.id : ''; node.dataset.key = page.key; node.dataset.page = sheetName + (page.tab ?? '');
-  node.replaceChildren(h('section', { class: 'paper ' + sheetName + (same ? ' settled' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': page.title }, h('header', {}, page.back ? h('button', { class: 'coin back', id: 'sheet-back', 'aria-label': t('common.back'), onclick: page.back }, icon('left')) : null, h('h2', {}, page.title), page.side ?? null, h('button', { class: 'coin shut', id: 'sheet-close', 'aria-label': t('common.close'), onclick: () => { sound.play('tap'); closeSheet(); } }, icon('close'))),
+  node.replaceChildren(h('section', { class: 'paper ' + sheetName + (page.look ? ' ' + page.look : '') + (same ? ' settled' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': page.title }, h('header', {}, page.back ? h('button', { class: 'coin back', id: 'sheet-back', 'aria-label': t('common.back'), onclick: page.back }, icon('left')) : null, h('h2', {}, page.title), page.side ?? null, h('button', { class: 'coin shut', id: 'sheet-close', 'aria-label': t('common.close'), onclick: () => { sound.play('tap'); closeSheet(); } }, icon('close'))),
     page.tabs ?? null, h('div', { class: 'body' }, page.body().flat().filter(Boolean)), page.foot ?? null));
   if (same) node.querySelector('.body').scrollTop = at; if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
 }
@@ -403,14 +405,17 @@ function homecoming() {
 
 function bind() {
   const node = $('scene'), fingers = new Map(); let drag = null, pinch = 0;
+  const stirred = what => { if (what) { sound.play(what === 'water' ? 'drip' : 'rustle'); app.haptic(); } };
   const tap = (target, x, y) => {
     if (bubble && !$('bubble').querySelector('button')) hideBubble();
     if (!app.pet() || travelling || talker.on) return; if (film?.tap(target)) return;
-    if (walk) return; if (view.startsWith('shop.')) { const kind = offers[stage.ware(x, y, new Set(Object.keys(offers)))]; if (kind) return shop.show(kind); }
+    if (walk) return void stirred(walk.stir(x, y)); if (view.startsWith('shop.')) { const kind = offers[stage.ware(x, y, new Set(Object.keys(offers)))]; if (kind) return shop.show(kind); }
     if (target === 'guest') return arriving() ? null : meet(view.startsWith('shop.') ? state.cozy.shops.find(item => 'shop.' + item.id === view).keeper : view.startsWith('home.') ? view.slice(5) : state.village.here?.who);
     if (target === 'pet') { if (asleep()) return toast(t('c.shh', app.name())); if (!talk('tap')) command('caress', {}, { silent: true }); return; }
     if (HERE.includes(view) && target?.startsWith('plot:')) { if (state.cozy.farm.ready) return reap({ x, y, width: 0, height: 0 }); return openSheet('farm'); }
     if (HERE.includes(view) && target?.startsWith('site:')) return openSheet('trunk', { tab: 'garden' });
+    // Lo que tiene vida en la propia lámina: el árbol se sacude, el agua hace un aro.
+    if (!target) stirred(stage.stir(x, y));
   };
   node.addEventListener('pointerdown', event => {
     node.setPointerCapture(event.pointerId); fingers.set(event.pointerId, [event.clientX, event.clientY]);
@@ -490,7 +495,7 @@ async function main() {
   if (reply.state.session === 'corrupted') return stopped(t('recovery.title'), t('recovery.body'), t('recovery.earlier'), earlier);
   const rules = JSON.parse(home); app.rules = rules; app.rules_ = JSON.parse(cozy).economy; app.item = Object.fromEntries(rules.items.map(item => [item.id, item]));
   stage = new Stage($('stage'), engine, art, reply.extra.clips); stage.house.setRules(rules); stage.onMissing = needModel; stage.onCue = (name, force) => sound.play(name, force === undefined ? null : sound.settings.effectsVolume * Math.min(1, .25 + force * .75));
-  arrange = new Arrange({ stage, sound, root: $('decor'), haptic: app.haptic, state: app.state, command, ask, toast, tale: () => '', check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z) => engine.call('homeSpot', { plan, kind, x, z }).extra, covers: tab => rules[tab === 'floor' ? 'floors' : 'papers'],
+  arrange = new Arrange({ stage, sound, root: $('decor'), haptic: app.haptic, state: app.state, command, ask, toast, tale: () => '', check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z, level) => engine.call('homeSpot', { plan, kind, x, z, ...(level == null ? {} : { level }) }).extra, covers: tab => rules[tab === 'floor' ? 'floors' : 'papers'],
     works: () => state.cozy.places.includes('shop.workshop'), closed: () => { film?.signal('arranged'); render(); } });
   stage.onWork = dt => arrange.tick(dt);
   stage.hold = () => talker.on || !!sheetName || !!shop.open_ || !$('overlay').hidden || !$('ask').hidden; stage.onTurn = reply => accept(reply, 'turn');

@@ -95,6 +95,9 @@ public struct CozyState: Codable, Equatable, Sendable {
     public var chats: [String: Int] = [:]
     /// Lo que se ha visto de cada cual en cada sitio. Las partidas de antes no lo llevan.
     public var met: [String: Met]?
+    /// La hoja de sellos y los Momentos que han gustado. Las partidas de antes no los llevan.
+    public var stamps: Stamps?
+    public var liked: [String]?
 }
 
 public enum CozyCommand: Equatable, Sendable {
@@ -115,6 +118,10 @@ public enum CozyCommand: Equatable, Sendable {
     case chat(String)
     case claimErrand
     case dropErrand
+    /// El sello de hoy.
+    case stamp
+    /// Gusta, o deja de gustar, un Momento.
+    case like(String)
     case debugStory(String)
     case debugAway(String, minutes: Double)
     case debugShop(String)

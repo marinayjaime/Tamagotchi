@@ -6,7 +6,7 @@ import { worldUniforms } from './world.js';
 import { dressScene } from './scene.js';
 import { card, doodle, above, Ribbon, openCards, tickCards, sizeOf } from './cards.js';
 import { Sprites } from './fx.js';
-import { PITCH } from './paper.js';
+import { tilt } from './pet.js';
 import { Ground } from './ground.js';
 import { paint, FOV, HALF } from './paint.js';
 export { HALF };
@@ -67,11 +67,11 @@ export class Playset {
     const { stage } = this, { renderer, size } = stage, u = this.uniforms, pet = stage.shown; this.clock += dt; u.uTime.value = stage.clock;
     stage.glide(Math.min(1, dt * 1.8)); u.uSky.value.copy(this.scene.background).convertLinearToSRGB(); for (const name of ['uLamp', 'uGlow']) u[name].value = stage.uniforms[name].value; u.uPane.value.copy(stage.uniforms.uPane.value); u.uPaneLow.value.copy(stage.uniforms.uPaneLow.value);
     if (this.pond) this.backdrop(); else { paint.uLight.value.lerp(new THREE.Color('#fff4e2'), .55); paint.uLampOn.value = Math.max(.35, paint.uLampOn.value); }
-    this.play(dt);
+    tilt(this.pitch); this.play(dt);
     // La criatura, con su mirada y su inercia de siempre.
     if (pet) {
       const holder = stage.petHolder, action = pet.actions.get(this.clip), length = action?.getClip().duration ?? 1, loops = !this.then; this.clipTime += dt * (this.tempo ?? 1); if (this.then && this.clipTime >= length) { const next = this.then; this.act(next, null, true); }
-      const s = this.size * this.grown, q = clamp(stage.spring.q || 0, -.12, .12); holder.visible = !this.empty; holder.position.copy(this.stand); holder.position.y += this.lift ?? 0; holder.rotation.set(0, this.turn ?? 0, 0); holder.scale.set(s * (1 + q * .5), s * (1 - q) * Math.cos(PITCH) / Math.cos(this.pitch), s * (1 + q * .5)); pet.stand(0, this.turn ?? 0); pet.face_(Math.sin(this.turn ?? 0));
+      const s = this.size * this.grown, q = clamp(stage.spring.q || 0, -.12, .12); holder.visible = !this.empty; holder.position.copy(this.stand); holder.position.y += this.lift ?? 0; holder.rotation.set(0, this.turn ?? 0, 0); holder.scale.set(s * (1 + q * .5), s * (1 - q), s * (1 + q * .5)); pet.stand(0, this.turn ?? 0); pet.face_(Math.sin(this.turn ?? 0));
       if (this.watch) { (stage.gaze.at ??= V(0, 0, 0)).copy(this.watch); stage.gaze.until = stage.clock + .3; }
       this.blink = (this.blink ?? 2) - dt; if (this.blink < -.16) this.blink = rand(1.6, 4.5); const camera = stage.camera; stage.camera = this.camera; const mood = stage.mood; if (this.moods) stage.mood = this.moods; stage.follow(pet, this.clip, this.clipTime, loops, this.blink < 0, dt); stage.mood = mood; stage.camera = camera; holder.updateMatrixWorld(true);
       pet.dress.shared.uWet.value = 0;

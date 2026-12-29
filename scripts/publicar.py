@@ -13,6 +13,6 @@ if dest.exists() and any(dest.iterdir()) and not (dest/'Web'/'cozy.css').exists(
 total = 0
 for part in PARTS:
     if (dest/part).exists(): shutil.rmtree(dest/part)
-    shutil.copytree(root/part, dest/part, ignore=shutil.ignore_patterns('.DS_Store', '__pycache__', '*_fuente.webp', 'cook_*', 'pond_*', 'scene_cook_*', 'scene_pond_*')); total += sum(f.stat().st_size for f in (dest/part).rglob('*') if f.is_file())
+    shutil.copytree(root/part, dest/part, ignore=shutil.ignore_patterns('.DS_Store', '__pycache__', '*_fuente.webp', 'cook_*', 'pond_*', 'scene_cook_*', 'scene_pond_*', '*out_market*', 'cosas_market*')); total += sum(f.stat().st_size for f in (dest/part).rglob('*') if f.is_file())
 shutil.copy(root/'index.html', dest/'index.html')
 print(f'{dest}: {total / 1e6:.1f} MB')

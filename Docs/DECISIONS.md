@@ -294,3 +294,14 @@ Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El deta
 - **La planta antigua se distingue de la nueva** por el sufijo `.v5` en `plan.shell`. Al abrir, cada pieza va al sitio equivalente más cercano y la que no quepa vuelve al baúl.
 - **El suelo de las cinco casas es redondeado**, como lo dibujó Codex. Se coloca en todo él, pero no es una base cuadrada como la que comentó Jaime al enseñar Tsuki's Odyssey. Cambiarlo es cosa de la lámina.
 - **Los puestos de la plaza, el bosque y la playa se eligen mirando la lámina** (`POSTS` en `outdoors.js`). Calcularlos con el mapa del suelo los dejaba encima del tiovivo o dentro del claro, porque ese mapa no sabe qué hay dibujado encima.
+
+### Piloto V6: Dewmeadow (29-12-2026)
+
+- **El prototipo de Codex no sustituye nada.** De `NIDOV6/` se usan láminas, objetos y diseño; cantidades, estado y reglas siguen en Swift.
+- **La casa V6 es otra planta (`dewmeadow.v6`) con su propia cámara**: más baja y girada 0,738 rad, medida sobre la lámina. Las demás casas conservan la suya. Jardín, prado e interiores de vecinos de la Pradera siguen con la lámina V5.
+- **No hay botón de planta.** El mueble va a la planta donde está el dedo.
+- **Cuatro caras solo donde Codex las ha dibujado** y solo en la casa V6. No se deforma ningún frente para fingir un costado. La vista diagonal queda para miniaturas.
+- **El móvil y la barra son iguales en todos los biomas**: dos interfaces distintas según la casa confundirían. El mapa queda a un toque más que antes.
+- **Sellos sin racha.** La hoja se rellena con días jugados, seguidos o no. Contradice a cualquier calendario diario que caduque: aquí no se castiga la ausencia. Se cuenta por fecha local y atrasar el reloj no da otro.
+- **Momentos sale de la partida, no de un servicio.** Cada publicación se calcula con la partida, el día y la franja, así que no cambia al recargar. Las frases están en `scripts/momentos.py`; se guardan solo los «me gusta».
+- **Durante la llegada la primera tienda está abierta a cualquier hora.**

@@ -32,6 +32,15 @@ final class CozyTests: XCTestCase {
         mutating func seeds(_ n: Int) throws { try run(.debugGrantSeeds(n)) }
     }
 
+    /// Quien empieza de noche también encuentra a quien le habla en la primera tienda.
+    func testTheFirstShopIsOpenDuringTheArrivalAtAnyHour() throws {
+        var c = try Calm()
+        for _ in 0..<24 { XCTAssertEqual(c.report.shops.first { $0.id == "general" }?.open, true); c.wait(3600) }
+        try c.settle()
+        let open = (0..<24).filter { _ in c.wait(3600); return c.report.shops.first { $0.id == "general" }!.open }
+        XCTAssertEqual(open.count, 11)
+    }
+
     func testRulesAndStoryAreValid() throws {
         let (rules, book) = try CozyRules.load()
         XCTAssertEqual(rules.validate(try Balance.load(), try Catalog.load(), book), [])

@@ -198,6 +198,8 @@ export class Effects {
   setAir(kind, tones) { this.air = AIR[kind] || null; this.butterflies.tones = tones; }
 
   // ---------- Ráfagas ----------
+  /** Hojas que caen al sacudir un árbol. */
+  shed(at, right) { for (let i = 0; i < 6; i++) { const a = rand(-.7, .7); this.sprites.add('leaf', at.x + right.x * a, at.y + rand(-.25, .3), at.z + right.z * a, { vx: right.x * rand(-.15, .15), vy: rand(-.55, -.3), vz: right.z * rand(-.15, .15), drag: .1, size: rand(.10, .16), life: rand(1.8, 2.8), age: -i * .09, sway: .5, turn: rand(-1.5, 1.5), color: any(['#8fa653', '#a9b85f', '#6f8a45']) }); } }
   hearts(x, y, z, n = 3, wide = .3) { for (let i = 0; i < n; i++) this.sprites.add('heart', x + rand(-wide, wide), y + rand(-.05, .15), z + rand(-wide, wide), { vx: rand(-.25, .25), vy: rand(.45, .85), vz: rand(-.25, .25), drag: .7, size: rand(.13, .25), life: rand(1.3, 2.2), age: -i * .07, sway: .25, turn: rand(-.3, .3), color: any(PINKS), pop: .3 }); }
   sparkles(x, y, z, n = 10, wide = .5, colors = GOLDS) { for (let i = 0; i < n * .4; i++) this.sprites.add('sparkle', x + rand(-wide, wide), y + rand(-wide, wide), z + rand(-wide, wide), { vy: rand(.05, .25), size: rand(.08, .2), life: rand(.6, 1.3), age: -Math.random() * .6, spin: rand(-1, 1), color: any(colors), pop: .25, fade: .6 }); }
   notes(x, y, z, n = 1) { for (let i = 0; i < n; i++) this.sprites.add(Math.random() < .5 ? 'note' : 'note2', x + rand(-.35, .35), y, z + rand(-.35, .35), { vx: rand(-.2, .2), vy: rand(.45, .7), size: rand(.16, .23), life: 1.6, sway: .4, turn: rand(-.25, .25), color: any(PASTELS), pop: .25 }); }

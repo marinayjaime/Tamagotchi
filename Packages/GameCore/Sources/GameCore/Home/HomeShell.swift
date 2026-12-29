@@ -12,11 +12,23 @@ import Foundation
 /// punto a punto sobre las láminas vacías de Codex (1122 × 1402) y aquí se pasan a metros. La lámina crece con la casa y la puerta no se mueve.
 public struct HomeShell: Sendable {
     /// Un sitio de un muro, con su dirección a lo largo y lo alto que llega.
-    public struct Spot: Equatable, Sendable { public var x: Double, z: Double, dx: Double, dz: Double, top: Double }
-    struct Plate { var door: (Double, Double), unit: Double, side: Double, panes: [(Double, Double, Double, Double)] = [], floor: [(Double, Double)], walls: [[(Double, Double, Double)]] }
+    public struct Spot: Equatable, Sendable { public var x: Double, z: Double, dx: Double, dz: Double, top: Double, base = 0.0 }
+    struct Plate { var door: (Double, Double), unit: Double, side: Double, panes: [(Double, Double, Double, Double)] = [], floor: [(Double, Double)], walls: [[(Double, Double, Double)]], view = View(), loft: Loft? = nil }
+    /// Desde dónde está pintada la lámina: su ancho, cuánto mira de lado y desde arriba, y cuánto crece con la casa (1, lo mismo que ella).
+    struct View { var width = 1122.0, yaw = 0.78539816, sine = 0.56464247, cosine = 0.82533561, grow = 1.0, snug = false }
+    /// La segunda planta: cuántos puntos sube en el dibujo, su suelo y sus muros.
+    struct Loft { var rise: Double, floor: [(Double, Double)], walls: [[(Double, Double, Double)]] }
 
     /// Contorno del suelo, en metros.
-    public let floor: [(x: Double, z: Double)]
+    public var floor: [(x: Double, z: Double)] { floors[0] }
+    /// El suelo de cada planta.
+    public let floors: [[(x: Double, z: Double)]]
+    /// A qué altura está cada planta.
+    public let rises: [Double]
+    /// Los muros de abajo van primero; a partir de este número son del altillo.
+    let upstairs: Int
+    /// Los muebles se arriman a los muros.
+    public let snug: Bool
     /// Cada muro, de izquierda a derecha del dibujo: pie y alto.
     public let walls: [[(x: Double, z: Double, top: Double)]]
     /// Los cristales de cada muro: por dónde empiezan y acaban, y de qué altura a qué altura.
@@ -26,9 +38,9 @@ public struct HomeShell: Sendable {
     /// Hacia qué lado del plano está quien mira: a un paso de ahí, la barandilla tapa los pies.
     let near: (x: Double, z: Double)
     /// Lo que ocupa el suelo, en casillas pequeñas.
-    public let box: HomeRect
+    public var box: HomeRect { boxes[0] }
+    let boxes: [HomeRect]
 
-    static let width = 1122.0
     static let plates: [String: Plate] = [
         "mistwood": Plate(door: (375, 1062), unit: 92, side: 1,
             floor: [(36, 738), (110, 697), (200, 662), (300, 632), (345, 634), (400, 646), (470, 628), (530, 602), (534, 545), (600, 530), (680, 543), (740, 555), (765, 562), (880, 594), (1010, 612), (1056, 628), (1056, 792), (825, 1012), (820, 1058), (357, 1062), (352, 1020), (25, 845)],
@@ -54,30 +66,39 @@ public struct HomeShell: Sendable {
         "snowlantern": Plate(door: (308, 1170), unit: 80, side: 1, panes: [(213, 405, 354, 664), (578, 288, 877, 630)],
             floor: [(56, 808), (121, 751), (177, 722), (368, 662), (552, 623), (586, 630), (919, 701), (1038, 758), (1073, 817), (1072, 841), (1046, 875), (998, 914), (1004, 1005), (961, 1055), (895, 1101), (808, 1126), (648, 1148), (574, 1130), (485, 1115), (428, 1099), (373, 1106), (350, 1172), (248, 1147), (239, 1045), (207, 1014), (155, 958), (91, 888), (55, 836)],
             walls: [[(174, 720, 480), (225, 704, 425), (310, 677, 383), (360, 661, 362)], [(398, 654, 430), (525, 624, 420)], [(557, 624, 385), (620, 634, 310), (710, 648, 278), (800, 663, 310), (865, 673, 372), (905, 680, 425)]]),
+        // La casa de dos plantas de NIDO V6: Codex la pinta más de frente y desde más abajo que las otras. Medida sobre la lámina (1024 × 1536).
+        "dewmeadow.v6": Plate(door: (740, 965), unit: 85, side: -1, panes: [(120, 540, 262, 700), (775, 495, 892, 645), (525, 275, 640, 400)],
+            floor: [(100, 767), (200, 721), (300, 690), (440, 645), (458, 640), (560, 665), (605, 677), (622, 703), (640, 720), (668, 720), (758, 698), (905, 752), (925, 775), (905, 808), (850, 855), (775, 908), (745, 928), (700, 950), (655, 957), (630, 962), (560, 980), (425, 990), (300, 980), (215, 958), (150, 928), (105, 885), (100, 850), (115, 840), (118, 800)],
+            walls: [[(302, 690, 600), (330, 681, 560), (365, 670, 545), (410, 656, 545), (436, 647, 585)], [(462, 641, 575), (485, 646, 540), (510, 652, 520), (552, 662, 550)], [(764, 700, 480), (775, 703, 420), (840, 727, 390), (905, 752, 470)]],
+            view: View(width: 1024, yaw: 0.738, sine: 0.269, cosine: 0.963, grow: 0.6, snug: true),
+            loft: Loft(rise: 253, floor: [(187, 447), (437, 392), (457, 388), (560, 416), (580, 440), (567, 474), (285, 548), (175, 512)], walls: [[(462, 385, 290), (500, 395, 262), (560, 412, 258), (625, 432, 270)]])),
     ]
     /// De qué lámina sale cada casa, y si va del revés. Los nombres sin apellido de las cinco con lámina propia son los de cuando la tomaban prestada: hacen falta para mudar las partidas de entonces.
     static let sources: [String: (plate: String, flip: Bool)] = [
         "mistwood": ("mistwood", false), "amberwood": ("mistwood", true), "pearlcove": ("pearlcove", false), "crystaloasis": ("pearlcove", false), "cloudisles": ("pearlcove", true),
         "starlitgrove": ("starlitgrove", false), "snowlantern": ("starlitgrove", false), "dewmeadow": ("starlitgrove", true),
         "amberwood.v5": ("amberwood", false), "cloudisles.v5": ("cloudisles", false), "crystaloasis.v5": ("crystaloasis", false), "dewmeadow.v5": ("dewmeadow", false), "snowlantern.v5": ("snowlantern", false),
+        "dewmeadow.v6": ("dewmeadow.v6", false),
     ]
     public static let biomes = ["amberwood", "cloudisles", "crystaloasis", "dewmeadow", "mistwood", "pearlcove", "snowlantern", "starlitgrove"]
     /// La casa que le toca hoy a un bioma.
-    public static func house(of biome: String) -> String { sources[biome + ".v5"] != nil ? biome + ".v5" : biome }
+    public static func house(of biome: String) -> String { [".v6", ".v5"].map { biome + $0 }.first { sources[$0] != nil } ?? biome }
 
     public init?(_ biome: String?, cols: Int, rows: Int) {
         guard let biome, let source = HomeShell.sources[biome], let plate = HomeShell.plates[source.plate] else { return nil }
-        let flip = source.flip, side = flip ? -plate.side : plate.side, door = flip ? HomeShell.width - plate.door.0 : plate.door.0
+        let flip = source.flip, side = flip ? -plate.side : plate.side, view = plate.view, door = flip ? view.width - plate.door.0 : plate.door.0
         // Los metros que ocupa la casa de esquina a esquina, frente a los de la casa con la que se midió la lámina.
-        let scale = Double(2 * cols + 2 * rows) * HomePlan.unit / 14.4, unit = plate.unit / scale
+        let scale = 1 + (Double(2 * cols + 2 * rows) * HomePlan.unit / 14.4 - 1) * view.grow, unit = plate.unit / scale, c = cos(view.yaw), s = side * sin(view.yaw)
         func ground(_ px: Double, _ py: Double) -> (x: Double, z: Double) {
-            let a = ((flip ? HomeShell.width - px : px) - door) / (unit * 0.70710678), b = (py - plate.door.1) / (unit * 0.70710678 * 0.56464247)
-            return side > 0 ? ((a + b) / 2, (b - a) / 2 + 1.2) : ((a - b) / 2, (a + b) / 2 + 1.2)
+            let a = ((flip ? view.width - px : px) - door) / unit, b = (py - plate.door.1) / (unit * view.sine)
+            return (a * c + b * s, b * c - a * s + 1.2)
         }
-        self.scale = scale; near = (side * 0.70710678, 0.70710678)
-        floor = plate.floor.map { ground($0.0, $0.1) }
-        walls = plate.walls.map { wall in (flip ? wall.reversed() : wall).map { p in let at = ground(p.0, p.1); return (at.x, at.z, (p.1 - p.2) / (unit * 0.82533561)) } }
-        panes = flip ? walls.map { _ in [] } : zip(plate.walls, walls).map { line, wall in
+        self.scale = scale; near = (s, c); snug = view.snug; upstairs = plate.walls.count
+        let up = plate.loft?.rise ?? 0, drawn = plate.walls + (plate.loft?.walls ?? []), low = plate.walls.count, tall = unit * view.cosine
+        rises = plate.loft == nil ? [0] : [0, up / tall]
+        floors = [plate.floor.map { ground($0.0, $0.1) }] + (plate.loft.map { [$0.floor.map { ground($0.0, $0.1 + up) }] } ?? [])
+        walls = drawn.enumerated().map { n, wall in (flip ? wall.reversed() : wall).map { p in let at = ground(p.0, p.1 + (n < low ? 0 : up)); return (at.x, at.z, (p.1 - p.2) / tall) } }
+        panes = flip ? walls.map { _ in [] } : zip(drawn, walls).map { line, wall in
             var run = [0.0]; for (a, b) in zip(wall, wall.dropFirst()) { run.append(run.last! + hypot(b.x - a.x, b.z - a.z)) }
             /// A qué distancia del principio cae una columna del dibujo, y dónde está ahí el suelo.
             func at(_ px: Double) -> (s: Double, foot: Double) {
@@ -85,22 +106,45 @@ public struct HomeShell: Sendable {
                 return (run[i] + (run[i + 1] - run[i]) * k, line[i].1 + (line[i + 1].1 - line[i].1) * k)
             }
             return plate.panes.filter { $0.0 < line.last!.0 && $0.2 > line[0].0 }.map { pane in
-                let foot = at((pane.0 + pane.2) / 2).foot, tall = unit * 0.82533561
+                let foot = at((pane.0 + pane.2) / 2).foot
                 return (at(pane.0).s, at(pane.2).s, (foot - pane.3) / tall, (foot - pane.1) / tall)
             }
         }
+        boxes = floors.map { floor in
         let u = HomePlan.unit, xs = floor.map(\.x), zs = floor.map(\.z)
         let x0 = Int((xs.min()! / u).rounded(.down)), x1 = Int((xs.max()! / u).rounded(.up)), z0 = Int((zs.min()! / u).rounded(.down)), z1 = min(4, Int((zs.max()! / u).rounded(.up)))
-        box = HomeRect(x: x0, z: z0, w: x1 - x0, d: z1 - z0)
+        return HomeRect(x: x0, z: z0, w: x1 - x0, d: z1 - z0)
+        }
     }
 
     /// Metros hasta el borde del suelo: positivos dentro y negativos fuera.
-    public func inside(_ x: Double, _ z: Double) -> Double { Outline.distance(x, z, floor) }
+    public func inside(_ x: Double, _ z: Double, _ story: Int = 0) -> Double { Outline.distance(x, z, floors[story]) }
+    public var stories: Int { floors.count }
+    func box(_ story: Int) -> HomeRect { boxes.indices.contains(story) ? boxes[story] : HomeRect(x: 0, z: 0, w: 0, d: 0) }
+    /// En qué planta está un muro y a qué altura empieza cada planta.
+    public func story(of wall: Int) -> Int { wall < upstairs ? 0 : 1 }
+    public func rise(_ story: Int) -> Double { rises.indices.contains(story) ? rises[story] : 0 }
+    /// Metros en una dirección hasta el borde del suelo; negativos si ya está fuera por un dedo.
+    func reach(_ x: Double, _ z: Double, _ dx: Double, _ dz: Double, _ story: Int) -> Double {
+        guard floors.indices.contains(story) else { return .infinity }
+        let line = floors[story]
+        var best = Double.infinity, j = line.count - 1
+        for i in line.indices {
+            let a = line[j], ex = line[i].x - a.x, ez = line[i].z - a.z, det = ex * dz - ez * dx
+            j = i
+            guard abs(det) > 1e-9 else { continue }
+            let t = (ex * (a.z - z) - ez * (a.x - x)) / det, k = (dx * (a.z - z) - dz * (a.x - x)) / det
+            if k >= 0, k <= 1, t > -0.13, t < best { best = t }
+        }
+        return best
+    }
     /// Una pieza cabe si pisa suelo pintado con las cuatro esquinas y los medios lados. Se perdona un dedo: el dibujo es redondo y las piezas no.
-    func holds(_ q: HomeRect) -> Bool {
+    func holds(_ q: HomeRect, _ story: Int = 0) -> Bool {
+        guard floors.indices.contains(story) else { return false }
+        let floor = floors[story]
         let u = HomePlan.unit, slack = 0.12, x0 = Double(q.x) * u, z0 = Double(q.z) * u, w = Double(q.w) * u, d = Double(q.d) * u
         guard q.z + q.d <= 4 else { return false }
-        for (a, b) in [(0.0, 0.0), (1, 0), (0, 1), (1, 1), (0.5, 0), (0, 0.5), (1, 0.5), (0.5, 1)] where inside(x0 + a * w, z0 + b * d) < -slack { return false }
+        for (a, b) in [(0.0, 0.0), (1, 0), (0, 1), (1, 1), (0.5, 0), (0, 0.5), (1, 0.5), (0.5, 1)] where inside(x0 + a * w, z0 + b * d, story) < -slack { return false }
         // Un saliente que entre por un lado también estorba.
         return !floor.contains { $0.x > x0 + slack && $0.x < x0 + w - slack && $0.z > z0 + slack && $0.z < z0 + d - slack }
     }
@@ -116,7 +160,7 @@ public struct HomeShell: Sendable {
             let a = line[i], b = line[i + 1], long = hypot(b.x - a.x, b.z - a.z)
             if left <= long || i == line.count - 2 {
                 let k = left / long
-                return Spot(x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, dx: (b.x - a.x) / long, dz: (b.z - a.z) / long, top: a.top + (b.top - a.top) * k)
+                return Spot(x: a.x + (b.x - a.x) * k, z: a.z + (b.z - a.z) * k, dx: (b.x - a.x) / long, dz: (b.z - a.z) / long, top: a.top + (b.top - a.top) * k, base: rise(story(of: wall)))
             }
             left -= long
         }
@@ -165,12 +209,12 @@ final class ShellCache: @unchecked Sendable {
         gate.lock(); shells[key] = made; gate.unlock()
         return made
     }
-    func floor(_ biome: String, _ cols: Int, _ rows: Int) -> [Bool]? {
-        let key = "\(biome).\(cols).\(rows)"
+    func floor(_ biome: String, _ cols: Int, _ rows: Int, _ story: Int = 0) -> [Bool]? {
+        let key = "\(biome).\(cols).\(rows).\(story)"
         gate.lock(); let hit = floors[key]; gate.unlock()
         if let hit { return hit }
-        guard let shell = shell(biome, cols, rows) else { return nil }
-        let made = (0..<HomeSpace.cols * HomeSpace.rows).map { i in let p = HomeSpace.center(i); return p.z < 1.2 && shell.inside(p.x, p.z) > 0 }
+        guard let shell = shell(biome, cols, rows), story < shell.stories else { return nil }
+        let made = (0..<HomeSpace.cols * HomeSpace.rows).map { i in let p = HomeSpace.center(i); return p.z < 1.2 && shell.inside(p.x, p.z, story) > 0 }
         gate.lock(); floors[key] = made; gate.unlock()
         return made
     }
@@ -203,7 +247,7 @@ extension HomePlan {
                 next.x = Int((near.x / u - Double(at.w) / 2).rounded()); next.z = Int((near.z / u - Double(at.d) / 2).rounded())
             }
             if let judge = HomeJudge(self, catalog), let one = judge.seat(next), judge.fault(one, among: judge.placed[...]) == nil { items.append(next); continue }
-            if var found = spot(for: item.kind, nearX: near.x, z: near.z, catalog) { found.id = item.id; items.append(found) } else { lost.append(item.kind); gone.insert(item.id) }
+            if var found = (item.level == 1 ? spot(for: item.kind, nearX: near.x, z: near.z, catalog, level: 1) : nil) ?? spot(for: item.kind, nearX: near.x, z: near.z, catalog) { found.id = item.id; items.append(found) } else { lost.append(item.kind); gone.insert(item.id) }
         }
         for item in all where catalog.item(item.kind)?.slot == .top { if let host = item.host, !gone.contains(host) { items.append(item) } else { lost.append(item.kind) } }
         let order = Dictionary(uniqueKeysWithValues: all.enumerated().map { ($1.id, $0) })

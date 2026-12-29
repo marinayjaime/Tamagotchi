@@ -12,6 +12,7 @@ import json, sys
 from pathlib import Path
 
 from charlas import CHARLAS, PIEZAS, QUIENES, comprobar
+from momentos import ACTOS, CIELO, NOVEDADES, comprobar as momentos_bien
 
 ROOT = Path(__file__).resolve().parent.parent
 RULES = ROOT / "Packages/GameCore/Sources/GameCore/Resources/story.json"
@@ -193,9 +194,10 @@ escena("d_ano", "moka", "plaza", [("", "Hay una vela en la mesa de fuera. Una so
 
 def main():
     rules = [r for r, _ in S]
-    texts = dict(intro=INTRO, stories={r["id"]: t for r, t in S}, pieces=PIEZAS, chats=CHARLAS)
+    texts = dict(intro=INTRO, stories={r["id"]: t for r, t in S}, pieces=PIEZAS, chats=CHARLAS, moments=dict(acts=ACTOS, sky=CIELO, news=NOVEDADES))
     data = RULES.parent
     fallos = comprobar([x["id"] for x in json.loads((data / "home.json").read_text())["items"]], [x["id"] for x in json.loads((data / "balance.json").read_text())["village"]["neighbours"]])
+    fallos += momentos_bien(json.loads((data / "cozy.json").read_text()), [x["id"] for x in json.loads((data / "balance.json").read_text())["village"]["neighbours"]])
     assert not fallos, "; ".join(fallos)
     ids = [r["id"] for r in rules]
     assert len(ids) == len(set(ids)), "identificadores repetidos"

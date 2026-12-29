@@ -1,0 +1,530 @@
+{
+  "bed": {
+    "size": [
+      261,
+      270
+    ],
+    "ground": [
+      131,
+      266
+    ],
+    "file": "assets/objects/bed.webp"
+  },
+  "sofa": {
+    "size": [
+      282,
+      234
+    ],
+    "ground": [
+      141,
+      230
+    ],
+    "file": "assets/objects/sofa.webp"
+  },
+  "tea-table": {
+    "size": [
+      271,
+      237
+    ],
+    "ground": [
+      136,
+      233
+    ],
+    "file": "assets/objects/tea-table.webp"
+  },
+  "bookcase": {
+    "size": [
+      212,
+      302
+    ],
+    "ground": [
+      106,
+      298
+    ],
+    "file": "assets/objects/bookcase.webp"
+  },
+  "lamp": {
+    "size": [
+      140,
+      262
+    ],
+    "ground": [
+      70,
+      258
+    ],
+    "file": "assets/objects/lamp.webp"
+  },
+  "plant": {
+    "size": [
+      228,
+      250
+    ],
+    "ground": [
+      114,
+      246
+    ],
+    "file": "assets/objects/plant.webp"
+  },
+  "rug": {
+    "size": [
+      296,
+      157
+    ],
+    "ground": [
+      148,
+      153
+    ],
+    "file": "assets/objects/rug.webp"
+  },
+  "chest": {
+    "size": [
+      255,
+      214
+    ],
+    "ground": [
+      128,
+      210
+    ],
+    "file": "assets/objects/chest.webp"
+  },
+  "bench": {
+    "size": [
+      270,
+      236
+    ],
+    "ground": [
+      135,
+      232
+    ],
+    "file": "assets/objects/bench.webp"
+  },
+  "watering-can": {
+    "size": [
+      245,
+      214
+    ],
+    "ground": [
+      123,
+      210
+    ],
+    "file": "assets/objects/watering-can.webp"
+  },
+  "wood-charm": {
+    "size": [
+      194,
+      224
+    ],
+    "ground": [
+      97,
+      220
+    ],
+    "file": "assets/objects/wood-charm.webp"
+  },
+  "flower-pot": {
+    "size": [
+      251,
+      244
+    ],
+    "ground": [
+      126,
+      240
+    ],
+    "file": "assets/objects/flower-pot.webp"
+  },
+  "satchel": {
+    "size": [
+      261,
+      233
+    ],
+    "ground": [
+      131,
+      229
+    ],
+    "file": "assets/objects/satchel.webp"
+  },
+  "mallet": {
+    "size": [
+      199,
+      247
+    ],
+    "ground": [
+      100,
+      243
+    ],
+    "file": "assets/objects/mallet.webp"
+  },
+  "pocket": {
+    "size": [
+      197,
+      288
+    ],
+    "ground": [
+      99,
+      284
+    ],
+    "file": "assets/objects/pocket.webp"
+  },
+  "notebook": {
+    "size": [
+      243,
+      258
+    ],
+    "ground": [
+      122,
+      254
+    ],
+    "file": "assets/objects/notebook.webp"
+  },
+  "dresser-0": {
+    "size": [
+      223,
+      235
+    ],
+    "ground": [
+      109,
+      230
+    ],
+    "file": "assets/objects/dresser-0.webp"
+  },
+  "dresser-1": {
+    "size": [
+      149,
+      235
+    ],
+    "ground": [
+      73,
+      230
+    ],
+    "file": "assets/objects/dresser-1.webp"
+  },
+  "dresser-2": {
+    "size": [
+      223,
+      234
+    ],
+    "ground": [
+      111,
+      229
+    ],
+    "file": "assets/objects/dresser-2.webp"
+  },
+  "dresser-3": {
+    "size": [
+      151,
+      234
+    ],
+    "ground": [
+      75,
+      229
+    ],
+    "file": "assets/objects/dresser-3.webp"
+  },
+  "bed-0": {
+    "size": [
+      207,
+      228
+    ],
+    "ground": [
+      103,
+      223
+    ],
+    "file": "assets/objects/bed-0.webp"
+  },
+  "bed-1": {
+    "size": [
+      265,
+      214
+    ],
+    "ground": [
+      132,
+      209
+    ],
+    "file": "assets/objects/bed-1.webp"
+  },
+  "bed-2": {
+    "size": [
+      208,
+      216
+    ],
+    "ground": [
+      104,
+      211
+    ],
+    "file": "assets/objects/bed-2.webp"
+  },
+  "bed-3": {
+    "size": [
+      264,
+      215
+    ],
+    "ground": [
+      132,
+      210
+    ],
+    "file": "assets/objects/bed-3.webp"
+  },
+  "sofa-0": {
+    "size": [
+      291,
+      204
+    ],
+    "ground": [
+      146,
+      199
+    ],
+    "file": "assets/objects/sofa-0.webp"
+  },
+  "sofa-1": {
+    "size": [
+      190,
+      204
+    ],
+    "ground": [
+      84,
+      199
+    ],
+    "file": "assets/objects/sofa-1.webp"
+  },
+  "sofa-2": {
+    "size": [
+      296,
+      194
+    ],
+    "ground": [
+      149,
+      189
+    ],
+    "file": "assets/objects/sofa-2.webp"
+  },
+  "sofa-3": {
+    "size": [
+      189,
+      204
+    ],
+    "ground": [
+      104,
+      199
+    ],
+    "file": "assets/objects/sofa-3.webp"
+  },
+  "bookcase-0": {
+    "size": [
+      229,
+      317
+    ],
+    "ground": [
+      102,
+      312
+    ],
+    "file": "assets/objects/bookcase-0.webp"
+  },
+  "bookcase-1": {
+    "size": [
+      105,
+      306
+    ],
+    "ground": [
+      53,
+      301
+    ],
+    "file": "assets/objects/bookcase-1.webp"
+  },
+  "bookcase-2": {
+    "size": [
+      211,
+      309
+    ],
+    "ground": [
+      106,
+      304
+    ],
+    "file": "assets/objects/bookcase-2.webp"
+  },
+  "bookcase-3": {
+    "size": [
+      133,
+      316
+    ],
+    "ground": [
+      52,
+      311
+    ],
+    "file": "assets/objects/bookcase-3.webp"
+  },
+  "tea-table-0": {
+    "size": [
+      296,
+      259
+    ],
+    "ground": [
+      146,
+      254
+    ],
+    "file": "assets/objects/tea-table-0.webp"
+  },
+  "tea-table-1": {
+    "size": [
+      166,
+      260
+    ],
+    "ground": [
+      85,
+      255
+    ],
+    "file": "assets/objects/tea-table-1.webp"
+  },
+  "tea-table-2": {
+    "size": [
+      303,
+      258
+    ],
+    "ground": [
+      154,
+      253
+    ],
+    "file": "assets/objects/tea-table-2.webp"
+  },
+  "tea-table-3": {
+    "size": [
+      171,
+      259
+    ],
+    "ground": [
+      87,
+      254
+    ],
+    "file": "assets/objects/tea-table-3.webp"
+  },
+  "chest-0": {
+    "size": [
+      281,
+      209
+    ],
+    "ground": [
+      139,
+      204
+    ],
+    "file": "assets/objects/chest-0.webp"
+  },
+  "chest-1": {
+    "size": [
+      171,
+      209
+    ],
+    "ground": [
+      85,
+      204
+    ],
+    "file": "assets/objects/chest-1.webp"
+  },
+  "chest-2": {
+    "size": [
+      282,
+      207
+    ],
+    "ground": [
+      140,
+      202
+    ],
+    "file": "assets/objects/chest-2.webp"
+  },
+  "chest-3": {
+    "size": [
+      170,
+      207
+    ],
+    "ground": [
+      84,
+      202
+    ],
+    "file": "assets/objects/chest-3.webp"
+  },
+  "bench-0": {
+    "size": [
+      305,
+      242
+    ],
+    "ground": [
+      145,
+      237
+    ],
+    "file": "assets/objects/bench-0.webp"
+  },
+  "bench-1": {
+    "size": [
+      167,
+      242
+    ],
+    "ground": [
+      89,
+      237
+    ],
+    "file": "assets/objects/bench-1.webp"
+  },
+  "bench-2": {
+    "size": [
+      294,
+      233
+    ],
+    "ground": [
+      144,
+      228
+    ],
+    "file": "assets/objects/bench-2.webp"
+  },
+  "bench-3": {
+    "size": [
+      173,
+      243
+    ],
+    "ground": [
+      80,
+      238
+    ],
+    "file": "assets/objects/bench-3.webp"
+  },
+  "rug-0": {
+    "size": [
+      313,
+      165
+    ],
+    "ground": [
+      157,
+      160
+    ],
+    "file": "assets/objects/rug-0.webp"
+  },
+  "rug-1": {
+    "size": [
+      136,
+      257
+    ],
+    "ground": [
+      68,
+      252
+    ],
+    "file": "assets/objects/rug-1.webp"
+  },
+  "rug-2": {
+    "size": [
+      311,
+      165
+    ],
+    "ground": [
+      154,
+      160
+    ],
+    "file": "assets/objects/rug-2.webp"
+  },
+  "rug-3": {
+    "size": [
+      140,
+      257
+    ],
+    "ground": [
+      69,
+      252
+    ],
+    "file": "assets/objects/rug-3.webp"
+  }
+}

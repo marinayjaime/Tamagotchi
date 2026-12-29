@@ -59,7 +59,7 @@ def main():
     from capas import house
     book = json.load(open(f'{OUT}salas.json')) if os.path.exists(f'{OUT}salas.json') else {}
     for name, shell in shells().items():
-        if sys.argv[1:] and name not in sys.argv[1:]: continue
+        if name not in sys.argv[1:] if sys.argv[1:] else name == 'dewmeadow': continue      # esa la hace `rocio.py`
         im = drawn(name); floor = lam.poly((H, W), shell['floor']); walls = wall(name, im, shell).astype(np.float32); walls *= 1 - np.clip(floor, 0, 1)
         rails = np.repeat(np.repeat(house(name), 2, 0), 2, 1)[PAD[1]:PAD[1] + H, PAD[0]:PAD[0] + W]; floor = floor * (rails == 255)     # la barandilla y el farol van por delante
         full = np.zeros((*FULL, 3), np.float32); at = (slice(PAD[1], PAD[1] + H), slice(PAD[0], PAD[0] + W))

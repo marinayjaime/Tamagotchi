@@ -45,6 +45,11 @@ public struct HomeSpace: Sendable {
     /// Pieza y uso a los que no se llega.
     public private(set) var blocked: [(item: Int, role: String)] = []
     private let clearance: [Float]
+    /// El altillo, si lo hay: a qué altura está y dónde se cabe en él.
+    private struct Loft: Sendable { let rise: Double, reached: [Bool] }
+    private let loft: Loft?
+    /// Altura del altillo.
+    public var rise: Double? { loft?.rise }
 
     static func center(_ i: Int) -> Point { Point(x0 + (Double(i % cols) + 0.5) * cell, 0, z0 + (Double(i / cols) + 0.5) * cell) }
     public static func index(_ x: Double, _ z: Double) -> Int? {
@@ -58,7 +63,8 @@ public struct HomeSpace: Sendable {
         let n = HomeSpace.cols * HomeSpace.rows, walls = HomeWalls(plan), area = plan.area
         var free = [Bool](repeating: false, count: n)
         /// Marca un rectángulo en metros.
-        func fill(_ x: Double, _ z: Double, _ w: Double, _ d: Double, _ value: Bool) {
+        func fill(_ x: Double, _ z: Double, _ w: Double, _ d: Double, _ value: Bool) { mark(&free, x, z, w, d, value) }
+        func mark(_ free: inout [Bool], _ x: Double, _ z: Double, _ w: Double, _ d: Double, _ value: Bool) {
             let c0 = max(0, Int(((x - HomeSpace.x0) / HomeSpace.cell).rounded())), c1 = min(HomeSpace.cols, Int(((x + w - HomeSpace.x0) / HomeSpace.cell).rounded()))
             let r0 = max(0, Int(((z - HomeSpace.z0) / HomeSpace.cell).rounded())), r1 = min(HomeSpace.rows, Int(((z + d - HomeSpace.z0) / HomeSpace.cell).rounded()))
             guard c0 < c1, r0 < r1 else { return }
@@ -75,7 +81,12 @@ public struct HomeSpace: Sendable {
             if c + 1 < plan.colRange.upperBound { let k = walls.side(c, r); if k != HomeWalls.none, k != HomeWalls.door { fill(Double(2 * c - 17) * u - 0.1, Double(2 - 2 * r) * u - 0.1, 0.2, 2 * u + 0.2, false) } }
             if r + 1 < plan.rows { let k = walls.back(c, r); if k != HomeWalls.none, k != HomeWalls.door { fill(Double(2 * c - 19) * u - 0.1, Double(2 - 2 * r) * u - 0.1, 2 * u + 0.2, 0.2, false) } }
         } }
-        for item in plan.items { if let info = catalog.item(item.kind), info.slot == .floor { let q = plan.rect(item, info); fill(Double(q.x) * u, Double(q.z) * u, Double(q.w) * u, Double(q.d) * u, false) } }
+        var above = plan.shell.flatMap { ShellCache.shared.floor($0, plan.cols, plan.rows, 1) }
+        for item in plan.items { if let info = catalog.item(item.kind), info.slot == .floor {
+            let q = plan.rect(item, info)
+            if item.level == 1, above != nil { mark(&above!, Double(q.x) * u, Double(q.z) * u, Double(q.w) * u, Double(q.d) * u, false) } else { fill(Double(q.x) * u, Double(q.z) * u, Double(q.w) * u, Double(q.d) * u, false) }
+        } }
+        loft = above.map { free in Loft(rise: plan.painted?.rise(1) ?? 0, reached: Clearance.field(free: free, cols: HomeSpace.cols, rows: HomeSpace.rows, cell: Float(HomeSpace.cell)).map { $0 >= HomeSpace.body }) }
         self.free = free
         clearance = Clearance.field(free: free, cols: HomeSpace.cols, rows: HomeSpace.rows, cell: Float(HomeSpace.cell))
         // En la casa pintada nadie anda: basta con que quepa donde se pone.
@@ -87,7 +98,7 @@ public struct HomeSpace: Sendable {
 
     /// Una tienda o la casa de un vecino: cada cual en el sitio fijo que marca su lámina, sin tapar lo que se vende.
     public init(_ room: PaintedRoom, _ catalog: HomeCatalog) {
-        plan = HomePlan(cols: HomePlan.maxCols, rows: HomePlan.maxRows); self.room = room
+        plan = HomePlan(cols: HomePlan.maxCols, rows: HomePlan.maxRows); self.room = room; loft = nil
         let wares = room.wares ?? []
         func covers(_ ware: PaintedRoom.Ware, _ p: Point) -> Bool {
             guard let info = catalog.item(ware.kind), info.slot != .rug else { return false }
@@ -119,7 +130,9 @@ public struct HomeSpace: Sendable {
     }
 
     /// Punto al que se llega más cercano al pedido, si no queda lejos.
-    private func stand(near p: Point, within reach: Double) -> Point? {
+    private func stand(near p: Point, within reach: Double, story: Int = 0) -> Point? {
+        let reached = story == 1 ? loft?.reached ?? [] : self.reached
+        guard !reached.isEmpty else { return nil }
         var best: Point?, least = reach
         let span = Int(reach / HomeSpace.cell) + 1
         for dr in -span...span { for dc in -span...span {
@@ -127,13 +140,15 @@ public struct HomeSpace: Sendable {
             let q = HomeSpace.center(i), d = q.distance(p)
             if d < least { least = d; best = q }
         } }
+        if story == 1 { best?.y = loft?.rise ?? 0 }
         return best
     }
 
     /// Desde dónde se usa una pieza.
     private func approach(_ item: HomeItem, _ info: HomeCatalog.Item, _ side: HomeCatalog.Side) -> Point? {
         let q = plan.rect(item, info), out = 0.46, hung = info.slot == .wall || info.slot == .window ? plan.painted?.hung(item, info) : nil
-        if let hung { for far in [0.5, 0.9, 1.4, 2.0] { if let found = stand(near: Point(hung.x - hung.dz * far, 0, hung.z + hung.dx * far), within: 0.5) { return found } }; return nil }
+        let story = hung == nil ? plan.story(item) : plan.painted!.story(of: item.z)
+        if let hung { for far in [0.5, 0.9, 1.4, 2.0] { if let found = stand(near: Point(hung.x - hung.dz * far, 0, hung.z + hung.dx * far), within: 0.5, story: story) { return found } }; return nil }
         let at = q.center
         let w = Double(info.w) * HomePlan.unit / 2, d = Double(info.d) * HomePlan.unit / 2
         func local(_ x: Double, _ z: Double) -> Point { let (a, b) = HomePlan.turned(x, z, item.turn); return Point(at.x + a, 0, at.z + b) }
@@ -147,7 +162,7 @@ public struct HomeSpace: Sendable {
             tries = [Point(at.x + hw + out, 0, at.z + hd * 0.4), Point(at.x - hw - out, 0, at.z + hd * 0.4), Point(at.x, 0, at.z - hd - out), Point(at.x, 0, at.z + hd + out),
                      Point(at.x + hw + out, 0, at.z - hd * 0.5), Point(at.x - hw - out, 0, at.z - hd * 0.5)]
         }
-        for p in tries { if let found = stand(near: p, within: 0.26) { return found } }
+        for p in tries { if let found = stand(near: p, within: 0.26, story: story) { return found } }
         return nil
     }
 
@@ -169,11 +184,11 @@ public struct HomeSpace: Sendable {
                     if use.role == "bath", let shower = info.shower { put("_shower", p(plan.point(shower, of: item, info))) }
                 case "food":
                     anchors[name] = at
-                    put("_look", Point(middle.x, 0, middle.z))
+                    put("_look", Point(middle.x, at.y, middle.z))
                     if let seat = use.seat { put("_plate", p(plan.point(seat, of: item, info))) }
                 default:
                     anchors[name] = at
-                    put("_look", Point(middle.x, 0, middle.z))
+                    put("_look", Point(middle.x, at.y, middle.z))
                     if let seat = use.seat { put("_seat", p(plan.point(seat, of: item, info))) }
                     if use.role == "fire" { put("_flame", p(plan.point([0, 0.12, Double(info.d) * 0.15 - 0.1], of: item, info))) }
                     if use.role == "stove" { put("_pot", p(plan.point([0.15, 1.15, -0.06], of: item, info))) }
@@ -182,7 +197,7 @@ public struct HomeSpace: Sendable {
         }
         if let bath = anchors["bath_approach"] {
             let mat = plan.items.first { $0.kind == "bath_mat" }.flatMap { m in catalog.item(m.kind).map { plan.rect(m, $0).center } }
-            anchors["mat"] = mat.flatMap { stand(near: Point($0.x, 0, $0.z), within: 0.5) } ?? bath
+            anchors["mat"] = mat.flatMap { stand(near: Point($0.x, 0, $0.z), within: 0.5) }.flatMap { bath.y == 0 ? $0 : nil } ?? bath
             anchors["mat_look"] = anchors["bath"].map { Point($0.x, 0, $0.z) }
         }
     }

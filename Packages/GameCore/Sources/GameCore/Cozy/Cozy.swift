@@ -624,6 +624,26 @@ extension GameEngine {
             guard state.errand != nil else { throw GameError.notNeeded }
             state.errand = nil
             state.nextErrandAt = now.addingTimeInterval(rules.errand.gapHours * 1800)
+        case .stamp:
+            guard state.intro == .done, !stamped(save, at: now, tz).today else { throw GameError.notNeeded }
+            var sheet = state.stamps ?? Stamps()
+            let seeds = rules.pocket.stamps[sheet.count % rules.pocket.stamps.count]
+            sheet.count += 1; sheet.day = GameEngine.dayIndex(now, tz)
+            state.stamps = sheet
+            if seeds == 0, let piece = stampPrize(state, sheet.count, save) {
+                give(Reward(.piece, piece, 1), &save, at: now, reason: "stamp")
+                note(piece, &state)
+                events.append(.cozy("piece", ["piece": piece]))
+            } else {
+                give(Reward(.seeds, "stamp", seeds), &save, at: now, reason: "stamp")
+                events.append(.cozy("seeds", ["amount": String(seeds)]))
+            }
+        case let .like(id):
+            guard moments(of: save, at: now, timeZone: tz).contains(where: { $0.id == id }) else { throw GameError.notNeeded }
+            var liked = state.liked ?? []
+            if let i = liked.firstIndex(of: id) { liked.remove(at: i) } else { liked.append(id) }
+            // Lo que ya no se ve no hace falta recordarlo.
+            state.liked = Array(liked.suffix(30))
         case let .debugStory(id):
             guard allowsDebugCommands, let one = book.stories.first(where: { $0.id == id }) else { throw GameError.debugOnly }
             state.stories[id] = nil

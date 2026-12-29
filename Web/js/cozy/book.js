@@ -1,17 +1,11 @@
-// Lo que se guarda: el cuaderno (diario, álbum, vecinos y cartas), el baúl y los ajustes.
-import { t, h, has, pic, drawing, duration } from '../ui.js';
+// Lo que se guarda: las páginas del cuaderno, que se leen en el móvil (diario, objetos, hallazgos, encargos y cartas), la mochila y los ajustes.
+import { t, h, pic, drawing, duration } from '../ui.js';
 
 const day = at => new Intl.DateTimeFormat('es', { day: 'numeric', month: 'long' }).format(new Date(at));
 const SETS = ['cottage', 'snack', 'garden', 'play', 'antique', 'bath', 'craft', 'study', 'sky', 'forest', 'coast', 'music', 'seasons'];
 
 export class Book {
-  constructor(app) { this.app = app; this.look = 'page'; this.tab = 'diary'; this.side = 'pieces'; this.set = null; }
-  enter(args) { if (args?.tab) this.tab = args.tab; this.set = null; }
-  page() {
-    const { app } = this, { cozy, save, village, finds } = app.state(), tab = id => h('button', { role: 'tab', id: 'tab-' + id, 'aria-selected': String(this.tab === id), onclick: () => { app.sound.play('page'); this.tab = id; this.set = null; app.refresh(); } }, t('c.book.' + id));
-    const part = { diary: () => [cozy.errand, save.journal.length, app.seeds()], album: () => [this.side, this.set, cozy.had.length, cozy.seen.length, finds?.got], people: () => [village.friends.map(one => [one.met, one.hearts, Math.round(one.part * 20)])], mail: () => cozy.letters }[this.tab]();
-    return { key: JSON.stringify([this.tab, part]), tab: this.tab + this.side + this.set, title: t('c.book', app.name()), back: this.set ? () => { this.set = null; app.refresh(); } : null, tabs: h('div', { class: 'tabs', role: 'tablist' }, ['diary', 'album', 'people', 'mail'].map(tab)), body: () => this[this.tab]() };
-  }
+  constructor(app) { this.app = app; this.set = null; }
 
   // ---------- Diario ----------
   /** Dibujo y frase de una entrada; `null` si no es de esta forma de jugar. */
@@ -41,10 +35,14 @@ export class Book {
     const { app } = this, { farm } = app.cozy(), lines = (report.items ?? []).map(item => this.line({ kind: item.kind, params: item.params })).filter(Boolean), seen = new Set(), fresh = lines.filter(([, text]) => !seen.has(text) && seen.add(text)).slice(0, 2);
     if (farm.ready) fresh.push([pic('ui_harvest', 34), farm.ready >= farm.harvests ? t('c.recap.full') : t('c.recap.farm', farm.seeds)]); return fresh;
   }
+  /** El encargo que se tiene entre manos. */
+  job() {
+    const { app } = this, job = app.cozy().errand; if (!job) return null;
+    return h('div', { class: 'pinned job' }, h('span', { class: 'face' }, app.face(job.who)), h('span', { class: 'grow' }, h('b', {}, app.who(job.who)), h('small', {}, job.kind === 'gather' ? t('c.errand.gather', job.need, job.have) : job.kind === 'piece' ? t('c.errand.piece', t('decor.cat.' + job.what).toLowerCase()) : t('c.errand.visit', app.placeName(job.what)))),
+      job.have >= job.need ? h('button', { class: 'primary', id: 'claim', onclick: () => app.cozyDo('claimErrand') }, t('c.errand.give'), drawing('goldSeed', 20), String(job.seeds)) : h('button', { class: 'quiet', id: 'drop', onclick: () => app.cozyDo('dropErrand') }, t('c.errand.drop')));
+  }
   diary() {
-    const { app } = this, { cozy, save } = app.state(), job = cozy.errand, texts = app.texts().stories, out = [];
-    if (job) out.push(h('div', { class: 'pinned job' }, h('span', { class: 'face' }, app.face(job.who)), h('span', { class: 'grow' }, h('b', {}, app.who(job.who)), h('small', {}, job.kind === 'gather' ? t('c.errand.gather', job.need, job.have) : job.kind === 'piece' ? t('c.errand.piece', t('decor.cat.' + job.what).toLowerCase()) : t('c.errand.visit', app.placeName(job.what)))),
-      job.have >= job.need ? h('button', { class: 'primary', id: 'claim', onclick: () => app.cozyDo('claimErrand') }, t('c.errand.give'), drawing('goldSeed', 20), String(job.seeds)) : h('button', { class: 'quiet', id: 'drop', onclick: () => app.cozyDo('dropErrand') }, t('c.errand.drop'))));
+    const { app } = this, { save } = app.state(), texts = app.texts().stories, out = [];
     let last = '';
     for (const entry of [...save.journal].reverse()) {
       const line = this.line(entry); if (!line) continue; const when = day(entry.at); if (when !== last) { out.push(h('h3', { class: 'date' }, when)); last = when; }
@@ -54,17 +52,22 @@ export class Book {
     return out.length ? out : [h('p', { class: 'small lead' }, t('c.diary.none'))];
   }
 
-  // ---------- Álbum ----------
-  album() {
-    const { app } = this, { cozy, finds } = app.state(), had = new Set(cozy.had), seen = new Set(cozy.seen), all = app.rules.items, side = (id, label) => h('button', { id: 'side-' + id, 'aria-pressed': String(this.side === id), onclick: () => { app.sound.play('tap'); this.side = id; this.set = null; app.refresh(); } }, label), out = [];
+  // ---------- Colecciones ----------
+  /** Los hallazgos, por grupos, con el mueble que deja cada uno. */
+  finds() {
+    const { app } = this, { finds } = app.state();
+    return [h('p', { class: 'small lead' }, t('c.finds.how')), ...(finds?.groups ?? []).map(group => h('section', { class: 'set-of' + (group.done ? ' whole' : '') }, h('header', {}, h('span', { class: 'grow' }, h('b', {}, t('finds.' + group.id)), h('small', {}, group.done ? t('c.finds.prize', t('thing.' + group.prize)) : `${group.items.filter(item => item.count > 0).length} / ${group.items.length}`)), app.piece(group.prize, 'mini' + (group.done ? '' : ' shade'))),
+      h('div', { class: 'finds' }, group.items.map(item => item.id && item.count > 0 ? h('span', { class: 'find' }, pic('find_' + item.id, 46), h('small', {}, t('find.' + item.id))) : h('span', { class: 'find blank' }, h('i', {}, '?'))))))];
+  }
+
+  // ---------- Objetos ----------
+  things() {
+    const { app } = this, { cozy } = app.state(), had = new Set(cozy.had), seen = new Set(cozy.seen), all = app.rules.items;
     if (this.set) return this.shelf(this.set, all.filter(item => item.set === this.set), had, seen);
-    out.push(h('div', { class: 'sides' }, side('pieces', t('c.album.pieces', all.filter(item => had.has(item.id)).length, all.length)), side('finds', t('c.album.finds', finds?.got ?? 0, finds?.total ?? 0))));
-    if (this.side === 'pieces') out.push(h('div', { class: 'sets' }, SETS.map(id => {
+    return [h('p', { class: 'small lead' }, t('c.album.pieces', all.filter(item => had.has(item.id)).length, all.length)), h('div', { class: 'sets' }, SETS.map(id => {
       const items = all.filter(item => item.set === id), got = items.filter(item => had.has(item.id)), face = got.at(-1) ?? items.find(item => seen.has(item.id)) ?? items[0];
       return h('button', { class: 'album-set' + (got.length === items.length ? ' whole' : ''), id: 'set-' + id, onclick: () => { app.sound.play('page'); this.set = id; app.refresh(); } }, app.piece(face.id, got.length ? '' : 'shade'), h('b', {}, t('set.' + id)), h('small', {}, `${got.length} / ${items.length}`));
-    })));
-    else for (const group of finds?.groups ?? []) out.push(h('h3', {}, t('finds.' + group.id), h('small', {}, ` ${group.items.filter(item => item.count > 0).length} / ${group.items.length}`)), h('div', { class: 'finds' }, group.items.map(item => item.id && item.count > 0 ? h('span', { class: 'find', title: t('find.' + item.id) }, pic('find_' + item.id, 46), h('small', {}, t('find.' + item.id))) : h('span', { class: 'find blank' }, h('i', {}, '?')))));
-    return out;
+    }))];
   }
   shelf(set, items, had, seen) {
     const { app } = this;
@@ -72,20 +75,14 @@ export class Book {
       : seen.has(item.id) ? h('div', { class: 'ware seen' }, app.piece(item.id, 'shade'), h('b', {}, t('thing.' + item.id)), h('small', {}, t('c.place.shop.' + item.shop))) : h('div', { class: 'ware unseen' }, app.piece(item.id, 'shade'), h('b', {}, '· · ·'), h('small', {}, t('c.rare.' + item.rarity)))))];
   }
 
-  // ---------- Vecinos ----------
-  people() {
-    const { app } = this, { village } = app.state(), met = village.friends.filter(one => one.met), rest = village.friends.length - met.length;
-    return [h('div', { class: 'rows' }, met.map(one => h('div', { class: 'row friend' }, h('span', { class: 'face big' }, app.face(one.id)), h('span', { class: 'grow' }, h('b', {}, one.name), h('small', {}, has('c.who.' + one.id) ? t('c.who.' + one.id) : t('c.biome.' + one.biome)), h('span', { class: 'hearts', role: 'img', 'aria-label': t('c.hearts', one.hearts) }, Array.from({ length: 10 }, (_, i) => h('i', { class: i < one.hearts ? 'on' : '' }))))))), rest > 0 && h('p', { class: 'small lead' }, t('c.people.rest', rest))];
-  }
-
   // ---------- Cartas ----------
   mail() {
     const { app } = this, { letters } = app.cozy();
-    return letters.length ? [h('div', { class: 'rows' }, [...letters].reverse().map(one => h('button', { class: 'row mail' + (one.read ? '' : ' new'), id: 'mail-' + one.id, onclick: () => app.letter(one.id) }, h('span', { class: 'face' }, app.face(one.who)), h('span', { class: 'grow' }, h('b', {}, app.who(one.who)), h('small', {}, day(one.at))), !one.read && pic('ui_letter', 30))))] : [h('p', { class: 'small lead' }, t('c.mail.none'))];
+    return letters.length ? [h('div', { class: 'rows' }, letters.map(one => h('button', { class: 'row mail' + (one.read ? '' : ' new'), id: 'mail-' + one.id, onclick: () => app.letter(one.id) }, h('span', { class: 'face' }, app.face(one.who)), h('span', { class: 'grow' }, h('b', {}, app.who(one.who)), h('small', {}, day(one.at))), !one.read && pic('ui_letter', 30))))] : [h('p', { class: 'small lead' }, t('c.mail.none'))];
   }
 }
 
-/** El baúl: lo que no está puesto. De aquí sale a la casa o al jardín, o se vende. */
+/** La mochila: lo que no está puesto. De aquí sale a la casa o al jardín, o se vende. */
 export class Trunk {
   constructor(app) { this.app = app; this.look = 'page'; this.tab = 'home'; this.spot = null; }
   enter(args) { this.tab = args?.tab ?? 'home'; this.spot = null; }

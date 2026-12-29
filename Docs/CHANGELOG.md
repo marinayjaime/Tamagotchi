@@ -1,5 +1,20 @@
 # Cambios
 
+## 0.5.0: piloto V6 en la Pradera del Rocío (29-12-2026)
+
+Primera entrega de NIDO V6 de Codex (`NIDOV6/`, commit `d1e1e92`), solo en Dewmeadow. Los otros siete biomas siguen con sus láminas.
+
+- **Casa de dos plantas**, con escalera y altillo. Se decora en las dos, y en las partidas anteriores cada pieza pasa a su sitio más parecido. Lo que no quepa va a la mochila.
+- **Ocho muebles con cuatro caras** (cómoda, cama del hogar, sofá, librería, mesita, baúl, banco y alfombra larga): al girarlos se ve el frente, el costado o la espalda, y el panel dice cuál. Entran de frente. El resto conserva su dibujo único hasta que llegue el suyo.
+- **Los muebles se pegan a la pared** y las piezas de las dos plantas no chocan entre sí.
+- **Los árboles se mueven y sueltan hojas al tocarlos, el agua corre** y hace ondas con el dedo, y la luz sigue la hora real.
+- **Plaza nueva**, para todos los jugadores. El tiovivo de la anterior ya no está.
+- **Barra de tres botones**: mochila (antes baúl), martillo y móvil.
+- **Móvil con seis aplicaciones**: mapa (con plano propio de la Pradera), recompensas, Momentos, colecciones, enciclopedia y correo. El diario está dentro de Momentos; los encargos, en Correo.
+- **Recompensas**: siete sellos por hoja, uno al día. Faltar un día no borra nada.
+- **Momentos**: los vecinos conocidos publican lo que hacen, con foto hecha de su propia lámina, según hora, sitio, tiempo y lo que ha pasado contigo. El corazón no da nada.
+- Corregido: quien empezaba una partida entre las 20 y las 9 h oía hablar a Coral sin verla, porque su tienda estaba cerrada.
+
 ## 0.4.1 (29-12-2026)
 
 - **La cosecha da 500 semillas cada 2 horas** desde el primer cultivo y con las cuatro parcelas de salida; antes daba 32. Con mejores cultivos y las seis parcelas llega a 1 200. Las partidas empezadas lo notan al abrirlas.
