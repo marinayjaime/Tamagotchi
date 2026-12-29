@@ -336,7 +336,7 @@ public final class WebApp {
     /// La casa que toca ver.
     private func showHome() {
         guard let session else { return }
-        if let place = visiting, let (_, plan) = visited(place) { director.setHome(plan, session.engine.catalog.home); return }
+        if let place = visiting, let (_, room) = session.engine.room(place, of: session.save) { director.setRoom(room, session.engine.catalog.home); return }
         // De visita se ve la del vecino.
         if let trip = session.save.village?.trip {
             if tripShown?.from != trip.from || tripShown?.who != trip.who { tripShown = (trip.who, trip.from, session.engine.tripPlan(of: session.save)?.plan ?? HomePlan.start()) }
@@ -347,15 +347,6 @@ public final class WebApp {
         }
     }
 
-    private var visitShown: (key: String, biome: String, plan: HomePlan, offers: [Int: String])?
-    private func visited(_ place: String) -> (biome: String, plan: HomePlan)? {
-        guard let session else { return nil }
-        if place.hasPrefix("shop."), let shop = session.engine.shopPlan(String(place.dropFirst(5)), of: session.save) { visitShown = (place, shop.biome, shop.plan, shop.offers); return (shop.biome, shop.plan) }
-        if visitShown?.key == place, let kept = visitShown { return (kept.biome, kept.plan) }
-        guard place.hasPrefix("home."), let home = session.engine.friendPlan(String(place.dropFirst(5)), of: session.save, at: session.now) else { return nil }
-        visitShown = (place, home.biome, home.plan, [:])
-        return home
-    }
     /// Quien recibe: en su tienda, a sus horas; en su casa, si no está atendiendo.
     private func host(_ report: CozyReport?) -> String? {
         guard let place = visiting, let report else { return nil }
@@ -367,11 +358,16 @@ public final class WebApp {
     /// Lo que el navegador necesita para levantar la casa: el plano y dónde queda cada cosa.
     private func houseState() -> J {
         guard let home = director.home else { return .null }
-        let shown = visiting == nil ? nil : visitShown
-        return .obj(["place": .str(visiting ?? "home"), "biome": shown.map { .str($0.biome) } ?? .null, "offers": .obj(Dictionary(uniqueKeysWithValues: (shown?.offers ?? [:]).map { (String($0.key), J.str($0.value)) })),
-                     "plan": WebApp.json(home.plan), "anchors": .obj(home.anchors.mapValues { .arr([.num($0.x), .num($0.y), .num($0.z)]) }),
-                     "ground": director.ground.map { .obj(["x0": .num(Double($0.x0)), "z0": .num(Double($0.z0)), "cell": .num(Double($0.cell)), "cols": .num(Double($0.cols)), "free": .str($0.map)]) } ?? .null])
+        // En un sitio pintado no hay plano que levantar: hay una lámina, sus medidas y lo que se vende.
+        if let place = visiting, let session, let (biome, room) = session.engine.room(place, of: session.save) {
+            return .obj(["place": .str(place), "biome": .str(biome), "room": WebApp.json(room), "offers": .obj(Dictionary(uniqueKeysWithValues: (room.wares ?? []).map { (String($0.id), J.str($0.kind)) })),
+                         "anchors": anchors(home), "ground": ground()])
+        }
+        return .obj(["place": .str("home"), "biome": .null, "offers": .obj([:]),
+                     "plan": WebApp.json(home.plan), "anchors": anchors(home), "ground": ground()])
     }
+    private func anchors(_ home: HomeSpace) -> J { .obj(home.anchors.mapValues { .arr([.num($0.x), .num($0.y), .num($0.z)]) }) }
+    private func ground() -> J { director.ground.map { .obj(["x0": .num(Double($0.x0)), "z0": .num(Double($0.z0)), "cell": .num(Double($0.cell)), "cols": .num(Double($0.cols)), "free": .str($0.map)]) } ?? .null }
 
     static func json<T: Encodable>(_ value: T) -> J { (try? JSONDecoder().decode(J.self, from: JSONEncoder().encode(value))) ?? .null }
 
@@ -601,7 +597,7 @@ public final class WebApp {
             session.rehearse(scene)
             return done()
         case "startOver":
-            visiting = nil; cast = nil; visitShown = nil
+            visiting = nil; cast = nil
             do { try session.startOver() } catch { return failure("startOverFailed", ["\(error)"]) }
             // El diálogo y el mundo de la partida anterior se apartan con ella; nunca se reutilizan para otra criatura.
             aux["archivo." + WebApp.dialogueSlot] = aux[WebApp.dialogueSlot]
@@ -619,7 +615,7 @@ public final class WebApp {
             else { return failure("exportFailed") }
             return done(extra: .obj(["text": .str(String(decoding: bundle, as: UTF8.self))]))
         case "import":
-            visiting = nil; cast = nil; visitShown = nil
+            visiting = nil; cast = nil
             guard let text = args["text"].string else { return failure("importFailed") }
             // Admite la copia completa (partida + diálogo + mundo) y también una partida suelta.
             let bundle = try? JSONDecoder().decode(BackupFile.self, from: Data(text.utf8))
@@ -829,9 +825,10 @@ public final class WebApp {
             // Sin las reglas nuevas el motor se comporta como la versión anterior.
             let rules = try args["cozy"].string.map { try JSONDecoder().decode(CozyRules.self, from: Data($0.utf8)) }
             let book = try args["story"].string.map { try JSONDecoder().decode(StoryBook.self, from: Data($0.utf8)) } ?? StoryBook()
+            let rooms = try args["rooms"].string.map { try JSONDecoder().decode([String: PaintedRoom].self, from: Data($0.utf8)) } ?? [:]
             if let faults = rules?.validate(balance, catalog, book), !faults.isEmpty { return failure("badContent", faults) }
-            let engine = GameEngine(balance: balance, catalog: catalog, allowsDebugCommands: debug, cozy: rules, book: book)
-            visiting = nil; cast = nil; visitShown = nil
+            let engine = GameEngine(balance: balance, catalog: catalog, allowsDebugCommands: debug, cozy: rules, book: book, rooms: rooms)
+            visiting = nil; cast = nil
             let created = GameSession(engine: engine, store: store, clock: clock, seed: args["seed"].double.map { UInt64(max(1, $0)) },
                                       timeZone: { [unowned self] in self.timeZone })
             session = created

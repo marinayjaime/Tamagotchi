@@ -52,7 +52,10 @@ extension StageDirector {
         var fit = layout
         // La cama y el baño no son para las visitas.
         fit.spots = layout.spots.filter { $0.zone != .care }
-        let door = nav?.settle(V3(0.6, 0, 0.3), radius: guestModel.radius) ?? layout.rest
+        // En su tienda o en su casa espera donde lo marca la lámina, y de ahí no se mueve.
+        let post = home?.room.map { V3(Float($0.host[0]), 0, Float($0.host[1])) }
+        if post != nil { fit.spots = [] }
+        let door = post ?? nav?.settle(V3(0.6, 0, 0.3), radius: guestModel.radius) ?? layout.rest
         var actor = PetActor(model: guestModel.model, layout: fit, at: now.fresh && !now.host ? gate(guestModel.radius) : now.host ? door : layout.rest, seed: seed)
         actor.restYaw = restYaw; actor.yaw = restYaw
         actor.nav = nav; actor.open = ground; actor.radius = guestModel.radius
@@ -64,7 +67,7 @@ extension StageDirector {
         now.actor = actor
         companion = now
         // Quien recibe ya está en su sitio: la nuestra aparece donde no lo tape.
-        if now.host, var pet = self.actor, !pet.isBusy, !PetActor.apart(pet.position, door, yaw: restYaw), let free = clear(of: door, for: pet, near: pet.position) { pet.position = free; self.actor = pet }
+        if now.host, post == nil, var pet = self.actor, !pet.isBusy, !PetActor.apart(pet.position, door, yaw: restYaw), let free = clear(of: door, for: pet, near: pet.position) { pet.position = free; self.actor = pet }
     }
 
     /// El suelo libre más cercano desde el que no se tapan; si con lo que ocupa no hay ninguno, donde menos se tapen.
@@ -153,7 +156,7 @@ extension StageDirector {
         if var pet = actor {
             pet.taken = other.destination; other.taken = pet.destination; now.calm -= dt
             // De visita, quien recibe no se mueve: es la nuestra la que busca otro sitio.
-            if now.host, !pet.isBusy, pet.base != .sleeping, pet.position.z < 1.6, now.calm <= 0, !PetActor.apart(pet.destination, other.destination, yaw: restYaw), let free = clear(of: other.destination, for: pet, near: pet.destination) {
+            if now.host, !pet.isBusy, pet.base != .sleeping, pet.position.z < 1.6, home?.room == nil, now.calm <= 0, !PetActor.apart(pet.destination, other.destination, yaw: restYaw), let free = clear(of: other.destination, for: pet, near: pet.destination) {
                 now.calm = 4; pet.perform([.move(to: free, run: false), .faceCamera, .play(.lookAround, seconds: nil)], replacing: true, leisure: true)
             }
             // Si a la nuestra le toca ponerse donde está la visita, la visita se aparta.

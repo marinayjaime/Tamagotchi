@@ -35,6 +35,8 @@ public struct HomeSpace: Sendable {
     public static let body: Float = 0.4
 
     public let plan: HomePlan
+    /// Si no es una casa con muebles, sino un sitio pintado.
+    public let room: PaintedRoom?
     public let free: [Bool]
     /// Se llega desde el jardín.
     public let reached: [Bool]
@@ -52,7 +54,7 @@ public struct HomeSpace: Sendable {
 
     /// Con `spots` a falso no busca los huecos para estar y jugar, que es lo que más tarda: basta para saber si se llega a todo.
     public init(_ plan: HomePlan, _ catalog: HomeCatalog, spots: Bool = true) {
-        self.plan = plan
+        self.plan = plan; room = nil
         let n = HomeSpace.cols * HomeSpace.rows, walls = HomeWalls(plan), area = plan.area
         var free = [Bool](repeating: false, count: n)
         /// Marca un rectángulo en metros.
@@ -76,21 +78,62 @@ public struct HomeSpace: Sendable {
         self.free = free
         clearance = Clearance.field(free: free, cols: HomeSpace.cols, rows: HomeSpace.rows, cell: Float(HomeSpace.cell))
         // Se entra por el jardín.
-        var seen = [Bool](repeating: false, count: n), queue: [Int] = []
-        if let start = HomeSpace.index(0.05, 1.35), clearance[start] >= HomeSpace.body { seen[start] = true; queue = [start] }
+        let seen = HomeSpace.flood(clearance, from: Point(0.05, 0, 1.35))
+        reached = seen
+        place(catalog)
+        if spots { openSpots(catalog) }
+        if spots, catalog.bare { settleForLess() }
+    }
+
+    /// Una tienda o la casa de un vecino: se anda por donde marca su lámina, rodeando lo que se vende, y nadie se para donde tape a quien recibe ni a la mercancía.
+    public init(_ room: PaintedRoom, _ catalog: HomeCatalog) {
+        plan = HomePlan(cols: HomePlan.maxCols, rows: HomePlan.maxRows); self.room = room
+        let wares = room.wares ?? []
+        func covers(_ ware: PaintedRoom.Ware, _ p: Point) -> Bool {
+            guard let info = catalog.item(ware.kind), info.slot != .rug else { return false }
+            return abs(p.x - ware.x) < min(ware.w, Double(info.w + info.d) * 0.23) * 0.45 && abs(p.z - ware.z) < 0.3
+        }
+        free = (0..<HomeSpace.cols * HomeSpace.rows).map { i in let p = HomeSpace.center(i); return room.inside(p.x, p.z) > -PaintedRoom.rim && !wares.contains { covers($0, p) } }
+        clearance = Clearance.field(free: free, cols: HomeSpace.cols, rows: HomeSpace.rows, cell: Float(HomeSpace.cell))
+        // La entrada queda junto al borde: se cuenta desde el suelo despejado más cercano.
+        let entry = Point(room.entry[0], 0, room.entry[1]), host = Point(room.host[0], 0, room.host[1]), clear = clearance
+        let start = free.indices.filter { clear[$0] >= HomeSpace.body }.min { HomeSpace.center($0).distance(entry) < HomeSpace.center($1).distance(entry) }
+        reached = HomeSpace.flood(clearance, from: start.map(HomeSpace.center) ?? entry)
+        let kept = [PaintedRoom.box(host.x, host.z, 1.3, 2.2)] + wares.filter { catalog.item($0.kind)?.slot != .rug }.map { PaintedRoom.box($0.x, $0.z, $0.w * 0.9, $0.h) }
+        var spots: [Point] = []
+        let cells = reached.indices.filter { reached[$0] && $0 % 2 == 0 && $0 / HomeSpace.cols % 2 == 0 && abs(HomeSpace.center($0).x) < PaintedRoom.seen }.map { i -> (at: Point, cost: Double) in
+            let p = HomeSpace.center(i), mine = PaintedRoom.box(p.x, p.z, 1.1, 1.8)
+            return (p, kept.reduce(0) { $0 + mine.over($1) })
+        }
+        for _ in 0..<5 {
+            let best = cells.max { a, b in
+                func worth(_ c: (at: Point, cost: Double)) -> Double { min(spots.map { c.at.distance($0) }.min() ?? 0, 2.4) - c.cost * 4 - (spots.isEmpty ? c.at.distance(entry) : 0) }
+                return worth(a) < worth(b)
+            }
+            if let best, spots.isEmpty || best.cost < 0.1 { spots.append(best.at) }
+        }
+        func spot(_ n: Int) -> Point { spots.isEmpty ? entry : spots[n % spots.count] }
+        anchors = ["entry": entry, "host": host, "spawn": spot(0), "petting": spot(0), "play": spot(1), "blocks": spot(2), "play_side": spot(3), "window": spot(3), "shelf": spot(4)]
+        // Mira lo que tiene más cerca, o a quien recibe.
+        for name in ["spawn", "play", "blocks", "play_side"] { let p = anchors[name]!; anchors[name + "_look"] = Point(p.x, 0, p.z + 2.2) }
+        for name in ["window", "shelf"] { let p = anchors[name]!; anchors[name + "_look"] = (wares.map { Point($0.x, 0, $0.z) } + [host]).min { $0.distance(p) < $1.distance(p) } }
+        settleForLess()
+    }
+
+    /// A dónde se llega andando desde un punto.
+    private static func flood(_ clearance: [Float], from p: Point) -> [Bool] {
+        var seen = [Bool](repeating: false, count: clearance.count), queue: [Int] = []
+        if let start = HomeSpace.index(p.x, p.z), clearance[start] >= HomeSpace.body { seen[start] = true; queue = [start] }
         var head = 0
         while head < queue.count {
             let i = queue[head]; head += 1
             let c = i % HomeSpace.cols
             for (dc, dn) in [(1, 1), (-1, -1), (0, HomeSpace.cols), (0, -HomeSpace.cols)] where c + dc >= 0 && c + dc < HomeSpace.cols {
                 let j = i + dn
-                if j >= 0, j < n, !seen[j], clearance[j] >= HomeSpace.body { seen[j] = true; queue.append(j) }
+                if j >= 0, j < clearance.count, !seen[j], clearance[j] >= HomeSpace.body { seen[j] = true; queue.append(j) }
             }
         }
-        reached = seen
-        place(catalog)
-        if spots { openSpots(catalog) }
-        if spots, catalog.bare { settleForLess() }
+        return seen
     }
 
     /// Punto al que se llega más cercano al pedido, si no queda lejos.

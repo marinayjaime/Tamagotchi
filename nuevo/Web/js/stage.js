@@ -8,6 +8,7 @@ import { dressWorld, worldUniforms } from './world.js';
 import { Effects } from './fx.js';
 import { Yard } from './yard.js';
 import { House } from './house.js';
+import { RoomPlate } from './room.js';
 import { portray } from './sprites.js';
 import { Sky } from './sky.js';
 import { paint, washed, FOV, HALF } from './paint.js';
@@ -21,6 +22,8 @@ const NEAR = 3.4, FAR = 12.4, HOME_SPAN = 12.3, CLOSE = 7.4, WIDE = .8, CHORE = 
 // La criatura es la protagonista: se dibuja algo más grande que los muebles, y más aún de pequeña.
 // Tamaño en el mundo: lo manda lo que ocupa a lo ancho, que crece con la edad y siempre cabe por los pasos de la casa.
 /** Fuera se la ve al tamaño de la puerta y de los bancales, no al de la habitación. */
+/** Salas con suelo de losa; las demás son de madera. */
+const TILED = new Set(['shop_general', 'shop_nursery', ...['brote', 'coral', 'kiwi', 'nispero', 'ola', 'perla', 'tinta', 'zafiro'].map(who => 'home_' + who)].map(name => 'local_' + name));
 const OUTSIDE = { home: 1, garden: .6, meadow: .9 };
 const PRESENCE = (height, girth) => Math.min(1.45, (.4 + .08 * Math.max(0, Math.min(1, (height - .7) / .65))) / girth);
 const CENTER = new THREE.Vector3(0, .3, .1);
@@ -72,7 +75,7 @@ export class Stage {
     this.fx.onCue = name => this.onCue?.(name);
     this.yard = new Yard(this.scene, this.uniforms, this.fx);
     this.sky = new Sky(this.scene, this.uniforms, this.fx);
-    this.house = new House(this.uniforms); this.scene.add(this.house.root); this.fx.physics.view = this.house; this.paper = new Paper(this.scene, this.uniforms); this.shadow = shadeFloor(this.house.uniforms.uNook.value); this.scene.add(this.shadow);
+    this.house = new House(this.uniforms); this.scene.add(this.house.root); this.fx.physics.view = this.house; this.paper = new Paper(this.scene, this.uniforms); this.local = new RoomPlate(); this.scene.add(this.local.mesh); this.shadow = shadeFloor(this.house.uniforms.uNook.value); this.scene.add(this.shadow);
     // El suelo: una sola luz para las sombras de todo, y lo que queda delante de qué.
     this.soil = new GroundKit(); this.ground = this.yard.ground = this.house.soil = new Ground(this.scene, this.soil, () => this.sense()); this.ground.house = this.house; this.ground.onRetreat = () => { this.paper.layered = this.fx.grounded = false; if (this.house.plan) this.house.shade(); }; this.stepIn(this.ground, this.petHolder, {}); this.stepIn(this.ground, this.guest.petHolder, { feet: () => this.guest.record?.soles, kind: () => this.guest.record?.form, strength: 1 }); this.renderer.debug.onShaderError = (gl, program, vertex, fragment) => { console.error('sombreador', gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)); this.soil.fail(new Error('un dibujo no se ha podido preparar')); };
     this.loader = new GLTFLoader();
@@ -121,7 +124,7 @@ export class Stage {
   async setHome(biome, again = false) {
     const entry = this.art.lot(biome);
     if (!entry) throw new Error('no hay escenario para ' + biome);
-    this.pan.set(0, 0, 0);
+    this.pan.set(0, 0, 0); this.leaveRoom();
     if (this.worldKey === entry.id) {
       if (!again) return null;
       this.yard.forget(); const reply = this.engine.call('ground', this.walkable()); this.raiseHouse(true);
@@ -148,20 +151,29 @@ export class Stage {
     return ready.ok ? ready : reply;
   }
 
+  // ---------- Sitios ajenos ----------
+  /** Lleva a una tienda o a casa de un vecino. `extra`: lo que cuenta el motor de ese sitio. La casa y el jardín propios esperan detrás tal como estaban. */
+  async setRoom({ room, anchors, ground, biome }) {
+    await this.house.setTheme(this.house.theme); await this.local.open(room); this.pan.set(0, 0, 0); this.outZoom = 1; this.ground.floor('room', { level: 0, material: TILED.has(room.plate) ? 'tile' : 'wood', inside: true });
+    this.local.biome = biome; this.furnish(room, anchors, ground); this.enter('home'); await this.house.ready; this.applyLighting(true);
+  }
+  furnish(room, anchors, ground) { this.houseKey = null; this.houseGround = ground; this.house.furnish(room, anchors); this.fx.setHouse(this.house, anchors, ground); this.relight(); }
+  leaveRoom() { if (!this.local.room) return; this.local.hide(); this.house.room = null; this.houseKey = null; this.outZoom = 1; this.sky.inside = false; this.sky.now = true; this.ground.sweep('room'); }
+
   // ---------- Sitios ----------
   /** El centro de la casa, a donde mira la cámara de lejos. */
   get heart() { return new THREE.Vector3(-this.corner * this.lean, CENTER.y, CENTER.z); }
   /** En qué sitio cae un punto de la parcela, según lo lejos que esté de la puerta. Con holgura, para no ir y venir. */
-  placeOf(z) { const gate = this.world?.info.garden?.gate ?? 1e9, { place } = this; return z < (place === 'home' ? 1.62 : 1.34) ? 'home' : z < gate + (place === 'meadow' ? -.15 : .15) ? 'garden' : 'meadow'; }
+  placeOf(z) { if (this.local.room) return 'home'; const gate = this.world?.info.garden?.gate ?? 1e9, { place } = this; return z < (place === 'home' ? 1.62 : 1.34) ? 'home' : z < gate + (place === 'meadow' ? -.15 : .15) ? 'garden' : 'meadow'; }
   /** Si lo que hay en ese punto está a la vista. */
   here(z) { return this.placeOf(z) === this.place; }
   /** Se va a ese sitio sin más. La lámina, lo que hay en él y la cámara cambian a la vez. */
   enter(place) {
-    this.place = place; const home = place === 'home'; this.paper.enter(place); this.facing = home ? this.corner * YAW : 0; this.house.root.visible = this.shadow.visible = home; this.yard.group.visible = !home; this.yard.show(place); this.ground.show(place); this.fx.setPlace(place, this.world?.info, z => this.here(z)); this.sky.goOut(home ? null : this.focus);
+    this.place = place; const home = place === 'home'; const away = !!this.local.room; this.paper.enter(place); this.paper.group.visible = !away; this.sky.now ||= !!this.sky.inside !== away; this.sky.inside = away; this.facing = home && !away ? this.corner * YAW : 0; this.house.root.visible = home; this.shadow.visible = home && !away; this.yard.group.visible = !home; this.yard.show(place); this.ground.show(away ? 'room' : place); this.fx.setPlace(place, this.world?.info, z => this.here(z)); this.sky.goOut(home ? null : this.focus);
     if (home) { this.near = 0; this.careUntil = 0; this.span = this.zoom; } this.settled = false; this.looking = null; this.pan.set(0, 0, 0); this.onPlace?.(place);
   }
   /** Lo que decide la luz de las sombras: el hogar, la hora, el tiempo y la nieve. */
-  sense(biome = this.world ? this.paper.biome : 'mistwood') { return { biome, phase: this.lighting?.phase ?? 'day', weather: this.sky?.kind ?? 'sunny', snow: this.uniforms.uSnow.value }; }
+  sense(biome = this.local.room ? this.local.biome : this.world ? this.paper.biome : 'mistwood') { return { biome, phase: this.lighting?.phase ?? 'day', weather: this.sky?.kind ?? 'sunny', snow: this.uniforms.uSnow.value }; }
   /** Quien anda: pisa con sus pies, y al saltar o subirse a un mueble la sombra se suelta. */
   stepIn(ground, holder, options) { return ground.anchor(holder, { feet: () => this.shown?.soles, kind: () => this.shown?.form, strength: () => this.perched && ground === this.ground ? 0 : 1, lift: () => { const who = holder === this.petHolder ? this.shown : this.guest.record; return who ? Math.max(0, who.body.material.uniforms.uHop.value) * who.height : 0; }, ...options }); }
   /** Lo pide el dedo: se queda ahí un rato aunque la criatura ande por otro lado. */
@@ -186,7 +198,7 @@ export class Stage {
   /** Levanta la casa sobre el plano que tenga el motor. Si no ha cambiado, no hace nada. */
   raiseHouse(force = false, wanted = null) {
     if (!this.world || !this.house.theme || (this.house.editing && !force) || (wanted && !force && planKey(wanted) === this.houseKey)) return false;
-    const { plan, anchors, ground } = (this.trial ? this.engine.call('premiere', { biome: this.trial }) : this.engine.call('house')).extra || {}; if (!plan) return false;
+    const { plan, room, anchors, ground } = (this.trial ? this.engine.call('premiere', { biome: this.trial }) : this.engine.call('house')).extra || {}; if (room && this.local.room) { this.furnish(room, anchors, ground); return true; } if (!plan || this.local.room) return false;
     this.houseKey = planKey(plan); this.house.build(plan, anchors); this.houseGround = ground;
     this.fx.setHouse(this.house, anchors, ground);
     this.fitHouse(); this.syncThings(); this.placeEgg();
@@ -456,6 +468,7 @@ export class Stage {
     const caring = this.clock < this.careUntil && !this.preview && !this.decor;
     this.near += ((caring ? 1 : 0) - this.near) * k(1.6);
     const wanted = this.decor ? this.decor.span : this.preview ? 3 : this.zoom + (Math.min(this.zoom, egg || big ? 5.2 : CLOSE) - this.zoom) * this.near;
+    if (this.local.room) return this.frameRoom(k);
     const out = this.place !== 'home' && !this.decor, aspect = this.size.width / this.size.height, narrow_ = Math.min(aspect, WIDE), room = out ? this.paper.room(this.place, aspect) : 0;
     const work = this.close && !this.preview, narrow = Math.min(1, this.size.width / this.size.height / WIDE);
     if (out) { const most = room * narrow_, goal = this.preview ? 3 : work ? Math.min(most, (this.close.span ?? 2.3) * Math.max(1, narrow_ / .55)) : Math.max(1.6, most * this.outZoom * (1 - .2 * this.near)); this.span = this.settled ? Math.min(most, this.span + (goal - this.span) * k(work ? 4.5 : 3.2)) : Math.min(most, goal); }
@@ -487,6 +500,17 @@ export class Stage {
     this.aside = (this.aside || 0) + ((this.decor?.aside || 0) - (this.aside || 0)) * k(5);
     this.camera.setViewOffset(width, height, this.aside, height * .03 - this.sink, width, height);
     this.camera.updateMatrixWorld(true);
+  }
+
+  /** Un sitio ajeno se mira de frente y quieto, con la sala entera a la vista; el dedo la corre y la acerca. */
+  frameRoom(k) {
+    const { width, height } = this.size, aspect = width / height, most = this.local.tall(aspect), goal = this.goalFocus ??= new THREE.Vector3(), narrow = Math.min(aspect, WIDE);
+    if (performance.now() - this.touched > 9000) this.pan.multiplyScalar(1 - k(1.4));
+    const tall_ = this.tallNow = this.settled && this.tallNow ? this.tallNow + (most * this.outZoom - this.tallNow) * k(3.2) : most * this.outZoom; this.span = tall_ * narrow;
+    this.local.aim(goal, this.pan, tall_, aspect, .03 * tall_ - this.sink / height * tall_); if (!this.settled) this.focus.copy(goal); this.focus.lerp(goal, k(5)); this.settled = true; this.facing = 0;
+    const distance = this.reach = tall_ / 2 / HALF; this.camera.position.set(this.focus.x, this.focus.y + Math.sin(PITCH) * distance, this.focus.z + Math.cos(PITCH) * distance); this.camera.fov = FOV; this.camera.lookAt(this.focus); this.camera.near = Math.max(.5, distance - 40); this.camera.far = distance + 60;
+    this.sink += (this.sinkGoal - this.sink) * k(5); this.aside = 0; this.camera.setViewOffset(width, height, 0, height * .03 - this.sink, width, height); this.camera.updateMatrixWorld(true);
+    const inner = this.fx.physics.room ??= {}; inner.wide = this.house.width; inner.back = this.house.back;
   }
 
   measure(time) {
@@ -634,7 +658,7 @@ export class Stage {
   }
   /** Girando con dos dedos se le da la vuelta a la lámina y se ve la casa desde la otra esquina. */
   setOrbit(delta) {
-    if (this.place !== 'home') return; const now = performance.now(); this.orbit = (now - (this.twisted || 0) > 500 ? 0 : this.orbit) + delta; this.twisted = this.touched = now;
+    if (this.place !== 'home' || this.local.room) return; const now = performance.now(); this.orbit = (now - (this.twisted || 0) > 500 ? 0 : this.orbit) + delta; this.twisted = this.touched = now;
     if (Math.abs(this.orbit) > .42 && !(this.turned > now - 900)) this.flip();
   }
   /** Se mira desde la otra esquina: aparece el muro que estaba escondido. */
@@ -643,7 +667,7 @@ export class Stage {
   leash() { const { at } = this.decor, { width, back } = this.house; at.x = Math.max(-width, Math.min(width, at.x)); at.z = Math.max(back, Math.min(1.6, at.z)); }
   setZoom(factor) {
     if (this.decor) { this.decor.span = Math.max(3, Math.min(this.house.width * 2 + 2.4, this.decor.span * factor)); return; }
-    if (this.place !== 'home') { this.outZoom = Math.max(.42, Math.min(1, this.outZoom * factor)); this.touched = performance.now(); return; }
+    if (this.place !== 'home' || this.local.room) { this.outZoom = Math.max(.42, Math.min(1, this.outZoom * factor)); this.touched = performance.now(); return; }
     this.zoom = Math.max(NEAR, Math.min(this.far, this.zoom * factor)); this.touched = performance.now(); }
 
   // ---------- Galería de depuración ----------

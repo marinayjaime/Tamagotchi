@@ -86,8 +86,18 @@ public struct StageDirector: Sendable {
 
     /// Pone o cambia la casa. Quien esté dentro se recoloca si le ha caído un mueble encima.
     public mutating func setHome(_ plan: HomePlan, _ catalog: HomeCatalog) {
-        guard home?.plan != plan else { return }
-        home = HomeSpace(plan, catalog)
+        guard home?.plan != plan || home?.room != nil else { return }
+        move(to: HomeSpace(plan, catalog), catalog, entering: false)
+    }
+
+    /// Lleva a un sitio pintado: una tienda o la casa de un vecino. Al llegar aparece en la entrada; si solo cambia lo que se vende, sigue donde estaba.
+    public mutating func setRoom(_ room: PaintedRoom, _ catalog: HomeCatalog) {
+        guard home?.room != room else { return }
+        move(to: HomeSpace(room, catalog), catalog, entering: home?.room?.plate != room.plate)
+    }
+
+    private mutating func move(to space: HomeSpace, _ catalog: HomeCatalog, entering: Bool) {
+        home = space
         sizes = catalog
         defer { if companion?.actor != nil { let kept = companion!.leaving; if kept { companion = nil } else { companion?.fresh = false; seatCompanion() } } }
         joinGround()
@@ -99,7 +109,10 @@ public struct StageDirector: Sendable {
         current.nav = nav; current.open = ground
         current.restPoint = fresh.rest(for: room)
         current.perform([], replacing: true)
-        if current.base == .sleeping { current.setBase(.sleeping, immediate: true) } else { current.position = current.stand(V3(current.position.x, 0, current.position.z)) }
+        if entering, let entry = home.anchors["entry"] {
+            current.position = current.stand(V3(Float(entry.x), 0, Float(entry.z))); current.yaw = restYaw
+            if current.base != .sleeping { current.perform([.faceCamera, .play(.wave, seconds: nil)], replacing: true) }
+        } else if current.base == .sleeping { current.setBase(.sleeping, immediate: true) } else { current.position = current.stand(V3(current.position.x, 0, current.position.z)) }
         actor = current
         messes = messes.map { var mark = $0; mark.at = settled(mark.at); return mark }
     }
@@ -109,6 +122,8 @@ public struct StageDirector: Sendable {
         guard let yard, let home else { return }
         let cell = Float(HomeSpace.cell), x0 = min(yard.x0, Float(HomeSpace.x0)), z0 = min(yard.z0, Float(HomeSpace.z0))
         let cols = Int(((yard.x0 + Float(yard.cols) * cell - x0) / cell).rounded()), rows = Int(((yard.z0 + Float(yard.rows) * cell - z0) / cell).rounded())
+        // Un sitio pintado no tiene jardín ni prado detrás de la puerta.
+        if home.room != nil { ground = NavGrid(x0: Float(HomeSpace.x0), z0: Float(HomeSpace.z0), cell: cell, cols: HomeSpace.cols, rows: HomeSpace.rows, free: home.free); return }
         let half = Float(home.plan.cols) * Float(HomePlan.unit) + 0.3
         var free = [Bool](repeating: false, count: cols * rows)
         for r in 0..<rows { for c in 0..<cols {

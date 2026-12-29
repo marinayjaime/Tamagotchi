@@ -119,7 +119,8 @@ export class Sky {
   setHouse(width, back) { this.uniforms.uHome.value.set(width, back, 1.2, 2.44); const r = Math.max(6.4, width + 2.6); this.bow.scale.set(r, r * .86, 1); this.bow.position.set(.6, -.4, back - 3.4); this.bow.rotation.x = -.34; }
 
   update(dt, still, phase) {
-    const { report, uniforms: u, level, look, kind } = this, k = this.now ? 1 : Math.min(1, dt * .55), near = (o, key, to, rate = 1) => { o[key] += (to - o[key]) * Math.min(1, k * rate); if (Math.abs(o[key] - to) < .002) o[key] = to; }, much = report ? .5 + .5 * report.strength : 0;
+    // Bajo el techo de una tienda o de la casa de un vecino ni llueve ni hay niebla.
+    const { uniforms: u, level, look } = this, report = this.inside ? null : this.report, kind = this.inside ? null : this.kind, k = this.now ? 1 : Math.min(1, dt * .55), near = (o, key, to, rate = 1) => { o[key] += (to - o[key]) * Math.min(1, k * rate); if (Math.abs(o[key] - to) < .002) o[key] = to; }, much = report ? .5 + .5 * report.strength : 0;
     near(level, 'rain', kind === 'rain' ? much : 0); near(level, 'snow', kind === 'snow' ? much : 0); near(level, 'mist', look.mist * much); near(level, 'gust', kind === 'wind' && !still ? much : 0); near(level, 'bow', kind === 'rainbow' ? 1 : 0, .6); near(level, 'cloud', report && phase !== 'night' ? look.cloud * much : 0); near(level, 'wind', look.wind);
     near(u.uSnow, 'value', report?.snow || 0); near(u.uWet, 'value', report?.wet || 0); u.uRain.value = still ? 0 : level.rain; u.uCloud.value = level.cloud; u.uMist.value = level.mist;
     const turn = TURN[this.biome] ?? 1, season = report?.season; ['spring', 'summer', 'autumn', 'winter'].forEach((name, i) => near(u.uTurn.value, 'xyzw'[i], season === name ? turn : 0));

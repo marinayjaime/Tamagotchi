@@ -176,22 +176,48 @@ final class CozyTests: XCTestCase {
         XCTAssertEqual(c.save.wallet.seeds, had + c.engine.catalog.home.item(offer.piece)!.price / 2)
     }
 
-    /// Cada tienda es una sala de verdad: sus muebles caben, y lo que vende está puesto y se puede tocar.
-    func testShopRoomsAreLegal() throws {
+    /// Las cinco tiendas y las dieciséis casas tienen su lámina, con suelo por donde andar y sin que nadie se pare donde tapa algo.
+    func testRoomsAreWalkable() throws {
         var c = try Calm(); try c.settle()
         for id in ["cafe", "nursery", "workshop", "bazaar"] { try c.do(.debugShop(id)) }
-        var shown = 0, all = 0, missed: [String: Int] = [:]
-        for _ in 0..<60 {
+        let engine = c.engine, home = engine.catalog.home, neighbours = engine.balance.village.neighbours.map(\.id)
+        XCTAssertEqual(Set(engine.rooms.keys), Set(engine.cozy!.shops.list.map { "shop." + $0.id } + neighbours.map { "home." + $0 }))
+        XCTAssertNil(engine.room("home.lira", of: c.save), "no se entra en casa de quien no se conoce")
+        for who in neighbours { c.save.village!.friends[who] = Friend(metAt: c.now) }
+        for place in engine.rooms.keys.sorted() {
+            let (_, room) = try XCTUnwrap(engine.room(place, of: c.save)), space = HomeSpace(room, home)
+            XCTAssertGreaterThan(room.inside(room.entry[0], room.entry[1]), 0, place)
+            XCTAssertGreaterThan(room.inside(room.host[0], room.host[1]), -0.3, place)
+            XCTAssertGreaterThan(space.reached.filter { $0 }.count, 300, place)
+            let stops = ["spawn", "play", "blocks", "window", "shelf"].compactMap { space.anchors[$0] }
+            XCTAssertGreaterThanOrEqual(Set(stops.map { [$0.x, $0.z] }).count, 2, place)
+            let host = PaintedRoom.box(room.host[0], room.host[1], 1.0, 2.0)
+            for at in stops {
+                XCTAssertGreaterThan(room.inside(at.x, at.z), 0.1, place)
+                XCTAssertLessThan(PaintedRoom.box(at.x, at.z, 1.0, 1.6).over(host), 0.12, "\(place): tapa a quien recibe")
+                XCTAssertLessThan(abs(at.x), 2.6, "\(place): se sale de la pantalla")
+                for ware in room.wares ?? [] where home.item(ware.kind)?.slot != .rug { XCTAssertLessThan(PaintedRoom.box(at.x, at.z, 1.0, 1.6).over(PaintedRoom.box(ware.x, ware.z, ware.w * 0.9, ware.h)), 0.12, "\(place): tapa \(ware.kind)") }
+            }
+            for ware in room.wares ?? [] { XCTAssertGreaterThan(room.inside(ware.x, ware.z), 0.2, place) }
+        }
+    }
+
+    /// Lo que se vende ocupa siempre su hueco durante el día: al venderse algo, lo demás no se mueve.
+    func testWaresKeepTheirPlace() throws {
+        var c = try Calm(); try c.settle()
+        for id in ["cafe", "nursery", "workshop", "bazaar"] { try c.do(.debugShop(id)) }
+        for _ in 0..<30 {
             for shop in c.report.shops {
-                let room = try XCTUnwrap(c.engine.shopPlan(shop.id, of: c.save))
-                XCTAssertEqual(room.plan.problems(c.engine.catalog.home), [], shop.id)
-                shown += room.offers.count; all += shop.offers.count
-                for one in shop.offers where !room.offers.values.contains(one.piece) { missed[shop.id + " " + one.piece, default: 0] += 1 }
+                let wares = try XCTUnwrap(c.engine.room("shop." + shop.id, of: c.save)?.room.wares)
+                XCTAssertEqual(wares.map(\.kind).sorted(), shop.offers.filter { !$0.sold }.map(\.piece).sorted(), shop.id)
+                XCTAssertEqual(Set(wares.map { [$0.x, $0.z] }).count, wares.count, shop.id)
+                XCTAssertEqual(wares.filter(\.star).map(\.id), wares.filter { $0.x == c.engine.rooms["shop." + shop.id]!.slots[0][0] && $0.z == c.engine.rooms["shop." + shop.id]!.slots[0][1] }.map(\.id))
             }
             c.wait(86400)
         }
-        print("a la vista en las tiendas:", shown, "de", all, missed)
-        XCTAssertGreaterThan(Double(shown), Double(all) * 0.98)
+        let before = try XCTUnwrap(c.engine.room("shop.general", of: c.save)?.room.wares), one = before[2]
+        try c.seeds(9000); try c.do(.buy(shop: "general", piece: one.kind))
+        XCTAssertEqual(try XCTUnwrap(c.engine.room("shop.general", of: c.save)?.room.wares), before.filter { $0.id != one.id })
     }
 
     /// Meses sin entrar no hacen daño a nadie ni entierran a quien vuelve en cartas.
@@ -320,24 +346,6 @@ final class CozyTests: XCTestCase {
             XCTAssertEqual(plan.problems(engine.catalog.home), [])
             if !plan.items.isEmpty { plan.items.removeLast(); XCTAssertNoThrow(try engine.perform(GameAction(id: UUID(), at: new.lastSimulatedAt, command: .arrangeHome(plan)), on: &new, timeZone: madrid).get()) }
         }
-    }
-
-    /// Las casas de los vecinos: sin tabiques, sin nada encima de otra cosa, con su cama y con cosas suyas.
-    func testFriendsHomesAreRoomsWithTheirThings() throws {
-        var c = try Calm(); try c.settle()
-        let engine = c.engine, home = engine.catalog.home, bare = GameEngine.bareCovers(home); var kinds: [[String]] = []
-        for who in engine.balance.village.neighbours { for chapter in [0, 3] {
-            c.save.village!.friends[who.id] = Friend(metAt: c.now.addingTimeInterval(-86400)); c.save.village!.friends[who.id]!.chapter = chapter
-            let (_, plan) = try XCTUnwrap(engine.friendPlan(who.id, of: c.save, at: c.now))
-            XCTAssertEqual(plan.problems(home), [], who.id)
-            XCTAssertEqual(Set(plan.floor), Set(bare.floor)); XCTAssertEqual(Set(plan.paper), Set(bare.paper))
-            XCTAssertTrue(plan.across.allSatisfy { $0 == "." } && plan.along.allSatisfy { $0 == "." }, who.id)
-            XCTAssertGreaterThan(plan.items.count, 10, who.id)
-            if chapter == 3 { XCTAssertTrue(who.dream.prefix(3).allSatisfy { wish in plan.items.contains { $0.kind == wish } || home.item(wish)?.slot == .wall }, "\(who.id): \(who.dream) en \(plan.items.map(\.kind))") }
-            if chapter == 0 { kinds.append(plan.items.map(\.kind).sorted()) }
-            print(who.id, chapter, plan.items.count, plan.items.map(\.kind).joined(separator: " "))
-        } }
-        for (i, a) in kinds.enumerated() { for b in kinds.dropFirst(i + 1) { XCTAssertLessThan(Double(Set(a).intersection(b).count), Double(a.count) * 0.7, "\(a) \(b)") } }
     }
 
     func testErrandPays() throws {

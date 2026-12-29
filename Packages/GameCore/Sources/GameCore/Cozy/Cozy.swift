@@ -170,52 +170,13 @@ extension GameEngine {
         return changed
     }
 
-    /// El interior de una tienda, con lo que hoy está a la venta puesto por la sala. `offers`: qué pieza del plano es cada cosa a la venta.
-    public func shopPlan(_ id: String, of save: GameSave) -> (biome: String, plan: HomePlan, offers: [Int: String])? {
-        guard let shop = cozy?.shop(id), let state = save.cozy?.shops[id] else { return nil }
-        let key = state.offers.map { $0.piece + ($0.sold ? "-" : "+") }.joined(separator: ",")
-        let plan = VillageCache.shared.plan("shop." + id, key) { build(shop, state) }
-        // Lo que se vende lleva números a partir de mil.
-        var offers: [Int: String] = [:]
-        for item in plan.items where item.id >= 1000 { offers[item.id] = state.offers[safe: item.id - 1000]?.piece }
-        return (shop.biome, plan, offers)
-    }
-
-    private func build(_ shop: CozyRules.Shop, _ state: CozyState.Shop) -> HomePlan {
-        let pieces = catalog.home
-        var plan = HomePlan(cols: shop.cols, rows: shop.rows)
-        func fill(_ covers: [HomeCatalog.Cover], _ id: String) -> String {
-            String(repeating: String(UnicodeScalar(HomeCatalog.letter(covers.firstIndex { $0.id == id } ?? 0))), count: HomePlan.maxCols * HomePlan.maxRows)
-        }
-        plan.floor = fill(pieces.floors, shop.floor); plan.paper = fill(pieces.papers, shop.paper)
-        for (i, one) in shop.fixtures.enumerated() { plan.items.append(HomeItem(id: i + 1, kind: one.kind, x: one.x, z: one.z, turn: one.turn)) }
-        let spots: [(Double, Double)] = [(0.3, -1.2), (-1.6, -1.5), (1.8, -1.3), (-1.8, 0.1), (1.9, 0.4), (0.2, -2.9), (-2.4, -2.6), (2.4, -2.7)]
-        // De lo que más ocupa a lo que menos, repartido por la sala; la estrella, antes que nada y en medio.
-        let order = state.offers.indices.sorted { a, b in
-            if state.offers[a].star != state.offers[b].star { return state.offers[a].star == true }
-            func size(_ i: Int) -> Int { pieces.item(state.offers[i].piece).map { ($0.slot == .floor ? 100 : $0.slot == .rug ? 50 : 0) + $0.w * $0.d } ?? 0 }
-            return size(a) != size(b) ? size(a) > size(b) : a < b
-        }
-        for (n, i) in order.enumerated() {
-            // Lo vendido deja su hueco.
-            guard !state.offers[i].sold else { continue }
-            let kind = state.offers[i].piece
-            if let slot = pieces.item(kind)?.slot, slot == .wall || slot == .window {
-                var one = HomeItem(id: 1000 + i, kind: kind), hung = false
-                // Lo alto no llega tan arriba: se baja hasta que quepa.
-                for hook in shop.walls where !hung { for lift in stride(from: hook.lift, through: 0, by: -1) where !hung {
-                    (one.x, one.z, one.turn, one.lift) = (hook.x, hook.z, hook.turn, lift == 0 ? nil : lift)
-                    var trial = plan; trial.items.append(one)
-                    hung = !trial.problems(pieces).contains { $0.item == one.id && $0.code != .unreachable }
-                } }
-                if hung { plan.items.append(one); continue }
-            }
-            let near = spots[n % spots.count]
-            guard var item = plan.spot(for: state.offers[i].piece, nearX: near.0, z: near.1, pieces) ?? spots.lazy.compactMap({ plan.spot(for: state.offers[i].piece, nearX: $0.0, z: $0.1, pieces) }).first else { continue }
-            item.id = 1000 + i
-            plan.items.append(item)
-        }
-        return plan
+    /// El sitio pintado de una tienda, con lo que hoy está a la venta en sus huecos, o el de la casa de una amistad.
+    public func room(_ place: String, of save: GameSave) -> (biome: String, room: PaintedRoom)? {
+        guard let room = rooms[place] else { return nil }
+        let id = String(place.dropFirst(5))
+        if place.hasPrefix("shop."), let shop = cozy?.shop(id), let state = save.cozy?.shops[id] { return (shop.biome, room.showing(state.offers)) }
+        guard place.hasPrefix("home."), let one = neighbour(id), save.village?.friends[id] != nil else { return nil }
+        return (one.biome, room)
     }
 
     // MARK: Historias

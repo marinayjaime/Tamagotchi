@@ -16,12 +16,14 @@ public struct GameEngine: Sendable {
     /// Reglas e historias del juego tranquilo. Sin ellas, el motor se comporta como la versión anterior.
     public let cozy: CozyRules?
     let book: StoryBook
+    /// Los sitios pintados: `shop.<tienda>` y `home.<vecino>`.
+    public let rooms: [String: PaintedRoom]
     /// Solo para pruebas: se crece por edad aunque falten tareas de la etapa.
     public var growsFreely = false
     /// La casa de quien aún no la ha tocado.
     let startHome: Dwelling
 
-    public init(balance: Balance, catalog: Catalog, allowsDebugCommands: Bool = false, cozy: CozyRules? = nil, book: StoryBook = StoryBook()) {
+    public init(balance: Balance, catalog: Catalog, allowsDebugCommands: Bool = false, cozy: CozyRules? = nil, book: StoryBook = StoryBook(), rooms: [String: PaintedRoom] = [:]) {
         var balance = balance, catalog = catalog
         if let cozy {
             balance.home.levels = cozy.home.levels.map { .init(cols: $0.cols, rows: $0.rows, pieces: $0.pieces, charm: 0, stars: 0, seeds: $0.price, materials: [:], hours: $0.hours) }
@@ -31,6 +33,7 @@ public struct GameEngine: Sendable {
         }
         self.cozy = cozy
         self.book = book
+        self.rooms = rooms
         self.balance = balance
         self.catalog = catalog
         self.allowsDebugCommands = allowsDebugCommands
@@ -45,7 +48,7 @@ public struct GameEngine: Sendable {
     /// El juego tranquilo, con sus reglas y sus historias.
     public static func calmly(allowsDebugCommands: Bool = false) throws -> GameEngine {
         let (rules, book) = try CozyRules.load()
-        return GameEngine(balance: try Balance.load(), catalog: try Catalog.load(), allowsDebugCommands: allowsDebugCommands, cozy: rules, book: book)
+        return GameEngine(balance: try Balance.load(), catalog: try Catalog.load(), allowsDebugCommands: allowsDebugCommands, cozy: rules, book: book, rooms: try CozyRules.rooms())
     }
     #endif
 

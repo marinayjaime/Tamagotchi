@@ -11,7 +11,7 @@ final class CozyWebTests: XCTestCase {
     private func boot(_ saves: [String: J] = [:]) throws -> (WebApp, J) {
         let app = WebApp()
         return (app, call(app, "boot", ["balance": .str(try text("balance.json")), "catalog": .str(try text("catalog.json")), "forms": .str(try text("forms.json")), "home": .str(try text("home.json")),
-                                        "cozy": .str(try text("cozy.json")), "story": .str(try text("story.json")), "saves": .obj(saves), "debug": .bool(true), "tz": .num(3600), "seed": .num(9)]))
+                                        "cozy": .str(try text("cozy.json")), "story": .str(try text("story.json")), "rooms": .str(try text("rooms.json")), "saves": .obj(saves), "debug": .bool(true), "tz": .num(3600), "seed": .num(9)]))
     }
     private func cozy(_ app: WebApp, _ what: String, _ more: [String: J] = [:]) -> J { call(app, "cmd", ["name": .str("cozy"), "do": .str(what)].merging(more) { $1 }) }
 
@@ -29,6 +29,8 @@ final class CozyWebTests: XCTestCase {
         let shop = call(app, "go", ["place": .str("shop.general")])
         XCTAssertEqual(shop["extra"]["biome"].string, "pearlcove")
         XCTAssertEqual(shop["extra"]["offers"].object?.count, 5)
+        XCTAssertEqual(shop["extra"]["room"]["plate"].string, "local_shop_general")
+        XCTAssertEqual(shop["extra"]["room"]["wares"].array?.count, 5)
         XCTAssertEqual(shop["state"]["place"].string, "shop.general")
         XCTAssertEqual(cozy(app, "buy", ["id": .str("general"), "piece": .str("pouf")])["ok"], .bool(true))
         // Lo vendido desaparece de la sala.

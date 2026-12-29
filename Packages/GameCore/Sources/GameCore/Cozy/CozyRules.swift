@@ -29,24 +29,14 @@ public struct CozyRules: Codable, Sendable {
         public var levels: [Level]
     }
     public struct Shop: Codable, Sendable, Identifiable {
-        public struct Fixture: Codable, Sendable { public var kind: String, x: Int, z: Int, turn: Int }
         public var id: String
         public var keeper: String
         public var biome: String
         /// Horas en las que está quien atiende. Pasadas las 24, sigue en la madrugada.
         public var open: Int
         public var close: Int
-        public var cols: Int
-        public var rows: Int
-        public var floor: String
-        public var paper: String
         /// Lo que hay el día que se descubre; la última es la pieza estrella.
         public var first: [String]
-        /// Dónde se cuelga lo que va en la pared, por orden: donde la lámina tiene pared lisa, no una ventana ni una cortina.
-        public struct Hook: Codable, Sendable { public var x: Int, z: Int, turn: Int, lift: Int }
-        public var walls: [Hook]
-        /// Los muebles de la tienda: no se venden.
-        public var fixtures: [Fixture]
     }
     public struct Shops: Codable, Sendable {
         public var weights: [String: Double]
@@ -90,6 +80,14 @@ public struct CozyRules: Codable, Sendable {
     }
     #endif
 
+    #if !os(WASI)
+    /// Las salas de las tiendas y de las casas de los vecinos.
+    public static func rooms() throws -> [String: PaintedRoom] {
+        guard let url = Bundle.module.url(forResource: "rooms", withExtension: "json") else { throw GameError.contentMissing("rooms") }
+        return try JSONDecoder().decode([String: PaintedRoom].self, from: Data(contentsOf: url))
+    }
+    #endif
+
     public func shop(_ id: String) -> Shop? { shops.list.first { $0.id == id } }
 
     public func validate(_ balance: Balance, _ catalog: Catalog, _ book: StoryBook) -> [String] {
@@ -105,9 +103,7 @@ public struct CozyRules: Codable, Sendable {
             if stars.count < 2 || sold.count - stars.count <= shops.daily { out.append("tienda \(shop.id): pocas piezas") }
             if shop.first.count != shops.daily + 1 || !stars.contains(where: { $0.id == shop.first.last }) { out.append("tienda \(shop.id): primer día") }
             for id in shop.first where !own.contains(id) { out.append("tienda \(shop.id): no vende \(id)") }
-            for one in shop.fixtures where catalog.home.item(one.kind) == nil { out.append("tienda \(shop.id): mueble \(one.kind)") }
             if !balance.village.neighbours.contains(where: { $0.id == shop.keeper }) { out.append("tienda \(shop.id): sin quien atienda") }
-            if !catalog.home.floors.contains(where: { $0.id == shop.floor }) || !catalog.home.papers.contains(where: { $0.id == shop.paper }) { out.append("tienda \(shop.id): suelo o papel") }
         }
         for item in catalog.home.items where shop(item.shop ?? "") == nil || shops.weights[item.rarity ?? ""] == nil || item.set == nil { out.append("catálogo: \(item.id) sin tienda, rareza o colección") }
         for work in works where !balance.life.projects.contains(where: { $0.id == work.id }) { out.append("obras: \(work.id)") }

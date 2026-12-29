@@ -151,16 +151,15 @@ async function travel(place) {
   $('stage').classList.add('away'); render(); await wait(280);
   if (walk) { stage.play = null; walk.close(); walk = null; }
   if (OUT[place]) {
-    await Walk.preload(stage, place); if (!enter(place)) return back(from);
+    await Walk.preload(stage, place); if (!enter(place)) return back(from); stage.leaveRoom();
     const next = walk = new Walk(stage, place, []); next.onCue = name => sound.play(name); stage.play = next; await next.load(); hosts();
   } else {
     // Primero se carga el sitio; si no llega, se sigue donde se estaba.
     const reply = enter(HERE.includes(place) ? 'home' : place); if (!reply) return back(from); if (HERE.includes(place)) view = place; offers = reply.extra?.offers ?? {};
     stage.kept = { place: HERE.includes(place) ? place : 'home', until: Infinity }; stage.place = null;
-    const ready = await stage.setHome(biomeOf(place), true); if (ready) accept(ready, 'world'); stage.enter(stage.kept.place);
+    if (reply.extra?.room) { try { await stage.setRoom(reply.extra); } catch (error) { console.error(error); toast(t('app.modelFailed')); travel.first = true; return travel('home'); } } else { const ready = await stage.setHome(biomeOf(place), true); if (ready) accept(ready, 'world'); stage.enter(stage.kept.place); }
     if (place.startsWith('shop.')) await Promise.race([shop.open(place.slice(5)), wait(2500)]);
   }
-  stage.corner < 0 && !HERE.includes(place) && stage.flip();
 }
 /** Un sitio que no abre: se vuelve a casa si ya se había salido de donde se estaba. */
 function back(from) { if (HERE.includes(from)) return; travel.first = true; return travel('home'); }
@@ -464,8 +463,8 @@ let film = null;
 
 async function main() {
   const bar = $('loader').querySelector('i'), core = '../Packages/GameCore/Sources/GameCore/Resources/', narrative = '../DialogueSystem/Sources/NidoDialogue/Resources/', build = JSON.parse(await text('engine/build.json'));
-  const [loaded, balance, catalog, forms, home, cozy, story, dialogue, worldsText, es, cuentos, catalogArt, biomes] = await Promise.all([
-    loadEngine('engine/nido.wasm.gz?v=' + build.engine, p => { bar.style.width = p * 80 + '%'; }, build.bytes), text(core + 'balance.json'), text(core + 'catalog.json'), text(core + 'forms.json'), text(core + 'home.json'), text(core + 'cozy.json'), text(core + 'story.json'),
+  const [loaded, balance, catalog, forms, home, cozy, story, rooms, dialogue, worldsText, es, cuentos, catalogArt, biomes] = await Promise.all([
+    loadEngine('engine/nido.wasm.gz?v=' + build.engine, p => { bar.style.width = p * 80 + '%'; }, build.bytes), text(core + 'balance.json'), text(core + 'catalog.json'), text(core + 'forms.json'), text(core + 'home.json'), text(core + 'cozy.json'), text(core + 'story.json'), text(core + 'rooms.json'),
     text(narrative + 'catalog.es.json'), text(narrative + 'worlds.es.json'), text('i18n/es.json'), text('i18n/cuentos.es.json'), loadArt('data/art.json'), text('data/biomes.json')]);
   engine = loaded; art = catalogArt; usePictures(art.pictures()); ambience = JSON.parse(biomes); texts = JSON.parse(es); tales = JSON.parse(cuentos); setTexts(texts); document.documentElement.dataset.art = 'cozy';
   engine.onCrash = () => stopped(t('app.crashed'), t('app.crashed.detail'), t('app.retry'), () => location.reload());
@@ -476,7 +475,7 @@ async function main() {
   // Se prueban las copias de mejor a peor: solo se da por ilegible si no se puede leer ninguna.
   const copies = await vault.candidates(); let reply, boot;
   for (const copy of copies.length ? copies : [{ slots: {} }]) {
-    engine.fresh = !!copy.fresh; reply = engine.call('boot', boot = { balance, catalog, forms, home, cozy, story, dialogue, worlds: worldsText, saves: copy.slots, debug: DEBUG, clockOffset: DEBUG ? Number(pref.get('offset')) || 0 : 0, foodNames, actions: ['caress'], renderedBiomes: worlds.biomes.map(item => item.id).filter(id => art.hasBiome(id)) });
+    engine.fresh = !!copy.fresh; reply = engine.call('boot', boot = { balance, catalog, forms, home, cozy, story, rooms, dialogue, worlds: worldsText, saves: copy.slots, debug: DEBUG, clockOffset: DEBUG ? Number(pref.get('offset')) || 0 : 0, foodNames, actions: ['caress'], renderedBiomes: worlds.biomes.map(item => item.id).filter(id => art.hasBiome(id)) });
     if (!reply.ok || reply.state.session !== 'corrupted') break;
   }
   if (!reply.ok) throw new Error(reply.error.code + ' ' + (reply.error.args || []).join('; '));
