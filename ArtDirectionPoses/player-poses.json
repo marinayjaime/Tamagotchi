@@ -1,0 +1,1415 @@
+{
+  "schemaVersion": 1,
+  "scope": "all-player-forms",
+  "style": "Paperwood V5",
+  "mode": "staticVignette",
+  "units": "pixels",
+  "orientation": "left",
+  "forms": {
+    "brumin": {
+      "base": "ArtDirectionV4/assets/creatures/brumin.webp",
+      "engineBase": "Art/paper/pet_brumin.webp",
+      "lineage": "brumal",
+      "stage": 0,
+      "engineBaseHeight": 0.98,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/brumin_sleep.webp",
+          "size": [
+            372,
+            399
+          ],
+          "ground": [
+            172,
+            382
+          ],
+          "heightFactor": 0.83,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            342,
+            369
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/brumin_eat.webp",
+          "size": [
+            364,
+            401
+          ],
+          "ground": [
+            159,
+            385
+          ],
+          "heightFactor": 0.96,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            334,
+            371
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/brumin_play.webp",
+          "size": [
+            366,
+            410
+          ],
+          "ground": [
+            167,
+            385
+          ],
+          "heightFactor": 0.96,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            336,
+            380
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/brumin_bath.webp",
+          "size": [
+            371,
+            401
+          ],
+          "ground": [
+            172,
+            385
+          ],
+          "heightFactor": 0.96,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            341,
+            371
+          ]
+        }
+      ]
+    },
+    "hojuelo": {
+      "base": "ArtDirectionV4/assets/creatures/hojuelo.webp",
+      "engineBase": "Art/paper/pet_hojuelo.webp",
+      "lineage": "brumal",
+      "stage": 1,
+      "engineBaseHeight": 1.16,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/hojuelo_sleep.webp",
+          "size": [
+            447,
+            406
+          ],
+          "ground": [
+            173,
+            389
+          ],
+          "heightFactor": 0.8,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            417,
+            376
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/hojuelo_eat.webp",
+          "size": [
+            443,
+            409
+          ],
+          "ground": [
+            164,
+            393
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            413,
+            379
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/hojuelo_play.webp",
+          "size": [
+            444,
+            417
+          ],
+          "ground": [
+            172,
+            391
+          ],
+          "heightFactor": 0.92,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            414,
+            387
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/hojuelo_bath.webp",
+          "size": [
+            446,
+            412
+          ],
+          "ground": [
+            173,
+            396
+          ],
+          "heightFactor": 0.92,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            416,
+            382
+          ]
+        }
+      ]
+    },
+    "helechin": {
+      "base": "ArtDirectionV4/assets/creatures/helechin.webp",
+      "engineBase": "Art/paper/pet_helechin.webp",
+      "lineage": "brumal",
+      "stage": 2,
+      "engineBaseHeight": 1.34,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/helechin_sleep.webp",
+          "size": [
+            423,
+            360
+          ],
+          "ground": [
+            180,
+            344
+          ],
+          "heightFactor": 0.79,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            393,
+            330
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/helechin_eat.webp",
+          "size": [
+            415,
+            371
+          ],
+          "ground": [
+            165,
+            355
+          ],
+          "heightFactor": 0.9,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            385,
+            341
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/helechin_play.webp",
+          "size": [
+            401,
+            379
+          ],
+          "ground": [
+            160,
+            343
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            371,
+            349
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/helechin_bath.webp",
+          "size": [
+            406,
+            369
+          ],
+          "ground": [
+            166,
+            353
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            376,
+            339
+          ]
+        }
+      ]
+    },
+    "brumel": {
+      "base": "ArtDirectionV4/assets/creatures/brumel.webp",
+      "engineBase": "Art/paper/pet_brumel.webp",
+      "lineage": "brumal",
+      "stage": 3,
+      "engineBaseHeight": 1.44,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/brumel_sleep.webp",
+          "size": [
+            451,
+            394
+          ],
+          "ground": [
+            192,
+            361
+          ],
+          "heightFactor": 0.79,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            421,
+            364
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/brumel_eat.webp",
+          "size": [
+            447,
+            398
+          ],
+          "ground": [
+            178,
+            374
+          ],
+          "heightFactor": 0.9,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            417,
+            368
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/brumel_play.webp",
+          "size": [
+            449,
+            394
+          ],
+          "ground": [
+            182,
+            367
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            419,
+            364
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/brumel_bath.webp",
+          "size": [
+            454,
+            397
+          ],
+          "ground": [
+            186,
+            381
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            13,
+            15,
+            426,
+            367
+          ]
+        }
+      ]
+    },
+    "nacarin": {
+      "base": "ArtDirectionV4/assets/creatures/nacarin.webp",
+      "engineBase": "Art/paper/pet_nacarin.webp",
+      "lineage": "nacar",
+      "stage": 0,
+      "engineBaseHeight": 0.84,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/nacarin_sleep.webp",
+          "size": [
+            435,
+            351
+          ],
+          "ground": [
+            201,
+            334
+          ],
+          "heightFactor": 0.87,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            405,
+            321
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/nacarin_eat.webp",
+          "size": [
+            431,
+            358
+          ],
+          "ground": [
+            195,
+            339
+          ],
+          "heightFactor": 0.96,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            401,
+            328
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/nacarin_play.webp",
+          "size": [
+            433,
+            371
+          ],
+          "ground": [
+            200,
+            355
+          ],
+          "heightFactor": 0.96,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            403,
+            341
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/nacarin_bath.webp",
+          "size": [
+            434,
+            358
+          ],
+          "ground": [
+            200,
+            342
+          ],
+          "heightFactor": 0.96,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            404,
+            328
+          ]
+        }
+      ]
+    },
+    "burbujel": {
+      "base": "ArtDirectionV4/assets/creatures/burbujel.webp",
+      "engineBase": "Art/paper/pet_burbujel.webp",
+      "lineage": "nacar",
+      "stage": 1,
+      "engineBaseHeight": 1.02,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/burbujel_sleep.webp",
+          "size": [
+            446,
+            327
+          ],
+          "ground": [
+            174,
+            311
+          ],
+          "heightFactor": 0.84,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            416,
+            297
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/burbujel_eat.webp",
+          "size": [
+            443,
+            346
+          ],
+          "ground": [
+            160,
+            330
+          ],
+          "heightFactor": 0.92,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            413,
+            316
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/burbujel_play.webp",
+          "size": [
+            452,
+            357
+          ],
+          "ground": [
+            171,
+            322
+          ],
+          "heightFactor": 0.92,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            422,
+            327
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/burbujel_bath.webp",
+          "size": [
+            452,
+            353
+          ],
+          "ground": [
+            175,
+            337
+          ],
+          "heightFactor": 0.92,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            422,
+            323
+          ]
+        }
+      ]
+    },
+    "espumela": {
+      "base": "ArtDirectionV4/assets/creatures/espumela.webp",
+      "engineBase": "Art/paper/pet_espumela.webp",
+      "lineage": "nacar",
+      "stage": 2,
+      "engineBaseHeight": 1.16,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/espumela_sleep.webp",
+          "size": [
+            451,
+            280
+          ],
+          "ground": [
+            167,
+            264
+          ],
+          "heightFactor": 0.82,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            421,
+            250
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/espumela_eat.webp",
+          "size": [
+            442,
+            314
+          ],
+          "ground": [
+            155,
+            297
+          ],
+          "heightFactor": 0.9,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            412,
+            284
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/espumela_play.webp",
+          "size": [
+            445,
+            319
+          ],
+          "ground": [
+            164,
+            293
+          ],
+          "heightFactor": 0.9,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            415,
+            289
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/espumela_bath.webp",
+          "size": [
+            446,
+            321
+          ],
+          "ground": [
+            165,
+            304
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            416,
+            291
+          ]
+        }
+      ]
+    },
+    "nacaro": {
+      "base": "ArtDirectionV4/assets/creatures/nacaro.webp",
+      "engineBase": "Art/paper/pet_nacaro.webp",
+      "lineage": "nacar",
+      "stage": 3,
+      "engineBaseHeight": 1.32,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/nacaro_sleep.webp",
+          "size": [
+            460,
+            320
+          ],
+          "ground": [
+            166,
+            297
+          ],
+          "heightFactor": 0.8,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            430,
+            290
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/nacaro_eat.webp",
+          "size": [
+            460,
+            335
+          ],
+          "ground": [
+            156,
+            313
+          ],
+          "heightFactor": 0.89,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            430,
+            305
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/nacaro_play.webp",
+          "size": [
+            468,
+            334
+          ],
+          "ground": [
+            169,
+            312
+          ],
+          "heightFactor": 0.9,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            14,
+            15,
+            440,
+            304
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/nacaro_bath.webp",
+          "size": [
+            461,
+            356
+          ],
+          "ground": [
+            167,
+            340
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            431,
+            326
+          ]
+        }
+      ]
+    },
+    "lucin": {
+      "base": "ArtDirectionV4/assets/creatures/lucin.webp",
+      "engineBase": "Art/paper/pet_lucin.webp",
+      "lineage": "lucero",
+      "stage": 0,
+      "engineBaseHeight": 0.92,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/lucin_sleep.webp",
+          "size": [
+            377,
+            364
+          ],
+          "ground": [
+            178,
+            348
+          ],
+          "heightFactor": 0.82,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            347,
+            334
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/lucin_eat.webp",
+          "size": [
+            368,
+            370
+          ],
+          "ground": [
+            167,
+            354
+          ],
+          "heightFactor": 0.95,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            338,
+            340
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/lucin_play.webp",
+          "size": [
+            371,
+            381
+          ],
+          "ground": [
+            169,
+            356
+          ],
+          "heightFactor": 0.95,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            341,
+            351
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/lucin_bath.webp",
+          "size": [
+            381,
+            377
+          ],
+          "ground": [
+            181,
+            352
+          ],
+          "heightFactor": 0.95,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            351,
+            347
+          ]
+        }
+      ]
+    },
+    "chispin": {
+      "base": "ArtDirectionV4/assets/creatures/chispin.webp",
+      "engineBase": "Art/paper/pet_chispin.webp",
+      "lineage": "lucero",
+      "stage": 1,
+      "engineBaseHeight": 1.24,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/chispin_sleep.webp",
+          "size": [
+            435,
+            388
+          ],
+          "ground": [
+            173,
+            306
+          ],
+          "heightFactor": 0.81,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            405,
+            358
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/chispin_eat.webp",
+          "size": [
+            435,
+            401
+          ],
+          "ground": [
+            169,
+            327
+          ],
+          "heightFactor": 0.9,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            405,
+            371
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/chispin_play.webp",
+          "size": [
+            442,
+            403
+          ],
+          "ground": [
+            176,
+            333
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            412,
+            373
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/chispin_bath.webp",
+          "size": [
+            431,
+            405
+          ],
+          "ground": [
+            171,
+            334
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            401,
+            375
+          ]
+        }
+      ]
+    },
+    "cometin": {
+      "base": "ArtDirectionV4/assets/creatures/cometin.webp",
+      "engineBase": "Art/paper/pet_cometin.webp",
+      "lineage": "lucero",
+      "stage": 2,
+      "engineBaseHeight": 1.38,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/cometin_sleep.webp",
+          "size": [
+            430,
+            364
+          ],
+          "ground": [
+            171,
+            320
+          ],
+          "heightFactor": 0.8,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            400,
+            334
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/cometin_eat.webp",
+          "size": [
+            419,
+            363
+          ],
+          "ground": [
+            160,
+            321
+          ],
+          "heightFactor": 0.9,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            389,
+            333
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/cometin_play.webp",
+          "size": [
+            422,
+            368
+          ],
+          "ground": [
+            168,
+            326
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            392,
+            338
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/cometin_bath.webp",
+          "size": [
+            423,
+            364
+          ],
+          "ground": [
+            170,
+            340
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            393,
+            334
+          ]
+        }
+      ]
+    },
+    "luminza": {
+      "base": "ArtDirectionV4/assets/creatures/luminza.webp",
+      "engineBase": "Art/paper/pet_luminza.webp",
+      "lineage": "lucero",
+      "stage": 3,
+      "engineBaseHeight": 1.5,
+      "poses": [
+        {
+          "id": "sleep",
+          "label": "Durmiendo",
+          "actionHint": "Sleep",
+          "file": "player/luminza_sleep.webp",
+          "size": [
+            446,
+            368
+          ],
+          "ground": [
+            189,
+            334
+          ],
+          "heightFactor": 0.8,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "none",
+          "direction": "left",
+          "canMirror": true,
+          "event": "sleep",
+          "contentBounds": [
+            15,
+            15,
+            416,
+            338
+          ]
+        },
+        {
+          "id": "eat",
+          "label": "Comiendo",
+          "actionHint": "Eat",
+          "file": "player/luminza_eat.webp",
+          "size": [
+            442,
+            391
+          ],
+          "ground": [
+            180,
+            337
+          ],
+          "heightFactor": 0.9,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "feed",
+          "contentBounds": [
+            15,
+            15,
+            412,
+            361
+          ]
+        },
+        {
+          "id": "play",
+          "label": "Jugando",
+          "actionHint": "Happy",
+          "file": "player/luminza_play.webp",
+          "size": [
+            445,
+            399
+          ],
+          "ground": [
+            189,
+            349
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "play",
+          "contentBounds": [
+            15,
+            15,
+            415,
+            369
+          ]
+        },
+        {
+          "id": "bath",
+          "label": "Bañándose",
+          "actionHint": "Bathe",
+          "file": "player/luminza_bath.webp",
+          "size": [
+            441,
+            399
+          ],
+          "ground": [
+            188,
+            357
+          ],
+          "heightFactor": 0.91,
+          "posture": "grounded",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true,
+          "event": "bathe",
+          "contentBounds": [
+            15,
+            15,
+            411,
+            369
+          ]
+        }
+      ]
+    }
+  },
+  "fixedPosition": true
+}

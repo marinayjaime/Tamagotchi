@@ -1,14 +1,17 @@
-# NIDO · Paperwood V5 · poses estáticas (catálogo de vecinos completo)
+# NIDO · Paperwood V5 · poses estáticas (vecinos y jugador completos)
 
-**Estado:** 64 ilustraciones nuevas para los 16 vecinos de NIDO (4 por vecino). Incluyen los comerciantes y los vecinos residenciales. Quedan pendientes las 12 formas del jugador y las cinco casas de bioma.
+**Estado:** 112 ilustraciones nuevas en total: 64 para los 16 vecinos y comerciantes (4 por vecino), y 48 para las 12 formas básicas del jugador (4 por forma). Quedan pendientes las cinco casas de bioma y la integración en el juego.
 
 ## Archivos
 
 - `poses/`: WebP RGBA individuales, recortados de láminas originales de cada vecino, a resolución nativa; sin suelo ni sombra.
 - `poses.json`: catálogo de actividades y apoyo por personaje.
-- `movil_90px.webp`: hoja de revisión a escala aproximada de móvil. Incluye la pose base para comparar identidad.
+- `movil_90px.webp`: hoja de revisión de vecinos a escala aproximada de móvil, con las poses originales.
+- `player/`: 48 WebP RGBA individuales del jugador.
+- `player-poses.json`: catálogo separado de las 12 formas del jugador.
+- `player-movil.webp`: comparativa del jugador con proporciones aproximadas según las alturas relativas del motor.
 
-No se sustituyen las láminas actuales. Se añaden cuatro estados visuales por vecino.
+No se sustituyen las láminas actuales. Se añaden cuatro estados visuales por vecino y por forma del jugador.
 
 ## Contrato de integración
 
@@ -29,8 +32,16 @@ Elegir la pose y el lugar desde la lógica de viñetas persistente de Claude. El
 
 Usar únicamente cuando el personaje esté en un lugar apropiado: de pie detrás del mostrador o al lado de un mueble; sentado/arrodillado en el suelo si hay un hueco suficiente, no encima de muebles o recortado por geometría. No incrustar las sombras de las ilustraciones originales en el WebP.
 
+## Contrato adicional del jugador
+
+La elección de la pose se hace mediante `player-poses.json`, por ID de forma (Brumín–Brumel, Nacarín–Nácaro y Lucín–Luminza) y evento `sleep`, `feed`, `play` o `bathe`. Son dibujos completos de posiciones estables, no nuevas animaciones ni estados de desplazamiento. Si no corresponde uno de estos eventos, conservar el dibujo base. `actionHint` indica el clip existente más próximo (el clip Happy no implica automáticamente que esté jugando).
+
+Cada forma indica su linaje, etapa (0–3), fuente artística, archivo base del motor y altura de referencia `engineBaseHeight` de `Web/js/pet.js`. Las entradas llevan `contentBounds` [x,y,ancho,alto] del contenido visible sin el margen transparente. Escalar de forma uniforme desde la altura de referencia multiplicada por `heightFactor` y dividir por la altura de contenido; aplicar la misma escala a `ground` y a ambas dimensiones. El origen fijo de escena debe corresponder al anclaje corporal (incluidas las formas aladas con cola por debajo de las patas). `heightFactor` es estimado a partir del dibujo y debe calibrarse en el motor.
+
+Las expresiones y los objetos están horneados en los dibujos. En comida y juego solo se usa la pose si la galleta o pelota neutra tiene sentido para la actividad; no duplicar props. La pose de baño ya contiene algunas burbujas; evitar duplicarlas con el efecto habitual. La pose Sleep no lleva objetos. No aplicar el rig que deforma el dibujo base, la superposición de ojos o boca, ni desplazamientos, saltos o vuelo. Las formas aladas descansan con las patas cerca del suelo. La personalización de color debe seguir el filtro selectivo de color de la criatura para no teñir indiscriminadamente los objetos. No se aporta una máscara de color separada para estas poses: verificar variantes cromáticas en el juego y, si un objeto se tiñe incorrectamente, usar el dibujo base con la interacción existente. Las variantes raras que reutilizan lámina base no tienen arte propio en esta entrega.
+
 ## Pendiente
 
-El catálogo de vecinos está completo. Quedan las 12 formas del jugador; después crear láminas independientes de Amberwood, Cloudisles, Crystaloasis, Dewmeadow y Snowlantern, conservando el sistema de máscaras editables y proyectando el suelo/puerta de cada casa a la geometría real de la escena.
+El catálogo de las 16 criaturas vecinas y las 12 formas básicas del jugador está completo como paquete artístico. Falta integrar y probar dentro del motor. Además, crear láminas independientes de Amberwood, Cloudisles, Crystaloasis, Dewmeadow y Snowlantern, conservando el sistema de máscaras editables y proyectando el suelo/puerta de cada casa a la geometría real de la escena.
 
 Esta carpeta está aislada; no modifica Web, Art, Packages, ni las otras carpetas de dirección artística.
