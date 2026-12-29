@@ -11,7 +11,9 @@ exports.open = async ({ carpeta = null, medida = '390x844', perfil = null, calid
   const g = {
     b, p, fallos, wait,
     /** Entra o vuelve a entrar, y espera a que se pueda jugar. */
-    load: async (to = `${url}?debug=1&calidad=${calidad}`) => { await p.goto(to); await p.waitForSelector('body[data-ready]', { timeout: 60000 }); },
+    load: async (to = `${url}?debug=1&calidad=${calidad}`) => { await p.goto(to); await p.waitForSelector('body[data-ready]', { timeout: 60000 }); await p.evaluate(quietos); },
+    /** Nadie camina: lo que haya cambiado de sitio a la vista, y quien se haya ido mientras hablaba. */
+    quietos: async () => { for (const one of await p.evaluate(() => window.vigila?.out ?? [])) g.check(false, one); },
     shot: async name => { if (carpeta) { fs.mkdirSync(carpeta, { recursive: true }); await p.screenshot({ path: path.join(carpeta, `${String(++n).padStart(2, '0')}_${name}.png`) }); } },
     /** Falta algo que debía estar: se apunta y se sigue. */
     check: (ok, what) => { if (!ok) fallos.push('no se cumple: ' + what); return ok; },
@@ -23,10 +25,26 @@ exports.open = async ({ carpeta = null, medida = '390x844', perfil = null, calid
     hour: h => p.evaluate(h => { const now = new Date(Date.now() + (nido.state.clockOffset || 0) * 1000), next = new Date(now); next.setHours(h, 5, 0, 0); if (next <= now) next.setDate(next.getDate() + 1); return nido.travel(Math.round((next - now) / 1000)).ok; }, h),
     /** Un día: lee las cartas, oye las historias, cosecha y recoge. */
     day: () => p.evaluate(() => { nido.travel(86400); const c = () => nido.state.cozy, quiet = { silent: true }; for (const one of [...c().letters.filter(x => !x.read), ...c().scenes]) nido.cozy('story', { id: one.id }, quiet); nido.cozy('harvest', {}, quiet); for (const w of [...c().wild]) nido.cozy('pick', { n: w.id }, quiet); }),
-    end: async () => { await b.close(); for (const one of new Set(fallos)) console.log('FALLO:', one); console.log(fallos.length ? `${fallos.length} fallos` : '0 fallos'); process.exit(fallos.length ? 1 : 0); }
+    end: async () => { await g.quietos(); await b.close(); for (const one of new Set(fallos)) console.log('FALLO:', one); console.log(fallos.length ? `${fallos.length} fallos` : '0 fallos'); process.exit(fallos.length ? 1 : 0); }
   };
   await g.load(); return g;
 };
+
+/** Se ejecuta en la página: en cada fotograma mira dónde está cada personaje. Solo pueden cambiar de sitio con la hoja o el telón tapándolos. */
+function quietos() {
+  const last = {}, out = []; window.vigila = { out, frames: 0 }; const note = text => { if (out.length < 12) out.push(text); };
+  const look = () => {
+    requestAnimationFrame(look); const { stage, view, walk, talker } = nido; if (!stage?.shown || stage.paused) return; vigila.frames += 1; const { page } = stage, hidden = page.way === 2 && (page.k < .15 || last.way !== 2) || stage.veiled || stage.unseen && !stage.play || document.getElementById('stage').classList.contains('away') || document.body.classList.contains('filming') || nido.arrange?.on;
+    for (const [who, holder] of [['la criatura', stage.petHolder], ['la compañía', walk?.friend ? walk.friend.petHolder : stage.guest.petHolder]]) {
+      const now = { x: holder.position.x, y: holder.position.y, z: holder.position.z, on: holder.visible && !!holder.children.length, view }, was = last[who]; last[who] = now; if (!was || hidden || was.view !== view) continue;
+      if (now.on && was.on && Math.hypot(now.x - was.x, now.y - was.y, now.z - was.z) > .02) note(`${who} se mueve a la vista en ${view}: ${[was.x, was.z].map(n => n.toFixed(2))} → ${[now.x, now.z].map(n => n.toFixed(2))}`);
+      if (now.on !== was.on && (now.on || was.on) && !(page.way === 2) && !talker?.on) note(`${who} ${now.on ? 'aparece' : 'desaparece'} de golpe en ${view}`);
+    }
+    last.way = page.way; const { who } = talker ?? {};
+    if (talker?.on && who && who !== 'yo' && !(walk ? walk.friend : stage.guest.record && stage.guest.petHolder.visible)) note(`habla ${who} y no se le ve en ${view}`);
+  };
+  requestAnimationFrame(look);
+}
 
 /** Una partida ya instalada, sin ver la llegada. */
 exports.settle = async (g, { biome = 'mistwood', name = 'Nube' } = {}) => {

@@ -41,7 +41,7 @@ public struct CozyRules: Codable, Sendable {
     public struct Shops: Codable, Sendable {
         public var weights: [String: Double]
         /// Piezas corrientes al día en cada tienda. Además hay una estrella, que cuesta al menos `starFrom` y siempre más que las otras.
-        public var daily: Int
+        public var daily: Int, hours: Int
         public var starFrom: Int
         /// Lo que gana de peso una pieza por cada día sin salir, y lo que tira algo que aún no se tiene.
         public var unseen: Double
@@ -69,6 +69,8 @@ public struct CozyRules: Codable, Sendable {
     public var visits: Visits
     public var friends: Friends
     public var stories: Pace
+    public var routine: Routine
+    public var folk: Folk
 
     #if !os(WASI)
     public static func load() throws -> (CozyRules, StoryBook) {
@@ -94,7 +96,7 @@ public struct CozyRules: Codable, Sendable {
         var out: [String] = []
         if farm.plots.first != 0 || farm.plots != farm.plots.sorted() || farm.baskets.first?.price != 0 || farm.crops.first?.price != 0 { out.append("plantación: sin nada de salida") }
         for crop in farm.crops where crop.minutes <= 0 || crop.seeds <= 0 || !balance.life.crops.contains(where: { $0.id == crop.id }) { out.append("plantación: \(crop.id)") }
-        for (a, b) in zip(farm.crops, farm.crops.dropFirst()) where b.minutes <= a.minutes || b.seeds <= a.seeds || b.price <= a.price { out.append("plantación: \(b.id) no mejora a \(a.id)") }
+        for (a, b) in zip(farm.crops, farm.crops.dropFirst()) where b.minutes < a.minutes || b.seeds <= a.seeds || b.price <= a.price { out.append("plantación: \(b.id) no mejora a \(a.id)") }
         if wild.seeds.count != 4 || wild.again.count != 4 || wild.max < 1 || wild.hours <= 0 { out.append("hallazgos sueltos") }
         for (a, b) in zip(home.levels, home.levels.dropFirst()) where b.cols < a.cols || b.rows < a.rows || b.pieces <= a.pieces || b.price <= a.price { out.append("casa: ampliaciones") }
         for shop in shops.list {
@@ -108,7 +110,7 @@ public struct CozyRules: Codable, Sendable {
         for item in catalog.home.items where shop(item.shop ?? "") == nil || shops.weights[item.rarity ?? ""] == nil || item.set == nil { out.append("catálogo: \(item.id) sin tienda, rareza o colección") }
         for work in works where !balance.life.projects.contains(where: { $0.id == work.id }) { out.append("obras: \(work.id)") }
         for stage in LifeStage.allCases where stage != .egg && stage != .veteran && stages[stage.rawValue] == nil { out.append("edades: \(stage.rawValue)") }
-        return out + book.validate(self, balance, catalog)
+        return out + scenesProblems(balance) + book.validate(self, balance, catalog)
     }
 }
 

@@ -27,7 +27,10 @@ public struct CozyReport: Codable, Equatable, Sendable {
     }
     public struct Work: Codable, Equatable, Sendable { public var id: String, price: Int, hours: Double, state: String, left: Double? }
     public struct Letter: Codable, Equatable, Sendable { public var id: String, who: String, at: Date, read: Bool }
-    public struct Scene: Codable, Equatable, Sendable { public var id: String, at: String, who: String? }
+    public struct Scene: Codable, Equatable, Sendable { public var id: String, at: String, who: String?
+        /// En qué se encuentra a quien espera.
+        public var vignette: Vignette?
+    }
     public var day: Int
     public var intro: String
     public var farm: Farm
@@ -47,6 +50,8 @@ public struct CozyReport: Codable, Equatable, Sendable {
     public var had: [String]
     public var chatted: [String]
     public var orderExtra: Double
+    /// En qué se encuentra a la criatura en la plaza, el bosque y la playa.
+    public var outside: [String: Vignette]
 }
 
 extension GameEngine {
@@ -54,7 +59,7 @@ extension GameEngine {
         guard let rules = cozy, let state = save.cozy, save.pet != nil else { return nil }
         let crop = farmCrop(state.farm.crop), got = farm(state.farm, at: now), cap = rules.farm.baskets[min(state.farm.basket, rules.farm.baskets.count - 1)].harvests, home = dwelling(of: save)
         let step = crop.minutes * 60, next = rules.farm.baskets[safe: state.farm.basket + 1], today = GameEngine.dayIndex(now, tz)
-        let renew = GameEngine.nextTimeOfDay(Int(GameEngine.restockHour * 60), after: now, tz).timeIntervalSince(now)
+        let renew = nextRestock(after: now, tz).timeIntervalSince(now)
         return CozyReport(
             day: GameEngine.dayIndex(now, tz) - GameEngine.dayIndex(state.startedAt, tz), intro: state.intro.rawValue,
             farm: .init(crop: crop.id, plots: state.farm.plots, maxPlots: rules.farm.plots.count, plotPrice: rules.farm.plots[safe: state.farm.plots], harvests: cap, basketPrice: next?.price, nextHarvests: next?.harvests,
@@ -69,14 +74,15 @@ extension GameEngine {
                              order: mine?.order.map { .init(piece: $0.piece, left: max(0, $0.readyAt.timeIntervalSince(now))) }, visits: mine?.visits ?? 0)
             },
             wild: state.wild, away: state.away?.place, awayLeft: state.away.map { max(0, $0.until.timeIntervalSince(now)) }, places: state.places, biomes: state.biomes,
-            scenes: state.waiting.compactMap { id in book.stories.first { $0.id == id }.map { .init(id: id, at: $0.at ?? "home", who: $0.who) } },
+            scenes: state.waiting.compactMap { id in book.stories.first { $0.id == id }.map { one in .init(id: id, at: one.at ?? "home", who: one.who, vignette: one.who.flatMap { vignette(of: $0, in: one.at ?? "home", save, at: now, timeZone: tz, awake: true) }) } },
             letters: state.letters.reversed().map { letter in .init(id: letter.id, who: book.stories.first { $0.id == letter.id }?.who ?? "", at: letter.at, read: letter.read) },
             errand: state.errand,
             works: rules.works.map { work in
                 let done = save.yard?.works[work.id] ?? 0, all = balance.life.projects.first { $0.id == work.id }?.sessions ?? 1
                 return .init(id: work.id, price: work.price, hours: work.hours, state: done >= all ? "done" : done > 0 ? "building" : "open", left: state.works[work.id].map { max(0, $0.until.timeIntervalSince(now)) })
             },
-            garden: state.garden, spots: rules.garden.spots, seen: state.seen, had: state.had, chatted: state.chats.filter { $0.value == today }.keys.sorted(), orderExtra: rules.economy.orderExtra
+            garden: state.garden, spots: rules.garden.spots, seen: state.seen, had: state.had, chatted: state.chats.filter { $0.value == today }.keys.sorted(), orderExtra: rules.economy.orderExtra,
+            outside: Dictionary(uniqueKeysWithValues: ["plaza", "forest", "beach"].compactMap { place in vignette(of: "yo", in: place, save, at: now, timeZone: tz).map { (place, $0) } })
         )
     }
 

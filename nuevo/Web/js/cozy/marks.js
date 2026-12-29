@@ -11,14 +11,14 @@ export class Marks {
       let one = this.items.get(item.id);
       if (!one) { one = { node: h('button', { id: 'mark-' + item.id }), key: null }; this.items.set(item.id, one); this.root.append(one.node); }
       if (one.key !== item.key) { one.key = item.key; one.node.className = 'mark ' + (item.cls ?? ''); one.node.setAttribute('aria-label', item.label); one.node.replaceChildren(...[item.body()].flat().filter(Boolean)); }
-      // Lo que no se mueve elige primero; quien anda se aparta.
+      // Las estrellas de la tienda eligen sitio primero.
       one.still = /star/.test(item.cls ?? '') ? 1 : 0; one.pin = item.pin; one.at = item.at; one.node.onclick = event => item.tap(event);
     }
   }
-  /** Las pestañas de los lados también ocupan sitio. Medirlas cuesta, y casi no cambian. */
+  /** Las pestañas de los lados y el cartel del sitio también ocupan sitio. Medirlas cuesta, y casi no cambian. */
   tabs() {
     const now = performance.now(); if (this.edges && now - this.seen < 250) return this.edges; this.seen = now;
-    return this.edges = [...document.querySelectorAll('.edge')].map(node => node.getBoundingClientRect()).filter(r => r.width).map(r => ({ x: r.x, y: r.y, w: r.width, tall: r.height }));
+    return this.edges = [...document.querySelectorAll('.edge, #hud .where')].map(node => node.getBoundingClientRect()).filter(r => r.width).map(r => ({ x: r.x, y: r.y, w: r.width, tall: r.height }));
   }
   /** `keep`: lo que no se puede tapar, [{ x, y, w, tall }]. */
   place(free, top, low, keep = []) {

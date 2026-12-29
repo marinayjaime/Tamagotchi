@@ -9,11 +9,11 @@ import Foundation
 /// Mira si una pieza cabe donde está, sin repasar el resto de la casa.
 struct HomeJudge {
     typealias Placed = (item: HomeItem, info: HomeCatalog.Item, rect: HomeRect)
-    let plan: HomePlan, catalog: HomeCatalog, walls: HomeWalls, box: HomeRect
+    let plan: HomePlan, catalog: HomeCatalog, walls: HomeWalls, box: HomeRect, shell: HomeShell?
     var placed: [Placed] = []
 
     init?(_ plan: HomePlan, _ catalog: HomeCatalog) {
-        self.plan = plan; self.catalog = catalog; walls = HomeWalls(plan); box = plan.area
+        self.plan = plan; self.catalog = catalog; walls = HomeWalls(plan); box = plan.area; shell = plan.painted
         for item in plan.items { guard let one = seat(item) else { return nil }; placed.append(one) }
     }
     func seat(_ item: HomeItem) -> Placed? {
@@ -36,8 +36,9 @@ struct HomeJudge {
             guard let host = placed.first(where: { $0.item.id == item.host }), let spots = host.info.tops, let spot = item.spot, spots.indices.contains(spot) else { return HomeProblem(.lost, item: item.id) }
             return others.first { $0.item.host == item.host && $0.item.spot == spot }.map { HomeProblem(.overlap, item: item.id, other: $0.item.id) }
         }
-        guard q.x >= box.x, q.z >= box.z, q.x + q.w <= box.x + box.w, q.z + q.d <= box.z + box.d else { return HomeProblem(.outside, item: item.id) }
         let mural = info.slot == .wall || info.slot == .window
+        if let shell { return fault(a, among: others, on: shell, mural) }
+        guard q.x >= box.x, q.z >= box.z, q.x + q.w <= box.x + box.w, q.z + q.d <= box.z + box.d else { return HomeProblem(.outside, item: item.id) }
         if mural {
             let backed = item.turn == 0 ? q.z == box.z : item.turn == 1 ? q.x == box.x : item.turn == 3 ? q.x + q.w == box.x + box.w : false
             guard backed else { return HomeProblem(.noWall, item: item.id) }
@@ -56,6 +57,25 @@ struct HomeJudge {
             }
             return HomeProblem(.overlap, item: item.id, other: b.item.id)
         }
+        return nil
+    }
+    /// Lo mismo, en la casa pintada.
+    private func fault(_ a: Placed, among others: ArraySlice<Placed>, on shell: HomeShell, _ mural: Bool) -> HomeProblem? {
+        let item = a.item, info = a.info, u = HomePlan.unit
+        func hangs(_ b: Placed) -> Bool { b.info.slot == .wall || b.info.slot == .window }
+        if mural {
+            guard let cells = shell.cells(item.z, info) else { return HomeProblem(.noWall, item: item.id) }
+            let from = Double(item.x) * u, to = from + Double(cells) * u, low = info.y0 + Double(item.lift ?? 0) * 0.1, high = info.y1 + Double(item.lift ?? 0) * 0.1
+            guard item.turn == 0, from >= -0.01, to <= shell.length(item.z) + 0.01 else { return HomeProblem(.noWall, item: item.id) }
+            for k in [0.12, 0.5, 0.88] { if let at = shell.spot(item.z, from + (to - from) * k), low < 0.3 || high > at.top + 0.08 { return HomeProblem(.tooHigh, item: item.id) } }
+            for b in others where hangs(b) && b.item.z == item.z {
+                let x = Double(b.item.x) * u, lowB = b.info.y0 + Double(b.item.lift ?? 0) * 0.1, highB = b.info.y1 + Double(b.item.lift ?? 0) * 0.1
+                if from < x + Double(shell.cells(b.item.z, b.info) ?? b.info.w) * u - 0.01, x < to - 0.01, low < highB - 0.01, lowB < high - 0.01 { return HomeProblem(.overlap, item: item.id, other: b.item.id) }
+            }
+            return nil
+        }
+        guard shell.holds(a.rect) else { return HomeProblem(.outside, item: item.id) }
+        for b in others where b.info.slot != .top && !hangs(b) && (info.slot == .rug) == (b.info.slot == .rug) && a.rect.touches(b.rect) { return HomeProblem(.overlap, item: item.id, other: b.item.id) }
         return nil
     }
 }
@@ -84,10 +104,10 @@ extension HomePlan {
         return out
     }
 
-    /// Dónde cabe una pieza nueva, lo más cerca posible de un punto (en metros). Prefiere sitios desde los que se siga llegando a todo.
+    /// Dónde cabe una pieza nueva, lo más cerca posible de un punto (en metros). Prefiere sitios en los que todo se pueda seguir usando.
     public func spot(for kind: String, nearX x: Double, z: Double, _ catalog: HomeCatalog) -> HomeItem? {
         guard let info = catalog.item(kind), !problems(catalog).contains(where: { $0.code == .broken }), let judge = HomeJudge(self, catalog) else { return nil }
-        let id = nextID, box = area
+        let id = nextID, shell = painted, box = shell?.box ?? area
         var tries: [(HomeItem, Double)] = []
         func add(_ item: HomeItem, _ bias: Double = 0) {
             let at = rect(item, info).center
@@ -101,6 +121,20 @@ extension HomePlan {
                     tries.append((HomeItem(id: id, kind: kind, host: host.id, spot: spot), (at.x - x) * (at.x - x) + (at.z - z) * (at.z - z)))
                 } }
         case .wall, .window:
+            if let shell {
+                for (wall, line) in shell.walls.enumerated() {
+                    guard let wide = shell.cells(wall, info), !line.isEmpty else { continue }
+                    let cells = max(0, Int((shell.length(wall) / HomePlan.unit).rounded(.down)) - wide)
+                    for i in 0...cells { for lift in -8...14 {
+                        let item = HomeItem(id: id, kind: kind, x: i, z: wall, turn: 0, lift: lift == 0 ? nil : lift)
+                        guard let at = shell.hung(item, info) else { continue }
+                        // Mejor a la altura de los ojos y donde se mira.
+                        let middle = (info.y0 + info.y1) / 2 + Double(lift) * 0.1, eye = min(1.55, at.top * 0.55)
+                        tries.append((item, ((at.x - x) * (at.x - x) + (at.z - z) * (at.z - z)) * 0.05 + (middle - eye) * (middle - eye) * 4))
+                    } }
+                }
+                break
+            }
             for (n, lift) in [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6].enumerated() {
                 let up = lift == 0 ? nil : lift, bias = Double(n) * 0.25
                 for i in box.x...max(box.x, box.x + box.w - info.w) { add(HomeItem(id: id, kind: kind, x: i, z: box.z, turn: 0, lift: up), bias) }
@@ -116,18 +150,26 @@ extension HomePlan {
                 for i in box.x...(box.x + box.w - w) { for j in box.z...(box.z + box.d - d) { add(HomeItem(id: id, kind: kind, x: i, z: j, turn: turn), [0, 0.5, 2, 0.5][turn]) } }
             }
         }
-        var plan = self, spare: HomeItem?, checked = 0
+        // En una casa por amueblar nada es imprescindible, pero lo que se pone tiene que poder usarse y no estorbar a lo demás.
+        let painting = shell != nil, stuck = painting ? Set(HomeSpace(self, catalog, spots: false).blocked.map(\.item)) : []
+        func usable(_ plan: HomePlan, _ item: HomeItem) -> Bool {
+            HomeSpace(plan, catalog, spots: false).blocked.allSatisfy { stuck.contains($0.item) }
+        }
+        var plan = self, spare: HomeItem?, checked = 0, skipped = 0
         plan.items.append(HomeItem(id: id, kind: kind))
         for (item, _) in tries.sorted(by: { $0.1 < $1.1 }) {
             if let one = judge.seat(item), judge.fault(one, among: judge.placed[...]) != nil { continue }
+            // Si alrededor de donde se pide taparía lo demás, se va mirando más lejos a saltos.
+            if checked > 12, skipped < 6 { skipped += 1; continue }
+            skipped = 0
             plan.items[plan.items.count - 1] = item
             let wrong = plan.problems(catalog)
-            if wrong.isEmpty { return item }
+            if wrong.isEmpty, !painting || usable(plan, item) { return item }
             // Lo que ya estaba mal antes de ponerla no es culpa suya.
             if !wrong.contains(where: { $0.item == id && $0.code != .unreachable }) {
                 if spare == nil { spare = item }
                 checked += 1
-                if checked > 24 { break }
+                if checked > 48 { break }
             }
         }
         return spare

@@ -33,8 +33,6 @@ public final class WebApp {
     var care: HandCare?
     private var signals: [String] = []
     private var signalCount = 0
-    /// Vuelve de casa de alguien: al pisar su parcela entra por la puerta.
-    private var backHome = false
 
     // Diálogos y mundo narrativo (paquete DialogueSystem). Observan la partida; nunca la cambian.
     static let dialogueSlot = "dialogo.json"
@@ -132,6 +130,10 @@ public final class WebApp {
         var toiletFull: Bool
         var urge: Float
         var job: JobDTO?
+        /// Lo que tiene entre manos la compañía.
+        var guestJob: JobDTO?
+        /// Hay una viñeta nueva esperando a que se pase la hoja: a qué profundidad de la parcela queda lo que cambia.
+        var turn: [Float]?
     }
 
     /// Lo que tiene entre manos: el navegador pone la herramienta y monta lo que haga falta.
@@ -303,7 +305,8 @@ public final class WebApp {
                                MessDTO(id: $0.mess.id.uuidString, kind: $0.mess.kind.rawValue, stool: $0.mess.stool.rawValue, size: $0.mess.size,
                                        at: $0.mess.at.timeIntervalSince1970 * 1000, place: [$0.at.x, $0.at.y, $0.at.z])
                            },
-                           toiletFull: director.toiletFull, urge: director.urge, job: jobState())
+                           toiletFull: director.toiletFull, urge: director.urge, job: jobState(),
+                           guestJob: director.companion?.actor.flatMap { $0.scene.beats.isEmpty ? nil : WebApp.work($0.scene) }, turn: director.turning)
         if drainSignals { signals.removeAll() }
         return out
     }
@@ -312,9 +315,11 @@ public final class WebApp {
         doing.flatMap { doing in session?.engine.balance.life.activities.first { $0.id == doing.id } }
     }
 
-    private func jobState() -> JobDTO? {
-        guard let job = director.job, let doing = session?.save.pet?.life?.doing, let item = activity(doing) else { return nil }
-        return JobDTO(id: job.id, clip: item.clip, hold: job.hold, set: job.set, what: doing.what, plot: doing.plot,
+    private func jobState() -> JobDTO? { director.job.map(WebApp.work) }
+    /// Lo que alguien tiene entre manos en su viñeta.
+    private static func work(_ job: StageScene) -> JobDTO {
+        let clips = job.beats.compactMap { $0.split(separator: ":").first.flatMap { PetClip(rawValue: String($0)) } }
+        return JobDTO(id: job.id, clip: (clips.first(where: PetClip.works.contains) ?? clips.first ?? .idle).rawValue, hold: job.hold, set: job.set, what: job.doing?.what, plot: job.doing?.plot,
                       stand: [job.stand.x, job.stand.y, job.stand.z], look: job.look.map { [$0.x, $0.y, $0.z] })
     }
 
@@ -322,6 +327,8 @@ public final class WebApp {
     private var visiting: String?
     /// Quien sale en una escena que se está contando.
     private var cast: String?
+    /// Dónde se cuenta: en casa o en el jardín. Quien habla se queda ahí hasta que acaba.
+    private var castAt = Companion.Place.home
 
     /// La criatura acompaña a quien juega si estaba en casa y despierta. Si ha salido por su cuenta, está donde haya ido.
     private func isAlone(_ save: GameSave) -> Bool {
@@ -364,7 +371,11 @@ public final class WebApp {
                          "anchors": anchors(home), "ground": ground()])
         }
         return .obj(["place": .str("home"), "biome": .null, "offers": .obj([:]),
-                     "plan": WebApp.json(home.plan), "anchors": anchors(home), "ground": ground()])
+                     "plan": WebApp.json(home.plan), "shell": home.plan.painted.map(shell) ?? .null, "anchors": anchors(home), "ground": ground()])
+    }
+    /// El suelo y los muros de la lámina, en metros.
+    private func shell(_ one: HomeShell) -> J {
+        .obj(["scale": .num(one.scale), "floor": .arr(one.floor.map { .arr([.num($0.x), .num($0.z)]) }), "walls": .arr(one.walls.map { .arr($0.map { .arr([.num($0.x), .num($0.z), .num($0.top)]) }) })])
     }
     private func anchors(_ home: HomeSpace) -> J { .obj(home.anchors.mapValues { .arr([.num($0.x), .num($0.y), .num($0.z)]) }) }
     private func ground() -> J { director.ground.map { .obj(["x0": .num(Double($0.x0)), "z0": .num(Double($0.z0)), "cell": .num(Double($0.cell)), "cols": .num(Double($0.cols)), "free": .str($0.map)]) } ?? .null }
@@ -378,16 +389,20 @@ public final class WebApp {
         // De visita, el jardín también es el del vecino.
         let state = save.village, away = state?.trip != nil
         director.setWorks(away ? session.engine.villageReport(of: save, at: session.now, timeZone: timeZone)?.works?.sorted() ?? [] : (save.yard?.works ?? [:]).filter { $0.value > 0 }.keys.sorted() + (save.yard?.snowman != nil && doing?.id != "snowman" ? ["snowman"] : []))
-        if save.cozy != nil, visiting != nil || cast != nil {
-            let who = cast ?? host(session.engine.cozyReport(of: save, at: session.now, timeZone: timeZone))
-            director.setCompanion(who, form: who.flatMap { id in session.engine.balance.village.neighbours.first { $0.id == id }?.form }, host: visiting != nil, fresh: cast != nil && visiting == nil)
+        func form(_ who: String?) -> String? { who.flatMap { id in session.engine.balance.village.neighbours.first { $0.id == id }?.form } }
+        var act: Vignette?
+        if save.cozy != nil {
+            let report = session.engine.cozyReport(of: save, at: session.now, timeZone: timeZone), who = cast ?? host(report)
+            func scene(_ who: String, _ place: String) -> Vignette? { session.engine.vignette(of: who, in: place, save, at: session.now, timeZone: timeZone, awake: report?.scenes.contains { $0.who == who && $0.at == visiting } ?? false) }
+            director.setCompanion(who, form: form(who), host: visiting != nil, telling: visiting == nil && cast != nil ? castAt : nil, act: visiting.flatMap { place in who.flatMap { scene($0, place.hasPrefix("shop.") ? "shop" : "home") } })
+            if visiting != nil { act = scene("yo", "visit") }
         } else {
-        let meet = state?.trip ?? state?.guest
-        director.setCompanion(meet?.who, form: meet.flatMap { m in session.engine.balance.village.neighbours.first { $0.id == m.who }?.form }, host: away, fresh: meet.map { session.now.timeIntervalSince($0.from) < 40 } ?? false)
+            let meet = state?.trip ?? state?.guest
+            director.setCompanion(meet?.who, form: form(meet?.who), host: away)
         }
         director.sync(pet: save.pet, snapshot: session.engine.snapshot(of: save, at: session.now, timeZone: timeZone),
-                      catalog: session.engine.catalog, immediate: immediate, doing: doing, activity: activity(doing),
-                      homely: visiting != nil || save.cozy.map { $0.intro != .done || session.now.timeIntervalSince($0.startedAt) < 300 } ?? false)
+                      catalog: session.engine.catalog, immediate: immediate, doing: doing, activity: activity(doing), act: act, alone: isAlone(save),
+                      waiting: save.cozy.map { $0.intro != .done } ?? false, slot: Int(session.now.timeIntervalSince1970 / 2400))
     }
 
     /// Lo que hay por el suelo se coloca una vez y la partida recuerda el sitio.
@@ -403,7 +418,6 @@ public final class WebApp {
     private func done(events: [GameEvent] = [], extra: J? = nil, binary: [UInt8] = [], say: DialogueUtterance? = nil) -> WebReply {
         placeMesses()
         if !events.isEmpty { director.handle(events) }
-        if events.contains(where: { if case .tripEnded = $0 { return true }; if case .outingEnded = $0 { return true }; return false }) { backHome = true }
         syncStage(immediate: false)
         return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState(), extra: extra, say: say),
                       binary: binary)
@@ -642,9 +656,6 @@ public final class WebApp {
                   let grid = NavGrid(x0: Float(x0), z0: Float(z0), cell: Float(cell), cols: Int(cols), rows: free.utf8.count / Int(cols),
                                      free: free.utf8.map { $0 == UInt8(ascii: "1") }) else { return failure("badRequest") }
             director.setGround(grid)
-            if let trip = session.save.village?.trip, session.now.timeIntervalSince(trip.from) < 40 { director.arrive() }
-            else if backHome { director.arrive() }
-            backHome = false
             return done()
         case "go":
             // Ir a una tienda o a casa de alguien, y volver.
@@ -656,7 +667,7 @@ public final class WebApp {
             return encode(Reply(events: events.map(WebApp.describe), state: state(), stage: stageState(), extra: houseState()))
         case "cast":
             // Quien aparece mientras se cuenta una escena en casa o en el jardín.
-            cast = args["who"].string
+            cast = args["who"].string; castAt = args["at"].string.flatMap(Companion.Place.init(rawValue:)) ?? .home
             syncStage(immediate: false)
             return encode(Reply(state: state(), stage: stageState()))
         case "arrive":
@@ -675,6 +686,11 @@ public final class WebApp {
                 let (code, values) = WebApp.describe(error)
                 return failure(code, values)
             }
+        case "turn":
+            // Se ha pasado la hoja: cada cual aparece en su viñeta nueva.
+            syncStage(immediate: false)
+            director.turn()
+            return encode(Reply(state: state(), stage: stageState()))
         case "house":
             showHome()
             return encode(Reply(extra: houseState()))
@@ -749,7 +765,7 @@ public final class WebApp {
         case "careStart":
             guard let kind = args["kind"].string.flatMap(HandCare.Kind.init(rawValue:)) else { return failure("badRequest") }
             var generator = SystemRandomNumberGenerator()
-            guard let started = session.engine.startHandCare(kind, seed: args["seed"].double.map { UInt64(max(1, $0)) } ?? generator.next(), in: session.save, at: session.now), director.beginCare(kind.rawValue) else { return failure("notNeeded") }
+            guard let started = session.engine.startHandCare(kind, seed: args["seed"].double.map { UInt64(max(1, $0)) } ?? generator.next(), in: session.save, at: session.now) else { return failure("notNeeded") }
             care = started
             return done(extra: careState([]))
         case "careDo":
@@ -759,7 +775,6 @@ public final class WebApp {
             guard let current = care else { return failure("noGame") }
             care = nil
             let reply = perform(current.phase == .done ? .handCare(current.kind) : current.kind == .bath ? .bath(quality: 1) : .brushTeeth)
-            director.endCare()
             return reply
         case "gameTouch":
             guard var garden = game as? GardenGame else { return failure("noGame") }
@@ -873,7 +888,7 @@ public final class WebApp {
             signalCount += fired.count
         }
         frame[0] = Float(director.appearanceRevision)
-        if let actor = director.actor, !(session.map { isAlone($0.save) } ?? false) {
+        if let actor = director.actor, !actor.scene.absent {
             frame[1] = 1
             frame[2] = actor.position.x; frame[3] = actor.position.y; frame[4] = actor.position.z
             frame[5] = actor.yaw

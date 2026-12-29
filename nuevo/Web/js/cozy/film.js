@@ -6,9 +6,12 @@ import { Actor } from './actor.js';
 const wait = ms => new Promise(done => setTimeout(done, ms)), ease = k => k < 0 ? 0 : k > 1 ? 1 : k * k * (3 - 2 * k), mix = (a, b, k) => a + (b - a) * k;
 const HOMES = ['mistwood', 'dewmeadow', 'pearlcove'], LINEAGES = { brumal: 'brumin', nacar: 'nacarin', lucero: 'lucin' };
 /** En cada lámina de jardín: la casa entera, la puerta y las ventanas que se encienden (en partes de la lámina). */
-const HOUSE = { mistwood: { door: [.835, .25], lights: [[.69, .235, .05], [.835, .2, .035], [.61, .62, .04], [.77, .2, .03]] }, dewmeadow: { door: [.835, .25], lights: [[.69, .235, .05], [.835, .2, .035], [.61, .62, .04], [.77, .2, .03]] }, pearlcove: { door: [.335, .225], lights: [[.135, .27, .06], [.335, .19, .035], [.46, .24, .04], [.1, .55, .04]] } };
-/** El camino del bosque: qué trozo de la lámina se ve y a qué altura pisa. */
+const HOUSE = { mistwood: { door: [0.668, 0.199], lights: [[0.363, 0.166, 0.049], [0.668, 0.207, 0.033], [0.500, 0.336, 0.055]] }, dewmeadow: { door: [0.395, 0.191], lights: [[0.395, 0.180, 0.044], [0.308, 0.426, 0.027], [0.648, 0.247, 0.027], [0.500, 0.316, 0.066]] }, pearlcove: { door: [0.539, 0.160], lights: [[0.534, 0.160, 0.038], [0.329, 0.292, 0.022], [0.253, 0.356, 0.022], [0.465, 0.113, 0.027], [0.529, 0.375, 0.066]] } };
+/** El bosque: qué trozo de la lámina se ve y a qué altura está el suelo. */
 const PATH = { url: 'scene_out_forest', from: 420, to: 1330, top: 330, tall: 1130, ground: .612, lamp: [628 * 1.993, 455 * 1.993] };
+
+/** Tres estampas del bosque. En cada una la criatura está ya en su sitio: `k`, a qué altura del claro; `x`, dónde cae en la pantalla; `zoom`, lo cerca que se mira. */
+const SHOTS = [{ k: .2, x: .42, zoom: 1.02, side: .7 }, { k: .52, x: .5, zoom: 1.42, side: .15 }, { k: .84, x: .4, zoom: 1.14, side: .8 }];
 
 export class Film {
   /** `begin(args)`: crea la partida de verdad con la casa y el nombre elegidos. */
@@ -27,7 +30,7 @@ export class Film {
     this.on = true; document.body.classList.add('filming'); const { root } = this; root.hidden = false; this.canvas = h('canvas', { 'aria-hidden': 'true' }); this.cast = h('div', { class: 'cast', 'aria-hidden': 'true' }); this.box = h('div', { class: 'lines' }); this.veil = h('div', { class: 'veil' }); root.replaceChildren(this.canvas, this.cast, this.veil, this.box);
     this.lineage = Object.keys(LINEAGES)[Math.floor(Math.random() * 3)]; const [forest] = await Promise.all([this.plate(PATH.url), this.resting(old)]); this.images = { forest };
     const actor = h('canvas', {}); this.lantern = h('img', { class: 'lantern', src: '../Art/paper/farol.webp', alt: '' }); this.cast.append(actor, this.lantern); this.actor = new Actor(this.app.stage, actor); this.actor.raise(LINEAGES[this.lineage]).catch(error => console.error(error));
-    this.scene = 'road'; this.at = 0; this.goal = .55; this.rain = 1; this.clock = 0; this.last = performance.now(); this.running = true; requestAnimationFrame(now => this.frame(now)); for (const name of HOMES) this.plate('garden_' + name).then(image => { this.images[name] = image; });
+    this.scene = 'road'; this.shot = 0; this.at = 0; this.rain = 1; this.clock = 0; this.last = performance.now(); this.running = true; requestAnimationFrame(now => this.frame(now)); for (const name of HOMES) this.plate('garden_' + name).then(image => { this.images[name] = image; });
     this.story().catch(error => { console.error(error); });
   }
   /** Si hay una criatura de antes, puede venirse. La otra partida no se toca. */
@@ -48,7 +51,7 @@ export class Film {
   async story() {
     const words = this.words(), { app, box } = this; await wait(app.still() ? 0 : 900);
     if (this.old && await this.offer()) return;
-    await this.say(words.lluvia); this.goal = .82; await this.say(words.etiqueta); await this.naming(); this.goal = 1.08; await this.say(words.luces); await this.fade(() => { this.scene = 'hill'; this.actor.play('Idle'); });
+    await this.say(words.lluvia); await this.cut(1); await this.say(words.etiqueta); await this.naming(); await this.cut(2); await this.say(words.luces); await this.fade(() => { this.scene = 'hill'; this.actor.play('Idle'); });
     this.biome = await this.choosing(); await this.fade(() => { this.scene = 'dawn'; this.at = 0; this.rain = 0; });
     await this.say(words.amanece[this.biome]); this.scene = 'door'; this.at = 0; await this.say(words.puerta); box.replaceChildren(); await this.fade(async () => {
       const reply = await this.begin({ lineage: this.lineage, biome: this.biome, name: this.name }); if (!reply.ok) throw new Error('no se pudo empezar'); this.close();
@@ -69,7 +72,7 @@ export class Film {
       box.replaceChildren(h('div', { class: 'label' }, h('i', { class: 'hole' }), h('small', {}, t('c.name')), field), h('button', { class: 'primary', id: 'name-ok', onclick: go }, t('c.name.ok')));
     });
   }
-  /** Tres luces en la colina. Se toca una, se mira de cerca y se camina hacia ella. */
+  /** Tres luces en la colina. Se toca una y se mira de cerca. */
   choosing() {
     return new Promise(done => {
       const { app, box } = this, words = this.words(), pick = name => {
@@ -81,20 +84,23 @@ export class Film {
   }
   async fade(change) { this.veil.classList.add('on'); await wait(this.app.still() ? 60 : 700); await change(); await wait(80); this.veil.classList.remove('on'); }
 
+  /** De una estampa a la siguiente, con el telón echado: nadie va de un sitio a otro a la vista. */
+  cut(n) { return this.fade(() => { this.box.replaceChildren(); this.shot = n; this.at = 0; this.actor?.play('Idle'); }); }
+
   // ---------- Lo que se pinta detrás ----------
   frame(now) {
     if (!this.running) return; requestAnimationFrame(next => this.frame(next)); const dt = Math.min(.05, (now - this.last) / 1000); this.last = now; this.clock += dt; const still = this.app.still();
     const { canvas } = this, k = Math.min(2, devicePixelRatio || 1), w = canvas.clientWidth, tall = canvas.clientHeight; if (canvas.width !== Math.round(w * k) || canvas.height !== Math.round(tall * k)) { canvas.width = Math.round(w * k); canvas.height = Math.round(tall * k); }
     const g = canvas.getContext('2d'); g.setTransform(k, 0, 0, k, 0, 0); g.globalCompositeOperation = 'source-over'; this[this.scene](g, w, tall, dt, still); this.drops(g, w, tall, still);
   }
-  /** El bosque de noche, bajo la lluvia. La criatura no se mueve de sitio: pasa el camino. */
-  road(g, w, tall, dt) {
-    const { forest } = this.images, walking = this.goal - this.at > .004; if (walking) this.at += dt * .034; this.actor?.play(this.actor.clip === 'Happy' && this.actor.time < 1.6 ? 'Happy' : walking ? 'Walk' : this.actor.time > 6 && this.actor.clip === 'LookAround' ? 'Idle' : this.actor.clip === 'Walk' ? 'LookAround' : this.actor.clip);
-    const s = tall / PATH.tall, wide = w / s, x = mix(PATH.from - wide / 2, PATH.to - wide / 2, this.at), left = Math.max(0, Math.min(forest.width - wide, x)), ground = tall * PATH.ground, foot = (mix(PATH.from, PATH.to, this.at) - left) * s; g.drawImage(forest, left, PATH.top, wide, PATH.tall, 0, 0, w, tall);
-    this.night(g, w, tall, .9); const flick = .94 + .06 * Math.sin(this.clock * 7) * Math.sin(this.clock * 3.1), hand = [foot + 50, ground - 44 + Math.sin(this.clock * 5) * (walking ? 3 : 1)], post = [(PATH.lamp[0] - left) * s, (PATH.lamp[1] - PATH.top) * s];
+  /** El bosque de noche, bajo la lluvia: una estampa con vida. Solo se acerca la mirada, muy despacio; la criatura está clavada a la lámina. */
+  road(g, w, tall, dt, still) {
+    const { forest } = this.images, shot = SHOTS[this.shot], { actor } = this; this.at = Math.min(1, this.at + dt / 18); if (actor && actor.time > { Idle: 5, LookAround: 4, Happy: 1.6 }[actor.clip]) actor.play(actor.clip === 'Idle' ? 'LookAround' : 'Idle');
+    const zoom = shot.zoom * (1 + (still ? 0 : .07) * ease(this.at)), s = tall / PATH.tall * zoom, wide = w / s, high = tall / s, x = mix(PATH.from, PATH.to, shot.k), y = PATH.top + PATH.ground * PATH.tall, left = Math.max(0, Math.min(forest.width - wide, x - wide * shot.x)), top = Math.max(0, Math.min(forest.height - high, y - high * PATH.ground)), foot = (x - left) * s, ground = (y - top) * s; g.drawImage(forest, left, top, wide, high, 0, 0, w, tall);
+    this.night(g, w, tall, .9); const flick = .94 + .06 * Math.sin(this.clock * 7) * Math.sin(this.clock * 3.1), hand = [foot + 50 * zoom, ground - (44 - Math.sin(this.clock * 1.6)) * zoom], post = [(PATH.lamp[0] - left) * s, (PATH.lamp[1] - top) * s];
     g.globalCompositeOperation = 'soft-light'; this.glow(g, post[0], post[1] + 30, 190, .8); g.globalCompositeOperation = 'overlay'; this.glow(g, hand[0], hand[1], 240 * flick, .95); g.globalCompositeOperation = 'lighter'; this.glow(g, hand[0], hand[1], 150 * flick, .34); this.glow(g, post[0], post[1], 60, .5);
-    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgb(20 14 30 / .34)'; g.beginPath(); g.ellipse(foot - 4, ground + 2, 40, 9, 0, 0, 7); g.fill(); this.place(foot, ground, 172, dt, 1, 1);
-    this.lantern.style.transform = `translate(${hand[0] - 15}px, ${hand[1] - 24}px) rotate(${Math.sin(this.clock * 2.6) * (walking ? 9 : 3)}deg)`;
+    g.globalCompositeOperation = 'source-over'; g.fillStyle = 'rgb(20 14 30 / .34)'; g.beginPath(); g.ellipse(foot - 4, ground + 2, 40 * zoom, 9 * zoom, 0, 0, 7); g.fill(); this.place(foot, ground, 172 * zoom, dt, 1, shot.side);
+    this.lantern.style.transform = `translate(${hand[0] - 15}px, ${hand[1] - 24}px) scale(${zoom}) rotate(${Math.sin(this.clock * 1.3) * 3}deg)`;
   }
   place(x, y, size, dt, night, side) { const { canvas } = this.actor; if (canvas.style.width !== size + 'px') canvas.style.width = canvas.style.height = size + 'px'; canvas.style.transform = `translate(${x - size / 2}px, ${y - size * .865}px)`; this.actor.draw(dt, night, side); this.cast.hidden = false; }
   /** La colina: detrás de las ventanas, el mismo bosque muy lejos y muy oscuro. */
@@ -130,9 +136,9 @@ export class Film {
   async play(step) {
     const { app } = this, words = this.words(), talk = lines => app.talker().play(lines), tell = texts => app.talker().tell(texts), intro = id => app.cozyDo('intro', { id }, { silent: true }), order = ['home', 'welcome', 'farm', 'shop', 'place'], from = order.indexOf(step), cast = who => app.cast(who);
     if (from <= 0) { await wait(app.still() ? 200 : 1500); await tell(words.vacia); intro('welcome'); }
-    if (from <= 1) { app.sound.play('knock'); await cast('moka'); await wait(app.still() ? 100 : 1200); await talk(words.moka); app.sound.play('coin'); await this.gift(words.saquito); intro('farm'); }
+    if (from <= 1) { app.sound.play('knock'); await cast('moka'); await talk(words.moka); app.sound.play('coin'); await this.gift(words.saquito); intro('farm'); }
     if (from <= 2) {
-      await cast(null); await app.go('garden'); await cast('moka'); await wait(app.still() ? 100 : 700); await talk(words.huerto);
+      await cast(null); await app.go('garden'); await cast('moka'); await talk(words.huerto);
       if (app.cozy().intro === 'farm') { this.picking = true; app.render(); await this.until('harvest'); this.picking = false; await wait(app.still() ? 100 : 1500); }
       await talk(words.cosecha); await cast(null);
     }

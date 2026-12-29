@@ -8,12 +8,10 @@
 // No hay que llamar a nada más: se pone al día solo cada vez que se dibuja la escena.
 import * as THREE from '../vendor/three.module.min.js';
 import { paint, underfoot, SHADE } from './paint.js';
-import { PITCH, plateOf } from './paper.js';
+import { PITCH, PLATES, plateOf } from './paper.js';
 import { blob, outside } from './cards.js';
 
 const SIN = Math.sin(PITCH), COS = Math.cos(PITCH), MOST = 320, WEATHERS = { rainbow: 'sunny', breeze: 'wind', storm: 'rain', mist: 'fog' };
-/** Láminas que son la de otro hogar vista del revés: su capa es la misma. */
-const HOMES = { mistwood: ['mistwood', 0], amberwood: ['mistwood', 1], pearlcove: ['pearlcove', 0], crystaloasis: ['pearlcove', 0], cloudisles: ['pearlcove', 1], starlitgrove: ['starlitgrove', 0], snowlantern: ['starlitgrove', 0], dewmeadow: ['starlitgrove', 1] };
 /** Cuánto tapa cada terreno el pie de lo que hay encima: metros, ondas por metro y punta (1, briznas; 0, redondo). */
 const ROOTS = { grass: [.026, 19, .4], leaf: [.028, 11, .3], sand: [.024, 7, 0], snow: [.036, 6, 0], none: [.03, 5, 0] };
 /** Lo que no toca el suelo o ya flota en el agua: no deja sombra. */
@@ -64,15 +62,14 @@ const NOISE = 'float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7)))
 /** Pinta de una vez todas las sombras. Donde la capa dice cielo, agua o algo de pie, no cae ninguna. */
 const LAY = `uniform sampler2D uShadows; uniform vec4 uPort; uniform vec3 uTone; uniform vec3 uSoil; uniform vec3 uLight; uniform vec2 uDeep; uniform float uGrain; varying vec3 vSpot; varying vec2 vAt; ${NOISE}
   #ifdef PLATE
-  uniform sampler2D uLayer; uniform float uMirror; uniform vec4 uHouse;
+  uniform sampler2D uLayer; uniform float uMirror;
   #endif
   #ifdef SCENE
   uniform sampler2D uMap;
   #endif
   void main() { vec3 s = texture2D(uShadows, (gl_FragCoord.xy - uPort.xy) / uPort.zw).rgb; if (max(s.r, max(s.g, s.b)) < .01) discard; float on = 1.;
     #ifdef PLATE
-    bool room = uHouse.w > .5 && vSpot.z > uHouse.y && vSpot.z < 1.2 && abs(vSpot.x) < uHouse.x;
-    if (!room) { if (uHouse.w > .5 && (vSpot.z < uHouse.y || vSpot.x * uHouse.z < -uHouse.x)) discard; float v = texture2D(uLayer, vec2(uMirror > .5 ? 1. - vAt.x : vAt.x, vAt.y)).r; if (v < .998) discard; }
+    if (texture2D(uLayer, vec2(uMirror > .5 ? 1. - vAt.x : vAt.x, vAt.y)).r < .998) discard;
     #endif
     #ifdef SCENE
     vec3 c = pow(texture2D(uMap, vAt).rgb, vec3(1. / 2.2)); on = 1. - smoothstep(.02, .12, c.b - c.r);
@@ -113,8 +110,8 @@ export class Ground {
     this.sweep(name); const floor = this.floors[name] = { ...spec, name, parts: [] }, { plate } = spec, holder = new THREE.Group(); floor.root = holder; holder.visible = false; this.scene.add(holder);
     const add = mesh => { mesh.frustumCulled = false; mesh.matrixAutoUpdate = false; holder.add(mesh); floor.parts.push(mesh); return mesh; };
     if (plate) {
-      const layer = { value: null }, mirror = { value: spec.mirror ? 1 : 0 }, flip = plate.material.uniforms.uFlip; floor.layer = layer; floor.house = { value: new THREE.Vector4(0, 0, 0, 0) };
-      floor.sheet = add(new THREE.Mesh(plate.mesh.geometry, underfoot(new THREE.ShaderMaterial({ defines: { PLATE: 1 }, uniforms: { ...this.shared, uLayer: layer, uMirror: mirror, uFlip: flip, uHouse: floor.house }, vertexShader: PLATE_VERTEX, fragmentShader: LAY, depthTest: false, toneMapped: false })))); floor.sheet.renderOrder = -8;
+      const layer = { value: null }, mirror = { value: spec.mirror ? 1 : 0 }, flip = plate.material.uniforms.uFlip; floor.layer = layer;
+      floor.sheet = add(new THREE.Mesh(plate.mesh.geometry, underfoot(new THREE.ShaderMaterial({ defines: { PLATE: 1 }, uniforms: { ...this.shared, uLayer: layer, uMirror: mirror, uFlip: flip }, vertexShader: PLATE_VERTEX, fragmentShader: LAY, depthTest: false, toneMapped: false })))); floor.sheet.renderOrder = -8;
       floor.peg = { value: new THREE.Vector4() }; floor.relief = add(new THREE.Mesh(plate.mesh.geometry, new THREE.ShaderMaterial({ uniforms: { uLayer: layer, uMirror: mirror, uFlip: flip, uPin: floor.peg, uTilt: { value: new THREE.Vector2(COS, SIN) } }, vertexShader: DEPTH_VERTEX, fragmentShader: DEPTH, colorWrite: false, toneMapped: false }))); floor.relief.renderOrder = -7;
       if (spec.casts?.length) floor.pieces = this.painted(floor);
     } else for (const level of spec.levels ?? [spec.level ?? 0]) {
@@ -133,7 +130,7 @@ export class Ground {
   show(name) { if (this.now !== name) this.light = null; this.now = name; for (const [key, floor] of Object.entries(this.floors)) { const on = key === name; floor.root.visible = on && this.ok; if (floor.pieces) floor.pieces.visible = on && this.ok && !!floor.layer.value; } }
   /** Las tres láminas de un hogar. `info`: lo que cuenta la parcela. */
   async lay(paper, biome, info) {
-    if (!await this.kit.open()) return; const name = plateOf(biome), [base, mirror] = HOMES[name], out = info?.garden, field = info?.meadow, back = this.kit.layers.de, garden = out && back[name], names = ['capa_home_' + base, garden && 'capa_garden_' + garden, field && 'capa_prado_' + name]; this.kit.forget(names); const { reach } = this.kit.layers, mine = this.biome = {};
+    if (!await this.kit.open()) return; const name = plateOf(biome), { base, mirror = 0 } = PLATES[name], out = info?.garden, field = info?.meadow, back = this.kit.layers.de, garden = out && back[name], names = ['capa_home_' + base, garden && 'capa_garden_' + garden, field && 'capa_prado_' + name]; this.kit.forget(names); const { reach } = this.kit.layers, mine = this.biome = {};
     const set = (key, spec, layer) => { const floor = this.floor(key, spec), sized = floor.peg; if (sized) sized.value.w = reach; this.kit.layer(layer).then(map => { if (this.biome !== mine || this.floors[key] !== floor) return; floor.layer.value = map; if (this.now === key) this.show(key); }).catch(error => this.kit.fail(error)); };
     set('home', { plate: paper.home, mirror, foot: () => paper.spec.door[1] }, names[0]);
     if (out) set('garden', { plate: paper.garden, foot: () => out.door[1] }, names[1]);
@@ -182,7 +179,7 @@ export class Ground {
   follow(floor) {
     const { mesh, material } = floor.plate, image = material.uniforms.uMap.value?.image; for (const part of floor.parts) { part.matrix.copy(mesh.matrixWorld); part.matrixWorld.copy(mesh.matrixWorld); part.visible = mesh.visible && !!floor.layer.value; } if (!image) return;
     // La lámina y su capa pueden medir distinto: todo se cuenta en puntos de la lámina.
-    floor.peg.value.set(floor.foot(), image.height, image.width / mesh.scale.x, floor.peg.value.w); if (floor.name === 'home' && this.house) floor.house.value.set(this.house.width, this.house.back, this.house.corner, 1);
+    floor.peg.value.set(floor.foot(), image.height, image.width / mesh.scale.x, floor.peg.value.w);
   }
   /** Una sombra por cada dibujo visible de la cosa. */
   trace(pie, on, fx, fz, level, strength) {

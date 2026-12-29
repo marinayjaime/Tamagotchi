@@ -122,6 +122,7 @@ extension GameEngine {
     /// Qué falla en un plano nuevo y cuánto cuesta su obra.
     public func review(_ plan: HomePlan, for save: GameSave) -> (problems: [HomeProblem], cost: Int) {
         let home = dwelling(of: save), pieces = catalog.home
+        var plan = plan; plan.shell = home.plan.shell
         let cost = max(0, plan.wallCount - home.plan.wallCount) * homeRules.wallPrice
         guard let level = homeRules.levels[safe: home.level - 1], plan.cols == home.plan.cols, plan.rows == home.plan.rows else { return ([HomeProblem(.broken)], 0) }
         var out = plan.problems(pieces)
@@ -153,7 +154,7 @@ extension GameEngine {
             for item in plan.items { left[item.kind, default: 0] -= 1 }
             home.stock = left.filter { $0.value > 0 }
             let before = home.stars, was = home.plan
-            home.plan = plan
+            home.plan = plan; home.plan.shell = was.shell
             home.review(catalog.home, homeRules)
             save.home.dwelling = home
             events.append(.homeArranged(cost: cost))
@@ -215,7 +216,7 @@ extension GameEngine {
         if let level = homeRules.levels[safe: work.level - 1] {
             let old = home.plan
             home.plan = old.grown(cols: level.cols, rows: level.rows)
-            if home.plan != old { home.plan = home.plan.hugging(old, catalog.home) }
+            if let biome = old.shell { for kind in home.plan.settle(in: biome, catalog.home, from: old) { home.stock[kind, default: 0] += 1 } } else if home.plan != old { home.plan = home.plan.hugging(old, catalog.home) }
         }
         home.review(catalog.home, homeRules)
         save.home.dwelling = home

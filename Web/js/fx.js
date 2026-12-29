@@ -325,10 +325,6 @@ export class Effects {
       if (clip === 'Sleep') for (let i = this.often('zed', .62, dt); i--;) sprites.add('zed', top.x + .1, top.y - .05, top.z + .1, { vx: .14, vy: .34, size: .13, grow: 1.9, life: 2.6, sway: .16, turn: -.15, color: night ? '#cfd6ff' : '#8f9ad6', fade: .5, pop: .4 });
       if (clip === 'Sick') for (let i = this.often('dizzy', .7, dt); i--;) sprites.add('swirl', top.x, top.y + .1, top.z, { vy: .15, size: .2, spin: 3, life: 1.6, color: '#a9b986' });
       if (clip === 'Sad') for (let i = this.often('tear', 1.4, dt); i--;) { const [fx, fz] = this.front(.26); this.drops(fx, y + pet.height * .62, fz, 1, .3, 0); }
-      if (clip === 'Walk' || clip === 'Run') {
-        const beat = Math.floor(time / (clip === 'Run' ? .21 : .31));
-        if (beat !== this.step) { this.step = beat; const inside = z < 1.3; if (clip === 'Run' || !inside) this.dust(x, y, z, clip === 'Run' ? 2 : 1, inside ? '#fff6e6' : '#e9f0c8'); this.cue(inside ? 'step' : 'grass'); }
-      }
     }
 
     // ---------- Vida del jardín ----------

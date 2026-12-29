@@ -22,7 +22,7 @@ def play(hours, days, seed, start_month=3):
     gaps = [(b - a) for a, b in zip(hours, hours[1:])] + [24 - hours[-1] + hours[0]]
     level, works, owned, shown, stock, wild, wild_at = 0, 0, {}, {}, {}, 0, 0.0
     marks, income, album, goal = {}, [], set(), None
-    errand_at, finds = 24.0, 0
+    errand_at, finds, shift = 24.0, 0, None
 
     def mark(name, day): marks.setdefault(name, day)
 
@@ -45,9 +45,11 @@ def play(hours, days, seed, start_month=3):
             stock[shop["id"]] = keep
 
     for day in range(days):
-        renew(day, day); today = 0
+        today = 0
         for hour in hours:
             now = day * 24 + hour
+            turn = int((now + 24 - 5) // S["hours"])
+            if turn != shift: renew(turn, day); shift = turn
             cap = F["baskets"][basket]["harvests"]
             # Planta lo que más le da con su manera de entrar.
             best = max(F["crops"][:crop + 1], key=lambda c: sum(min(cap, g * 60 / c["minutes"]) for g in gaps) * c["seeds"])

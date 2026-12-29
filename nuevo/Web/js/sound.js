@@ -5,7 +5,6 @@
 const EFFECTS = {
   tap: [[0, .09, 620, 520, .16]], soft: [[0, .2, 392, 392, .14], [.05, .22, 523, 523, .1]], pop: [[0, .07, 380, 820, .16]],
   // Pisadas: una almohadilla que se posa, casi inaudible. En casa, tela y madera; fuera, hierba.
-  step: [[0, .1, 0, 0, .03, { noise: 1, tone: 340, attack: .03 }], [.008, .08, 104, 84, .02, { attack: .018 }]], grass: [[0, .13, 0, 0, .036, { noise: 1, tone: 1300, attack: .05 }], [.05, .1, 0, 0, .022, { noise: 1, tone: 900, attack: .04 }]],
   chirp: [[0, .16, 620, 840, .2, { wave: 'voice', vib: 10 }], [.17, .22, 760, 990, .19, { wave: 'voice', vib: 12 }]],
   thanks: [[0, .13, 620, 760, .2, { wave: 'voice', vib: 8 }], [.15, .13, 700, 860, .2, { wave: 'voice', vib: 8 }], [.31, .38, 820, 1130, .22, { wave: 'voice', vib: 16 }], [.1, .7, 1047, 1047, .07, { wave: 'bell' }], [.24, .7, 1319, 1319, .07, { wave: 'bell' }], [.38, 1, 1568, 1568, .07, { wave: 'bell' }]],
   purr: [[0, .85, 165, 185, .3, { wave: 'soft', trem: 23 }], [.1, .3, 590, 720, .1, { wave: 'voice', vib: 9 }]],
@@ -46,7 +45,7 @@ const EFFECTS = {
   beat: [[0, .07, 200, 130, .16]], note0: [[0, .9, 523, 523, .22, { wave: 'bell' }]], note1: [[0, .9, 659, 659, .22, { wave: 'bell' }]], note2: [[0, .9, 784, 784, .22, { wave: 'bell' }]],
 };
 const VOICE = new Set(['chirp', 'sad', 'purr', 'thanks']);
-const VARIED = new Set(['step', 'grass', 'dig', 'seeds', 'rustle', 'brush', 'swish', 'page', 'munch', 'gulp', 'rub', 'pat', 'plop', 'boing', 'splash', 'drip', 'pop', 'pull', 'pluckout', 'basket', 'trickle']);   // se repiten mucho: nunca dos veces igual
+const VARIED = new Set(['dig', 'seeds', 'rustle', 'brush', 'swish', 'page', 'munch', 'gulp', 'rub', 'pat', 'plop', 'boing', 'splash', 'drip', 'pop', 'pull', 'pluckout', 'basket', 'trickle']);   // se repiten mucho: nunca dos veces igual
 /** Una gota al caer en agua: una burbuja que suena un instante y sube de tono. Las graves duran más. `out` es circular. */
 function drop(out, at, frequency, gain, rate) {
   const tau = .007 + .011 * (1000 / frequency) ** .7, count = Math.floor(tau * 6 * rate), start = Math.floor(at * rate); let phase = 0;
@@ -58,7 +57,7 @@ function grain(out, at, frequency, gain, rate) {
   for (let n = 0; n < count && start + n < out.length; n++) { const s = n / rate; out[start + n] += Math.sin(2 * Math.PI * frequency * s) * Math.exp(-s / .0055) * Math.min(1, s / .0016) * gain; }
 }
 const between = (from, to) => from * (to / from) ** Math.random();
-const DRY = new Set(['tap', 'step', 'grass', 'dig', 'rustle', 'brush', 'munch', 'gulp', 'beat', 'plop', 'rub', 'pat']);
+const DRY = new Set(['tap', 'dig', 'rustle', 'brush', 'munch', 'gulp', 'beat', 'plop', 'rub', 'pat']);
 // Carácter musical de cada bioma: tónica (nota MIDI), acordes en grados, pulso y brillo.
 const SONGS = {
   mistwood: { root: 60, chords: [0, 5, 3, 4], bpm: 66, bright: .5 }, dewmeadow: { root: 62, chords: [0, 3, 4, 0], bpm: 76, bright: .7 }, pearlcove: { root: 65, chords: [0, 4, 5, 3], bpm: 68, bright: .75 }, starlitgrove: { root: 57, chords: [5, 3, 0, 4], bpm: 60, bright: .8 },

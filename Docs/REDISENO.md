@@ -35,23 +35,21 @@ Bucle: **recoger → curiosear en las tiendas → comprar → colocar → ver qu
 
 Todos los números están en `cozy.json` y `home.json`; se simulan con `python3 scripts/economia.py`.
 
-**Plantación.** Punto de partida pedido: 4 parcelas × 4 semillas cada 15 minutos, hasta tres cosechas guardadas (16 por cosecha, 48 como mucho). El tiempo sobrante no se pierde y nada se estropea.
+**Plantación.** Se recoge cada 2 horas (Jaime, 28-12-2026, con Tsuki's Odyssey como referencia). La cesta guarda tres cosechas; el tiempo sobrante no se pierde y nada se estropea. Todos los cultivos tardan lo mismo: el siguiente da más, así que es una mejora y no un cálculo.
 
-**Problema encontrado en ese punto de partida.** Con tope de tres cosechas, quien entra una vez al día gana 48 semillas y quien entra seis, 288. Subir solo la cantidad agranda esa distancia. La solución son nueve cultivos: cuanto más tarda uno, más da por visita y menos por hora. Quien entra mucho planta rábanos; quien entra poco, calabazas. Es la única decisión de la plantación y se toma una vez.
+| Cultivo | Semillas por parcela | Cuesta |
+|---|---|---|
+| Rábano | 8 | — |
+| Lechuga | 9 | 60 |
+| Zanahoria | 10 | 140 |
+| Fresa | 12 | 300 |
+| Tomate | 14 | 700 |
+| Maíz | 16 | 1 300 |
+| Calabaza | 18 | 2 200 |
+| Melón | 20 | 3 400 |
+| Carambola | 22 | 5 000 |
 
-| Cultivo | Minutos | Semillas por parcela | Cuesta |
-|---|---|---|---|
-| Rábano | 15 | 4 | — |
-| Lechuga | 30 | 6 | 60 |
-| Zanahoria | 45 | 8 | 140 |
-| Fresa | 60 | 10 | 300 |
-| Tomate | 90 | 12 | 700 |
-| Maíz | 120 | 14 | 1 300 |
-| Calabaza | 180 | 18 | 2 200 |
-| Melón | 240 | 21 | 3 400 |
-| Carambola | 300 | 24 | 5 000 |
-
-Mejoras: quinta y sexta parcela (1 500 y 4 000) y cesta de cuatro y cinco cosechas (500 y 2 600).
+Con cuatro parcelas la primera cosecha da 32; con seis y carambola, 132. Mejoras: quinta y sexta parcela (1 500 y 4 000) y cesta de cuatro y cinco cosechas (500 y 2 600). La cantidad no se copia de Tsuki porque sus precios son otros: aquí una pieza sencilla vale entre 50 y 450.
 
 **Otros ingresos.** Hallazgos (uno cada dos horas y media, hasta ocho esperando), encargos opcionales, regalos en cartas, vender muebles a mitad de precio.
 
@@ -61,16 +59,16 @@ Mejoras: quinta y sexta parcela (1 500 y 4 000) y cesta de cuatro y cinco cosech
 
 | | 1 vez al día | 3 veces | 6 veces |
 |---|---|---|---|
-| Ingreso el día 1 / 7 / 30 | 114 / 238 / 470 | 222 / 668 / 1 026 | 474 / 1 068 / 1 336 |
+| Ingreso el día 1 / 7 / 30 | 171 / 258 / 470 | 390 / 756 / 1 564 | 440 / 892 / 1 720 |
 | Primera pieza | el primer rato | el primer rato | el primer rato |
-| 8 piezas | 13 | 5 | 4 |
-| 25 piezas | 72 | 39 | 29 |
-| Primera ampliación | 58 | 32 | 18 |
-| 60 piezas | 146 | 88 | 68 |
-| Casa al máximo | 162 | 100 | 78 |
-| 120 piezas | 197 | 131 | 102 |
+| 8 piezas | 14 | 4 | 2 |
+| 25 piezas | 69 | 32 | 28 |
+| Primera ampliación | 56 | 25 | 24 |
+| 60 piezas | 136 | 61 | 56 |
+| Casa al máximo | 154 | 71 | 64 |
+| 120 piezas | 188 | 91 | 83 |
 
-Jugar 16 horas seguidas el primer día da unas 1 150 semillas: seis o siete piezas, no la casa.
+Jugar 16 horas seguidas el primer día da unas 440 semillas: dos o tres piezas, no la casa.
 
 La simulación no cuenta los regalos de la historia ni las piezas repetidas (sillas, lámparas), que tiran en direcciones contrarias.
 
@@ -86,7 +84,7 @@ La simulación no cuenta los regalos de la historia ni las piezas repetidas (sil
 
 Cada una es un interior propio con sus muebles, su luz y su dueño dentro. Lo que se vende está puesto en la sala, sin letreros: el precio solo sale al tocar la pieza. Sobre la estrella flota una estrella. Fuera de horario la puerta sigue abierta y hay un tarro para dejar las semillas: así un horario da ambiente y no deja fuera a quien solo puede entrar de noche.
 
-**Rotación.** Se decide con el azar guardado en la partida y el número de día: recargar no cambia nada y atrasar el reloj tampoco. Cada tienda tiene cinco piezas: cuatro normales y una estrella, que es siempre la más cara del día. Todo cambia a la vez cada 24 h, a las 5:00. Lo comprado deja su hueco hasta la reposición. Una pieza que hace tiempo que no sale tiene cada día más posibilidades, así que nada queda fuera para siempre. Lo que ya se ha visto se puede **encargar** por un 25 % más: llega en uno, dos o cuatro días.
+**Rotación.** Se decide con el azar guardado en la partida y el número de turno: recargar no cambia nada y atrasar el reloj tampoco. Cada tienda tiene cinco piezas: cuatro normales y una estrella, que es siempre la más cara del turno. Todo cambia a la vez cada 6 horas. Lo comprado deja su hueco hasta la reposición. Una pieza que hace tiempo que no sale tiene cada vez más posibilidades, así que nada queda fuera para siempre. Lo que ya se ha visto se puede **encargar** por un 25 % más: llega en uno, dos o cuatro días.
 
 **Catálogo.** Cada pieza tiene en `home.json` identificador, precio, rareza, tienda, colección, categoría, estación, medidas, usos y si va fuera. El nombre y la descripción van por identificador en los textos y el dibujo en `Art/`. Añadir una pieza es añadir una línea, un texto y un dibujo.
 
@@ -97,6 +95,16 @@ Empieza vacía y pequeña (9 × 9) y crece cinco veces hasta 19 × 17. En el pra
 ## 6. La criatura
 
 Vive sola. Duerme de noche, sale a ratos (al café, a una tienda, al bosque, a la playa, a casa de alguien) y vuelve. Si no está en casa, la casa está vacía y el mapa enseña dónde anda; se puede ir a verla. Las primeras 24 horas solo hace sonidos y palabras sueltas. No enferma, no se pone triste por la ausencia y no pide nada.
+
+### Nadie camina
+
+Regla de Jaime (28-12-2026): **ningún personaje camina, se desliza ni se desplaza a la vista. Nunca.** Vale para la criatura, los vecinos, la llegada y cualquier escena nueva.
+
+- Cada cual está en una **viñeta**: un sitio fijo, una postura y algo entre manos. Sale de la hora real, de su carácter, de sus costumbres y de lo que pasa (`Vignettes.swift` para vecinos y paseos; `StageScene` para la criatura en casa).
+- En su sitio respira, parpadea, come, lee, cocina, pinta o duerme. Los gestos no mueven los pies.
+- La viñeta cambia con el tiempo. Si toca cambiar mientras se mira, se pasa una **hoja de papel** y detrás ya está la nueva; no se pasa en mitad de una conversación ni con un menú abierto.
+- Tocar el suelo no hace nada. Se cambia de sitio con el mapa y las pestañas.
+- La prueba lo vigila: `lib.js` anota cualquier personaje que se mueva, aparezca o desaparezca a la vista, y a quien hable sin que se le vea.
 
 ## 7. Introducción
 

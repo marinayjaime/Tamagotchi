@@ -1,4 +1,4 @@
-// La criatura sobre fondo transparente, para la llegada: anda, mira y espera mientras detrás pasa la lámina.
+// La criatura sobre fondo transparente, para la llegada: respira, mira y espera en su sitio de la lámina.
 import * as THREE from '../../vendor/three.module.min.js';
 import { paint } from '../paint.js';
 
@@ -13,7 +13,7 @@ export class Actor {
     const tall = record.height * .66, far = tall / Math.tan(THREE.MathUtils.degToRad(10)); this.camera.position.set(0, record.height * .47 + far * .1, far); this.camera.lookAt(0, record.height * .47, 0);
   }
   play(clip) { if (this.clip !== clip) { this.clip = clip; this.time = 0; } }
-  /** `night`: 0 de día, 1 bajo el farol. `side`: hacia dónde va (−1 izquierda, 1 derecha, 0 de frente). */
+  /** `night`: 0 de día, 1 bajo el farol. `side`: hacia dónde mira (−1 izquierda, 1 derecha, 0 de frente). */
   draw(dt, night, side = 0) {
     const { record, who } = this; if (!record) return; this.time += dt; const clip = record.actions.has(this.clip) ? this.clip : 'Idle', turn = side * 1.05;
     who.petHolder.rotation.y = turn; record.face_(Math.sin(turn)); record.stand(0, turn); this.stage.follow(record, clip, this.time, true, this.time % 4.1 < .12, dt, who);

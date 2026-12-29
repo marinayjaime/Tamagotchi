@@ -22,6 +22,9 @@ public struct MessMark: Equatable, Sendable {
 
 /// Dirige la escena sin depender de ningún motor gráfico: qué modelo se ve, dónde está la criatura,
 /// qué clip suena y cuándo se cambia de forma. Solo representa lo que el motor del juego ya decidió.
+///
+/// Nadie camina. Cada cual está en una viñeta (`StageScene`) y solo pasa a otra con `turn()`, que quien dibuja pide cuando la escena está tapada:
+/// mientras tanto, la viñeta nueva espera y se avisa con `scene:turn`.
 public struct StageDirector: Sendable {
     public private(set) var world: Model3D?
     public private(set) var worldPlayer: ClipPlayer?
@@ -49,10 +52,18 @@ public struct StageDirector: Sendable {
     private var looks: [String: CreatureLook] = [:]
     private var swapWaiting: String?
     private var focus: V3?
-    /// Lo que hace por su cuenta, según el motor.
-    public private(set) var job: StageJob?
-    /// La visita, o quien recibe en su casa.
+    /// La viñeta en la que debería estar la criatura; si no es la que se ve, espera a que se pase la hoja.
+    private var wanted: StageScene?
+    /// Falta avisar de que hay una viñeta nueva.
+    private var warned = false
+    /// Ha cambiado el sitio entero: se coloca sin esperar, porque quien dibuja ya lo tiene tapado.
+    var loose = true
+    /// Lo que tiene entre manos en la viñeta que se ve.
+    public var job: StageScene? { actor.flatMap { $0.scene.beats.isEmpty || $0.scene.absent || $0.base == .sleeping ? nil : $0.scene } }
+    /// La visita, o quien recibe en su casa, tal como se ve ahora.
     public internal(set) var companion: Companion?
+    /// Quién debería estar.
+    var expected: Companion?
     var guestModel: (form: String, model: Model3D, radius: Float)?
     /// Centro de cada pieza que se puede registrar.
     func searchPoint(_ item: HomeItem) -> V3? { sizes?.item(item.kind).flatMap { info in home.map { let c = $0.plan.rect(item, info).center; return V3(Float(c.x), 0, Float(c.z)) } } }
@@ -67,8 +78,8 @@ public struct StageDirector: Sendable {
     public var referenceTint: GeneticTint? { shownForm.flatMap { looks[$0] }.map { GeneticTint(look: $0, genome: nil) } }
     public var shownModel: Model3D? { shownForm.flatMap { models[$0] } }
 
-    /// Cambia de escenario. La criatura se recoloca en el punto de descanso del nuevo lugar.
-    var nav: NavGrid? { didSet { companion?.actor?.nav = nav; companion?.actor?.open = ground } }
+    /// Suelo libre donde se puede colocar a alguien.
+    var nav: NavGrid?
     /// Suelo del escenario sin contar lo que haya que limpiar.
     public private(set) var ground: NavGrid?
     public private(set) var messes: [MessMark] = []
@@ -84,36 +95,27 @@ public struct StageDirector: Sendable {
     /// Suelo del jardín, tal como viene con el escenario.
     private var yard: NavGrid?
 
-    /// Pone o cambia la casa. Quien esté dentro se recoloca si le ha caído un mueble encima.
+    /// Pone o cambia la casa.
     public mutating func setHome(_ plan: HomePlan, _ catalog: HomeCatalog) {
         guard home?.plan != plan || home?.room != nil else { return }
-        move(to: HomeSpace(plan, catalog), catalog, entering: false)
+        move(to: HomeSpace(plan, catalog), catalog)
     }
 
-    /// Lleva a un sitio pintado: una tienda o la casa de un vecino. Al llegar aparece en la entrada; si solo cambia lo que se vende, sigue donde estaba.
+    /// Lleva a un sitio pintado: una tienda o la casa de un vecino. Allí cada cual tiene su sitio marcado en la lámina.
     public mutating func setRoom(_ room: PaintedRoom, _ catalog: HomeCatalog) {
         guard home?.room != room else { return }
-        move(to: HomeSpace(room, catalog), catalog, entering: home?.room?.plate != room.plate)
+        move(to: HomeSpace(room, catalog), catalog)
     }
 
-    private mutating func move(to space: HomeSpace, _ catalog: HomeCatalog, entering: Bool) {
+    private mutating func move(to space: HomeSpace, _ catalog: HomeCatalog) {
+        // Otra lámina es otra escena; si solo cambian los muebles, la que se ve espera a que se pase la hoja.
+        if home?.room?.plate != space.room?.plate { loose = true }
         home = space
         sizes = catalog
-        defer { if companion?.actor != nil { let kept = companion!.leaving; if kept { companion = nil } else { companion?.fresh = false; seatCompanion() } } }
         joinGround()
         guard let world, let home, let fresh = SceneLayout.lot(world, home: home) else { return }
         layout = fresh
         refreshNav()
-        guard var current = actor else { return }
-        current.layout = fresh
-        current.nav = nav; current.open = ground
-        current.restPoint = fresh.rest(for: room)
-        current.perform([], replacing: true)
-        if entering, let entry = home.anchors["entry"] {
-            current.position = current.stand(V3(Float(entry.x), 0, Float(entry.z))); current.yaw = restYaw
-            if current.base != .sleeping { current.perform([.faceCamera, .play(.wave, seconds: nil)], replacing: true) }
-        } else if current.base == .sleeping { current.setBase(.sleeping, immediate: true) } else { current.position = current.stand(V3(current.position.x, 0, current.position.z)) }
-        actor = current
         messes = messes.map { var mark = $0; mark.at = settled(mark.at); return mark }
     }
 
@@ -124,11 +126,11 @@ public struct StageDirector: Sendable {
         let cols = Int(((yard.x0 + Float(yard.cols) * cell - x0) / cell).rounded()), rows = Int(((yard.z0 + Float(yard.rows) * cell - z0) / cell).rounded())
         // Un sitio pintado no tiene jardín ni prado detrás de la puerta.
         if home.room != nil { ground = NavGrid(x0: Float(HomeSpace.x0), z0: Float(HomeSpace.z0), cell: cell, cols: HomeSpace.cols, rows: HomeSpace.rows, free: home.free); return }
-        let half = Float(home.plan.cols) * Float(HomePlan.unit) + 0.3
+        let half = Float(home.plan.painted.map { $0.floor.map { abs($0.x) }.max() ?? 0 } ?? Double(home.plan.cols) * HomePlan.unit) + 0.3
         var free = [Bool](repeating: false, count: cols * rows)
         for r in 0..<rows { for c in 0..<cols {
             let x = x0 + (Float(c) + 0.5) * cell, z = z0 + (Float(r) + 0.5) * cell
-            // Delante de la casa, las jardineras y el escalón: solo se pasa por en medio.
+            // Delante de la casa, las jardineras y el escalón: solo se cabe por en medio.
             if z < 1.4, abs(x) < half || z < 1.2 {
                 free[r * cols + c] = z < 1.2 ? HomeSpace.index(Double(x), Double(z)).map { home.free[$0] } ?? false : abs(x) < 0.8
             } else { free[r * cols + c] = yard.isFree(V3(x, 0, z), radius: 0.01) }
@@ -144,17 +146,8 @@ public struct StageDirector: Sendable {
         player.play("AmbientLoop", loop: true, fade: 0)
         worldPlayer = player
         layout = home.flatMap { SceneLayout.lot(model, home: $0) }
-        if var current = actor, let layout {
-            current.layout = layout
-            current.nav = nil
-            current.restPoint = layout.rest(for: room)
-            current.position = current.restPoint
-            current.perform([], replacing: true)
-            current.setBase(current.base, immediate: true)
-            actor = current
-        }
-        // En otra parcela, quien acompaña se vuelve a colocar cuando haya suelo.
-        companion?.actor = nil
+        loose = true
+        companion = nil
         focus = nil
         nav = nil
         ground = nil
@@ -166,18 +159,12 @@ public struct StageDirector: Sendable {
         }
     }
 
-    /// Mapa de suelo libre del escenario actual. Recoloca a la criatura si estaba encima de un mueble.
+    /// Mapa de suelo libre del escenario actual.
     public mutating func setGround(_ grid: NavGrid) {
+        if ground == nil { loose = true }
         yard = grid
         joinGround()
         refreshNav()
-        if companion?.actor == nil { seatCompanion() }
-        guard var current = actor else { return }
-        current.nav = nav; current.open = ground
-        if current.steps.isEmpty, current.base != .sleeping, layout?.spawn.y ?? 0 > current.position.y - 0.3 {
-            current.position = current.stand(current.position)
-        }
-        actor = current
     }
 
     /// Espacio que ocupa cada criatura en el suelo, medido en su modelo.
@@ -188,8 +175,7 @@ public struct StageDirector: Sendable {
 
     private mutating func applyRadius() {
         guard let shownForm else { return }
-        actor?.nav = nav; actor?.open = ground
-        // La barriga cede un poco; los pasos de la casa admiten hasta 0,44.
+        // La barriga cede un poco.
         actor?.radius = max(0.12, min(0.44, (radii[shownForm] ?? 0.35) * (tint?.scale ?? 1) * 0.92))
     }
 
@@ -202,10 +188,10 @@ public struct StageDirector: Sendable {
         }
     }
 
-    /// Ajusta la escena a la partida. Con `immediate` coloca todo sin transiciones (al abrir o restaurar).
+    /// Ajusta la escena a la partida. Con `immediate` coloca todo sin esperar a pasar la hoja (al abrir, restaurar o cambiar de sitio).
+    /// `act`: en qué se la encuentra cuando está de visita. `waiting`: durante la llegada se queda en su sitio de siempre. `slot`: el rato del día.
     public mutating func sync(pet: Pet?, snapshot: PetSnapshot?, catalog: Catalog, immediate: Bool,
-                              doing: Doing? = nil, activity: Balance.LifeRules.Activity? = nil, homely: Bool = false) {
-        job = doing.flatMap { stageJob($0, activity) }
+                              doing: Doing? = nil, activity: Balance.LifeRules.Activity? = nil, act: Vignette? = nil, alone: Bool = false, waiting: Bool = false, slot: Int = 0) {
         guard let pet, pet.hasHatched, let formID = pet.formID, let form = catalog.form(formID) else {
             actor = nil
             if shownForm != nil { appearanceRevision += 1 }
@@ -218,14 +204,17 @@ public struct StageDirector: Sendable {
             models.removeAll()
             radii.removeAll()
             showsEgg = pet != nil
+            wanted = nil
+            settleCompanion(immediate)
             return
         }
         room = pet.room
-        actor?.homely = homely
         genome = pet.genome
         looks[formID] = form.look
         let base = PetChoreography.base(for: snapshot?.mood ?? .content)
         wantedBase = base
+        wanted = compose(asleep: base == .sleeping, doing: doing, activity: activity, act: act, waiting: waiting, slot: slot)
+        if alone { wanted = StageScene(id: "away", at: wanted?.at ?? V3(0, 0, 0)); wanted?.absent = true }
         if shownForm == nil || immediate {
             pendingForm = nil
             swapWaiting = nil
@@ -245,23 +234,18 @@ public struct StageDirector: Sendable {
             showsEgg = false
             if shownForm != formID || actor == nil { install(formID) }
             if var current = actor, let layout {
-                current.homely = homely
-                current.restPoint = layout.rest(for: room)
                 if hatching {
-                    current.position = layout.bed
+                    current.place(StageScene(id: "birth", at: layout.bed, stand: layout.bedApproach), base: .idle)
                     // Primero se abre el huevo; después nace la criatura. Con arte sin huevo ni `Birth`, solo despierta.
                     let model = models[formID]
                     let birth: [PetStep] = model?.clips[PetClip.birth.rawValue] == nil ? [.play(.wake, seconds: nil)]
                         : [.play(.idle, seconds: StageDirector.eggOpening), .play(.birth, seconds: nil)]
-                    current.perform(birth + [.hop(to: layout.bedApproach), .faceCamera,
-                                     .play(.happy, seconds: nil), .play(.wave, seconds: nil)], replacing: true)
-                } else {
-                    current.setBase(base, immediate: true)
-                    if job != nil { current.setJob(job, immediate: true) }
-                }
-                actor = current
+                    current.perform(birth + [.faceCamera, .play(.happy, seconds: nil), .play(.wave, seconds: nil)], replacing: true)
+                    actor = current
+                    loose = false
+                    settleCompanion(immediate)
+                } else { turn() }
             }
-            if immediate { focus = nil }
             return
         }
         if shownForm != formID, pendingForm != formID {
@@ -277,13 +261,62 @@ public struct StageDirector: Sendable {
                 appearanceRevision += 1
             }
         }
-        if var current = actor, let layout {
-            current.restPoint = layout.rest(for: room)
-            if pendingForm == nil { current.setBase(base) }
-            current.plea = urge > 0 ? layout.toiletApproach : layout.plea(for: snapshot?.mood ?? .content)
-            if pendingForm == nil { current.setJob(job) }
-            actor = current
+        if pendingForm == nil { if loose { turn() } else if stale { warned = false } }
+    }
+
+    /// Hay una viñeta nueva esperando a que se pase la hoja.
+    public var stale: Bool { petStale || companionStale }
+    /// Dónde está lo que cambia (la z de lo que se ve y de lo que se verá): si nada de eso está a la vista, no hace falta pasar la hoja.
+    public var turning: [Float]? {
+        guard stale else { return nil }
+        var out: [Float] = []
+        if petStale { out += [actor.flatMap { $0.scene.absent ? nil : $0.position.z }, wanted.flatMap { $0.absent ? nil : $0.at.z }].compactMap { $0 } }
+        if companionStale { out += [companion?.actor?.position.z, expected.map { $0.telling == .garden ? 3.5 : 0 }].compactMap { $0 } }
+        return out
+    }
+    private var petStale: Bool {
+        guard pendingForm == nil, let actor, let wanted, let base = wantedBase else { return false }
+        return !actor.scene.same(as: wanted) || (base == .sleeping) != (actor.base == .sleeping)
+    }
+
+    /// Pasa la hoja: cada cual aparece ya en su viñeta nueva. Se llama con la escena tapada o cuando no se está mirando.
+    public mutating func turn() {
+        let moved = petStale
+        warned = false; loose = false
+        if moved, let wanted {
+            actor?.place(wanted, base: wantedBase)
+            focus = nil
         }
+        // Si ella cambia de sitio, a su lado hay que volver a mirar dónde cabe la compañía.
+        if moved, home?.room == nil { companion = nil }
+        settleCompanion(true)
+    }
+
+    /// Dónde y en qué se encuentra a la criatura.
+    private func compose(asleep: Bool, doing: Doing?, activity: Balance.LifeRules.Activity?, act: Vignette?, waiting: Bool, slot: Int) -> StageScene? {
+        guard let layout else { return nil }
+        if let home, home.room != nil, let at = home.anchors["visitor"] {
+            let here = V3(Float(at.x), 0, Float(at.z)), host = home.anchors["host"].map { V3(Float($0.x), 0, Float($0.z)) }
+            return StageScene(id: "visit:\(act?.act ?? "")", at: here, look: host, beats: act?.beats ?? [], hold: act?.hold)
+        }
+        if asleep { return StageScene(id: "sleep", at: layout.bed, stand: layout.bedApproach, asleep: true) }
+        let own = doing.flatMap { doing in activity.flatMap { scene(doing, $0) } }
+        // Cuando alguien viene a contar algo, está donde se cuenta: si ya andaba por allí con lo suyo, sigue; si no, a su lado.
+        if let place = expected?.telling, waiting || place == .garden || (own?.at.z ?? 9) > 1.2 { return StageScene(id: "hear:" + place.rawValue, at: standing(place.listener)) }
+        if waiting { return StageScene(id: "wait", at: standing(layout.spawn)) }
+        if let own { return own }
+        // Sin nada entre manos, en alguno de sus sitios de la casa, y otro distinto al rato siguiente.
+        let calm = layout.spots.filter { ($0.zone == .home || $0.zone == .kitchen) && $0.id != "play" }
+        guard !calm.isEmpty else { return StageScene(id: "rest", at: standing(layout.spawn)) }
+        let spot = calm[Int(StableHash.fnv1a("\(slot):\(genome?.seed ?? 0):reposo") % UInt64(calm.count))], stand = standing(spot.stand)
+        return StageScene(id: "rest:\(spot.id):\(slot)", at: spot.seat ?? stand, stand: stand, look: spot.look, beats: ["Idle:6", "LookAround", "Idle:7", "cam", "Happy"])
+    }
+
+    /// Un sitio del suelo donde quepa quien se pone.
+    func standing(_ p: V3, radius: Float? = nil) -> V3 {
+        guard p.y < 0.3, let nav else { return p }
+        let q = nav.settle(p, radius: radius ?? actor?.radius ?? 0.3)
+        return V3(q.x, p.y, q.z)
     }
 
     private mutating func install(_ formID: String) {
@@ -292,31 +325,32 @@ public struct StageDirector: Sendable {
             current.setModel(model)
             actor = current
         } else {
-            var created = PetActor(model: model, layout: layout, at: layout.rest(for: room), seed: genome?.seed ?? 1)
+            var created = PetActor(model: model, scene: wanted ?? StageScene(id: "wait", at: layout.rest), seed: genome?.seed ?? 1)
             created.restYaw = restYaw
-            created.yaw = restYaw
+            if let wantedBase { created.place(created.scene, base: wantedBase) }
             actor = created
+            loose = true
         }
         shownForm = formID
         pendingForm = nil
         if missingForm == formID { missingForm = nil }
         tint = looks[formID].map { GeneticTint(look: $0, genome: genome) }
         applyRadius()
-        if var current = actor, current.steps.isEmpty, current.base != .sleeping { current.position = current.stand(current.position); actor = current }
         models = models.filter { $0.key == formID }
         appearanceRevision += 1
     }
 
-    private func stageJob(_ doing: Doing, _ activity: Balance.LifeRules.Activity?) -> StageJob? {
-        guard let layout, let activity else { return nil }
-        // Si en la casa hay varios (dos sofás, tres ventanas), cada vez va a uno.
+    private func scene(_ doing: Doing, _ activity: Balance.LifeRules.Activity) -> StageScene? {
+        guard let layout else { return nil }
+        // Si en la casa hay varios (dos sofás, tres ventanas), cada vez está en uno.
         let same = layout.places.keys.filter { $0 == doing.place || $0.hasPrefix(doing.place + "~") }.sorted()
         guard !same.isEmpty else { return nil }
         let name = same[Int(abs(doing.startedAt.timeIntervalSince1970).truncatingRemainder(dividingBy: 9973)) % same.count], bits = name.split(separator: "~", maxSplits: 1)
         func part(_ suffix: String) -> V3? { layout.place(bits[0] + suffix + (bits.count > 1 ? "~" + bits[1] : "")) }
-        guard let stand = layout.place(name) else { return nil }
-        return StageJob(id: doing.id, startedAt: doing.startedAt, stand: stand, look: activity.set.flatMap { ground(for: $0, at: stand) } ?? part("_look"),
-                        seat: part("_seat"), beats: activity.beats, hold: activity.hold, set: activity.set)
+        guard let at = layout.place(name) else { return nil }
+        let stand = standing(at), seat = part("_seat")
+        return StageScene(id: "\(doing.id)@\(Int(doing.startedAt.timeIntervalSince1970))", at: seat ?? stand, stand: stand, look: activity.set.flatMap { ground(for: $0, at: stand) } ?? part("_look"),
+                          beats: activity.beats, hold: activity.hold, set: activity.set, doing: doing)
     }
 
     /// Dónde va en el césped lo que saca para jugar: el charco y las hojas, bajo sus pies; el muñeco, a un lado; el mantel, delante.
@@ -348,20 +382,11 @@ public struct StageDirector: Sendable {
         return best.at
     }
 
-    /// Las obras empezadas ocupan su sitio: nadie las atraviesa.
+    /// Las obras empezadas ocupan su sitio: ahí no se coloca a nadie.
     public mutating func setWorks(_ ids: [String]) {
         guard ids != works else { return }
         works = ids
         refreshNav()
-        actor?.nav = nav; actor?.open = ground
-    }
-
-    /// Se entra y se sale de la bañera por un punto del suelo donde quepa la criatura.
-    private func standing(_ layout: SceneLayout, _ actor: PetActor) -> SceneLayout {
-        var out = layout
-        out.bathApproach = actor.stand(layout.bathApproach)
-        out.toiletApproach = actor.stand(layout.toiletApproach)
-        return out
     }
 
     private mutating func refreshNav() {
@@ -388,7 +413,8 @@ public struct StageDirector: Sendable {
             let live = now.timeIntervalSince(mess.at) < 30 && actor.map { $0.base != .sleeping && $0.position.y < 0.3 } ?? false && pendingForm == nil
             let bytes = mess.id.uuid
             var rng = SeededRNG(seed: UInt64(bytes.0) << 24 | UInt64(bytes.3) << 16 | UInt64(bytes.7) << 8 | UInt64(bytes.15) | 1)
-            var spot = live ? actor!.position : layout.rest
+            // Ella no se mueve de donde está: lo que haya que limpiar queda a su lado.
+            var spot = live ? V3(actor!.position.x + (actor!.position.x > 0 ? -0.75 : 0.75), actor!.position.y, actor!.position.z + 0.1) : layout.rest
             for _ in 0..<12 {
                 if !live, !layout.spots.isEmpty {
                     let stand = layout.spots[rng.nextInt(in: 0...(layout.spots.count - 1))].stand
@@ -406,7 +432,6 @@ public struct StageDirector: Sendable {
         if marks != messes {
             messes = marks
             refreshNav()
-            actor?.nav = nav; actor?.open = ground
         }
         return placed
     }
@@ -417,19 +442,14 @@ public struct StageDirector: Sendable {
         return V3(p.x, near.y, p.z)
     }
 
-    /// Se pone en cuclillas, lo suelta, se aparta y lo mira con apuro.
-    private func squat(_ mark: MessMark, _ actor: PetActor) -> [PetStep] {
-        // Hacia un lado, no delante: si no, taparía lo que hay que limpiar.
-        let here = mark.at, reach = 0.4 + actor.radius, home = layout?.rest ?? here, side: Float = home.x >= here.x ? 1 : -1
-        let options = [side, -side].map { actor.stand(V3(here.x + $0 * reach, here.y, here.z - 0.1)) }
-        let aside = options.first { abs($0.x - here.x) > reach * 0.8 } ?? options[0]
-        return [.move(to: here, run: true), .faceCamera, .play(.sit, seconds: nil), .signal("plop:" + mark.mess.id.uuidString),
-                .move(to: aside, run: false), .turn(toward: here), .play(.sad, seconds: nil), .faceCamera, .play(.sad, seconds: nil)]
+    /// Se pone en cuclillas y lo mira con apuro, sin moverse del sitio.
+    private func squat(_ mark: MessMark) -> [PetStep] {
+        [.faceCamera, .play(.sit, seconds: nil), .signal("plop:" + mark.mess.id.uuidString), .turn(toward: mark.at), .play(.sad, seconds: nil), .faceCamera, .play(.sad, seconds: nil)]
     }
 
     /// Representa los sucesos que el motor ya aplicó.
     public mutating func handle(_ events: [GameEvent]) {
-        guard var current = actor, let layout, pendingForm == nil else { return }
+        guard var current = actor, pendingForm == nil else { return }
         for event in events {
             switch event {
             case .evolved, .hatched, .fellAsleep, .wokeUp: continue
@@ -438,20 +458,8 @@ public struct StageDirector: Sendable {
             // Dormida no se levanta a reaccionar: sigue durmiendo.
             default:
                 if current.base == .sleeping { continue }
-                if case .accident = event, let mark = messes.last(where: \.hidden) { current.perform(squat(mark, current), replacing: true); continue }
-                // A mano: la coreografía de siempre no se repite. Si se deja a medias, termina ella sola donde está.
-                if let kind = handCare {
-                    if case .handCared = event { current.perform(PetChoreography.steps(for: event, layout: standing(layout, current)), replacing: true); current.caring = true; continue }
-                    if event == .bathed, kind == "bath" {
-                        if !events.contains(.handCared(.bath)), current.position.groundDistance(to: layout.bath) < 0.3 {
-                            current.perform([.signal("bath:on"), .play(.bathe, seconds: 5), .signal("bath:off"), .hop(to: standing(layout, current).bathApproach), .faceCamera, .signal("thanks:bath"), .play(.happy, seconds: nil)], replacing: true)
-                            current.caring = true
-                        } else if !events.contains(.handCared(.bath)) { current.perform(PetChoreography.steps(for: event, layout: standing(layout, current)), replacing: true); current.caring = true }
-                        continue
-                    }
-                    if event == .brushed, kind == "teeth" { if !events.contains(.handCared(.teeth)) { current.perform([.signal("teeth:off")] + PetChoreography.steps(for: event, layout: layout), replacing: true) }; continue }
-                }
-                var steps = PetChoreography.steps(for: event, layout: standing(layout, current))
+                if case .accident = event, let mark = messes.last(where: \.hidden) { current.perform(squat(mark), replacing: true); continue }
+                var steps = PetChoreography.steps(for: event)
                 // Si se ha olvidado de tirar de la cadena, no suena.
                 if event == .usedToilet, toiletFull { steps.removeAll { $0 == .signal("flush") } }
                 // Atenderla va por delante de las celebraciones que tuviera en cola; dos cuidados seguidos se hacen en orden.
@@ -468,32 +476,13 @@ public struct StageDirector: Sendable {
         actor = current
     }
 
-    /// Cuidado con el dedo en marcha: `bath` o `teeth`. Se queda en su sitio hasta que se acaba.
-    public private(set) var handCare: String?
-
-    /// Va a la bañera o al espejo y espera allí. Avisa al llegar (`bath:on`, `teeth:on`).
-    public mutating func beginCare(_ kind: String) -> Bool {
-        guard var current = actor, let layout, pendingForm == nil, current.base != .sleeping else { return false }
-        let at = standing(layout, current)
-        if kind == "bath" {
-            current.perform([.move(to: at.bathApproach, run: true), .hop(to: layout.bath), .faceCamera, .signal("bath:on"), .play(.bathe, seconds: 1200)], replacing: true)
-        } else {
-            current.perform([.move(to: layout.place("mirror") ?? layout.care, run: true), .faceCamera, .signal("teeth:on"), .play(.idle, seconds: 1200)], replacing: true)
-        }
-        current.caring = true
-        actor = current
-        handCare = kind
-        return true
-    }
-    public mutating func endCare() { handCare = nil }
-
     /// Gesto que acompaña a una frase: la criatura mira al frente y hace el clip pedido.
     /// No interrumpe lo que esté haciendo ni el sueño. Sin un gesto propio, habla.
     @discardableResult
     public mutating func gesture(_ name: String) -> Bool {
         guard var current = actor, pendingForm == nil, !current.isBusy || current.leisure, current.base != .sleeping else { return false }
         var clip = PetClip(rawValue: name) ?? .talk
-        // Lo que necesita su sitio (bañera, plato, cuenco) o cambia de estado no se gesticula en cualquier parte.
+        // Lo que necesita su sitio (bañera, plato, cuenco) o cambia de estado no se gesticula en cualquier parte; andar, nunca.
         if [.idle, .sleep, .wake, .evolve, .walk, .run, .blink, .birth, .bathe, .eat, .drink].contains(clip) || PetClip.works.contains(clip) { clip = .talk }
         guard shownModel?.clips[clip.rawValue] != nil else { return false }
         current.perform([.faceCamera,
@@ -508,12 +497,8 @@ public struct StageDirector: Sendable {
         var signals: [String] = []
         if var current = actor {
             signals = current.update(dt)
-            if pendingForm == nil, let wantedBase, current.base != wantedBase, !current.isBusy || current.leisure { current.setBase(wantedBase) }
-            // Nunca se queda encima de algo que hay que limpiar ni metida en un mueble.
-            if current.steps.isEmpty, current.base != .sleeping, current.position.y < 0.12, let nav, !nav.isFree(current.position, radius: current.radius * 0.95) {
-                let free = current.stand(current.position)
-                if free.groundDistance(to: current.position) > 0.04 { current.perform([.move(to: free, run: false), .faceCamera], leisure: true) }
-            }
+            // El ánimo cambia en el sitio; dormirse y levantarse se ven al pasar la hoja, salvo el despertar, que es en la cama.
+            if pendingForm == nil, let wantedBase, current.base != wantedBase, wantedBase != .sleeping, !current.occupied { current.setBase(wantedBase) }
             actor = current
         }
         signals += updateCompanion(dt)
@@ -521,8 +506,10 @@ public struct StageDirector: Sendable {
         if messes.contains(where: \.hidden) {
             let waiting = actor?.steps ?? []
             for i in messes.indices where messes[i].hidden && !waiting.contains(.signal("plop:" + messes[i].mess.id.uuidString)) { messes[i].hidden = false }
-            if !messes.contains(where: \.hidden) { refreshNav(); actor?.nav = nav; actor?.open = ground }
+            if !messes.contains(where: \.hidden) { refreshNav() }
         }
+        // Se avisa una vez, cuando nadie está a medias de nada: quien dibuja pasa la hoja en cuanto puede.
+        if !warned, stale, actor?.occupied != true { warned = true; signals.append("scene:turn") }
         for signal in signals where signal.hasPrefix("swap:") {
             let formID = String(signal.dropFirst(5))
             if models[formID] != nil { install(formID) } else { swapWaiting = formID; missingForm = formID }

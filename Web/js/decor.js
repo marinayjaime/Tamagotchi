@@ -18,7 +18,6 @@ const put = (text, i, letter) => text.slice(0, i) + letter + text.slice(i + 1);
 
 /** Signos de las herramientas de pared y de los botones, con un trazo cada uno. */
 const SIGN = {
-  flip: 'M4 9.500a8.500 8.500 0 0 1 15-1.500M19.500 3.500v5h-5M20 14.500a8.500 8.500 0 0 1-15 1.500M4.500 20.500v-5h5',
   plus: 'M12 5v14M5 12h14', back: 'm14.500 5-7 7 7 7',
   w: 'M3 6h18v12H3Zm0 4h18M3 14h18M9 6v4m6-4v4M6 10v4m6-4v4m6-4v4M9 14v4m6-4v4', r: 'M3 8h18M3 18h18M6 8v10m4-10v10m4-10v10m4-10v10', g: 'M4 5h16v14H4Zm0 14L20 5M4 5l16 14M12 5l8 7-8 7-8-7Z',
   d: 'M4 20V5h5m11 15V5h-5M9 20h6M9 5v15m6-15v15', '.': 'm8 19-4-4L14 5l6 6-8 8Zm0 0h12M10 9l6 6', turn: 'M19 12a7 7 0 1 1-2.300-5.200M19 3.500V8h-4.500', store: 'M4 8h16v12H4ZM3 4h18v4H3Zm9 7v6m-2.500-2.500L12 17l2.500-2.500', undo: 'M8 5 4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9', redo: 'm16 5 4 4-4 4m4-4H10a5.500 5.500 0 0 0 0 11h5', room: 'M4 4h16v16H4Zm3 3h10v10H7Z', tile: 'M4 4h16v16H4Zm8 0v16m-8-8h16',
@@ -31,16 +30,17 @@ export class Decor {
     this.app = app; this.on = false; this.shots = new Map(); this.fingers = new Map();
     this.marks = new THREE.Group(); this.marks.visible = false;
     const glass = (color, opacity) => new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthTest: false, depthWrite: false, side: THREE.DoubleSide });
-    this.foot = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), glass('#8fd14f', .85)); this.foot.material.depthTest = true; this.foot.renderOrder = 2;
     this.line = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1), glass('#7fbf4d', .55)); this.line.renderOrder = 21;
     this.area = new THREE.Mesh(new THREE.BufferGeometry(), glass('#fff3b0', 0)); this.area.renderOrder = 18;
     this.rim = new THREE.Mesh(new THREE.BufferGeometry(), glass('#ffffff', .95)); this.rim.material.depthTest = true; this.rim.renderOrder = 19;
     this.net = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#5a3a22', transparent: true, opacity: .3, depthTest: false })); this.net.renderOrder = 19;
-    this.marks.add(this.foot, this.line, this.net, this.area, this.rim); app.stage.scene.add(this.marks);
+    this.marks.add(this.line, this.net, this.area, this.rim); app.stage.scene.add(this.marks);
     this.bind();
   }
   get info() { return this.app.stage.house.info; }
   get home() { return this.app.state().home; }
+  /** La casa pintada: se coloca en todo su suelo y se cuelga de sus muros. */
+  get shell() { return this.app.stage.house.shell; }
   item(id = this.held) { return this.plan?.items.find(item => item.id === id); }
 
   // ---------- Entrar y salir ----------
@@ -52,7 +52,7 @@ export class Decor {
   close() {
     if (!this.on) return;
     this.on = false; this.held = null; this.trial = null; this.fingers.clear(); document.body.classList.remove('decorating'); this.app.root.classList.remove('moving'); this.app.root.hidden = true; this.app.root.replaceChildren(); this.marks.visible = false;
-    this.app.stage.house.flat = false; this.app.stage.decorate(null); this.app.closed();
+    this.app.stage.house.flat = false; this.app.stage.decorated(); this.app.closed();
   }
   get dirty() { return JSON.stringify(this.plan) !== JSON.stringify(this.base); }
   leave() {
@@ -72,6 +72,7 @@ export class Decor {
   go(mode) {
     const { house, decor } = this.app.stage, flat = mode === 'walls'; if (this.trial) this.withdraw();
     this.held = null; this.room = null; this.style = null; this.selling = false; this.cat = null; this.later = false; this.mode = mode; this.app.sound.play('tap');
+    if (mode === 'paint' && this.shell) { this.whole = true; this.room = { c: (COLS - this.plan.cols) / 2, r: 0 }; }
     if (house.flat !== flat) { house.flat = flat; decor.tilt = flat ? 1.36 : undefined; decor.rate = 5; this.rebuild(); }
     if (mode !== 'shop') this.wide(); this.mark(); this.draw();
   }
@@ -122,7 +123,7 @@ export class Decor {
   }
   add(kind) {
     const { stage } = this.app, at = stage.decor.at, item = this.app.spot(this.plan, kind, at.x, at.z), before = JSON.stringify(this.plan);
-    if (!item) { this.app.toast(t('decor.full')); this.app.sound.play('sad'); return; }
+    if (!item) { this.app.toast(t(this.info[kind].slot === 'top' ? 'decor.notop' : 'decor.full')); this.app.sound.play('sad'); return; }
     if (this.left(kind) <= 0) this.trial = { what: kind, price: this.info[kind].price, before };
     const { held, mode } = this; this.held = item.id; this.mode = 'item'; if (!this.change(plan => plan.items.push(item))) { this.trial = null; this.held = held; this.mode = mode; return; }
     const spot = stage.house.spot(this.item()); this.look(spot.x, spot.z, 5.6); this.pop = 1; this.mark(); this.app.sound.play('pop'); this.app.haptic();
@@ -159,6 +160,14 @@ export class Decor {
       }
       return best && { host: best.host, spot: best.spot };
     }
+    if (this.shell && (info.slot === 'wall' || info.slot === 'window')) {
+      // El muro pintado que toca el rayo; si no toca ninguno, el que quede más cerca.
+      const { origin: o, direction: d } = ray, mid = (info.y0 + info.y1) / 2; let best = null;
+      this.shell.walls.forEach((line, wall) => { let from = 0; for (let i = 0; i + 1 < line.length; i++) { const [x0, z0, t0] = line[i], [x1, z1, t1] = line[i + 1], long = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / long, dz = (z1 - z0) / long, k = ((x0 - o.x) * -dz + (z0 - o.z) * dx) / (d.x * -dz + d.z * dx), s = (o.x + d.x * k - x0) * dx + (o.z + d.z * k - z0) * dz, y = o.y + d.y * k, out = Math.max(0, -s, s - long) + Math.max(0, .2 - y) + Math.max(0, y - (t0 + (t1 - t0) * clamp(s / long, 0, 1))); if (!best || out < best.out) best = { wall, out, y, along: from + clamp(s, 0, long) }; from += long; } });
+      const { walls } = this.shell, room = walls[best.wall].reduce((sum, p, i, line) => i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0, 0), wide = this.app.stage.house.cells(best.wall, info); if (!wide) return null; const most = Math.max(0, Math.floor(room / U + .02) - wide);
+      const lift = Math.max(Math.ceil((.32 - info.y0) * 10), Math.round((best.y - grab.y - mid) * 10));
+      return { x: clamp(Math.round((best.along - (best.wall === this.drag.wall ? grab.along : 0)) / U - wide / 2), 0, most), z: best.wall, turn: 0, lift: lift || null };
+    }
     if (info.slot === 'wall' || info.slot === 'window') {
       // Los tres muros: gana el que toca el rayo de verdad; si no toca ninguno, el del fondo.
       const { width: W, back } = house, { origin: o, direction: d } = ray, mid = (info.y0 + info.y1) / 2, tries = [];
@@ -168,14 +177,16 @@ export class Decor {
       const at = best.turn === 0 ? { x: clamp(n, -cols, cols - info.w), z: deep } : { x: best.turn === 1 ? -cols : cols - info.d, z: clamp(n, deep, 4 - info.w) };
       const lo = Math.ceil((.93 - info.y0) * 10 - .01); return { ...at, turn: best.turn, lift: lift == null ? null : Math.max(lo, lift) || null };
     }
-    const k = -ray.origin.y / ray.direction.y, x = ray.origin.x + ray.direction.x * k - grab.x, z = ray.origin.z + ray.direction.z * k - grab.z, c = this.plan.cols, r = this.plan.rows;
+    const k = -ray.origin.y / ray.direction.y, x = ray.origin.x + ray.direction.x * k - grab.x, z = ray.origin.z + ray.direction.z * k - grab.z, c = this.plan.cols, r = this.plan.rows, { box } = house;
+    if (this.shell) return { x: clamp(Math.round(x / U - q.w / 2), Math.floor(box.x0 / U), Math.ceil(box.x1 / U) - q.w), z: clamp(Math.round(z / U - q.d / 2), Math.floor(box.z0 / U), 4 - q.d) };
     return { x: clamp(Math.round(x / U - q.w / 2), -c, c - q.w), z: clamp(Math.round(z / U - q.d / 2), 4 - 2 * r, 4 - q.d) };
   }
   /** Coge la pieza por donde se ha tocado. */
   grip(d) {
     const { stage } = this.app, { house } = stage; this.held = d.hit; this.mode = 'item'; const item = this.item(), info = this.info[item.kind], mural = info.slot === 'wall' || info.slot === 'window', ray = stage.ray(d.x, d.y).clone(), at = house.spot(item);
-    Object.assign(d, { mode: 'carry', from: JSON.stringify(this.plan), turn: item.turn, grab: { x: 0, z: 0, along: 0, y: 0 } }); stage.decor.rate = 14; const first = this.aim(ray, { clientX: d.x, clientY: d.y });
-    if (mural) { const q = house.rect(first ? { ...item, ...first } : item), p = house.rect(item); d.grab = first?.turn === item.turn ? { along: (item.turn === 0 ? q.x - p.x : q.z - p.z) * U, y: ((first.lift || 0) - (item.lift || 0)) * .1 } : { along: 0, y: 0 }; }
+    Object.assign(d, { mode: 'carry', from: JSON.stringify(this.plan), turn: item.turn, wall: null, grab: { x: 0, z: 0, along: 0, y: 0 } }); stage.decor.rate = 14; const first = this.aim(ray, { clientX: d.x, clientY: d.y });
+    if (mural && this.shell) { if (first?.z === item.z) d.grab = { along: (first.x - item.x) * U, y: ((first.lift || 0) - (item.lift || 0)) * .1 }; d.wall = item.z; }
+    else if (mural) { const q = house.rect(first ? { ...item, ...first } : item), p = house.rect(item); d.grab = first?.turn === item.turn ? { along: (item.turn === 0 ? q.x - p.x : q.z - p.z) * U, y: ((first.lift || 0) - (item.lift || 0)) * .1 } : { along: 0, y: 0 }; }
     else if (info.slot !== 'top') { const k = -ray.origin.y / ray.direction.y; d.grab = { x: ray.origin.x + ray.direction.x * k - at.x, z: ray.origin.z + ray.direction.z * k - at.z }; }
     this.app.root.classList.add('moving'); this.app.haptic(); this.mark(); this.draw();
   }
@@ -317,6 +328,7 @@ export class Decor {
       const tap = d.moved < 7;
       if (d.mode === 'wall') { if (!tap) return this.build(d.list || []); if (this.tool === 'room') return this.app.toast(t('decor.how.room')); return d.edge && this.build([d.edge]); }
       if (!tap || d.mode === 'tiles') return;
+      if (this.mode === 'paint' && this.shell) return;
       if (this.mode === 'paint') return this.enter(this.tileAt(this.app.stage.ray(event.clientX, event.clientY)));
       if (this.trial) return d.hit == null && this.refuse();
       if (d.hit !== this.held) this.hold(d.hit);
@@ -335,11 +347,9 @@ export class Decor {
     this.net.geometry.dispose(); this.net.geometry = new THREE.BufferGeometry(); this.net.geometry.setAttribute('position', new THREE.Float32BufferAttribute(p, 3));
   }
   mark() {
-    const item = this.item(), { house } = this.app.stage, bad = !!this.drag?.bad, info = item && this.info[item.kind]; this.net.visible = this.mode === 'walls' || this.mode === 'paint' && !!this.room && !this.whole || !!this.drag?.from; this.line.visible = false; this.area.visible = this.rim.visible = this.mode === 'paint' && !!this.room;
-    this.foot.visible = !!item && this.mode === 'item'; house.hold(this.foot.visible ? item.id : null, bad); if (!this.foot.visible) return;
-    const tone = bad ? '#e0533d' : '#8fd14f';
-    const flat = info.slot === 'wall' || info.slot === 'window' || info.slot === 'top'; this.foot.visible = !flat; if (flat) return;
-    const q = house.rect(item); const rug = info.slot === 'rug' ? .24 : .1; this.foot.position.set((q.x + q.w / 2) * U, info.slot === 'rug' ? .012 : .03, (q.z + q.d / 2) * U); this.foot.scale.set(q.w * U + rug, 1, q.d * U + rug); this.foot.material.color.set(tone);
+    const item = this.item(), { house } = this.app.stage, bad = !!this.drag?.bad, info = item && this.info[item.kind]; this.net.visible = this.mode === 'walls' || this.mode === 'paint' && !!this.room && !this.whole || !!this.drag?.from && !this.shell; this.line.visible = false; this.area.visible = this.rim.visible = this.mode === 'paint' && !!this.room && !this.shell;
+    // La pieza cogida se señala ella sola: se levanta un poco y se tiñe si ahí no cabe. En el suelo no se pinta nada.
+    house.hold(info && this.mode === 'item' ? item.id : null, bad);
   }
   /** Cada fotograma: el rebote al soltar, el destello de la habitación y la vista que corre si se lleva algo hasta el borde. */
   tick(dt) {
@@ -364,7 +374,6 @@ export class Decor {
     const key = [mode, !!trial, wrong && this.why(wrong), cost, gain, this.undo.length > 0, this.redo.length > 0, this.dirty].join('|'); if (this.top.dataset.key === key) return; this.top.dataset.key = key; if (mode === 'shop') return this.top.replaceChildren();
     this.top.replaceChildren(...[h('div', { class: 'dline' }, home && h('button', { class: 'round', id: 'decor-close', 'aria-label': t('common.close'), onclick: () => this.leave() }, icon('close')),
       !trial && this.undo.length > 0 && h('button', { class: 'round', id: 'decor-undo', 'aria-label': t('decor.undo'), onclick: () => this.step(this.undo, this.redo) }, sign('undo')), !trial && this.redo.length > 0 && h('button', { class: 'round', id: 'decor-redo', 'aria-label': t('decor.redo'), onclick: () => this.step(this.redo, this.undo) }, sign('redo')), h('span', { class: 'grow' }),
-      this.mode !== 'walls' && h('button', { class: 'round', id: 'decor-flip', 'aria-label': t('decor.flip'), onclick: () => { this.app.sound.play('tap'); this.app.stage.flip(); } }, sign('flip')),
       home && this.dirty && h('button', { class: 'primary' + (wrong ? ' off' : ''), id: 'decor-save', onclick: () => this.save() }, t('decor.save'), cost > 0 && h('span', { class: 'cost' }, drawing('goldSeed', 20), String(cost)))),
       wrong ? h('div', { class: 'dstat bad' }, h('span', { id: 'decor-wrong' }, this.why(wrong)), fix && !trial && h('button', { id: 'decor-fix', onclick: () => { this.go('shop'); this.cat = fix; this.draw(); } }, t('decor.fix'))) : gain ? h('button', { class: 'dstat', id: 'decor-charm', onclick: () => this.app.toast(t('decor.charm.why')) }, drawing('flower', 22), t(gain > 0 ? 'decor.charm.up' : 'decor.charm.down', Math.abs(gain))) : null].filter(Boolean));
   }
@@ -399,7 +408,7 @@ export class Decor {
     return [this.trial ? null : this.title(t('decor.room')), h('div', { class: 'tabs', role: 'tablist' }, tab('floor'), tab('paper')), h('div', { class: 'drail' }, this.covers().map(cover => {
       const what = this.surface + '.' + cover.id, locked = cover.level > this.home.level, on = this.whole ? current === cover.id : this.style === cover.id;
       return h('button', { class: 'dcard' + (locked ? ' locked' : ''), id: 'cover-' + cover.id, 'aria-pressed': String(on), onclick: () => this.pick(cover) }, this.shot(this.surface + '_' + cover.id), h('b', {}, t(what)), locked ? this.tag(null, cover.level) : this.owns(what, cover.price) ? null : this.tag(cover.price));
-    })), this.trial ? this.offer() : h('button', { class: 'dwide', id: 'brush-tile', 'aria-pressed': String(!this.whole), onclick: () => { this.whole = !this.whole; this.style = null; this.app.sound.play('tap'); this.mark(); this.draw(); } }, sign(this.whole ? 'tile' : 'room', 20), t(this.whole ? 'decor.brush.tile' : 'decor.brush.room'))];
+    })), this.trial ? this.offer() : this.shell ? null : h('button', { class: 'dwide', id: 'brush-tile', 'aria-pressed': String(!this.whole), onclick: () => { this.whole = !this.whole; this.style = null; this.app.sound.play('tap'); this.mark(); this.draw(); } }, sign(this.whole ? 'tile' : 'room', 20), t(this.whole ? 'decor.brush.tile' : 'decor.brush.room'))];
   }
   show_walls() {
     const { tool } = this, cost = this.report.cost; return [this.title(t('decor.go.walls'), cost > 0 && h('span', { class: 'dpurse', id: 'wall-cost' }, drawing('goldSeed', 22), String(cost))), h('p', { class: 'dhint' }, t('decor.how.' + tool)),

@@ -12,7 +12,15 @@ const screenX = rect.x + u * rect.width;
 const screenY = rect.y + v * rect.height;
 ```
 
-El origen es arriba a la izquierda; Y crece hacia abajo. `anchors.entry` es un punto sobre el suelo, válido para visita/entrada; `anchors.host` sitúa los pies del vecino. `walkable` es una región de tránsito conservadora calibrada sobre la ilustración; usarla, junto a las huellas de los objetos dinámicos, al proyectar movimiento y colisiones. No aplicar el algoritmo de colisiones del plano antiguo sin adaptar sus coordenadas al nuevo fondo.
+El origen es arriba a la izquierda; Y crece hacia abajo. `anchors.host` y `anchors.visitor` son puntos fijos de contacto para el propietario y la criatura del jugador cuando visita la localización. `anchors.entry` es un alias de compatibilidad de `anchors.visitor`, no una entrada animada. `placementArea` reemplaza a `walkable`: valida la colocación estática de actores y mercancías, no es una malla de navegación.
+
+## Regla esencial: personajes sin locomoción
+
+NIDO se presenta como viñetas vivas. **Ningún personaje camina nunca**, ni los 16 vecinos (incluidos los tenderos) ni la criatura del jugador, en interiores, jardines, comercios o exteriores. No hay control de desplazamiento, movimiento hacia un punto al tocar, seguimiento, pathfinding, paseo automático, animación de pasos, deslizamiento ni interpolación de la posición entre dos anclajes. El mapa cambia de escena; no representa un trayecto animado.
+
+La actividad y el horario determinan la viñeta que se encuentra al abrir una localización: por ejemplo, Moka atiende, prepara café o descansa; la criatura del jugador lee, duerme, come, juega o contempla el entorno. Cada estado usa una pose en un anclaje fijo. Mantener el estado y anclaje durante su intervalo; no sortear otro cada vez que se abre la misma escena. Al volver más tarde, el horario/actividad puede ser distinto. Resolver los cambios fuera de pantalla al abrir la escena, o mediante una breve transición cubierta si una actividad cambia estando visible. Nunca mostrar movimiento entre puntos. Animar solo la respiración, parpadeo, expresión facial, manos, postura y objetos de la actividad, conservando el contacto con el suelo o asiento.
+
+Los anclajes actuales son las posiciones base ya calibradas. Para nuevas actividades, Claude debe definir y comprobar puntos específicos de pies, asiento o cama según el dibujo y el mobiliario; si no existe un punto validado, mantener la posición base con una animación in situ. Este paquete no añade poses nuevas ni horarios de actividad; reutilizar el estado del motor y ajustar las rutinas sin modificar la economía.
 
 ## 2. Capas y escala
 
@@ -25,7 +33,7 @@ Usar los sprites de la rama `art/nido-vecinos-v1`, con sus anclajes en `ArtDirec
 
 Cada escena propone `actorScale.brumelHeightFraction` (0.143 de la altura efectiva del fondo, como la forma adulta de Brumel en `ArtDirectionV4/src/catalog.js`) y el multiplicador `ownerHeightRelative` del vecino, tal como está en su manifiesto de personajes. Aplicar los pies reales de la lámina animable al punto de contacto. Añadir una sombra de contacto corta y suave bajo las patas o la huella de cada objeto, no un halo ni una sombra ya horneada en el sprite. Ajustar el tamaño visual definitivo con el dispositivo.
 
-Las zonas caminables se trazaron para evitar las paredes, obstáculos fijos y barandillas. No hay capas de oclusión separadas: no permitir caminar por detrás de elementos pintados. En caso de colisión, mantener al personaje dentro del polígono y ajustar ruta/huella. Los objetos no deben parecer suspendidos sobre el suelo.
+Las áreas de colocación se trazaron para evitar paredes, obstáculos fijos y barandillas. No hay capas de oclusión separadas: escoger anclajes fijos delante de los elementos pintados, comprobar la huella y no superponer actores al stock. No calcular rutas ni corregir posiciones con movimiento. Los objetos no deben parecer suspendidos sobre el suelo.
 
 ## 3. Stock rotatorio: mantener las reglas de NIDO
 
@@ -44,11 +52,13 @@ El catálogo V5 existente en `ArtDirectionV4/assets/full/manifest.json` proporci
 
 - Los 5 comercios y los 16 hogares abren por sus IDs sin cambiar desbloqueos ni horarios.
 - Las visitas conservan el mapa, el stock, los diálogos y las interacciones existentes.
-- El propietario y el jugador quedan apoyados en la ilustración, a escala móvil y sin atravesar barandillas o mobiliario fijo.
+- El propietario y el jugador quedan apoyados en la ilustración, a escala móvil, en posiciones fijas y sin solapar barandillas, mobiliario fijo ni stock.
+- Durante una visita, su anclaje permanece fijo: ningún desplazamiento, animación de caminar, movimiento al tocar el suelo ni pathfinding. Reabrir en el mismo intervalo mantiene actividad y posición; visitar más tarde puede mostrar otra pose/anclaje. Si una actividad cambia estando visible, no interpolar el traslado.
+- Aplicar esta regla también a la criatura del jugador en su casa, jardín y otros escenarios, sin cambiar las acciones de cuidado, cultivo o decoración.
 - El stock rota sin necesidad de cambiar la imagen de fondo y los vendidos desaparecen.
 - Los objetos se ordenan por profundidad, no por el orden en que se cargan.
 - El Safari/iPhone muestra el fondo completo o un recorte controlado con la misma transformación para el arte, los hotspots y las coordenadas.
-- La casa editable del jugador y su renderizado no cambian.
+- La casa editable del jugador conserva sus funciones; su criatura se representa mediante poses ancladas sin locomoción.
 
 ## 5. Alcance y referencias
 

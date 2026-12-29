@@ -8,6 +8,7 @@ import Foundation
 
 extension GameEngine {
     /// Hora a la que las tiendas reponen.
+    /// La primera reposición del día; las demás van a partir de ella, cada `shops.hours`.
     static let restockHour = 5.0
 
     // MARK: Empezar y traer partidas anteriores
@@ -25,8 +26,20 @@ extension GameEngine {
     public func bareDwelling(_ biome: String) -> Dwelling {
         let level = homeRules.levels[0]
         var out = Dwelling(plan: HomePlan(cols: level.cols, rows: level.rows), level: 1, stock: [:], styles: [], work: nil, stars: [:], roles: [], charm: 0)
+        if HomeShell.sources[biome] != nil { out.plan.shell = biome }
         out.review(catalog.home, homeRules)
         return out
+    }
+
+    /// La casa es la de la lámina de su bioma. A quien ya jugaba se le recoloca lo que tuviera fuera del dibujo; lo que no quepa vuelve al trastero.
+    @discardableResult
+    func paintHome(_ save: inout GameSave) -> Bool {
+        guard cozy != nil, var home = save.home.dwelling, let biome = save.biome, HomeShell.sources[biome] != nil, home.plan.shell != biome else { return false }
+        // Las medianeras eran de la cuadrícula: se devuelve lo que costaron.
+        save.wallet.seeds += home.plan.wallCount * homeRules.wallPrice
+        for kind in home.plan.settle(in: biome, catalog.home) { home.stock[kind, default: 0] += 1 }
+        home.review(catalog.home, homeRules); save.home.dwelling = home
+        return true
     }
 
     /// Suelos y papeles puestos en un plano: los que venían con la casa son suyos.
@@ -127,35 +140,44 @@ extension GameEngine {
 
     // MARK: Tiendas
 
-    func restockDay(_ t: Date, _ tz: TimeZone) -> Int { GameEngine.dayIndex(t.addingTimeInterval(-GameEngine.restockHour * 3600), tz) }
+    /// Cuántas veces al día se repone.
+    private var restocks: Int { max(1, 24 / cozy!.shops.hours) }
+    /// Número de la reposición en curso: sube uno cada `shops.hours` horas del reloj de quien juega.
+    func restockTurn(_ t: Date, _ tz: TimeZone) -> Int {
+        let at = t.addingTimeInterval(-GameEngine.restockHour * 3600)
+        return GameEngine.dayIndex(at, tz) * restocks + min(restocks - 1, Int(GameEngine.localMinutes(at, tz) / 60) / cozy!.shops.hours)
+    }
+    func nextRestock(after t: Date, _ tz: TimeZone) -> Date {
+        (0..<restocks).map { GameEngine.nextTimeOfDay((Int(GameEngine.restockHour) + $0 * cozy!.shops.hours) % 24 * 60, after: t, tz) }.min()!
+    }
 
     func keeping(_ shop: CozyRules.Shop, at t: Date, _ tz: TimeZone) -> Bool {
         let hour = GameEngine.localMinutes(t, tz) / 60
         return (hour >= Double(shop.open) && hour < Double(shop.close)) || hour + 24 < Double(shop.close)
     }
 
-    /// Repone lo que toca. Sale de la partida, la tienda y el día: volver a abrir el juego o mover el reloj hacia atrás no lo cambia.
+    /// Repone lo que toca. Sale de la partida, la tienda y el turno: volver a abrir el juego o mover el reloj hacia atrás no lo cambia.
     private func restock(_ save: GameSave, _ state: inout CozyState, at t: Date, _ tz: TimeZone) -> Bool {
-        let day = restockDay(t, tz), today = season(at: t, save, tz), home = dwelling(of: save)
+        let turn = restockTurn(t, tz), today = season(at: t, save, tz), home = dwelling(of: save)
         var changed = false
         for shop in cozy!.shops.list {
-            // Las tiendas de antes no tenían estrella: se ponen al día una vez, sin esperar a mañana.
-            guard var now = state.shops[shop.id], now.day < day || now.day == day && !now.offers.contains(where: { $0.star == true }) else { continue }
+            // Las tiendas de antes no tenían estrella: se ponen al día una vez, sin esperar al siguiente turno.
+            guard var now = state.shops[shop.id], now.day < turn || now.day == turn && !now.offers.contains(where: { $0.star == true }) else { continue }
             let new = now.offers.isEmpty && now.day < 0
             now.offers = []
-            now.day = day
-            var rng = SeededRNG(seed: StableHash.fnv1a(save.gameID.uuidString)).derived("shop:\(shop.id):\(day)")
+            now.day = turn
+            var rng = SeededRNG(seed: StableHash.fnv1a(save.gameID.uuidString)).derived("shop:\(shop.id):\(turn)")
             // Se repone siempre a la misma hora, aunque se mire más tarde.
-            let until = GameEngine.nextTimeOfDay(Int(GameEngine.restockHour * 60), after: t, tz), rules = cozy!.shops
+            let until = nextRestock(after: t, tz), rules = cozy!.shops
             var pool = catalog.home.items.filter { $0.shop == shop.id && ($0.season == nil || $0.season == today) }
             func put(_ item: HomeCatalog.Item, star: Bool) {
                 pool.removeAll { $0.id == item.id }
                 now.offers.append(.init(piece: item.id, price: item.price, until: until, sold: false, star: star))
-                state.shown[item.id] = day
+                state.shown[item.id] = turn
             }
-            /// Pesa más lo que hace días que no sale y lo que aún no se tiene.
+            /// Pesa más lo que hace mucho que no sale y lo que aún no se tiene.
             func draw(_ from: [HomeCatalog.Item]) -> HomeCatalog.Item? {
-                let weights = from.map { item in (rules.weights[item.rarity ?? ""] ?? 1) * (1 + rules.unseen * Double(day - (state.shown[item.id] ?? day - 4))) * (home.owned(item.id) == 0 ? rules.unowned : 1) }
+                let weights = from.map { item in (rules.weights[item.rarity ?? ""] ?? 1) * (1 + rules.unseen * Double(min(40, max(0, turn - (state.shown[item.id] ?? turn - 16))))) * (home.owned(item.id) == 0 ? rules.unowned : 1) }
                 var roll = rng.nextDouble() * weights.reduce(0, +)
                 for (i, w) in weights.enumerated() { roll -= w; if roll < 0 { return from[i] } }
                 return from.last
@@ -259,7 +281,7 @@ extension GameEngine {
 
     func cozyBoundaries(_ save: GameSave, at t: Date, _ tz: TimeZone) -> [Date] {
         guard let state = save.cozy, state.intro == .done else { return [] }
-        var out: [Date?] = [state.away?.until, state.nextErrandAt, GameEngine.nextTimeOfDay(Int(GameEngine.restockHour * 60), after: t, tz), GameEngine.nextTimeOfDay(0, after: t, tz)]
+        var out: [Date?] = [state.away?.until, state.nextErrandAt, nextRestock(after: t, tz), GameEngine.nextTimeOfDay(0, after: t, tz)]
         if state.away == nil { out.append(state.nextAwayAt) }
         if state.wild.count < cozy!.wild.max { out.append(state.wildSince.addingTimeInterval(cozy!.wild.hours * 3600)) }
         out += state.shops.values.map { $0.order?.readyAt }

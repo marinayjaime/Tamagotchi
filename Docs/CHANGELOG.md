@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.3.0: escenas fijas (29-12-2026)
+
+- **Nadie camina.** La criatura y los vecinos están en viñetas: cada visita puede encontrarlos en otro sitio y haciendo otra cosa. Si cambian mientras miras, pasa una hoja de papel.
+- **La casa se ve entera**, con su tejado y su paisaje, sin recorte.
+- **Decorar** en todo el suelo dibujado y en sus muros, sin cuadrado verde. Se van los tabiques (se devuelven las semillas) y la vista desde otra esquina; el suelo y el papel valen para toda la casa.
+- **Cosecha cada 2 horas** y **tiendas nuevas cada 6 horas**.
+- Corregido: Moka se iba en mitad de la conversación; la ficha de cada pieza parpadeaba en las tiendas; las guirnaldas largas y la ventana grande no cabían en algunas casas.
+
 ## 0.2.0: rediseño (28-12-2026, sustituye a la versión anterior)
 
 - **Otro ritmo.** No hay medidores, enfermedades, muerte, niveles, misiones ni medallas. Se recogen semillas, se compran muebles y se ve qué hace la criatura con ellos.

@@ -143,21 +143,25 @@ function atmosphere() {
 }
 
 let curtain = Promise.resolve();
+/** Dos fotogramas: lo recién colocado ya está pintado antes de levantar el telón. */
+const frames = () => Promise.race([new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done))), wait(200)]);
 /** Cambia de sitio con el telón echado. Casa, jardín y prado son el mismo escenario: ahí solo se vuelve la hoja. */
-function go(place) { curtain = curtain.then(() => travel(place)).catch(error => { console.error(error); toast(t('app.modelFailed')); }).finally(() => { travelling = false; $('stage').classList.remove('away'); render(); }); return curtain; }
+function go(place) { curtain = curtain.then(() => travel(place)).catch(error => { console.error(error); toast(t('app.modelFailed')); }).finally(async () => { if (stage) { await frames(); stage.veiled = false; } travelling = false; $('stage').classList.remove('away'); render(); }); return curtain; }
 async function travel(place) {
   const from = view; if (place === from && !travel.first) return; travelling = true; travel.first = false; hideBubble(); closeSheet(); shop.close(); marks.sync([]);
   if (HERE.includes(place) && HERE.includes(from)) { view = place; stage.kept = { place, until: Infinity }; sound.play('page'); render(); await wait(document.body.classList.contains('still') ? 60 : 460); return; }
-  $('stage').classList.add('away'); render(); await wait(280);
+  $('stage').classList.add('away'); render(); await wait(280); stage.veiled = true;
   if (walk) { stage.play = null; walk.close(); walk = null; }
   if (OUT[place]) {
     await Walk.preload(stage, place); if (!enter(place)) return back(from); stage.leaveRoom();
-    const next = walk = new Walk(stage, place, []); next.onCue = name => sound.play(name); stage.play = next; await next.load(); hosts();
+    const next = walk = new Walk(stage, place, []); next.onCue = name => sound.play(name); stage.play = next; await next.load(); await hosts(); hosts();
   } else {
     // Primero se carga el sitio; si no llega, se sigue donde se estaba.
     const reply = enter(HERE.includes(place) ? 'home' : place); if (!reply) return back(from); if (HERE.includes(place)) view = place; offers = reply.extra?.offers ?? {};
     stage.kept = { place: HERE.includes(place) ? place : 'home', until: Infinity }; stage.place = null;
     if (reply.extra?.room) { try { await stage.setRoom(reply.extra); } catch (error) { console.error(error); toast(t('app.modelFailed')); travel.first = true; return travel('home'); } } else { const ready = await stage.setHome(biomeOf(place), true); if (ready) accept(ready, 'world'); stage.enter(stage.kept.place); }
+    // Detrás del telón cada cual ocupa ya su sitio: al levantarlo se ve una escena entera.
+    hosts(); await stage.leaf(); stage.settle();
     if (place.startsWith('shop.')) await Promise.race([shop.open(place.slice(5)), wait(2500)]);
   }
 }
@@ -168,11 +172,12 @@ function enter(place) { hosts.who = null; const reply = engine.call('go', { plac
 function view_(place) { return go(place); }
 
 let walk = null;
-/** Quien espera en la plaza, el bosque o la playa. */
+/** Quien espera en casa, en la plaza, el bosque o la playa. */
 function hosts() {
-  // Quien viene a contar algo a casa entra y espera dentro.
-  if (view === 'home' && !busy && !travelling && !arriving() && !arrange?.on) { const who = waiting('home')[0]?.who ?? null; if (who !== hosts.who) { hosts.who = who; accept(engine.call('cast', { who }), 'cast'); } }
-  if (!walk) return; const here = waiting(view)[0]; walk.empty = gone(); if (here?.who) walk.host(FORM[here.who]); }
+  // Quien viene a contar algo está ya dentro, al lado de la criatura.
+  if (view === 'home' && !busy && (!travelling || stage.veiled) && !arriving() && !arrange?.on) { const who = asleep() || gone() ? null : waiting('home')[0]?.who ?? null; if (who !== hosts.who) { hosts.who = who; accept(engine.call('cast', { who, at: 'home' }), 'cast'); } }
+  if (!walk || talker.on) return; const here = waiting(view)[0], coming = here?.who ? walk.host(FORM[here.who], null, here.vignette) : null; walk.show(gone() ? null : state.cozy.outside[view], walk.friend ? here?.vignette ?? null : null); return coming;
+}
 
 async function needModel(form) {
   try { const reply = await stage.ensureCreature(form); if (reply) accept(reply); }
@@ -186,13 +191,12 @@ function waiting(place) { return (state?.cozy?.scenes ?? []).filter(item => item
 const talker = new Talker({ root: $('talk'), face, name: who, pet: () => app.name(), sound, still: () => app.still(), look: id => gesture(id) });
 const letters = new Letters({ root: $('overlay'), sound, face, name: who, pet: () => app.name() });
 /** Quien habla, gesticula. */
-function gesture(id) { if (walk?.friend && id && id !== 'yo') { walk.friend.clip = 'Talk'; walk.friend.time = 0; walk.friend.rest = 1.6; } }
+function gesture(id) { if (id && id !== 'yo') (walk?.friend ?? stage.guest).talk = 2.4; }
 
 /** Cuenta una escena que esperaba. Lo que deja se anuncia al final. */
 async function scene(id) {
   const one = state.cozy.scenes.find(item => item.id === id), text = tales.stories[id]; if (!one || !text || talker.on) return;
-  busy = true; hideBubble(); closeSheet(); if (one.who && HERE.includes(view) && hosts.who !== one.who) { hosts.who = one.who; accept(engine.call('cast', { who: one.who }), 'cast'); await wait(app.still() ? 100 : 900); }
-  if (walk?.friend) { walk.meet(); await wait(app.still() ? 100 : 700); }
+  busy = true; hideBubble(); closeSheet(); if (one.who && HERE.includes(view) && hosts.who !== one.who) { hosts.who = one.who; await app.cast(one.who); }
   await talker.play(text.l); const reply = cozyDo('story', { id }, { silent: true }); busy = false;
   if (one.who && HERE.includes(view)) { hosts.who = null; accept(engine.call('cast', { who: null }), 'cast'); }
   gifts(reply.events); hosts(); render();
@@ -209,9 +213,12 @@ async function gifts(events = []) {
     if (line) { toast(...line); await wait(2100); }
   }
 }
+/** Se ha ido a visitar a alguien que duerme. */
+const sleeping = () => view.startsWith('home.') && stage.guest.asleep;
 /** Hablar con quien está delante: si tiene algo que contar, eso; si no, su charla de hoy. */
 async function meet(id) {
   const one = waiting(view).find(item => item.who === id); if (one) return scene(one.id); if (talker.on) return;
+  if (sleeping()) return toast(t('c.shh', who(id)));
   const lines = tales.chats?.[id] ?? [], day = state.cozy.day; busy = true; hideBubble();
   await talker.play([[id, lines.length ? lines[(day + id.length) % lines.length] : '…']]); busy = false;
   if (!state.cozy.chatted.includes(id)) cozyDo('chat', { id }, { silent: true }); render();
@@ -308,7 +315,7 @@ function pins() {
   } else if (OUT[view]) { if (story) list.push({ id: 'story', key: story.id, cls: 'talk', label: story.who ? t('c.talk', who(story.who)) : t('c.look'), body: () => story.who ? h('span', { class: 'face' }, face(story.who)) : h('b', {}, '…'), at: () => story.who ? walk?.overFriend() : walk?.above(null), tap: () => scene(story.id) }); }
   else {
     const host = view.startsWith('shop.') ? cozy.shops.find(item => 'shop.' + item.id === view)?.keeper : view.slice(5);
-    if (host && !arriving()) list.push({ id: 'story', key: (story?.id ?? '') + cozy.chatted.includes(host), cls: story ? 'talk' : 'small', label: t('c.talk', who(host)), body: () => h('b', {}, story || !cozy.chatted.includes(host) ? '…' : '·'), at: () => stage.fx.guest.visible ? stage.bubbleAnchor(stage.fx.guest) : null, tap: () => story ? scene(story.id) : meet(host) });
+    if (host && !arriving() && !sleeping()) list.push({ id: 'story', key: (story?.id ?? '') + cozy.chatted.includes(host), cls: story ? 'talk' : 'small', label: t('c.talk', who(host)), body: () => h('b', {}, story || !cozy.chatted.includes(host) ? '…' : '·'), at: () => stage.fx.guest.visible ? stage.bubbleAnchor(stage.fx.guest) : null, tap: () => story ? scene(story.id) : meet(host) });
     list.push(...shop.star());
   }
   // Cosas sueltas que se recogen con un toque.
@@ -317,9 +324,9 @@ function pins() {
 }
 /** Un sitio elegido no baila: se queda mientras no cambien la casa, el lugar o el bioma. */
 const spots_ = new Map();
-function still(id, find) { const key = stage.place + stage.worldKey + (stage.place === 'home' ? stage.houseKey : ''), had = spots_.get(id); if (had?.key === key) return had.at; const at = find(); spots_.set(id, { key, at }); return at; }
+function still(id, find) { const key = stage.place + stage.worldKey + (stage.place === 'home' ? stage.houseKey : '') + (id.startsWith('box') ? [stage.fx.pet, stage.fx.guest].map(one => one.visible ? one.x.toFixed(1) + one.z.toFixed(1) : '') : ''), had = spots_.get(id); if (had?.key === key) return had.at; const at = find(); spots_.set(id, { key, at }); return at; }
 /** Los paquetes se dejan en la esquina de delante, por donde casi no se pasa, en suelo libre y cada uno en su sitio. */
-function boxSpot(i) { return still('box' + i, () => stage.clearing(stage.corner * (2.7 - i * .9), 1.2, .3, i ? [{ ...boxSpot(0), far: .8 }] : [])); }
+function boxSpot(i) { return still('box' + i, () => stage.clearing(stage.corner * (2.7 - i * .9), 1.2, .3, [...[stage.fx.pet, stage.fx.guest].filter(one => one.visible).map(({ x, z }) => ({ x, z, far: 1.1 })), ...(i ? [{ ...boxSpot(0), far: .8 }] : [])])); }
 function loose(one) {
   if (walk?.ready) { const sites = Object.keys(walk.sites), site = walk.sites[sites[(one.id * 7) % sites.length]]; return walk.screen(V().set(site.stand[0] + ((one.id * 13) % 7 - 3) * .1, .15, site.stand[2] + .25)); }
   const [x, z] = LOOSE.garden[one.id % LOOSE.garden.length], p = still('wild' + one.id, () => stage.clearing(x, z, .12)), at = project(p.x, .06, p.z); at.y += 18; return at;
@@ -361,7 +368,7 @@ function renderSheet(force = false) {
   if (!sheetName) return; const node = $('sheet'), one = SHEETS[sheetName], page = one.page(sheetArgs); if (!page) return closeSheet();
   if (!force && node.dataset.key === page.key) return; if (node.dataset.key && pressed && node.contains(pressed) && !force) { postponed = true; return; }
   const body = node.querySelector('.body'), at = body?.scrollTop ?? 0, same = node.dataset.page === sheetName + (page.tab ?? ''), focused = node.contains(document.activeElement) ? document.activeElement.id : ''; node.dataset.key = page.key; node.dataset.page = sheetName + (page.tab ?? '');
-  node.replaceChildren(h('section', { class: 'paper ' + sheetName, role: 'dialog', 'aria-modal': 'true', 'aria-label': page.title }, h('header', {}, page.back ? h('button', { class: 'coin back', id: 'sheet-back', 'aria-label': t('common.back'), onclick: page.back }, icon('left')) : null, h('h2', {}, page.title), page.side ?? null, h('button', { class: 'coin shut', id: 'sheet-close', 'aria-label': t('common.close'), onclick: () => { sound.play('tap'); closeSheet(); } }, icon('close'))),
+  node.replaceChildren(h('section', { class: 'paper ' + sheetName + (same ? ' settled' : ''), role: 'dialog', 'aria-modal': 'true', 'aria-label': page.title }, h('header', {}, page.back ? h('button', { class: 'coin back', id: 'sheet-back', 'aria-label': t('common.back'), onclick: page.back }, icon('left')) : null, h('h2', {}, page.title), page.side ?? null, h('button', { class: 'coin shut', id: 'sheet-close', 'aria-label': t('common.close'), onclick: () => { sound.play('tap'); closeSheet(); } }, icon('close'))),
     page.tabs ?? null, h('div', { class: 'body' }, page.body().flat().filter(Boolean)), page.foot ?? null));
   if (same) node.querySelector('.body').scrollTop = at; if (focused) document.getElementById(focused)?.focus({ preventScroll: true });
 }
@@ -376,8 +383,8 @@ function ask(title, detail, label, action, stay = t('common.cancel')) {
 let arrange = null;
 function decorate(kind = null) { closeSheet(); hideBubble(); const start = () => { if (!state.home) return; marks.sync([]); $('hud').hidden = $('nav').hidden = true; arrange.open(kind); render(); }; if (view !== 'home') go('home').then(start); else start(); }
 app.decorate = decorate;
-/** Alguien aparece en casa mientras se cuenta algo; `null`: se va. */
-app.cast = who => { accept(engine.call('cast', { who }), 'cast'); return wait(who ? 500 : 60); };
+/** Alguien aparece en casa mientras se cuenta algo; `null`: ya no está. Se ve al pasar la hoja, y nadie habla antes. */
+app.cast = async who => { accept(engine.call('cast', { who, at: view === 'garden' ? 'garden' : 'home' }), 'cast'); await stage.leaf(); await wait(app.still() ? 60 : 500); };
 /** La primera compra de la llegada. */
 app.arrived = (what, kind) => { if (film) film.first = kind; film?.signal(what); };
 
@@ -485,20 +492,23 @@ async function main() {
   arrange = new Arrange({ stage, sound, root: $('decor'), haptic: app.haptic, state: app.state, command, ask, toast, tale: () => '', check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z) => engine.call('homeSpot', { plan, kind, x, z }).extra, covers: tab => rules[tab === 'floor' ? 'floors' : 'papers'],
     works: () => state.cozy.places.includes('shop.workshop'), closed: () => { film?.signal('arranged'); render(); } });
   stage.onWork = dt => arrange.tick(dt);
+  stage.hold = () => talker.on || !!sheetName || !!shop.open_ || !$('overlay').hidden || !$('ask').hidden; stage.onTurn = reply => accept(reply, 'turn');
   bind(); film = new Film(app, { form: FORM.moka, forms: JSON.parse(forms).forms, begin });
   accept(reply, 'boot');
   film.bring = async old => { const back = engine.call('boot', { ...boot, saves: old.slots }); if (!back.ok || !back.state.save.pet || !back.state.cozy) { engine.call('boot', boot); throw new Error('no se pudo traer: ' + (back.error?.code ?? back.state?.session)); } accept(back, 'boot'); engine.call('persist'); await inside(); };
   // Casa nueva o criatura de la versión anterior: lo decide quien juega.
   if (!app.pet()) { film.start(await vault.older().catch(() => null)); $('loader').classList.add('out'); }
-  else { await inside(); $('loader').classList.add('out'); if (arriving()) film.resume(state.cozy.intro); else { send('resume', {}, { silent: true }); homecoming(); } }
+  else { await inside(); if (!arriving()) { send('resume', {}, { silent: true }); await found(); } $('loader').classList.add('out'); if (arriving()) film.resume(state.cozy.intro); else homecoming(); }
   document.body.dataset.ready = '1'; calm(); loop(performance.now());
-  document.addEventListener('visibilitychange', () => { if (halted || engine.crashed) return; stage.paused = document.hidden; sound.pause(document.hidden); if (document.hidden) engine.call('persist'); else if (app.pet() && !film.on && !arriving()) { hideBubble(); send('resume', {}, { silent: true }); homecoming(); } });
+  document.addEventListener('visibilitychange', () => { if (halted || engine.crashed) return; stage.paused = document.hidden; sound.pause(document.hidden); if (document.hidden) engine.call('persist'); else if (app.pet() && !film.on && !arriving()) { hideBubble(); stage.veiled = true; send('resume', {}, { silent: true }); stage.settle(); stage.veiled = false; homecoming(); } });
   addEventListener('pagehide', () => { if (!halted && !engine.crashed) engine.call('persist'); });
   navigator.storage?.persist?.().catch(() => {});
   if ('serviceWorker' in navigator && !DEBUG && window.top === window) await navigator.serviceWorker.register('sw.js').catch(error => console.warn(error));
 }
 /** Carga la casa y a quien vive en ella. */
 async function inside() { view = 'home'; stage.kept = { place: 'home', until: Infinity }; const ready = await stage.setHome(biome, true); if (ready) accept(ready, 'world'); stage.enter('home'); await needModel(app.pet().formID); stage.loadKit(); render(); }
+/** Se abre por donde esté la criatura: en casa, en el huerto o en el campo. */
+async function found() { stage.veiled = true; hosts(); await stage.leaf(); stage.settle(); if (!gone() && !asleep()) { const f = engine.frame(0); view = stage.placeOf(f[4]); stage.kept = { place: view, until: Infinity }; stage.enter(view); } stage.veiled = false; render(); }
 /** La película ha terminado: empieza la partida de verdad. */
 async function begin(args) { const reply = send('arrive', args); if (reply.ok) await inside(); return reply; }
 
@@ -506,7 +516,7 @@ let nextTick = 0, nextSave = 0;
 function loop(now) {
   if (halted || engine.crashed) return; requestAnimationFrame(loop);
   const top_ = ($('hud').hidden ? 0 : $('hud').getBoundingClientRect().bottom) + 8, nav = $('nav').querySelector('.bar')?.getBoundingClientRect(), low = nav?.height ? nav.top - 10 : tall() - 20;
-  placeBubble(top_, low); marks.place(!sheetName && !talker.on && !arrange.on && !travelling && $('overlay').hidden, top_, low, [walk ? walk.friendBox() : stage.guestBox()].filter(Boolean));
+  placeBubble(top_, low); marks.place(!stage.page.busy && !sheetName && !talker.on && !arrange.on && !travelling && $('overlay').hidden, top_, low, [walk ? walk.friendBox() : stage.guestBox(), walk ? null : stage.petBox()].filter(Boolean));
   if (now > nextTick && app.pet() && !travelling) { nextTick = now + 3000; send('tick', {}, { silent: true }); if (!$('stats').hidden) $('stats').textContent = `${stage.stats.fps} FPS\n${stage.stats.calls} llamadas`; }
   if (now > nextSave && app.pet()) { nextSave = now + 20000; engine.call('persist'); }
   if (now > quietUntil) { calm(); if (app.pet() && HERE.includes(view) && !gone() && !asleep() && !arriving() && !sheetName && !talker.on && !arrange.on && !bubble && !busy) talk('spontaneous'); }

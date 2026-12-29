@@ -19,9 +19,12 @@ public struct PaintedRoom: Codable, Equatable, Sendable {
     public var plate: String
     /// Puntos de la lámina por metro, el punto que cae en el origen y lo que mide.
     public var unit: Double, pin: [Double], size: [Double]
-    /// Por dónde se anda: un polígono de [x, z].
-    public var walk: [[Double]]
-    public var host: [Double], entry: [Double]
+    /// Dónde se puede poner a alguien o algo: un polígono de [x, z]. No es un camino: aquí nadie anda.
+    public var area: [[Double]]
+    /// Sitios fijos de quien recibe y de la criatura cuando va de visita.
+    public var host: [Double], visitor: [Double]
+    /// Los sitios que va ocupando quien vive en la casa, según el rato.
+    public var posts: [[Double]]?
     /// Huecos para la mercancía, la pieza estrella en el primero: [x, z, ancho, alto].
     public var slots: [[Double]]
     public var wares: [Ware]?
@@ -45,9 +48,9 @@ public struct PaintedRoom: Codable, Equatable, Sendable {
     static let seen = 2.6
     /// Distancia al borde del polígono: positiva dentro.
     func inside(_ x: Double, _ z: Double) -> Double {
-        var within = false, least = Double.infinity, j = walk.count - 1
-        for i in walk.indices {
-            let (ax, az, bx, bz) = (walk[i][0], walk[i][1], walk[j][0], walk[j][1])
+        var within = false, least = Double.infinity, j = area.count - 1
+        for i in area.indices {
+            let (ax, az, bx, bz) = (area[i][0], area[i][1], area[j][0], area[j][1])
             if (az > z) != (bz > z), x < (bx - ax) * (z - az) / (bz - az) + ax { within.toggle() }
             let dx = bx - ax, dz = bz - az, k = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / max(1e-9, dx * dx + dz * dz)))
             let ex = x - ax - dx * k, ez = z - az - dz * k

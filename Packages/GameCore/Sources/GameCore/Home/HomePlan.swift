@@ -54,6 +54,8 @@ public struct HomePlan: Codable, Equatable, Sendable {
     public var across: String
     public var along: String
     public var items: [HomeItem]
+    /// El bioma de su lámina, si la casa es la que está pintada: entonces manda el dibujo y no la cuadrícula.
+    public var shell: String?
 
     public init(cols: Int, rows: Int) {
         self.cols = cols; self.rows = rows
@@ -80,6 +82,9 @@ public struct HomePlan: Codable, Equatable, Sendable {
 
     /// Un punto de la pieza, girado con ella y ya en metros.
     public func point(_ local: [Double], of item: HomeItem, _ info: HomeCatalog.Item) -> (x: Double, y: Double, z: Double) {
+        if info.slot == .wall || info.slot == .window, let on = painted?.hung(item, info) {
+            return (on.x + on.dx * local[0] - on.dz * local[2], local[1] + Double(item.lift ?? 0) * 0.1, on.z + on.dz * local[0] + on.dx * local[2])
+        }
         let at = rect(item, info).center, (x, z) = HomePlan.turned(local[0], local[2], item.turn)
         return (at.x + x, local[1] + Double(item.lift ?? 0) * 0.1, at.z + z)
     }

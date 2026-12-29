@@ -178,7 +178,7 @@ export class Yard {
     this.snowman.k = Math.max(0, Math.min(1, this.snowman.k + dt * (want ? 4 : -.6))); this.snowman.scale.set(1, Math.max(.01, this.snowman.k), 1).multiplyScalar(SNOWMAN * (.6 + .4 * this.snowman.k));
     if (!want && (this.snowman.k <= 0 || doing)) { this.ground?.release(this.snowman.foot); this.plots.remove(this.snowman); this.snowman = null; }
   }
-  drop() { if (this.held) { this.held.parent?.remove(this.held); this.held = null; this.holding = null; } }
+  drop(who = null) { if (who) { who.tool?.removeFromParent(); who.tool = who.holding = null; } else if (this.held) { this.held.parent?.remove(this.held); this.held = null; this.holding = null; } }
   /** Pone la herramienta en la mano derecha; los malabares van por el aire. */
   hold(name, hand) {
     const want = name && name !== 'balls' && hand ? name : null;
@@ -186,6 +186,11 @@ export class Yard {
     this.drop(); if (!want) return;
     this.held = this.piece('tool_' + want); if (!this.held) return;
     this.holding = want; this.held.scale.setScalar(.01); hand.add(this.held);
+  }
+  /** Lo que lleva en la mano otra criatura: `who` guarda su herramienta. */
+  grip(who, want, hand, dt) {
+    if (!want || !hand || who.holding !== want || who.tool?.parent !== hand) { this.drop(who); if (!want || !hand) return; who.tool = this.piece('tool_' + want); if (!who.tool) return; who.holding = want; who.tool.scale.setScalar(.01); hand.add(who.tool); }
+    const s = who.tool.scale.x; who.tool.scale.setScalar(s + ((GRIP[want] || 1.4) - s) * Math.min(1, dt * 9));
   }
   often(key, rate, dt) { const v = (this.owed[key] || 0) + rate * dt, n = Math.floor(v); this.owed[key] = v - n; return Math.min(n, 8); }
 

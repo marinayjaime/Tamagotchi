@@ -378,7 +378,7 @@ extension GameEngine {
                 default: continue
                 }
                 let mean = item.traits.map { pet.traits[$0] }.reduce(0, +) / Double(max(1, item.traits.count))
-                idea.weight *= max(0.15, mean * mean / 2500) * fondness(item.id, pet) * (state.recent.contains(item.id) ? life.recentFactor : 1)
+                idea.weight *= max(0.15, mean * mean / 2500) * fondness(item.id, pet) * timely(item.id, at: t, tz) * (state.recent.contains(item.id) ? life.recentFactor : 1)
                 // Lo que se hace con un mueble tira más que hacer lo de siempre en el suelo.
                 if available(item.at, in: home).contains(where: GameEngine.furnished.contains) { idea.weight *= 1.6 }
                 out.append(idea)
@@ -425,7 +425,7 @@ extension GameEngine {
             if [.water, .weed, .compost].contains(item.job) { idea.what = idea.plot.flatMap { yard.plots[$0].crop } }
             if item.job == .paint { idea.what = rng.pick(life.subjects) }
             let mean = item.traits.map { pet.traits[$0] }.reduce(0, +) / Double(max(1, item.traits.count))
-            idea.weight *= max(0.15, mean * mean / 2500) * fondness(item.id, pet)
+            idea.weight *= max(0.15, mean * mean / 2500) * fondness(item.id, pet) * timely(item.id, at: t, tz)
             if urgent { idea.weight *= life.urgentFactor } else if state.recent.contains(item.id) { idea.weight *= life.recentFactor }
             out.append(idea)
         }
@@ -464,7 +464,7 @@ extension GameEngine {
         }
         guard ready else { return false }
         guard let next = state.nextAt else {
-            state.nextAt = t.addingTimeInterval(life.presentRestMax * 60)
+            state.nextAt = cozy != nil ? t : t.addingTimeInterval(life.presentRestMax * 60)
             pet.life = state
             save.pet = pet
             return true
@@ -485,7 +485,9 @@ extension GameEngine {
         let shelter = !inside.isEmpty && item.sky == nil && save.biome.map { [.rain, .snow].contains(spell(at: t, biome: $0, save, ctx.tz).kind) } ?? false
         let name = state.rng.pick(shelter ? inside : spots) ?? item.at[0]
         let place = name == "plot" ? "garden_bed_\((chosen.plot ?? 0) + 1)" : name == "site" ? "site_" + (chosen.what ?? "") : name
-        let minutes = state.rng.nextDouble(in: seen ? life.presentMin...life.presentMax : life.awayMin...life.awayMax)
+        // En el juego tranquilo cada cosa dura lo suyo, se mire o no: quien vuelve al rato la encuentra en lo mismo.
+        let long = cozy.map { $0.routine.minutes[0]...$0.routine.minutes[1] }
+        let minutes = state.rng.nextDouble(in: long ?? (seen ? life.presentMin...life.presentMax : life.awayMin...life.awayMax))
         state.doing = Doing(id: item.id, place: place, plot: chosen.plot, what: chosen.what, startedAt: t, endsAt: t.addingTimeInterval(minutes * 60))
         state.recent = Array((state.recent + [item.id]).suffix(life.recentCount))
         pet.life = state
@@ -502,7 +504,8 @@ extension GameEngine {
         }
         let seen = watched(save, at: t), spent = max(0, doing.endsAt.timeIntervalSince(doing.startedAt)), craft = item.craft, was = craftLevel(craft, pet)
         state.doing = nil
-        state.nextAt = t.addingTimeInterval(state.rng.nextDouble(in: seen ? life.presentRestMin...life.presentRestMax : life.awayRestMin...life.awayRestMax) * 60)
+        // De una escena se pasa a la siguiente.
+        state.nextAt = cozy != nil ? t : t.addingTimeInterval(state.rng.nextDouble(in: seen ? life.presentRestMin...life.presentRestMax : life.awayRestMin...life.awayRestMax) * 60)
         state.lastAt[item.id] = t
         state.minutes[craft.rawValue, default: 0] += spent / 60 * roomBoost("study", save) * findBoost(craft, save)
         state.times[item.id, default: 0] += 1

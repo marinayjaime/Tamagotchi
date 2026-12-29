@@ -26,7 +26,7 @@ export class House {
     this.uniforms = { ...uniforms, uNook: { value: null } }; this.root = new THREE.Group(); this.root.name = 'house';
     this.nook = new Uint8Array(GW * GH); const map = new THREE.DataTexture(this.nook, GW, GH, THREE.RedFormat); map.magFilter = map.minFilter = THREE.LinearFilter; map.needsUpdate = true; this.uniforms.uNook.value = map;
     this.sprites = new Sprites(); this.floorPaper = paperMaterial(this.sprites.map, uniforms, { cut: false }); this.paper = paperMaterial(this.sprites.map, uniforms); this.shine = glowMaterial(uniforms); this.toyPaper = paperMaterial(this.sprites.map, uniforms);
-    Object.assign(this, { theme: null, info: {}, floors: [], papers: [], plan: null, anchors: {}, movers: {}, lamps: [], items: new Map(), editing: false, floor: [], width: 3.9, back: -5.4, corner: 1, lifts: new Map(), held: null, seats: [], boxes: new Map(), room: null });
+    Object.assign(this, { theme: null, info: {}, floors: [], papers: [], plan: null, anchors: {}, movers: {}, lamps: [], items: new Map(), editing: false, floor: [], width: 3.9, back: -5.4, corner: 1, lifts: new Map(), held: null, seats: [], boxes: new Map(), room: null, shell: null });
     const deck = this.deck = new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), BLANK); deck.name = 'ground'; this.root.add(deck); this.look();
   }
   /** `rules`: las medidas de `home.json`, las mismas que lee el motor. */
@@ -52,11 +52,22 @@ export class House {
       const base = this.spot(host, plan), t = this.info[host.kind].tops[item.spot], [x, z] = spin(t[0], t[2], host.turn); return { x: base.x + x, y: base.y + t[1], z: base.z + z, turn: (host.turn + item.turn) % 4, lean: 0 };
     }
     const q = this.rect(item), at = { x: (q.x + q.w / 2) * U, y: (item.lift || 0) * .1, z: (q.z + q.d / 2) * U, turn: item.turn, lean: 0 };
+    if (this.shell && (info.slot === 'wall' || info.slot === 'window')) { const on = this.along(item.z, (item.x + (this.cells(item.z, info) ?? info.w) / 2) * U); if (on) return { x: on.x, y: at.y, z: on.z, turn: 0, lean: 0, dir: [on.dx, on.dz] }; }
     if (info.slot === 'wall' || info.slot === 'window') { const [bx, bz] = spin(0, -.15, item.turn); at.x += bx; at.z += bz; at.lean = item.turn === 1 ? -1 : item.turn === 3 ? 1 : 0; }
     return at;
   }
+  /** Casillas de una pieza en un muro pintado: la guirnalda que no cabe entera se recoge. La misma cuenta que `HomeShell.cells`. */
+  cells(wall, info) {
+    const line = this.shell.walls[wall]; if (!line) return null; const long = line.reduce((sum, p, i) => i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0, 0), room = Math.min(info.w, Math.floor(long / U + .02));
+    return room >= info.w * (info.w >= 9 ? .45 : .6) ? room : null;
+  }
+  /** El punto del muro pintado número `wall` a `s` metros de su principio. */
+  along(wall, s) {
+    const line = this.shell.walls[wall]; if (!line) return null;
+    for (let i = 0; i + 1 < line.length; i++) { const [x0, z0, t0] = line[i], [x1, z1, t1] = line[i + 1], long = Math.hypot(x1 - x0, z1 - z0); if (s <= long || i === line.length - 2) { const k = s / long; return { x: x0 + (x1 - x0) * k, z: z0 + (z1 - z0) * k, dx: (x1 - x0) / long, dz: (z1 - z0) / long, top: t0 + (t1 - t0) * k }; } s -= long; } return null;
+  }
   matrix(at) { const m = new THREE.Matrix4(), c = [1, 0, -1, 0][at.turn], s = [0, 1, 0, -1][at.turn]; return m.set(c, 0, s, at.x, 0, 1, 0, at.y, -s, 0, c, at.z, 0, 0, 0, 1); }
-  mover(at) { const c = [1, 0, -1, 0][at.turn], s = [0, 1, 0, -1][at.turn]; return (x, y, z) => [at.x + c * x + s * z, at.y + y, at.z - s * x + c * z]; }
+  mover(at) { if (at.dir) { const [dx, dz] = at.dir; return (x, y, z) => [at.x + dx * x - dz * z, at.y + y, at.z + dz * x + dx * z]; } const c = [1, 0, -1, 0][at.turn], s = [0, 1, 0, -1][at.turn]; return (x, y, z) => [at.x + c * x + s * z, at.y + y, at.z - s * x + c * z]; }
   placed(item) { const at = this.spot(item); return at && this.matrix(at); }
   /** Lo que mide el dibujo en la vista. Las proporciones son las de Codex (`house-plan2d.js`). */
   measure(kind) {
@@ -70,7 +81,7 @@ export class House {
   // ---------- Un sitio pintado ----------
   /** Una tienda o la casa de un vecino: los muebles son los de su lámina; aquí solo va lo que se vende. */
   furnish(room, anchors) {
-    const items = (room.wares ?? []).map(ware => ({ id: ware.id, kind: ware.kind, turn: 0, ware })), plan = { cols: 19, rows: 17, items }, xs = room.walk.map(p => p[0]), zs = room.walk.map(p => p[1]); this.room = room; this.plan = plan; this.anchors = anchors; this.editing = false; this.held = null; this.lifts.clear();
+    const items = (room.wares ?? []).map(ware => ({ id: ware.id, kind: ware.kind, turn: 0, ware })), plan = { cols: 19, rows: 17, items }, xs = room.area.map(p => p[0]), zs = room.area.map(p => p[1]); this.room = room; this.plan = plan; this.anchors = anchors; this.editing = false; this.held = null; this.lifts.clear();
     this.width = Math.max(...xs.map(Math.abs)); this.back = Math.min(...zs); this.deck.scale.set(this.width * 2, 1, 1.2 - this.back); this.deck.position.set(0, 0, (1.2 + this.back) / 2); this.deck.updateMatrixWorld(true); this.floor = [this.deck];
     this.ready = this.sprites.need(wanted(this)).then(fresh => { if (this.plan === plan) { this.draw(); if (this.dirtyToys) this.dressToys(); } return fresh; }).catch(error => console.error(error)); this.draw(); this.loosen(false); this.lamps = [];
   }
@@ -79,10 +90,13 @@ export class House {
   /** Rehace lo que haga falta. `edit`: se está decorando. */
   build(plan, anchors, edit = false) {
     this.room = null; this.plan = plan; if (anchors) this.anchors = anchors; this.editing = edit; this.width = plan.cols * U; this.back = 1.2 - plan.rows * .6;
-    this.deck.scale.set(this.width * 2, 1, 1.2 - this.back); this.deck.position.set(0, 0, (1.2 + this.back) / 2); this.deck.updateMatrixWorld(true); this.floor = [this.deck];
+    const { shell } = this, xs = shell?.floor.map(p => p[0]) ?? [-this.width, this.width], zs = shell?.floor.map(p => p[1]) ?? [this.back, 1.2], x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs); this.box = { x0, x1, z0, z1 };
+    this.deck.scale.set(x1 - x0, 1, z1 - z0); this.deck.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); this.deck.updateMatrixWorld(true); this.floor = [this.deck];
     // Qué dibujos hacen falta y a qué tamaño: 260 puntos por metro es lo más cerca que se llega a ver.
     const want = {}; for (const { kind } of plan.items) if (art(kind)) want[kind] = Math.max(48, Math.round(this.measure(kind)[1] * 290)); want.toy_ball ??= 110;
-    for (let r = 0; r < plan.rows; r++) for (let c = 0; c < COLS; c++) { const f = this.floors[letter(plan.floor, c, r)], p = this.papers[letter(plan.paper, c, r)]; if (f) want['floor_' + f] = 256; if (p) want['paper_' + p] = 256; }
+    // En la casa pintada, el suelo y el papel elegidos los pone la propia lámina.
+    if (shell) { const c = (COLS - plan.cols) / 2, f = this.floors[letter(plan.floor, c, 0)], p = this.papers[letter(plan.paper, c, 0)]; this.onDress?.(f === OWN_FLOOR ? null : f, p === OWN_PAPER ? null : p); }
+    else for (let r = 0; r < plan.rows; r++) for (let c = 0; c < COLS; c++) { const f = this.floors[letter(plan.floor, c, r)], p = this.papers[letter(plan.paper, c, r)]; if (f) want['floor_' + f] = 256; if (p) want['paper_' + p] = 256; }
     this.ready = this.sprites.need(want).then(fresh => { if (this.plan === plan) { this.draw(); if (!this.editing && this.dirtyToys) this.dressToys(); } return fresh; }).catch(error => console.error(error));
     this.draw(); this.loosen(edit); this.shade(); this.light();
   }
@@ -92,7 +106,7 @@ export class House {
     const { plan } = this; if (!plan) return; this.look(); this.boxes.clear(); this.seats = [];
     const ground = new Leaves(), stand = new Leaves(), glow = new Leaves(), fall = this.falls = new Leaves(), rest = this.rests = new Leaves(); this.soles = []; this.bodies = []; const first = (COLS - plan.cols) / 2, last = first + plan.cols - 1; this.white = { u0: .001, v0: .001, u1: .002, v1: .002 };
     if (this.room) display(this, { ground, stand, glow }); else {
-    this.lay(ground, first, last); this.walls(stand, ground, first, last);
+    if (this.shell) this.bare = false; else { this.lay(ground, first, last); this.walls(stand, ground, first, last); }
     const list = this.pieces(), order = o => o.info.slot === 'rug' ? -1e3 : this.depth(o.at.x, o.at.z);
     list.sort((a, b) => order(a) - order(b)); for (const one of list) this.leaf(one, ground, stand, glow); }
     // Lo que se tiene cogido se adivina también detrás de lo demás.
@@ -145,11 +159,11 @@ export class House {
     const { kind } = item, one = art(kind), q = this.sprites.at(kind), lift = this.lifts.get(item.id) || 0, seed = item.id * 2.4 % 6.28, picked = this.held?.id === item.id, tint = picked ? this.held.bad ? [1, .62, .55, see] : [1.06, 1.05, 1, see] : [1, 1, 1, 1], sketch = this.editing && this.flat;
     if (info.slot === 'toy' && !this.editing) return;
     if (info.slot === 'wall' || info.slot === 'window') {
-      if (sketch || item.turn % 2 && (item.turn === 1 ? -1 : 1) === this.corner) return; const [ax, az] = spin(1, 0, at.turn), [nx, nz] = spin(0, 1, at.turn), room = info.w * U; let h = Math.max(.2, info.y1 - info.y0), w = h * q.ratio * SCALE / Math.SQRT1_2, n = 1;
+      if (sketch || item.turn % 2 && (item.turn === 1 ? -1 : 1) === this.corner) return; const [ax, az] = at.dir ?? spin(1, 0, at.turn), [nx, nz] = at.dir ? [-az, ax] : spin(0, 1, at.turn), room = (at.dir && this.cells(item.z, info) || info.w) * U; let h = Math.max(.2, info.y1 - info.y0), w = h * q.ratio * SCALE / Math.SQRT1_2, n = 1;
       if (info.w >= 9) { n = 2; w = room / n; h = w / q.ratio * .92; } else if (w > room) { h *= room / w; w = room; }
       const y = at.y + lift + (this.bare ? HANG[this.theme] ?? 0 : 0) + (info.w >= 9 ? info.y1 - h : (info.y0 + info.y1) / 2 - h / 2), out = .02 + (picked ? .05 : 0), p = (u, v) => V(at.x + ax * u + nx * out, y + v * h, at.z + az * u + nz * out);
       // El muro lateral se ve más en sombra que el del fondo.
-      const dim = at.turn % 2 ? .95 : 1; for (let k = 0; k < n; k++) { const l = -w * n / 2 + k * w; stand.quad([p(l, 1), p(l + w, 1), p(l + w, 0), p(l, 0)], q, { tint: [tint[0] * dim, tint[1] * dim, tint[2] * dim, 1], sway: one.sway || 0, phase: seed + k }); if (one.glow) this.gleam(glow, p(l + w * one.glow[0], one.glow[1]), info.lamp?.[3] || 1); }
+      const dim = at.turn % 2 || at.dir && nx * this.fore.x + nz * this.fore.z < .9 ? .95 : 1; for (let k = 0; k < n; k++) { const l = -w * n / 2 + k * w; stand.quad([p(l, 1), p(l + w, 1), p(l + w, 0), p(l, 0)], q, { tint: [tint[0] * dim, tint[1] * dim, tint[2] * dim, 1], sway: one.sway || 0, phase: seed + k }); if (one.glow) this.gleam(glow, p(l + w * one.glow[0], one.glow[1]), info.lamp?.[3] || 1); }
       const c = [p(-w * n / 2, 1), p(w * n / 2, 1), p(w * n / 2, 0), p(-w * n / 2, 0)], as = c.map(v => v.dot(this.right)), bs = c.map(v => v.dot(this.up)); this.boxes.set(item.id, { l: Math.min(...as), r: Math.max(...as), b: Math.min(...bs), t: Math.max(...bs), depth: this.depth(at.x, at.z) - .3, plane: V(at.x, y, at.z), top: p(0, 1), rect: true }); return;
     }
     const [w, h] = this.measure(kind);
@@ -216,7 +230,7 @@ export class House {
   // ---------- Luz ----------
   /** Rincones en penumbra: lo que hay pegado a paredes y muebles se oscurece un poco. */
   shade() {
-    if (this.room) return;
+    if (this.room) return; if (this.shell) { this.nook.fill(0); this.uniforms.uNook.value.needsUpdate = true; this.shaded = true; return; }
     const solid = new Float32Array(GW * GH), { plan } = this, fill = (x, z, w, d) => { for (let r = Math.max(0, Math.round((z - OZ) / STEP)); r < Math.min(GH, Math.round((z + d - OZ) / STEP)); r++) for (let c = Math.max(0, Math.round((x - OX) / STEP)); c < Math.min(GW, Math.round((x + w - OX) / STEP)); c++) solid[r * GW + c] = 1; };
     const W = this.width; fill(-W - .6, this.back - .5, 2 * W + 1.2, .5); fill(this.corner > 0 ? -W - .6 : W, this.back, .6, 1.2 - this.back);
     for (let r = 0; r < plan.rows; r++) for (let c = 0; c < COLS; c++) { if (c < COLS - 1 && plan.across[r * (COLS - 1) + c] === 'w') fill((2 * c - 17) * U - .1, (2 - 2 * r) * U, .2, .6); if (r + 1 < plan.rows && plan.along[r * COLS + c] === 'w') fill((2 * c - 19) * U, (2 - 2 * r) * U - .1, .6, .2); }

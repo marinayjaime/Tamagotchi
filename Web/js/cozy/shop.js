@@ -3,6 +3,8 @@
 import { t, h, has, drawing, pic, duration } from '../ui.js';
 
 const RARE = { common: 0, uncommon: 1, rare: 2, seasonal: 3 };
+/** Lo que falta, contado en minutos enteros: una hoja abierta no se rehace a cada segundo, que parpadearía. */
+const calm = value => JSON.stringify(value, (key, one) => (key === 'left' || key === 'renew' || key === 'workLeft') && one != null ? Math.ceil(one / 60) : one);
 export const hours = one => `${one.from}–${one.to} h`;
 /** Lo que cuesta algo, en semillas. */
 export const price = (amount, poor = false) => h('span', { class: 'price' + (poor ? ' poor' : '') }, drawing('goldSeed', 20), h('b', {}, Number(amount).toLocaleString('es')));
@@ -24,7 +26,7 @@ export class Shop {
   // ---------- Una pieza de cerca ----------
   piece(kind) {
     const { app } = this, shop = this.one, offer = shop?.offers.find(item => item.piece === kind); if (!offer) return null; const seeds = app.seeds(), poor = seeds < offer.price, order = app.cozy().shops.find(item => item.order)?.order, special = Math.ceil(offer.price * (1 + app.cozy().orderExtra));
-    return { key: JSON.stringify([offer, seeds, order]), title: t('thing.' + kind), body: () => [h('div', { class: 'show' }, app.piece(kind, 'big'), offer.sold && h('i', { class: 'stamp' }, t('c.shop.sold'))),
+    return { key: calm([{ ...offer, left: offer.sold ? offer.left : 0 }, seeds, order?.piece]), title: t('thing.' + kind), body: () => [h('div', { class: 'show' }, app.piece(kind, 'big'), offer.sold && h('i', { class: 'stamp' }, t('c.shop.sold'))),
       this.about(kind, offer.rarity, offer.star), offer.owned > 0 && h('p', { class: 'small' }, t(offer.owned === 1 ? 'c.owned.one' : 'c.owned', offer.owned)),
       offer.sold ? h('p', { class: 'small' }, t('c.shop.back', duration(offer.left))) : h('button', { class: 'primary buy' + (poor ? ' off' : ''), id: 'buy', onclick: () => this.buy(kind) }, t('c.shop.buy'), price(offer.price)),
       !offer.sold && poor && h('p', { class: 'small' }, t('c.shop.short', offer.price - seeds)),
@@ -39,7 +41,7 @@ export class Shop {
   // ---------- La estantería: todo lo de hoy en una lista ----------
   page() {
     const one = this.one; if (!one || !this.app.view.startsWith('shop.')) return null; const { app } = this, seeds = app.seeds();
-    return { key: JSON.stringify([one, seeds, this.workshop && [app.cozy().works, app.state().home.workLeft, app.state().home.level]]), title: t('c.place.shop.' + one.id), body: () => [
+    return { key: calm([one, seeds, this.workshop && [app.cozy().works, { workLeft: app.state().home.workLeft }, app.state().home.level]]), title: t('c.place.shop.' + one.id), body: () => [
       h('p', { class: 'small lead' }, t('c.shop.renew', duration(one.renew))), one.order && h('p', { class: 'pinned' }, pic('ui_letter', 26), t('c.shop.coming', t('thing.' + one.order.piece), duration(one.order.left))),
       h('div', { class: 'wares' }, [...one.offers].sort((a, b) => b.star - a.star).map(offer => h('button', { class: 'ware' + (offer.sold ? ' sold' : '') + (offer.star ? ' best' : ''), id: 'ware-' + offer.piece, onclick: () => this.show(offer.piece) }, app.piece(offer.piece), h('b', {}, t('thing.' + offer.piece)), offer.sold ? h('small', {}, t('c.shop.sold')) : offer.star && h('small', {}, t('c.shop.star')), offer.new && !offer.sold && h('i', { class: 'fresh' }, t('c.shop.new'))))),
       this.workshop && [this.growing(), h('h3', {}, t('c.works')), h('p', { class: 'small lead' }, t('c.works.how')), h('div', { class: 'rows' }, app.cozy().works.map(work => this.work(work)))]] };

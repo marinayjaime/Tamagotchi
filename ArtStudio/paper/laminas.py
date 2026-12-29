@@ -1,5 +1,5 @@
 """Las ocho láminas de NIDO a partir de las tres de Codex (ArtDirectionV4): cada hogar y el campo que lo rodea.
-Uso: python laminas.py [bioma…]   Deja en Art/paper: home_<bioma>.webp y field_<bioma>.webp"""
+Uso: python laminas.py [bioma…]   Deja en Art/paper: field_<bioma>.webp. La casa la hace hogares.py."""
 import json, math, os, sys
 import numpy as np
 from PIL import Image, ImageDraw
@@ -263,29 +263,8 @@ def field(biome, yard=False):
     if biome == 'crystaloasis': im = shards(im, [(x, y + s * .6, s * .9) for x, y, s in spots[::4]], 5)
     return np.clip(im, 0, 1)
 
-def home(biome):
-    """La lámina recortada por la silueta de la casa, con su raya de tinta y el pie deshecho en el suelo."""
-    spec = SPEC[biome]; im = painted(biome); H, W = im.shape[:2]; yy, xx = np.mgrid[0:H, 0:W].astype(np.float32); base = spec['src']; hem = border(biome, H, W, 12); w1, w2, w3 = noise(H, W, 90, 2), noise(H, W, 34, 3), noise(H, W, 60, 7)
-    foot = smooth(H - 6, H - 120, yy + w3 * 40); rim = 14 + w1 * 9 + w2 * 5; side = np.minimum(xx, W - 1 - xx); solid = smooth(-1, 1, side - rim)
-    corner = lambda r, left=True, right=True: smooth(-1, 1, r + w2 * 5 - np.hypot(np.maximum(0, (r + rim - xx) if left else 0) + np.maximum(0, (xx - (W - rim - r)) if right else 0), np.maximum(0, r + 12 - yy)))
-    if base == 'mistwood':
-        solid *= smooth(-1, 1, yy - 10 - w2 * 6) * corner(190); low = smooth(1120, 1200, yy + w3 * 30); a = solid * (1 - low) + smooth(0, 90, side) * low * foot; ringed = solid * (1 - low)
-        lab, c = cells(hem, 6); edge = (side < 40 + 90 * np.maximum(0, w1) * smooth(620, 200, yy)) & (yy < 560 + 140 * w1) | (yy < 30 + 26 * np.maximum(0, w1))
-        deco = edge & (side > 14) & (yy > 12)
-    elif base == 'pearlcove':
-        outer = poly((H, W), SKY[base][0], 1); solid *= smooth(-1, 1, yy - 10 - w2 * 6) * (1 - outer) * corner(330, False); low = smooth(1090, 1170, yy + w3 * 30 + np.minimum(0, xx - 230) * -.4); a = solid * (1 - low) + smooth(0, 110, side) * low * foot; ringed = solid * (1 - low)
-        deco = (side < 60 * np.maximum(0, w1) + 24) & (side > 10) & (xx > 600) & (yy > 60) & (yy < 980)
-    else:
-        outer = poly((H, W), SKY[base][0]); sky = sky_of(base) * outer; branch = poly((H, W), [(0, 0), (650, 0), (650, 60), (470, 84), (380, 120), (320, 190), (190, 230), (120, 262), (60, 330), (0, 400)], 1); out = np.clip(outer - branch * 0, 0, 1)
-        gone = np.clip(outer, 0, 1); leaf = greens(src(base)) * outer * (1 - branch); solid = np.maximum(solid * (1 - gone), nd.gaussian_filter((nd.binary_opening(leaf > .5, iterations=2)).astype(np.float32), .8) * smooth(0, 10, side))
-        low = smooth(1180, 1270, yy + w3 * 30 + np.where(xx > 380, -np.minimum(90, np.abs(xx - 760) * .0), 60)); a = solid * (1 - low) + smooth(0, 110, side) * low * foot; ringed = solid * (1 - low); deco = (side < 34 + 70 * np.maximum(0, w1)) & (side > 10) & (yy > 860) & (yy < 1230)
-    ring = np.clip(ringed - nd.minimum_filter(ringed, 7), 0, 1) * smooth(H - 330, H - 400, yy); im = im + (INK - im) * (ring * .85)[..., None]
-    m = cut(hem, deco, 6 if base == 'mistwood' else 5); im = over(im, hem, m, .3); a = np.maximum(a, m)
-    if spec['flip']: im, a = im[:, ::-1], a[:, ::-1]
-    return np.dstack([np.clip(im, 0, 1), np.clip(a, 0, 1)])
-
 def save(a, path, size=None, q=84):
     os.makedirs(os.path.dirname(path), exist_ok=True); im = Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8)); im = im.resize(size, Image.LANCZOS) if size else im; im.save(path, 'WEBP', quality=q, method=5)
 if __name__ == '__main__':
     for b in sys.argv[1:] or SPEC:
-        save(home(b), f'{OUT}home_{b}.webp', q=88); save(field(b), f'{OUT}field_{b}.webp', (2048, 2560), 80); print(b, flush=True)
+        save(field(b), f'{OUT}field_{b}.webp', (2048, 2560), 80); print(b, flush=True)

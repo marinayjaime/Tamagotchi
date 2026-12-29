@@ -21,7 +21,7 @@ export class Talker {
   step() {
     const line = this.queue.shift(); if (!line) return this.close();
     if (Array.isArray(line[0])) return this.choose(line);
-    const [who, text] = line, { app } = this, voice = who === 'yo' ? app.pet() : who ? app.name(who) : ''; this.text = text; this.shown = 0; this.app.look?.(who);
+    const [who, text] = line, { app } = this, voice = who === 'yo' ? app.pet() : who ? app.name(who) : ''; this.text = text; this.shown = 0; this.who = who; this.app.look?.(who);
     this.words = h('span', { 'aria-hidden': 'true' }); this.more = h('i', { class: 'more', 'aria-hidden': 'true' });
     app.root.replaceChildren(h('div', { class: 'says' + (who ? '' : ' narrator') + (who === 'yo' ? ' mine' : '') }, who ? h('span', { class: 'face' }, app.face(who)) : null,
       h('div', { class: 'words' }, who ? h('b', {}, voice) : null, h('p', {}, this.words, h('span', { class: 'unseen' }, text)), this.more)));

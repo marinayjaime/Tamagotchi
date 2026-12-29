@@ -78,7 +78,13 @@ RAILS = {
     'starlitgrove': [(p, CURVE, 0) for p in ([(372, 1062), (375, 1050), (420, 1050), (470, 1075), (550, 1095), (600, 1105), (660, 1120), (740, 1132), (820, 1130), (900, 1105), (980, 1060), (1040, 1005), (1065, 960), (1060, 920), (1030, 890), (985, 880), (985, 873), (1040, 885), (1080, 930), (1087, 965), (1060, 1012), (1000, 1067), (940, 1107), (860, 1142), (780, 1159), (700, 1152), (600, 1124), (500, 1097), (400, 1072)],
         [(560, 1080), (600, 1050), (680, 1060), (735, 1130), (735, 1175), (650, 1120), (620, 1150), (590, 1200), (560, 1280), (500, 1270), (540, 1200)], [(388, 1100), (440, 1092), (484, 1130), (470, 1165), (400, 1180)], band(375, 408, 1060, 1186), band(427, 440, 1080, 1168), band(492, 508, 1095, 1198), band(610, 640, 1120, 1232), band(696, 711, 1140, 1232), band(772, 788, 1150, 1230), band(848, 861, 1145, 1217), band(928, 942, 1110, 1188), band(988, 1012, 1060, 1157), band(1032, 1045, 1010, 1112), band(965, 990, 878, 1052), band(922, 968, 866, 996))] }
 def house(base):
-    im = np.asarray(Image.open(f'{ART}home_{base}.webp').convert('RGB')); out = np.full(im.shape[:2], GROUND, np.uint8); lay(out, im, [(cut(out.shape, p), foot, fit) for p, foot, fit in RAILS[base]]); return out
+    """La lámina del hogar con su paisaje (hogares.py). En las paredes no cae ninguna sombra: solo en el suelo de la sala y fuera."""
+    from hogares import HOUSE, PAD
+    from salas import shells
+    im = np.asarray(Image.open(f'{ART}home_{base}.webp').convert('RGB')); H, W = im.shape[:2]; dx, dy = PAD[0], PAD[1]; out = np.full((H, W), GROUND, np.uint8); move = lambda pts: [(x + dx, y + dy) for x, y in pts]
+    room = cut((H, W), move(HOUSE[base])); floor = cut((H, W), move(shells()[base]['floor'])); out[room & ~floor] = 0; out[:dy + 560][~room[:dy + 560]] = 0
+    side = lambda p: move(p) if hasattr(p[0], '__len__') else (p[0] + dx, p[1] + dy, p[2] + dx, p[3] + dy)
+    lay(out, im, [(cut((H, W), side(p)), foot + dy if np.isscalar(foot) else move(foot), fit) for p, foot, fit in RAILS[base]]); return out[1::2, 1::2]
 
 # ---------- Prados ----------
 def field(name):

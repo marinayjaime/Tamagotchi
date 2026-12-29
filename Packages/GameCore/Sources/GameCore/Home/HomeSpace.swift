@@ -30,7 +30,7 @@ public struct HomeSpace: Sendable {
         func distance(_ o: Point) -> Double { ((x - o.x) * (x - o.x) + (z - o.z) * (z - o.z)).squareRoot() }
     }
     /// Cuadrícula de 10 cm que cubre la casa más grande y el umbral del jardín.
-    public static let cell = 0.1, x0 = -6.0, z0 = -9.3, cols = 120, rows = 114
+    public static let cell = 0.1, x0 = -11.0, z0 = -16.2, cols = 220, rows = 183
     /// Lo que ocupa la criatura más ancha.
     public static let body: Float = 0.4
 
@@ -65,9 +65,10 @@ public struct HomeSpace: Sendable {
             for r in r0..<r1 { for c in c0..<c1 { free[r * HomeSpace.cols + c] = value } }
         }
         let u = HomePlan.unit
-        fill(Double(area.x) * u, Double(area.z) * u, Double(area.w) * u, Double(area.d) * u, true)
+        let drawn = plan.shell.flatMap { ShellCache.shared.floor($0, plan.cols, plan.rows) }
+        if let drawn { free = drawn } else { fill(Double(area.x) * u, Double(area.z) * u, Double(area.w) * u, Double(area.d) * u, true) }
         // Barandilla del jardín, con su paso.
-        fill(Double(area.x) * u, 1.1, Double(area.w) * u, 0.1, false)
+        if drawn == nil { fill(Double(area.x) * u, 1.1, Double(area.w) * u, 0.1, false) } else { fill(-0.8, 0.5, 1.6, 0.7, true) }
         fill(-0.8, 1.1, 1.6, 1.0, true)
         // Las paredes medianeras quitan 10 cm por cada lado y otros tantos en los extremos.
         for r in 0..<plan.rows { for c in plan.colRange {
@@ -77,15 +78,14 @@ public struct HomeSpace: Sendable {
         for item in plan.items { if let info = catalog.item(item.kind), info.slot == .floor { let q = plan.rect(item, info); fill(Double(q.x) * u, Double(q.z) * u, Double(q.w) * u, Double(q.d) * u, false) } }
         self.free = free
         clearance = Clearance.field(free: free, cols: HomeSpace.cols, rows: HomeSpace.rows, cell: Float(HomeSpace.cell))
-        // Se entra por el jardín.
-        let seen = HomeSpace.flood(clearance, from: Point(0.05, 0, 1.35))
-        reached = seen
+        // En la casa pintada nadie anda: basta con que quepa donde se pone.
+        reached = drawn == nil ? HomeSpace.flood(clearance, from: Point(0.05, 0, 1.35)) : clearance.map { $0 >= HomeSpace.body }
         place(catalog)
         if spots { openSpots(catalog) }
         if spots, catalog.bare { settleForLess() }
     }
 
-    /// Una tienda o la casa de un vecino: se anda por donde marca su lámina, rodeando lo que se vende, y nadie se para donde tape a quien recibe ni a la mercancía.
+    /// Una tienda o la casa de un vecino: cada cual en el sitio fijo que marca su lámina, sin tapar lo que se vende.
     public init(_ room: PaintedRoom, _ catalog: HomeCatalog) {
         plan = HomePlan(cols: HomePlan.maxCols, rows: HomePlan.maxRows); self.room = room
         let wares = room.wares ?? []
@@ -95,28 +95,10 @@ public struct HomeSpace: Sendable {
         }
         free = (0..<HomeSpace.cols * HomeSpace.rows).map { i in let p = HomeSpace.center(i); return room.inside(p.x, p.z) > -PaintedRoom.rim && !wares.contains { covers($0, p) } }
         clearance = Clearance.field(free: free, cols: HomeSpace.cols, rows: HomeSpace.rows, cell: Float(HomeSpace.cell))
-        // La entrada queda junto al borde: se cuenta desde el suelo despejado más cercano.
-        let entry = Point(room.entry[0], 0, room.entry[1]), host = Point(room.host[0], 0, room.host[1]), clear = clearance
-        let start = free.indices.filter { clear[$0] >= HomeSpace.body }.min { HomeSpace.center($0).distance(entry) < HomeSpace.center($1).distance(entry) }
-        reached = HomeSpace.flood(clearance, from: start.map(HomeSpace.center) ?? entry)
-        let kept = [PaintedRoom.box(host.x, host.z, 1.3, 2.2)] + wares.filter { catalog.item($0.kind)?.slot != .rug }.map { PaintedRoom.box($0.x, $0.z, $0.w * 0.9, $0.h) }
-        var spots: [Point] = []
-        let cells = reached.indices.filter { reached[$0] && $0 % 2 == 0 && $0 / HomeSpace.cols % 2 == 0 && abs(HomeSpace.center($0).x) < PaintedRoom.seen }.map { i -> (at: Point, cost: Double) in
-            let p = HomeSpace.center(i), mine = PaintedRoom.box(p.x, p.z, 1.1, 1.8)
-            return (p, kept.reduce(0) { $0 + mine.over($1) })
-        }
-        for _ in 0..<5 {
-            let best = cells.max { a, b in
-                func worth(_ c: (at: Point, cost: Double)) -> Double { min(spots.map { c.at.distance($0) }.min() ?? 0, 2.4) - c.cost * 4 - (spots.isEmpty ? c.at.distance(entry) : 0) }
-                return worth(a) < worth(b)
-            }
-            if let best, spots.isEmpty || best.cost < 0.1 { spots.append(best.at) }
-        }
-        func spot(_ n: Int) -> Point { spots.isEmpty ? entry : spots[n % spots.count] }
-        anchors = ["entry": entry, "host": host, "spawn": spot(0), "petting": spot(0), "play": spot(1), "blocks": spot(2), "play_side": spot(3), "window": spot(3), "shelf": spot(4)]
-        // Mira lo que tiene más cerca, o a quien recibe.
-        for name in ["spawn", "play", "blocks", "play_side"] { let p = anchors[name]!; anchors[name + "_look"] = Point(p.x, 0, p.z + 2.2) }
-        for name in ["window", "shelf"] { let p = anchors[name]!; anchors[name + "_look"] = (wares.map { Point($0.x, 0, $0.z) } + [host]).min { $0.distance(p) < $1.distance(p) } }
+        reached = clearance.map { $0 >= HomeSpace.body }
+        let visitor = Point(room.visitor[0], 0, room.visitor[1]), posts = (room.posts ?? [room.host]).map { Point($0[0], 0, $0[1]) }
+        anchors = ["visitor": visitor, "spawn": visitor, "petting": visitor, "play": visitor, "play_look": Point(visitor.x, 0, visitor.z + 2)]
+        for (i, post) in posts.enumerated() { anchors[i == 0 ? "host" : "host~\(i + 1)"] = post }
         settleForLess()
     }
 
@@ -150,7 +132,9 @@ public struct HomeSpace: Sendable {
 
     /// Desde dónde se usa una pieza.
     private func approach(_ item: HomeItem, _ info: HomeCatalog.Item, _ side: HomeCatalog.Side) -> Point? {
-        let q = plan.rect(item, info), at = q.center, out = 0.46
+        let q = plan.rect(item, info), out = 0.46, hung = info.slot == .wall || info.slot == .window ? plan.painted?.hung(item, info) : nil
+        if let hung { for far in [0.5, 0.9, 1.4, 2.0] { if let found = stand(near: Point(hung.x - hung.dz * far, 0, hung.z + hung.dx * far), within: 0.5) { return found } }; return nil }
+        let at = q.center
         let w = Double(info.w) * HomePlan.unit / 2, d = Double(info.d) * HomePlan.unit / 2
         func local(_ x: Double, _ z: Double) -> Point { let (a, b) = HomePlan.turned(x, z, item.turn); return Point(at.x + a, 0, at.z + b) }
         var tries: [Point]
@@ -176,7 +160,7 @@ public struct HomeSpace: Sendable {
                 guard let at = approach(item, info, use.side) else { blocked.append((item.id, use.role)); continue }
                 let n = (count[use.role] ?? 0) + 1
                 count[use.role] = n
-                let name = n == 1 ? use.role : "\(use.role)~\(n)", middle = plan.rect(item, info).center
+                let name = n == 1 ? use.role : "\(use.role)~\(n)", middle = plan.point([0, 0, 0], of: item, info)
                 func put(_ suffix: String, _ q: Point) { anchors[n == 1 ? use.role + suffix : "\(use.role)\(suffix)~\(n)"] = q }
                 switch use.role {
                 case "bed", "bath", "toilet":
@@ -205,7 +189,7 @@ public struct HomeSpace: Sendable {
 
     /// Huecos amplios para estar, jugar y recibir caricias, lejos unos de otros.
     private mutating func openSpots(_ catalog: HomeCatalog) {
-        let cells = reached.indices.filter { reached[$0] && $0 / HomeSpace.cols < 103 && ($0 % 3 == 0) }
+        let cells = reached.indices.filter { reached[$0] && $0 / HomeSpace.cols < 172 && ($0 % 3 == 0) }
         guard !cells.isEmpty else { return }
         let rugs = plan.items.compactMap { item in catalog.item(item.kind).flatMap { $0.slot == .rug && $0.w * $0.d >= 24 ? plan.rect(item, $0) : nil } }
         func onRug(_ p: Point) -> Bool { rugs.contains { let q = $0; return p.x > Double(q.x) * 0.3 && p.x < Double(q.x + q.w) * 0.3 && p.z > Double(q.z) * 0.3 && p.z < Double(q.z + q.d) * 0.3 } }
@@ -220,15 +204,17 @@ public struct HomeSpace: Sendable {
             taken.append(best)
             return best
         }
-        let spawn = pick { (onRug($0) ? 1.4 : 0) - abs($0.x) * 0.12 - abs($0.z + 0.2) * 0.4 }
+        // La vida se hace en medio de la sala.
+        let box = plan.painted?.box, mid = box.map { Point((Double($0.x) + Double($0.w) / 2) * HomePlan.unit, 0, (Double($0.z) + Double($0.d) / 2) * HomePlan.unit) } ?? Point(0, 0, -0.2)
+        let spawn = pick { (onRug($0) ? 1.4 : 0) - abs($0.x - mid.x) * 0.12 - abs($0.z - mid.z) * 0.4 }
         anchors["spawn"] = spawn; anchors["spawn_look"] = Point(spawn.x, 0, spawn.z + 2.2); anchors["petting"] = spawn
-        let play = pick { -abs($0.z + 0.2) * 0.35 - abs($0.x) * 0.1 }
+        let play = pick { -abs($0.z - mid.z) * 0.35 - abs($0.x - mid.x) * 0.1 }
         anchors["play"] = play; anchors["play_look"] = Point(play.x + (play.x > 0 ? -0.6 : 0.6), 0, play.z + 0.2)
         let toys = plan.items.compactMap { item in catalog.item(item.kind).flatMap { $0.slot == .toy ? plan.rect(item, $0).center : nil } }
         if toys.isEmpty { missing.insert("blocks") }
         let blocks = pick { p in toys.map { max(0, 1 - Point($0.x, 0, $0.z).distance(p) * 0.6) }.max() ?? 0 }
         anchors["blocks"] = blocks; anchors["blocks_look"] = Point(blocks.x + 0.58, 0, blocks.z)
-        let side = pick { -abs($0.z + 0.6) * 0.2 }
+        let side = pick { -abs($0.z - mid.z + 0.4) * 0.2 }
         anchors["play_side"] = side; anchors["play_side_look"] = Point(side.x, 0, side.z + 0.7)
         anchors["kitchen"] = anchors["food"] ?? spawn
     }

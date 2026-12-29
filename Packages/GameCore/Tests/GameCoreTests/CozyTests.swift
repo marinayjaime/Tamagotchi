@@ -37,8 +37,10 @@ final class CozyTests: XCTestCase {
         XCTAssertEqual(rules.validate(try Balance.load(), try Catalog.load(), book), [])
         XCTAssertEqual(try Catalog.load().home.items.count, 150)
         XCTAssertEqual(rules.farm.plots.filter { $0 == 0 }.count, 4)
-        XCTAssertEqual(rules.farm.crops[0].minutes, 15)
-        XCTAssertEqual(rules.farm.crops[0].seeds, 4)
+        XCTAssertEqual(rules.farm.crops[0].minutes, 120)
+        XCTAssertTrue(rules.farm.crops.allSatisfy { $0.minutes == 120 }, "se recoge cada 2 horas")
+        XCTAssertEqual(rules.shops.hours, 6)
+        XCTAssertEqual(rules.farm.crops[0].seeds, 8)
         XCTAssertEqual(rules.farm.baskets[0].harvests, 3)
     }
 
@@ -57,7 +59,7 @@ final class CozyTests: XCTestCase {
         XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start)
         XCTAssertEqual(c.report.farm.ready, 3)
         try c.do(.harvest)
-        XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start + 48)
+        XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start + 96)
         XCTAssertEqual(c.report.intro, "shop")
         XCTAssertEqual(c.report.shops.first { $0.id == "general" }!.offers.map(\.piece).sorted(), c.engine.cozy!.shop("general")!.first.sorted())
         try c.do(.buy(shop: "general", piece: "pouf"))
@@ -81,17 +83,17 @@ final class CozyTests: XCTestCase {
     func testFarmRunsInRealTime() throws {
         var c = try Calm(); try c.settle()
         XCTAssertEqual(c.report.farm.ready, 0)
-        c.wait(14 * 60); XCTAssertEqual(c.report.farm.ready, 0)
-        c.wait(61); XCTAssertEqual(c.report.farm.seeds, 16)
-        c.wait(15 * 60); XCTAssertEqual(c.report.farm.seeds, 32)
-        c.wait(90 * 86400); XCTAssertEqual(c.report.farm.seeds, 48)
+        c.wait(119 * 60); XCTAssertEqual(c.report.farm.ready, 0)
+        c.wait(61); XCTAssertEqual(c.report.farm.seeds, 32)
+        c.wait(2 * 3600); XCTAssertEqual(c.report.farm.seeds, 64)
+        c.wait(90 * 86400); XCTAssertEqual(c.report.farm.seeds, 96)
         XCTAssertNil(c.report.farm.next)
         let before = c.save.wallet.seeds
         try c.do(.harvest)
-        XCTAssertEqual(c.save.wallet.seeds, before + 48)
+        XCTAssertEqual(c.save.wallet.seeds, before + 96)
         XCTAssertThrowsError(try c.do(.harvest))
         // Lo que llevaba la siguiente no se pierde.
-        c.wait(20 * 60); try c.do(.harvest); c.wait(10 * 60 + 1)
+        c.wait(150 * 60); try c.do(.harvest); c.wait(90 * 60 + 1)
         XCTAssertEqual(c.report.farm.ready, 1)
     }
 
@@ -102,7 +104,7 @@ final class CozyTests: XCTestCase {
         try c.do(.unlockCrop("lettuce")); try c.do(.plant("lettuce"))
         try c.do(.buyPlot); try c.do(.buyBasket)
         c.wait(86400)
-        XCTAssertEqual(c.report.farm.seeds, 6 * 5 * 4)
+        XCTAssertEqual(c.report.farm.seeds, 9 * 5 * 4)
         try c.do(.buyPlot)
         XCTAssertEqual(c.report.farm.ready, 0, "la parcela nueva no multiplica lo que ya esperaba")
         XCTAssertThrowsError(try c.do(.buyPlot))
@@ -128,7 +130,7 @@ final class CozyTests: XCTestCase {
                 XCTAssertEqual(shop.offers.filter(\.star).count, 1)
                 let star = shop.offers.first(where: \.star)!
                 XCTAssertTrue(shop.offers.allSatisfy { $0.star || $0.price < star.price }, "la estrella es la mejor del día")
-                XCTAssertTrue(shop.offers.allSatisfy { $0.left <= 86400 && $0.left == shop.renew }, "todo cambia a la vez, cada 24 horas")
+                XCTAssertTrue(shop.offers.allSatisfy { $0.left <= 6 * 3600 && $0.left == shop.renew }, "todo cambia a la vez, cada 6 horas")
             }
             kinds.formUnion(first.flatMap { $0 })
         }
@@ -136,6 +138,33 @@ final class CozyTests: XCTestCase {
         XCTAssertGreaterThan(kinds.count, 90)
         // Lo mismo se decide tanto si se mira cada día como si se vuelve al cabo de una semana.
         XCTAssertGreaterThan(c.report.shops[0].renew, 0)
+    }
+
+    /// Las cinco piezas cambian a las 5, 11, 17 y 23, y en medio no se mueven.
+    func testShopsChangeEverySixHours() throws {
+        var c = try Calm(); try c.settle(); c.wait(86400)
+        func shelf() -> [String] { c.report.shops[0].offers.map(\.piece) }
+        for _ in 0..<8 {
+            c.wait(c.report.shops[0].renew + 1)
+            let hour = GameEngine.localMinutes(c.now, c.tz) / 60
+            XCTAssertTrue([5, 11, 17, 23].contains { abs(hour - $0) < 0.05 }, "\(hour)")
+            let now = shelf(), renew = c.report.shops[0].renew
+            XCTAssertEqual(renew, 6 * 3600, accuracy: 5)
+            c.wait(renew - 60); XCTAssertEqual(shelf(), now)
+            c.wait(61); XCTAssertNotEqual(shelf(), now)
+        }
+    }
+
+    /// Una partida de cuando se cambiaba una vez al día se repone una vez al abrirla y sigue con el ritmo nuevo.
+    func testDailyStockMovesToTurns() throws {
+        var c = try Calm(); try c.settle(); c.wait(86400)
+        let day = try XCTUnwrap(c.save.cozy?.shops["general"]?.day) / 4
+        c.save.cozy!.shops["general"]!.day = day
+        for id in c.save.cozy!.shown.keys { c.save.cozy!.shown[id] = day - 3 }
+        c.wait(60)
+        XCTAssertEqual(c.report.shops[0].offers.count, 5); XCTAssertLessThanOrEqual(c.report.shops[0].renew, 6 * 3600)
+        let shelf = c.report.shops[0].offers.map(\.piece); c.wait(60)
+        XCTAssertEqual(c.report.shops[0].offers.map(\.piece), shelf)
     }
 
     /// Una partida guardada cuando las tiendas tenían hasta siete piezas se pone al día al abrirla, y una sola vez.
@@ -176,8 +205,54 @@ final class CozyTests: XCTestCase {
         XCTAssertEqual(c.save.wallet.seeds, had + c.engine.catalog.home.item(offer.piece)!.price / 2)
     }
 
-    /// Las cinco tiendas y las dieciséis casas tienen su lámina, con suelo por donde andar y sin que nadie se pare donde tapa algo.
-    func testRoomsAreWalkable() throws {
+    /// Se abra cuando se abra, a la misma hora está en lo mismo; más tarde, en otra cosa. Y mirar no lo cambia.
+    func testItsDayFollowsTheClock() throws {
+        var a = try Calm(), b = try Calm(); try a.settle(); try b.settle()
+        XCTAssertEqual(a.now, b.now)
+        var kinds = Set<String>(), same = 0, checks = 0, tea = [0, 0], lengths: [Double] = []
+        for i in 0..<(6 * 24 * 12) {
+            a.wait(300)
+            guard i % 12 == 11 else { continue }
+            b.wait(3600)
+            let one = a.save.pet!.life?.doing, two = b.save.pet!.life?.doing
+            checks += 1; if one?.id == two?.id { same += 1 }
+            if a.save.pet!.sleep.isAsleep { XCTAssertNil(one); continue }
+            if a.save.cozy?.away != nil { XCTAssertNil(one); continue }
+            let doing = try XCTUnwrap(one, "despierta, siempre está con algo")
+            kinds.insert(doing.id); lengths.append(doing.endsAt.timeIntervalSince(doing.startedAt) / 60)
+            let hour = GameEngine.localMinutes(a.now, a.tz) / 60
+            if doing.id == "tea" { tea[(7..<10).contains(hour) || (16..<19).contains(hour) ? 0 : 1] += 1 }
+        }
+        XCTAssertEqual(same, checks, "abrir cada cinco minutos o cada hora enseña lo mismo")
+        XCTAssertGreaterThan(kinds.count, 7, "\(kinds)")
+        XCTAssertGreaterThanOrEqual(lengths.min()!, 28); XCTAssertLessThanOrEqual(lengths.max()!, 55)
+    }
+
+    /// A los vecinos se les encuentra en cosas distintas según la hora y su carácter, y siempre en lo mismo dentro del mismo rato.
+    func testNeighboursHaveTheirOwnRoutines() throws {
+        var c = try Calm(); try c.settle()
+        let folk = c.engine.balance.village.neighbours.map(\.id), start = c.now
+        for place in ["home", "shop", "plaza", "forest", "beach", "visit"] { for who in folk + ["yo"] {
+            var acts: [String: Int] = [:], last: Vignette?, changes = 0
+            for i in 0..<(7 * 24 * 12) {
+                let t = start.addingTimeInterval(Double(i) * 300), hour = GameEngine.localMinutes(t, c.tz) / 60
+                let one = try XCTUnwrap(c.engine.vignette(of: who, in: place, c.save, at: t, timeZone: c.tz))
+                if one.turn == last?.turn { XCTAssertEqual(one, last) } else { changes += 1 }
+                if place == "home", hour < 6 { XCTAssertEqual(one.act, "nap") }
+                if (10..<21).contains(hour) { XCTAssertNotEqual(one.act, "nap"); acts[one.act, default: 0] += 1 }
+                last = one
+            }
+            XCTAssertGreaterThanOrEqual(acts.count, 3, "\(who) \(place) \(acts)")
+            XCTAssertGreaterThan(changes, 7 * 24)
+        } }
+        // Lira toca más que Níspero; Níspero escribe más que Lira.
+        func times(_ who: String, _ act: String) -> Int { (0..<2000).filter { c.engine.vignette(of: who, in: "home", c.save, at: start.addingTimeInterval(Double($0) * 2700), timeZone: c.tz)?.act == act }.count }
+        XCTAssertGreaterThan(times("lira", "music"), times("nispero", "music") * 3 / 2)
+        XCTAssertGreaterThan(times("nispero", "write"), times("copo", "write") * 3 / 2)
+    }
+
+    /// Las cinco tiendas y las dieciséis casas tienen su lámina, con los sitios fijos de cada cual.
+    func testRoomsHaveFixedPlaces() throws {
         var c = try Calm(); try c.settle()
         for id in ["cafe", "nursery", "workshop", "bazaar"] { try c.do(.debugShop(id)) }
         let engine = c.engine, home = engine.catalog.home, neighbours = engine.balance.village.neighbours.map(\.id)
@@ -186,18 +261,12 @@ final class CozyTests: XCTestCase {
         for who in neighbours { c.save.village!.friends[who] = Friend(metAt: c.now) }
         for place in engine.rooms.keys.sorted() {
             let (_, room) = try XCTUnwrap(engine.room(place, of: c.save)), space = HomeSpace(room, home)
-            XCTAssertGreaterThan(room.inside(room.entry[0], room.entry[1]), 0, place)
+            XCTAssertGreaterThan(room.inside(room.visitor[0], room.visitor[1]), 0, place)
             XCTAssertGreaterThan(room.inside(room.host[0], room.host[1]), -0.3, place)
-            XCTAssertGreaterThan(space.reached.filter { $0 }.count, 300, place)
-            let stops = ["spawn", "play", "blocks", "window", "shelf"].compactMap { space.anchors[$0] }
-            XCTAssertGreaterThanOrEqual(Set(stops.map { [$0.x, $0.z] }).count, 2, place)
-            let host = PaintedRoom.box(room.host[0], room.host[1], 1.0, 2.0)
-            for at in stops {
-                XCTAssertGreaterThan(room.inside(at.x, at.z), 0.1, place)
-                XCTAssertLessThan(PaintedRoom.box(at.x, at.z, 1.0, 1.6).over(host), 0.12, "\(place): tapa a quien recibe")
-                XCTAssertLessThan(abs(at.x), 2.6, "\(place): se sale de la pantalla")
-                for ware in room.wares ?? [] where home.item(ware.kind)?.slot != .rug { XCTAssertLessThan(PaintedRoom.box(at.x, at.z, 1.0, 1.6).over(PaintedRoom.box(ware.x, ware.z, ware.w * 0.9, ware.h)), 0.12, "\(place): tapa \(ware.kind)") }
-            }
+            XCTAssertEqual([space.anchors["visitor"]!.x, space.anchors["visitor"]!.z], room.visitor, place)
+            // Quien vive en una casa tiene tres sitios; quien atiende una tienda, el suyo.
+            XCTAssertEqual(space.anchors.keys.filter { $0.hasPrefix("host") }.count, place.hasPrefix("home.") ? 3 : 1, place)
+            for at in room.posts?.dropFirst() ?? [] { XCTAssertGreaterThan(room.inside(at[0], at[1]), 0.4, place) }
             for ware in room.wares ?? [] { XCTAssertGreaterThan(room.inside(ware.x, ware.z), 0.2, place) }
         }
     }

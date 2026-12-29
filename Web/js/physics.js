@@ -9,6 +9,13 @@ const KINDS = {
   plush: { r: .2, base: .2, bounce: .12, drag: 6, sound: 'pat' }, block: { r: .14, base: .11, bounce: .3, drag: 5, sound: 'knock' },
 };
 
+/** Lo que hay que empujar un punto para que quede `r` metros dentro de un contorno. */
+function inward(line, x, z, r) {
+  let best = 1e9, bx = 0, bz = 0, within = false;
+  for (let i = 0, j = line.length - 1; i < line.length; j = i++) { const [ax, az] = line[i], [cx, cz] = line[j], dx = cx - ax, dz = cz - az, k = Math.max(0, Math.min(1, ((x - ax) * dx + (z - az) * dz) / Math.max(1e-9, dx * dx + dz * dz))), ex = ax + dx * k, ez = az + dz * k, d = Math.hypot(x - ex, z - ez); if (az > z !== cz > z && x < (cx - ax) * (z - az) / (cz - az) + ax) within = !within; if (d < best) { best = d; bx = ex; bz = ez; } }
+  if (within && best >= r) return [0, 0]; const k = within ? (r - best) / Math.max(1e-6, best) : -(r + best) / Math.max(1e-6, best); return [(x - bx) * k, (z - bz) * k];
+}
+
 export class Physics {
   constructor(uniforms) {
     this.uniforms = uniforms; this.bodies = []; this.grid = null; this.left = 0; this.onHit = null; this.held = null; this.owed = 0;
@@ -46,7 +53,7 @@ export class Physics {
       p.x += dx * deep; p.z += dz * deep; nx += dx * deep; nz += dz * deep;
     }
     // Los juguetes son de dentro: no salen por la puerta ni por el borde sin pared.
-    const room = this.room; if (room) { const x = Math.max(R - room.wide, Math.min(room.wide - R, p.x)), z = Math.max(room.back + R, Math.min(1.2 - R, p.z)); nx += x - p.x; nz += z - p.z; p.x = x; p.z = z; }
+    const room = this.room; if (room?.line) { const [ux, uz] = inward(room.line, p.x, p.z, R); nx += ux; nz += uz; p.x += ux; p.z += uz; } else if (room) { const x = Math.max(R - room.wide, Math.min(room.wide - R, p.x)), z = Math.max(room.back + R, Math.min(1.2 - R, p.z)); nx += x - p.x; nz += z - p.z; p.x = x; p.z = z; }
     const l = Math.hypot(nx, nz);
     return l > 1e-4 ? [nx / l, nz / l] : null;
   }

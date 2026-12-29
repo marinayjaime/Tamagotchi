@@ -23,6 +23,33 @@ def caps(slots):
         out.append((w, h))
     return out
 
+def inside(area, x, z):
+    """Distancia al borde del suelo donde se puede poner a alguien: positiva dentro."""
+    within, least = False, 1e9
+    for (ax, az), (bx, bz) in zip(area, area[-1:] + area[:-1]):
+        if (az > z) != (bz > z) and x < (bx - ax) * (z - az) / (bz - az) + ax: within = not within
+        dx, dz = bx - ax, bz - az; k = max(0, min(1, ((x - ax) * dx + (z - az) * dz) / max(1e-9, dx * dx + dz * dz)))
+        least = min(least, math.hypot(x - ax - dx * k, z - az - dz * k))
+    return least if within else -least
+
+def posts(area, host, visitor):
+    """Otros dos sitios fijos para quien vive en la casa: dentro del suelo de Codex, sin tapar a quien llega y lejos unos de otros."""
+    out = [host]
+    for _ in range(2):
+        best, most = None, 0
+        for i in range(-26, 27):
+            for j in range(0, 70):
+                x, z = i * .1, min(p[1] for p in area) + j * .15
+                if inside(area, x, z) < .55: continue
+                # Uno al lado del otro, sin taparse; o bien detrás, muy arriba en la lámina.
+                clear = max(abs(x - visitor[0]) - 1.45, (visitor[1] - z) - 4.2)
+                away = min(math.hypot(x - a, (z - b) * .7) for a, b in out)
+                if clear < 0 or away < 1.1: continue
+                score = min(away, 2.6) + min(inside(area, x, z), 1.2) * .5
+                if score > most: best, most = [round(x, 3), round(z, 3)], score
+        if best: out.append(best)
+    return out
+
 def main():
     plates = json.load(open(FROM + 'localizaciones.json')); rooms = {}
     for key, one in plates['scenes'].items():
@@ -31,8 +58,10 @@ def main():
         W, H = one['width'], one['height']; unit = one['actorScale']['brumelHeightFraction'] * H / BRUMEL; pin = (.5 * W, .8 * H)
         at = lambda p: [round((p[0] * W - pin[0]) / unit, 3), round((p[1] * H - pin[1]) / unit / math.sin(PITCH), 3)]
         slots = [one['stockSlots'][n]['position'] if isinstance(n, int) else n for n in SHOPS[who]] if kind == 'shop' else []
-        rooms[key] = {'plate': name, 'unit': round(unit, 3), 'pin': [pin[0], round(pin[1], 1)], 'size': [W, H], 'walk': [at(p) for p in one['walkable']], 'host': at(one['anchors']['host']), 'entry': at(one['anchors']['entry']),
+        assert plates['actorPolicy']['locomotion'] == 'none'
+        rooms[key] = {'plate': name, 'unit': round(unit, 3), 'pin': [pin[0], round(pin[1], 1)], 'size': [W, H], 'area': [at(p) for p in one['placementArea']], 'host': at(one['anchors']['host']), 'visitor': at(one['anchors']['visitor']),
                       'slots': [at(p) + [round(w * W / unit, 3), round(h * H / unit, 3)] for p, (w, h) in zip(slots, caps(slots))]}
+        if kind == 'home': rooms[key]['posts'] = posts(rooms[key]['area'], rooms[key]['host'], rooms[key]['visitor'])
     with open(OUT, 'w') as f: f.write('{\n' + ',\n'.join(f'  {json.dumps(k)}: {json.dumps(v, separators=(",", ":"))}' for k, v in rooms.items()) + '\n}\n')
     print(len(rooms), 'sitios'); [print(k, v['slots']) for k, v in rooms.items() if v['slots']]
 

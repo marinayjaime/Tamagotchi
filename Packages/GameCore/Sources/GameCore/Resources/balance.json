@@ -2225,7 +2225,6 @@
         "hold": "can",
         "beats": [
           "Water:3.6",
-          "side",
           "Water:3.2",
           "cam",
           "Happy"
@@ -2255,7 +2254,6 @@
         "hold": "hoe",
         "beats": [
           "Dig:4.8",
-          "side",
           "Dig:4.2",
           "LookAround"
         ]
@@ -2284,9 +2282,7 @@
         "hold": "pouch",
         "beats": [
           "Pick:2.6",
-          "side",
           "Pick:2.6",
-          "side",
           "Pick:2",
           "cam",
           "Wave"
@@ -2315,7 +2311,6 @@
         "clip": "Pick",
         "beats": [
           "Pick:2.6",
-          "side",
           "Pick:2.6",
           "Curious"
         ]
@@ -2344,7 +2339,6 @@
         "hold": "basket",
         "beats": [
           "Pick:2.6",
-          "side",
           "Pick:2.6",
           "cam",
           "Jump",
@@ -2375,7 +2369,6 @@
         "hold": "shovel",
         "beats": [
           "Dig:3.6",
-          "side",
           "Dig:3.6",
           "Reject"
         ]
@@ -2438,7 +2431,6 @@
         "beats": [
           "Hammer:4.4",
           "Curious",
-          "side",
           "Hammer:4.4",
           "LookAround"
         ]
@@ -2527,9 +2519,97 @@
         "hold": "broom",
         "beats": [
           "Sweep:4.4",
-          "side",
           "Sweep:4.4",
           "LookAround"
+        ]
+      },
+      {
+        "id": "sit",
+        "craft": "home",
+        "job": "none",
+        "at": [
+          "sofa",
+          "stool",
+          "bench",
+          "photo",
+          "spawn"
+        ],
+        "weight": 1.6,
+        "minStage": "newborn",
+        "traits": [
+          "patience",
+          "sensitivity"
+        ],
+        "cooldownHours": 1.5,
+        "needs": {
+          "comfort": 4,
+          "happiness": 2
+        },
+        "clip": "Sit",
+        "beats": [
+          "cam",
+          "Sit",
+          "Sit",
+          "LookAround",
+          "Sit",
+          "Sit",
+          "Happy"
+        ]
+      },
+      {
+        "id": "warm",
+        "craft": "home",
+        "job": "none",
+        "at": [
+          "fire"
+        ],
+        "weight": 1.5,
+        "minStage": "newborn",
+        "traits": [
+          "patience",
+          "sensitivity"
+        ],
+        "cooldownHours": 2,
+        "needs": {
+          "comfort": 7,
+          "happiness": 3
+        },
+        "clip": "Sit",
+        "beats": [
+          "Sit",
+          "Sit",
+          "cam",
+          "Sit",
+          "LookAround"
+        ]
+      },
+      {
+        "id": "watch",
+        "craft": "nature",
+        "job": "none",
+        "at": [
+          "window",
+          "fountain",
+          "bridge"
+        ],
+        "weight": 1.4,
+        "minStage": "newborn",
+        "traits": [
+          "curiosity",
+          "sensitivity"
+        ],
+        "cooldownHours": 1.5,
+        "needs": {
+          "stimulation": 4,
+          "comfort": 2
+        },
+        "clip": "Gaze",
+        "beats": [
+          "LookAround",
+          "Gaze:7",
+          "cam",
+          "Happy",
+          "Gaze:8"
         ]
       },
       {
@@ -2763,7 +2843,6 @@
         "hold": "net",
         "beats": [
           "Swing:2.4",
-          "side",
           "Swing:2.4",
           "LookAround",
           "Jump"
@@ -3011,7 +3090,6 @@
           "cam",
           "Jump",
           "Happy",
-          "side",
           "Jump",
           "Jump",
           "LookAround"
@@ -3042,7 +3120,6 @@
         "set": "snowman",
         "beats": [
           "Pick:2.6",
-          "side",
           "Pick:2.6",
           "Hammer:2.2",
           "cam",
@@ -3141,7 +3218,6 @@
         "beats": [
           "Jump",
           "Happy",
-          "side",
           "Pick:2.4",
           "Jump",
           "cam",

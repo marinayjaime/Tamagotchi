@@ -80,7 +80,7 @@ export class Playset {
     if (this.pond) this.weather(dt);
     this.sprites.uniforms.uScale.value = size.height * renderer.getPixelRatio() / (2 * HALF); this.sprites.update(dt); this.frame(dt, size);
     tickCards(stage.clock);
-    renderer.render(this.scene, this.camera); stage.measure(time);
+    renderer.render(this.scene, this.camera); stage.page.draw(renderer, dt || .016, this.camera.aspect); stage.measure(time);
   }
   /** Al aire libre, el fondo es el mismo cielo que en casa. */
   backdrop() { this.scene.background.copy(this.stage.scene.background); }

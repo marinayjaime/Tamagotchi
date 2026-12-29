@@ -103,7 +103,7 @@ extension GameEngine {
             var petRNG = save.rng.derived("pet:\(lineage.rawValue)")
             _ = save.rng.nextUInt64()
             let genome = Genome.founder(rng: &petRNG)
-            if cozy != nil { save.home.dwelling = save.home.dwelling ?? bareDwelling(biome) }
+            if cozy != nil { save.home.dwelling = save.home.dwelling ?? bareDwelling(biome); paintHome(&save) }
             let duration = cozy != nil ? 0 : petRNG.nextDouble(in: balance.incubation.minSeconds...balance.incubation.maxSeconds).rounded()
             var traits = Traits()
             for kind in TraitKind.allCases {
@@ -630,7 +630,7 @@ extension GameEngine {
             for rule in homeRules.levels.prefix(level) where rule.cols >= home.plan.cols && rule.rows >= home.plan.rows {
                 let old = home.plan
                 home.plan = old.grown(cols: rule.cols, rows: rule.rows)
-                if home.plan != old { home.plan = home.plan.hugging(old, catalog.home) }
+                if let biome = old.shell { for kind in home.plan.settle(in: biome, catalog.home, from: old) { home.stock[kind, default: 0] += 1 } } else if home.plan != old { home.plan = home.plan.hugging(old, catalog.home) }
             }
             home.level = max(1, min(homeRules.levels.count, level)); home.work = nil
             home.review(catalog.home, homeRules)

@@ -7,15 +7,15 @@
       {"harvests": 5, "price": 2600}
     ],
     "crops": [
-      {"id": "radish", "minutes": 15, "seeds": 4, "price": 0},
-      {"id": "lettuce", "minutes": 30, "seeds": 6, "price": 60},
-      {"id": "carrot", "minutes": 45, "seeds": 8, "price": 140},
-      {"id": "strawberry", "minutes": 60, "seeds": 10, "price": 300},
-      {"id": "tomato", "minutes": 90, "seeds": 12, "price": 700},
-      {"id": "corn", "minutes": 120, "seeds": 14, "price": 1300},
-      {"id": "pumpkin", "minutes": 180, "seeds": 18, "price": 2200},
-      {"id": "melon", "minutes": 240, "seeds": 21, "price": 3400},
-      {"id": "starfruit", "minutes": 300, "seeds": 24, "price": 5000}
+      {"id": "radish", "minutes": 120, "seeds": 8, "price": 0},
+      {"id": "lettuce", "minutes": 120, "seeds": 9, "price": 60},
+      {"id": "carrot", "minutes": 120, "seeds": 10, "price": 140},
+      {"id": "strawberry", "minutes": 120, "seeds": 12, "price": 300},
+      {"id": "tomato", "minutes": 120, "seeds": 14, "price": 700},
+      {"id": "corn", "minutes": 120, "seeds": 16, "price": 1300},
+      {"id": "pumpkin", "minutes": 120, "seeds": 18, "price": 2200},
+      {"id": "melon", "minutes": 120, "seeds": 20, "price": 3400},
+      {"id": "starfruit", "minutes": 120, "seeds": 22, "price": 5000}
     ]
   },
   "wild": {
@@ -42,7 +42,7 @@
   },
   "shops": {
     "weights": {"common": 10, "uncommon": 5, "rare": 1.4, "seasonal": 3},
-    "daily": 4, "starFrom": 500,
+    "daily": 4, "hours": 6, "starFrom": 500,
     "unseen": 0.25,
     "unowned": 1.8,
     "list": [
@@ -105,5 +105,40 @@
   "stories": {
     "perDay": 2,
     "gapHours": 3
+  },
+  "routine": {
+    "minutes": [28, 55],
+    "factor": 2.6,
+    "hours": {
+      "water": [[7, 11], [18, 20.5]], "weed": [[8, 12]], "gather": [[9, 13], [16, 19]], "cook": [[11, 14], [18.5, 21]], "tea": [[7, 10], [16, 18.5]], "sweep": [[8, 12]],
+      "read": [[13, 17], [20, 24]], "music": [[17, 22]], "knit": [[18, 24]], "write": [[19, 24]], "paint": [[10, 13], [15, 19]], "fish": [[7, 11], [17, 20]],
+      "birds": [[7, 11]], "butterflies": [[10, 17]], "picnic": [[12, 16]], "flowers": [[9, 13]], "dust": [[9, 13]], "gym": [[8, 11]], "blocks": [[10, 19]], "warm": [[18, 25]], "sit": [[13, 17], [21, 25]]
+    }
+  },
+  "folk": {
+    "minutes": 45,
+    "taste": 3,
+    "acts": [
+      {"id": "nap", "beats": ["Sleep:60"], "at": ["home"], "hours": [[23, 31]], "weight": 1, "firm": true},
+      {"id": "tend", "beats": ["LookAround", "Idle:5", "cam", "Happy", "Idle:7"], "at": ["shop"], "weight": 2},
+      {"id": "rest", "beats": ["Idle:8", "LookAround", "Idle:7", "Happy"], "at": ["home", "out", "visit"], "weight": 1.4},
+      {"id": "tea", "hold": "cup", "beats": ["Sip:4", "Idle:4", "Sip:4", "Happy"], "at": ["home", "shop", "out", "visit"], "hours": [[7, 11], [16, 19]], "weight": 1.6},
+      {"id": "read", "hold": "book", "beats": ["Read:14", "LookAround", "Read:12"], "at": ["home", "shop", "out"], "hours": [[11, 24]], "weight": 1.4},
+      {"id": "sweep", "hold": "broom", "beats": ["Sweep:6", "Idle:4", "Sweep:5", "LookAround"], "at": ["home", "shop"], "hours": [[7, 13]], "weight": 1.4},
+      {"id": "dust", "hold": "duster", "beats": ["Sweep:5", "Curious", "Sweep:4", "Idle:4"], "at": ["home", "shop"], "hours": [[9, 20]], "weight": 0.9},
+      {"id": "write", "hold": "quill", "beats": ["Tinker:7", "Curious", "Tinker:6", "Idle:3"], "at": ["home", "shop"], "hours": [[9, 26]], "weight": 1},
+      {"id": "knit", "hold": "needles", "beats": ["Tinker:10", "LookAround", "Tinker:9"], "at": ["home", "shop"], "hours": [[15, 26]], "weight": 1},
+      {"id": "music", "hold": "lute", "beats": ["Strum:8", "Happy", "Strum:7", "Idle:4"], "at": ["home", "out"], "hours": [[11, 23]], "weight": 1},
+      {"id": "flowers", "hold": "flowers", "beats": ["Pick:3", "Curious", "Idle:5", "Happy"], "at": ["home", "shop", "out"], "hours": [[9, 19]], "weight": 0.9},
+      {"id": "stars", "hold": "spyglass", "beats": ["Gaze:9", "Happy", "Gaze:8"], "at": ["home", "out", "shop"], "hours": [[20, 30]], "weight": 1.1},
+      {"id": "bubbles", "hold": "wand", "beats": ["Sip:4", "LookAround", "Sip:4", "Happy"], "at": ["home", "out"], "hours": [[10, 20]], "weight": 0.7},
+      {"id": "fish", "hold": "rod", "beats": ["Fish:12", "Curious", "Fish:10"], "at": ["beach"], "hours": [[7, 21]], "weight": 1.6},
+      {"id": "gather", "hold": "basket", "beats": ["Pick:3", "LookAround", "Pick:3", "Idle:5"], "at": ["forest"], "hours": [[8, 20]], "weight": 1.6},
+      {"id": "look", "beats": ["LookAround", "Curious", "Idle:7", "cam", "Happy", "Idle:6"], "at": ["visit"], "weight": 2}
+    ],
+    "tastes": {
+      "moka": ["tea", "sweep"], "coral": ["dust", "tend"], "trufa": ["flowers", "read"], "nispero": ["write", "tend"], "astra": ["stars", "read"], "copo": ["tea", "knit"], "kiwi": ["bubbles", "music"], "perla": ["music", "read"],
+      "brisa": ["flowers", "bubbles"], "tinta": ["write", "flowers"], "zafiro": ["write", "stars"], "lira": ["music", "write"], "brote": ["flowers", "gather"], "ola": ["fish", "bubbles"], "hojarasca": ["sweep", "gather"], "escarcha": ["stars", "knit"]
+    }
   }
 }

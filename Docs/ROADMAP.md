@@ -104,6 +104,9 @@ Armario, escuela, generaciones y ampliación de contenido. Del mundo explorable 
 | «Prueba del móvil» en Ajustes: fluidez por sitio, avisos, sonidos marcados y copiar el informe; la calidad baja y sube sola y reconoce el límite de 30 por segundo del ahorro de batería | hecho; probado en Chromium con ritmos simulados (`medida.js`). **Falta el informe de un iPhone real** |
 | Los 16 vecinos de Codex, cada uno con su lámina: gestos, tiendas, casas, visitas, paseos, conversaciones, cuaderno y cartas | hecho; probado en Swift (295 pruebas) y en Chromium (`llegada.js`; `vuelta.js` a 390×844, 320×568 y 844×390). **Sin probar en un iPhone real** |
 | Las cinco tiendas y las dieciséis casas de vecinos de Codex, cada una con su lámina, su suelo, sus huecos de venta y sus anclajes | hecho; probado en Swift (296 pruebas) y en Chromium: tocar y comprar en las cinco tiendas, visitar las casas, lámina que no carga, `llegada.js` y `vuelta.js` a 390×844, 320×568 y 844×390. **Sin probar en un iPhone real** |
+| Escenas fijas: nadie camina; viñetas según hora, carácter y circunstancias, y hoja de papel al cambiar | hecho; probado en Swift (293 pruebas) y en Chromium con el vigilante de movimiento (`llegada.js` en tres casas; `vuelta.js` en 390×844 y 844×390, con menús también en 320×568). **Sin probar en un iPhone real** |
+| Casa de Codex entera en los ocho biomas y decorar en todo el suelo y los muros dibujados | hecho; probado en Swift (cada pieza cabe en cada casa recién estrenada) y en Chromium. **Sin probar en un iPhone real** |
+| Cosecha cada 2 horas y tiendas cada 6 | hecho; probado en Swift y simulado con `economia.py` |
 | Retirada única de las partidas anteriores a esta versión | hecho; probado en Chromium (`estreno.js`) |
 
 ## Siguiente tarea

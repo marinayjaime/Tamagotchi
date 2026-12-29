@@ -2,21 +2,28 @@
 // La cámara mira siempre desde la misma altura y casi sin perspectiva, así que un punto del mundo cae siempre en el mismo punto del dibujo.
 import * as THREE from '../vendor/three.module.min.js';
 import { paint, underfoot } from './paint.js';
+import { openSprites, source, atlas } from './sprites.js';
 
 /** La única mirada de la app: en esquina y desde media altura, la de las láminas. */
 export const YAW = Math.PI / 4, PITCH = .60;
-/** Cómo se apoya el plano de la casa en cada lámina (las mismas medidas que `SPEC` en ArtStudio/paper/laminas.py). `door`: píxel donde cae la puerta (0, 0, 1.2);
- *  `unit`: píxeles por metro con la casa de partida; `side`: hacia dónde queda el jardín (1, abajo a la izquierda; -1, abajo a la derecha). */
+/** Cómo se apoya el plano de la casa en cada lámina (las mismas medidas que `HomeShell.swift`, con el paisaje que añade ArtStudio/paper/hogares.py). `door`: píxel donde cae la puerta (0, 0, 1.2);
+ *  `unit`: píxeles por metro con la casa de partida; `side`: hacia dónde queda el jardín (1, abajo a la izquierda; -1, abajo a la derecha); `base`: la lámina de Codex de la que sale, y si va del revés. */
 export const PLATES = {
-  mistwood: { door: [310, 935], unit: 92, side: 1 }, pearlcove: { door: [800, 965], unit: 97, side: -1 }, starlitgrove: { door: [330, 990], unit: 92, side: 1 }, dewmeadow: { door: [792, 990], unit: 92, side: -1 },
-  cloudisles: { door: [322, 965], unit: 97, side: 1 }, amberwood: { door: [812, 935], unit: 92, side: -1 }, snowlantern: { door: [330, 990], unit: 92, side: 1 }, crystaloasis: { door: [800, 965], unit: 97, side: -1 },
+  mistwood: { door: [838, 1222], unit: 92, side: 1, base: 'mistwood' }, amberwood: { door: [1210, 1222], unit: 92, side: -1, base: 'mistwood', mirror: 1 },
+  starlitgrove: { door: [788, 1240], unit: 92, side: 1, base: 'starlitgrove' }, snowlantern: { door: [788, 1240], unit: 92, side: 1, base: 'starlitgrove' }, dewmeadow: { door: [1260, 1240], unit: 92, side: -1, base: 'starlitgrove', mirror: 1 },
+  pearlcove: { door: [1298, 1145], unit: 97, side: -1, base: 'pearlcove' }, crystaloasis: { door: [1298, 1145], unit: 97, side: -1, base: 'pearlcove' }, cloudisles: { door: [750, 1145], unit: 97, side: 1, base: 'pearlcove', mirror: 1 },
 };
 export const plateOf = biome => PLATES[biome] ? biome : 'mistwood';
-const START = 7.8 + 6.6, FIELD = 92 * 2048 / 2355;
+const START = 7.8 + 6.6, RIM = 34, HEART = [1024, 800];
+/** Lo claros que son el suelo y la pared pintados: lo que se ponga encima toma sus mismas sombras (ArtStudio/paper/salas.py). */
+const TONE = { mistwood: [.629, .48], pearlcove: [.745, .631], starlitgrove: [.524, .691] };
 
 const VERTEX = 'uniform float uFlip; varying vec2 vAt; varying vec2 vReal; varying float vUp; void main() { vUp = 2.; vAt = uFlip > .5 ? vec2(1. - uv.x, uv.y) : uv; vReal = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 /** El tiempo sobre la lámina: las hojas se mecen, el mar ondula, los verdes cambian con la estación y la nieve cuaja en lo que no es cielo ni agua. */
-export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uInside; uniform float uVeil; uniform float uTime; uniform float uSnow; uniform float uWet; uniform float uCloud; uniform float uMist; uniform vec4 uTurn; uniform vec3 uHaze; uniform vec2 uSize; uniform float uShow; uniform float uFirm; varying vec2 vAt; varying vec2 vReal; varying float vUp;
+export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uVeil; uniform float uTime; uniform float uSnow; uniform float uWet; uniform float uCloud; uniform float uMist; uniform vec4 uTurn; uniform vec3 uHaze; uniform vec2 uSize; uniform float uShow; uniform float uFirm; varying vec2 vAt; varying vec2 vReal; varying float vUp;
+  #ifndef HOUSE
+  uniform float uInside;
+  #endif
   #ifdef PIECE
   vec4 look(vec2 at) { vec4 c = texture2D(uMap, at); return vec4(pow(min(c.rgb / max(c.a, .004), 1.), vec3(2.2)), c.a); }
   #else
@@ -30,7 +37,22 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
   float veil(vec2 p) { vec2 q = vec2(.8 * p.x - .6 * p.y, .6 * p.x + .8 * p.y); return cloud(q) * .55 + cloud(vec2(q.y, -q.x) * 1.9 + 7.3) * .29 + cloud(q * 4.1 + 2.7) * .16; }
   float leafy(vec3 s) { return smoothstep(.0, .10, s.g - max(s.r * .93, s.b * 1.05)); }
   float bluish(vec3 s) { return smoothstep(.02, .12, s.b - s.r); }
+  #ifdef HOUSE
+  uniform sampler2D uRoom; uniform sampler2D uTiles; uniform sampler2D uPaper; uniform float uMirror; uniform vec2 uCover; uniform vec2 uTone; uniform vec4 uPin; uniform float uSide;
+  vec3 room() { return texture2D(uRoom, vec2(uMirror > .5 ? 1. - vAt.x : vAt.x, vAt.y)).rgb; }
+  // El suelo y el papel elegidos van debajo de las sombras de la propia lámina: el dibujo se aclara y se oscurece igual.
+  vec3 dress(vec3 s, vec3 at) {
+    vec3 soft = pow(texture2D(uMap, vAt, 4.5).rgb, vec3(1. / 2.2)); float l = dot(soft, vec3(.32, .56, .12)), ink = clamp(dot(s, vec3(.32, .56, .12)) / max(l, .05), .35, 1.);
+    vec2 q = vec2(vAt.x * uSize.x, (1. - vAt.y) * uSize.y) - uPin.xy; vec2 w = vec2(q.x, q.y / .56464247) / uPin.z, g = vec2(w.x * .70710678 + uSide * w.y * .70710678, w.y * .70710678 - uSide * w.x * .70710678);
+    if (uCover.x * at.b > .01) s = mix(s, pow(texture2D(uTiles, g / .6).rgb, vec3(1. / 2.2)) * clamp(l / uTone.x, .55, 1.12), uCover.x * at.b);
+    if (uCover.y * at.g > .01) s = mix(s, pow(texture2D(uPaper, vec2(q.x, -q.y) / uPin.z / .62).rgb, vec3(1. / 2.2)) * clamp(l / uTone.y, .55, 1.12) * mix(1., ink, .55), uCover.y * at.g);
+    return s;
+  }
+  #endif
   void main() {
+    #ifdef HOUSE
+    vec3 at = room(); float uInside = at.r;
+    #endif
     vec4 c = look(vAt); vec2 px = vAt * uSize; vec3 s = pow(c.rgb, vec3(1. / 2.2)); float leaf = leafy(s), blue = bluish(s) * (1. - uInside);
     #ifdef PIECE
     if (c.a < .35) discard; c.a = 1.;
@@ -41,7 +63,11 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
     #ifdef CUT
     if (texture2D(uMask, (vAt - uBox.xy) / (uBox.zw - uBox.xy)).a < .5) discard;
     #endif
-    if (c.a < .01) discard; s = pow(c.rgb, vec3(1. / 2.2)); leaf = leafy(s); vec3 base = s;
+    if (c.a < .01) discard; s = pow(c.rgb, vec3(1. / 2.2)); leaf = leafy(s);
+    #ifdef HOUSE
+    s = dress(s, at); leaf *= 1. - max(at.b * uCover.x, at.g * uCover.y);
+    #endif
+    vec3 base = s;
     float l = dot(s, vec3(.32, .56, .12)), spot = cloud(px * .011) * .6 + cloud(px * .034) * .4, fine = cloud(px * .16);
     vec3 fall = mix(vec3(.86, .52, .20), vec3(.80, .66, .28), smoothstep(.40, .62, spot)) * (.42 + l * 1.05), cold = mix(vec3(l), vec3(.62, .62, .52) * (.4 + l), .6);
     s += leaf * ((s * vec3(1.05, 1.03, .95) - s) * uTurn.x + (fall - s) * uTurn.z * mix(.45, .85, uInside) + (cold - s) * uTurn.w * .55);
@@ -55,22 +81,26 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
     // La nieve toma la luz de lo que tapa: así se siguen viendo la hierba, las piedras y el trazo.
     s = mix(s, mix(mix(vec3(.66, .73, .85), vec3(.62, .69, .80), flat_), vec3(.985, .982, .97), smoothstep(.16, .78, l + (fine - .5) * .16)), cover * mix(.86, .74, flat_) * step(.01, uSnow)); s *= mix(vec3(1.), vec3(.70, .76, .78), cover * step(.01, uSnow) * (1. - uInside * .4) * smoothstep(.8, 1.4, uLampOn));
     s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * .13 * (1. - uInside) * smoothstep(.40, .72, veil(px * .0024 + vec2(uTime * .012, uTime * .004)));
-    vec2 mid = (vAt - vec2(.5, .47)) * vec2(1.5, 1.35); vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.7, uLampOn * .55) * uInside * smoothstep(1.02, .30, length(mid)));
+    #ifdef HOUSE
+    vec2 mid = (vAt - vec2(.5, .68)) * vec2(2.74, 2.46);
+    #else
+    vec2 mid = (vAt - vec2(.5, .47)) * vec2(1.5, 1.35);
+    #endif
+    vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.7, uLampOn * .55) * uInside * smoothstep(1.02, .30, length(mid)));
     vec3 tone = pow(s, vec3(2.2)) * light; float mist = uMist * uVeil * (1. - uInside) * (.04 + .19 * smoothstep(.35, .75, cloud(px * vec2(.0022, .006) + uTime * .03))); tone = mix(tone, uHaze, clamp(mist, 0., .6));
-    // Por arriba la lámina acaba en hojas sueltas, no en un corte recto.
-    c.a *= mix(1., smoothstep(.0, .012, 1. - vReal.y - .034 * cloud(px * .030) - .018 * cloud(px * .10)), uInside);
     gl_FragColor = vec4(tone, c.a * uShow);\n#include <colorspace_fragment>\n }`;
 
 /** Una lámina plana, de cara a la cámara. */
 export class Plate {
-  constructor(order = -20, shared = {}, inside = 0) {
+  /** `house`: es la del hogar, con su sala, su suelo y sus paredes. `inside`: toda ella es un interior. */
+  constructor(order = -20, shared = {}, { house = false, inside = false } = {}) {
     const one = (name, value) => shared[name] || { value };
     this.material = new THREE.ShaderMaterial({ blending: THREE.CustomBlending, blendSrc: THREE.SrcAlphaFactor, blendDst: THREE.OneMinusSrcAlphaFactor, blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneFactor, depthTest: false, depthWrite: false, toneMapped: false,
-      uniforms: { uMap: { value: null }, uFlip: { value: 0 }, uShow: { value: 1 }, uFirm: { value: .7 }, uSize: { value: new THREE.Vector2(1, 1) }, uInside: { value: inside }, uVeil: { value: 1 }, uLight: paint.uLight, uLampOn: paint.uLampOn, uTime: one('uTime', 0), uSnow: one('uSnow', 0), uWet: one('uWet', 0), uCloud: one('uCloud', 0), uMist: one('uMist', 0), uTurn: one('uTurn', new THREE.Vector4()), uHaze: one('uSky', new THREE.Color()) }, vertexShader: VERTEX, fragmentShader: FRAGMENT });
-    const plane = new THREE.PlaneGeometry(1, 1).translate(.5, -.5, 0); if (!inside) { const p = plane.attributes.position, q = plane.attributes.uv; for (let i = 0; i < 4; i++) { const x = q.getX(i) * 1.5 - .25, y = q.getY(i) * 1.5 - .25; q.setXY(i, x, y); p.setXY(i, x, y - 1); } }
+      uniforms: { uMap: { value: null }, uFlip: { value: 0 }, uShow: { value: 1 }, uFirm: { value: .7 }, uSize: { value: new THREE.Vector2(1, 1) }, uInside: { value: inside ? 1 : 0 }, uVeil: { value: 1 }, ...(house ? { uRoom: { value: null }, uTiles: { value: null }, uPaper: { value: null }, uMirror: { value: 0 }, uCover: { value: new THREE.Vector2() }, uTone: { value: new THREE.Vector2(1, 1) }, uPin: { value: new THREE.Vector4() }, uSide: { value: 1 } } : {}), uLight: paint.uLight, uLampOn: paint.uLampOn, uTime: one('uTime', 0), uSnow: one('uSnow', 0), uWet: one('uWet', 0), uCloud: one('uCloud', 0), uMist: one('uMist', 0), uTurn: one('uTurn', new THREE.Vector4()), uHaze: one('uSky', new THREE.Color()) }, vertexShader: VERTEX, fragmentShader: FRAGMENT, defines: house ? { HOUSE: 1 } : {} }); this.whole = house || inside;
+    const plane = new THREE.PlaneGeometry(1, 1).translate(.5, -.5, 0); if (!house && !inside) { const p = plane.attributes.position, q = plane.attributes.uv; for (let i = 0; i < 4; i++) { const x = q.getX(i) * 1.5 - .25, y = q.getY(i) * 1.5 - .25; q.setXY(i, x, y); p.setXY(i, x, y - 1); } }
     this.mesh = new THREE.Mesh(plane, this.material); this.mesh.renderOrder = order; this.mesh.frustumCulled = false; this.mesh.visible = false;
   }
-  show(texture) { const u = this.material.uniforms; if (texture && !u.uInside.value && texture.wrapS !== THREE.MirroredRepeatWrapping) { texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping; texture.needsUpdate = true; } u.uMap.value = texture; if (texture) u.uSize.value.set(texture.image.width, texture.image.height); this.mesh.visible = !!texture; }
+  show(texture) { const u = this.material.uniforms; if (texture && !this.whole && texture.wrapS !== THREE.MirroredRepeatWrapping) { texture.wrapS = texture.wrapT = THREE.MirroredRepeatWrapping; texture.needsUpdate = true; } u.uMap.value = texture; if (texture) u.uSize.value.set(texture.image.width, texture.image.height); this.mesh.visible = !!texture; }
   /** Pone el píxel `at` de la lámina sobre el punto `world`, a `unit` píxeles por metro, mirando hacia `yaw`. Con `flip`, se ve del revés. */
   pin(at, world, unit, yaw, flip = false, pitch = PITCH) {
     const image = this.material.uniforms.uMap.value?.image; if (!image) return; this.material.uniforms.uFlip.value = flip ? 1 : 0; const x = flip ? image.width - at[0] : at[0];
@@ -127,34 +157,41 @@ export function sheet(url) {
   return cache.get(url);
 }
 /** Suelta de la memoria las láminas de los demás hogares. */
-function forget(keep) { for (const [url, task] of cache) if (/(home|field|garden|prado)_/.test(url) && !url.includes('_' + keep + '.')) { cache.delete(url); task.then(t => t.dispose()).catch(() => {}); } }
+function forget(keep) { for (const [url, task] of cache) if (/(home|garden|prado|sala)_/.test(url) && !keep.some(name => url.includes('_' + name + '.'))) { cache.delete(url); task.then(t => t.dispose()).catch(() => {}); } }
 
-/** La lámina del hogar y la del campo que lo rodea, y las sombras que echan las cosas sobre ellas. */
+/** Un suelo o un papel de Codex, que se repite. Los que se han visto se guardan. */
+const tiles = new Map();
+async function tile(name) {
+  if (tiles.has(name)) return tiles.get(name); await openSprites(); const [file, x, y, w, h] = source(name), image = await atlas(file), canvas = document.createElement('canvas'); canvas.width = canvas.height = 256; canvas.getContext('2d').drawImage(image, x + 1, y + 1, w - 2, h - 2, 0, 0, 256, 256);
+  const map = new THREE.CanvasTexture(canvas); map.wrapS = map.wrapT = THREE.RepeatWrapping; map.colorSpace = THREE.SRGBColorSpace; map.anisotropy = 4; tiles.set(name, map); return map;
+}
+
+/** Las láminas de un hogar: la casa con su paisaje, el jardín y el prado. */
 export class Paper {
   constructor(scene, uniforms = {}) {
-    this.home = new Plate(-19, uniforms, 1); this.field = new Plate(-20, uniforms); this.garden = new Plate(-20, uniforms); this.meadow = new Plate(-20, uniforms); this.extra = new THREE.Group(); this.group = new THREE.Group(); this.group.add(this.field.mesh, this.home.mesh, this.garden.mesh, this.meadow.mesh, this.extra); this.place = 'home'; this.field.material.uniforms.uVeil.value = .4; this.cuts = []; scene.add(this.group); this.biome = null; this.corner = 1; this.size = [3.9, -5.4];
+    this.home = new Plate(-19, uniforms, { house: true }); this.garden = new Plate(-20, uniforms); this.meadow = new Plate(-20, uniforms); this.extra = new THREE.Group(); this.group = new THREE.Group(); this.group.add(this.home.mesh, this.garden.mesh, this.meadow.mesh, this.extra); this.place = 'home'; this.home.material.uniforms.uVeil.value = .4; this.cuts = []; scene.add(this.group); this.biome = null; this.corner = 1; this.size = [3.9, -5.4];
     this.uniforms = uniforms; this.fall = null;
   }
   get side() { return PLATES[this.biome]?.side ?? 1; }
   /** `info`: lo que cuenta la parcela de su jardín y su prado. */
   async setHome(biome, info) {
-    const name = plateOf(biome), out = info?.garden, [home, field, garden, mask] = await Promise.all([sheet(`../Art/paper/home_${name}.webp`), sheet(`../Art/paper/field_${name}.webp`), out && sheet(`../Art/paper/${out.plate}.webp`), out?.front.length ? sheet('../Art/paper/arco.webp') : null]); this.biome = name; this.spec = PLATES[name]; forget(name);
-    this.home.show(home); this.field.show(field); this.corner = this.spec.side; this.fit(...this.size); this.lay(info, garden, mask); this.enter(this.place);
-    if (out) sheet(`../Art/paper/prado_${name}.webp`).then(dressed => { if (this.biome !== name) return; this.meadow.show(dressed); this.enter(this.place); });
+    const name = plateOf(biome), out = info?.garden, spec = PLATES[name], [home, room, garden, mask] = await Promise.all([sheet(`../Art/paper/home_${name}.webp`), sheet(`../Art/paper/sala_${spec.base}.webp`), out && sheet(`../Art/paper/${out.plate}.webp`), out?.front.length ? sheet('../Art/paper/arco.webp') : null]); this.biome = name; this.spec = spec; forget([name, spec.base, out?.plate.replace('garden_', '')]); room.colorSpace = THREE.NoColorSpace;
+    this.home.show(home); const u = this.home.material.uniforms; u.uRoom.value = room; u.uMirror.value = spec.mirror ? 1 : 0; u.uTone.value.set(...TONE[spec.base]); u.uSide.value = spec.side; this.corner = spec.side; this.fit(...this.size); this.lay(info, garden, mask); this.enter(this.place);
+    if (out) sheet(`../Art/paper/prado_${name}.webp`).then(dressed => { if (this.biome !== name) return; this.meadow.show(dressed); this.far?.(); this.enter(this.place); });
   }
   /** El jardín y el prado, cada uno con su lámina, mirados de frente. */
   lay(info, sheetOf, mask) {
-    for (const cut of this.cuts) cut.drop(); this.cuts = []; if (this.glow) { this.glow.removeFromParent(); this.glow.geometry.dispose(); this.glow.material.dispose(); this.glow = null; } this.spots = {}; if (!sheetOf) return; const { garden, meadow } = info, field = this.field.material.uniforms.uMap.value;
-    this.garden.show(sheetOf); this.meadow.show(field); const door = new THREE.Vector3(0, 0, 1.2), at = new THREE.Vector3(meadow.at[0], 0, meadow.at[1]);
-    this.garden.pin(garden.door, door, garden.unit, 0); this.meadow.pin(meadow.pin, at, meadow.unit, 0);
-    const spot = (px, world, unit, { width, height }) => ({ px, world, unit, wide: width / unit, tall: height / unit }); this.spots = { garden: spot(garden.door, door, garden.unit, sheetOf.image), meadow: spot(meadow.pin, at, meadow.unit, field.image) };
+    for (const cut of this.cuts) cut.drop(); this.cuts = []; if (this.glow) { this.glow.removeFromParent(); this.glow.geometry.dispose(); this.glow.material.dispose(); this.glow = null; } this.spots = {}; if (!sheetOf) return; const { garden, meadow } = info;
+    this.garden.show(sheetOf); const door = new THREE.Vector3(0, 0, 1.2), at = new THREE.Vector3(meadow.at[0], 0, meadow.at[1]);
+    this.garden.pin(garden.door, door, garden.unit, 0); this.far = () => this.meadow.pin(meadow.pin, at, meadow.unit, 0);
+    const spot = (px, world, unit, { width, height }) => ({ px, world, unit, wide: width / unit, tall: height / unit }); this.spots = { garden: spot(garden.door, door, garden.unit, sheetOf.image), meadow: spot(meadow.pin, at, meadow.unit, { width: 2048, height: 2560 }) };
     this.cuts = mask ? garden.front.map(front => new Cutout(this.garden, front, mask, garden.unit)) : []; for (const cut of this.cuts) this.extra.add(cut.mesh);
     if (garden.glow.length) { this.glow = glows(garden.glow, this.uniforms); this.extra.add(this.glow); }
   }
   /** Con las capas puestas, el arco ya tapa por sí mismo. */
   set layered(on) { for (const cut of this.cuts) cut.mesh.visible = !on; }
   /** Qué se ve: 'home', 'garden' o 'meadow'. */
-  enter(place) { this.place = place; const home = place === 'home'; this.home.mesh.visible = this.field.mesh.visible = home; this.garden.mesh.visible = this.extra.visible = place === 'garden'; this.meadow.mesh.visible = place === 'meadow'; }
+  enter(place) { this.place = place; const home = place === 'home'; this.home.mesh.visible = home; this.garden.mesh.visible = this.extra.visible = place === 'garden'; this.meadow.mesh.visible = place === 'meadow'; }
   /** Cuánto cabe de alto, en metros de pantalla, sin salirse del dibujo. */
   room(place, aspect) { const s = this.spots[place]; return s ? Math.min(s.tall, s.wide / aspect) * .965 : 99; }
   /** Deja `at` donde la vista, de `wide` por `tall` metros y corrida `low` hacia abajo, no se salga de la lámina. `far`: a qué distancia está la cámara, que lo de atrás encoge un poco. */
@@ -163,18 +200,27 @@ export class Paper {
     const up = tall / 2 - low, down = tall / 2 + low, back = 1 / (1 - up / deep), above = up * back + .2, below = down / (1 + down / deep) + .05, half = wide / 2 * back + .04;
     const x = s.px[0] / s.unit + at.x - s.world.x, y = s.px[1] / s.unit + (at.z - s.world.z) * sin - at.y * cos; at.x += within(x, half, s.wide - half) - x; at.z += (within(y, above, s.tall - below) - y) / sin; return at;
   }
-  /** En casa: que al acercarse no asome el canto de la lámina. `wide`: metros que caben a lo ancho. */
-  keep(at, wide) {
-    const image = this.home.material.uniforms.uMap.value?.image; if (!image) return; const unit = image.width / this.home.mesh.scale.x, x = this.home.material.uniforms.uFlip.value > .5 ? image.width - this.spec.door[0] : this.spec.door[0], cos = Math.cos(this.corner * YAW), sin = Math.sin(this.corner * YAW), rim = 34 / unit;
-    const low = -x / unit + rim + wide / 2, high = (image.width - x) / unit - rim - wide / 2, now = at.x * cos - (at.z - 1.2) * sin, by = (low > high ? (low + high) / 2 : Math.max(low, Math.min(high, now))) - now; at.x += by * cos; at.z -= by * sin;
+  /** El suelo y el papel de la casa. Sin nombre, los que trae pintados. */
+  async dress(floor, paper) {
+    const key = this.worn = `${floor}|${paper}`, [a, b] = await Promise.all([floor && tile('floor_' + floor), paper && tile('paper_' + paper)]); if (this.worn !== key) return;
+    const u = this.home.material.uniforms; if (a) u.uTiles.value = a; if (b) u.uPaper.value = b; u.uCover.value.set(a ? 1 : 0, b ? 1 : 0);
   }
-  /** Se mira desde la otra esquina: la lámina se da la vuelta. */
-  turn(corner) { this.corner = corner; this.fit(...this.size); }
+  /** Píxeles por metro con la casa como está. */
+  get unit() { return this.spec.unit * START / (this.size[0] * 2 + 1.2 - this.size[1]); }
+  /** El punto del suelo que cae en ese píxel de la lámina de la casa. */
+  spot(px, py) { const a = (px - this.spec.door[0]) / this.unit * Math.SQRT1_2, b = (py - this.spec.door[1]) / this.unit / Math.sin(PITCH) * Math.SQRT1_2, s = this.corner; return { x: a + s * b, z: b - s * a + 1.2 }; }
+  /** El centro de la casa pintada: a donde se mira de lejos. */
+  get heart() { return this.spot(...HEART); }
+  /** Cuántos metros de alto caben en la vista sin salirse de la lámina de la casa. */
+  most(aspect) { return this.spec ? Math.min(2560 - RIM * 2, (2048 - RIM * 2) / aspect) / this.unit : 99; }
+  /** En casa: que nunca asome el canto de la lámina. `wide` y `tall`: metros que se ven; `low`: lo que la vista va corrida hacia abajo. */
+  keep(at, wide, tall, low = 0) {
+    if (!this.spec) return at; const { unit, spec: { door } } = this, s = this.corner, r = Math.SQRT1_2, sin = Math.sin(PITCH), cos = Math.cos(PITCH), rim = RIM / unit, within = (v, a, b) => a > b ? (a + b) / 2 : Math.max(a, Math.min(b, v));
+    const a = (at.x - s * (at.z - 1.2)) * r, b = (s * at.x + at.z - 1.2) * r, x = door[0] / unit + a, y = door[1] / unit + b * sin - at.y * cos;
+    const da = within(x, rim + wide / 2, 2048 / unit - rim - wide / 2) - x, db = (within(y, rim + tall / 2 - low, 2560 / unit - rim - tall / 2 - low) - y) / sin; at.x += (da + s * db) * r; at.z += (db - s * da) * r; return at;
+  }
   /** Con cada ampliación la lámina crece con el plano; la puerta no se mueve. */
-  fit(width, back) {
-    this.size = [width, back]; if (!this.spec) return; const flip = this.corner !== this.spec.side, yaw = this.corner * YAW;
-    this.home.pin(this.spec.door, new THREE.Vector3(0, 0, 1.2), this.spec.unit * START / (width * 2 + 1.2 - back), yaw, flip); this.field.pin([1024, 1280], new THREE.Vector3(0, 0, 0), FIELD, yaw, flip);
-  }
+  fit(width, back) { this.size = [width, back]; if (!this.spec) return; const { door, side } = this.spec; this.home.pin(door, new THREE.Vector3(0, 0, 1.2), this.unit, side * YAW); this.home.material.uniforms.uPin.value.set(...door, this.unit, side); }
 }
 
 /** La penumbra al pie de los muebles y en los rincones, pintada sobre el suelo de la casa. */

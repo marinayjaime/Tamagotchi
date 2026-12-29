@@ -37,6 +37,7 @@ extension GameEngine {
         if now < save.lastSimulatedAt {
             // Una partida de antes se adapta también cuando su reloj va por delante de este.
             if cozy != nil, save.cozy == nil, save.pet != nil { adopt(&save, at: save.lastSimulatedAt) }
+            paintHome(&save)
             let gap = save.lastSimulatedAt.timeIntervalSince(now)
             // Pequeños desajustes (<2 s) son ruido del sistema; lo demás se anota sin castigo.
             if gap > 2, save.clockAnomalies.last?.detectedAt != now {
@@ -343,7 +344,7 @@ extension GameEngine {
             ctx.events.append(.pauseEnded)
             return true
         }
-        if cozy != nil, save.cozy == nil { adopt(&save, at: t); return true }
+        if cozy != nil, save.cozy == nil { adopt(&save, at: t); paintHome(&save); return true }
         if settleHome(&save, at: t, &ctx) { return true }
         guard var pet = save.pet else { return false }
 

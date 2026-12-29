@@ -11,7 +11,7 @@
    "Al otro lado de la colina había tres luces encendidas.",
    "En este valle, las casas vacías se dejan con una luz puesta. Por si alguien viene de lejos."
   ],
-  "elegir": "¿Hacia cuál camina?",
+  "elegir": "¿Cuál será la suya?",
   "casas": {
    "mistwood": [
     "La del bosque",
@@ -197,7 +197,7 @@
        ],
        [
         "",
-        "Se acerca un poco. Luego otro poco."
+        "Se quedan muy juntos, mirando la misma sombra."
        ]
       ]
      ],
@@ -470,7 +470,7 @@
    "l": [
     [
      "",
-     "Algo cruza el jardín de punta a punta. Y vuelve. Y otra vez."
+     "En medio del jardín hay alguien que mira al suelo y cuenta en voz alta."
     ],
     [
      "kiwi",
@@ -482,7 +482,7 @@
     ],
     [
      [
-      "Echar a correr",
+      "Gritar «¡ya!»",
       [
        [
         "yo",
@@ -1132,7 +1132,7 @@
     ],
     [
      "",
-     "Entra despacio. Pisa la tercera tabla del suelo. La tabla canta. Sonríe antes de que cante."
+     "Tiene un pie en la tercera tabla del suelo. La tabla canta. Zafiro sonríe antes de que cante."
     ],
     [
      "zafiro",
@@ -1144,7 +1144,7 @@
       [
        [
         "",
-        "La recorren entera. En cada rincón, Zafiro mira primero la pared y luego el mueble."
+        "Rincón por rincón, sin moverse del sitio. Zafiro mira primero la pared y luego el mueble."
        ],
        [
         "zafiro",
@@ -1840,7 +1840,7 @@
    "l": [
     [
      "",
-     "Ha salido a la nieve. Da un paso. Mira la huella. Da otro, para que la primera no esté sola."
+     "Ha salido a la nieve. Mira su huella. Al lado hay otra, para que la primera no esté sola."
     ]
    ]
   },
@@ -1919,11 +1919,11 @@
     ],
     [
      [
-      "Patinar un poco",
+      "Poner un pie",
       [
        [
         "",
-        "Da una vuelta. Y otra que no quería dar."
+        "El pie se va. El resto se queda donde estaba, por poco."
        ],
        [
         "escarcha",
