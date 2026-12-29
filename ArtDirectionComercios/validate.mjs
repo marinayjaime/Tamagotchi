@@ -43,6 +43,10 @@ function webpInfo(buf){
  }
  assert.ok(width&&height,'missing dimensions');return {width,height,alpha};
 }
+assert.equal(m.version,2);
+assert.equal(m.actorPolicy.locomotion,'none');
+assert.equal(m.actorPolicy.pathfinding,false);
+assert.equal(m.actorPolicy.movementInput,false);
 assert.equal(Object.keys(m.scenes).length,21);
 assert.deepEqual(Object.keys(m.scenes).sort(),[...Object.keys(expectedShops),...Object.keys(expectedHomes).map(k=>'home.'+k)].sort());
 let stock=0;
@@ -52,9 +56,11 @@ for(const [id,s] of Object.entries(m.scenes)){
  const shop=expectedShops[id],owner=id.split('.')[1];
  if(shop){assert.equal(s.kind,'shop');assert.equal(s.owner,shop[0]);assert.equal(s.biome,shop[1]);assert.equal(s.stockSlots.length,shop[2]);}
  else{assert.equal(s.kind,'home');assert.equal(s.owner,owner);assert.equal(s.biome,expectedHomes[owner]);assert.equal(s.stockSlots.length,0);}
- assert.ok(s.walkable.length>=3&&s.walkable.every(isPoint));
+ assert.equal(s.walkable,undefined);
+ assert.ok(s.placementArea.length>=3&&s.placementArea.every(isPoint));
+ assert.deepEqual(s.anchors.entry,s.anchors.visitor);
  for(const [name,point] of [...Object.entries(s.anchors),...s.stockSlots.map(o=>[o.id,o.position])]){
-  assert.ok(isPoint(point),id+' invalid anchor '+name);assert.ok(inPoly(point,s.walkable),id+' anchor outside walkable '+name);
+  assert.ok(isPoint(point),id+' invalid anchor '+name);assert.ok(inPoly(point,s.placementArea),id+' anchor outside placement area '+name);
  }
  assert.equal(new Set(s.stockSlots.map(x=>x.id)).size,s.stockSlots.length);
  assert.ok(s.actorScale.ownerHeightRelative>0&&s.actorScale.brumelHeightFraction>0);

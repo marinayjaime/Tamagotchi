@@ -34,8 +34,10 @@ Las hojas de revisión incluyen los sprites de `ArtDirectionVecinos` como compos
 
 ## Integración
 
-- [`localizaciones.json`](localizaciones.json): manifiesto de 21 escenas, archivos, dimensiones, biomas, propietarios, anclajes, superficies caminables, 27 huecos de stock y escalas orientativas.
+- [`localizaciones.json`](localizaciones.json): manifiesto de 21 escenas, archivos, dimensiones, biomas, propietarios, anclajes fijos, áreas de colocación, 27 huecos de stock y escalas orientativas.
 - [`INTEGRATION.md`](INTEGRATION.md): instrucciones para el motor 2.5D y el render del catálogo.
 - Verificación independiente sin instalar dependencias: `node ArtDirectionComercios/validate.mjs`.
 
-El trabajo consiste en arte, especificaciones y revisión visual. **No se ha cambiado ni ejecutado el motor del juego**. La integración, colisiones detalladas y escala final deberán verificarse en Safari/iPhone con Claude. No hay máscaras de oclusión separadas; las zonas de paseo conservadoras mantienen al personaje delante de los elementos fijos.
+El trabajo consiste en arte, especificaciones y revisión visual. **No se ha cambiado ni ejecutado el motor del juego**. La integración y la escala final deberán verificarse en Safari/iPhone con Claude. No hay máscaras de oclusión separadas; las áreas de colocación conservadoras mantienen al personaje delante de los elementos fijos.
+
+**Regla de dirección de juego (v2):** ni los vecinos, ni los comerciantes, ni la criatura del jugador caminan. Se observan en una pose fija según la actividad y el horario; al volver en otro momento puede haber otra viñeta, pero no se anima el desplazamiento. Los antiguos polígonos `walkable` pasan a `placementArea` y no se usan como red de navegación. Ver `INTEGRATION.md`.
