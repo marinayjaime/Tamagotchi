@@ -326,7 +326,7 @@ function pins() {
 const spots_ = new Map();
 function still(id, find) { const key = stage.place + stage.worldKey + (stage.place === 'home' ? stage.houseKey : '') + (id.startsWith('box') ? [stage.fx.pet, stage.fx.guest].map(one => one.visible ? one.x.toFixed(1) + one.z.toFixed(1) : '') : ''), had = spots_.get(id); if (had?.key === key) return had.at; const at = find(); spots_.set(id, { key, at }); return at; }
 /** Los paquetes se dejan en la esquina de delante, por donde casi no se pasa, en suelo libre y cada uno en su sitio. */
-function boxSpot(i) { return still('box' + i, () => stage.clearing(stage.corner * (2.7 - i * .9), 1.2, .3, [...[stage.fx.pet, stage.fx.guest].filter(one => one.visible).map(({ x, z }) => ({ x, z, far: 1.1 })), ...(i ? [{ ...boxSpot(0), far: .8 }] : [])])); }
+function boxSpot(i) { return still('box' + i, () => stage.clearing(stage.corner * (2.7 - i * .9), 1.2, .3, [...[stage.fx.pet, stage.fx.guest].filter(one => one.visible).map(({ x, z }) => ({ x, z, far: 1.1 })), ...(i ? [{ ...boxSpot(0), far: .8 }] : [])], 46)); }
 function loose(one) {
   if (walk?.ready) { const sites = Object.keys(walk.sites), site = walk.sites[sites[(one.id * 7) % sites.length]]; return walk.screen(V().set(site.stand[0] + ((one.id * 13) % 7 - 3) * .1, .15, site.stand[2] + .25)); }
   const [x, z] = LOOSE.garden[one.id % LOOSE.garden.length], p = still('wild' + one.id, () => stage.clearing(x, z, .12)), at = project(p.x, .06, p.z); at.y += 18; return at;

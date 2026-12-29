@@ -240,17 +240,18 @@ export class Stage {
   /** Suelo libre en celdas de 10 cm. Viene calculado con el escenario. */
   walkable() { return this.world.info.ground; }
 
-  /** El suelo despejado más cercano a un punto: `room` a la redonda, sin bancales, y lejos de cada punto de `away` ({ x, z, far }). */
-  clearing(x, z, room = .3, away = []) {
+  /** El suelo despejado más cercano a un punto: `room` a la redonda, sin bancales, y lejos de cada punto de `away` ({ x, z, far }). `thumb`: píxeles de un dibujo que se pone ahí y que no debe tapar ningún mueble. */
+  clearing(x, z, room = .3, away = [], thumb = 0) {
     const map = this.place === 'home' ? this.houseGround : this.world?.info.ground; if (!map) return { x, z };
-    const { x0, z0, cell, cols, free } = map, rows = free.length / cols, n = Math.ceil(room / cell), reach = Math.ceil(4 / cell), on = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows && free[r * cols + c] === '1';
+    const { x0, z0, cell, cols, free } = map, rows = free.length / cols, n = Math.ceil(room / cell), reach = Math.ceil((thumb ? 9 : 4) / cell), on = (c, r) => c >= 0 && c < cols && r >= 0 && r < rows && free[r * cols + c] === '1';
     const c0 = Math.floor((x - x0) / cell), r0 = Math.floor((z - z0) / cell), out = this.place === 'garden', beds = out ? this.yard.beds : [], tall = out ? this.world.info.garden.front || [] : []; let best = null, least = Infinity;
+    const { right, up } = this.house, half = thumb * this.span / this.size.width / 2, boxes = half && this.place === 'home' ? [...this.house.boxes.values()].filter(box => !box.rug) : [], hides = p => { const a = p.x * right.x + p.z * right.z, b = p.x * up.x + .2 * up.y + p.z * up.z; return boxes.some(box => a + half > box.l && a - half < box.r && b + half * 2 > box.b && b - half < box.t); };
     for (let r = r0 - reach; r <= r0 + reach; r++) for (let c = c0 - reach; c <= c0 + reach; c++) {
       const far = (c - c0) ** 2 + (r - r0) ** 2; if (far >= least || !on(c, r)) continue; let ok = true; for (let i = -n; i <= n && ok; i++) for (let j = -n; j <= n && ok; j++) ok = i * i + j * j > n * n || on(c + i, r + j);
-      const p = { x: x0 + (c + .5) * cell, z: z0 + (r + .5) * cell }; if (!ok || (out ? p.z < 2.4 || tall.some(one => p.x > one.x[0] - .4 && p.x < one.x[1] + .4 && p.z > one.z - 3.7 && p.z < one.z + .2) : p.z > 1.5) || beds.some(({ quad }) => p.x > Math.min(quad[0][0], quad[3][0]) - room - .1 && p.x < Math.max(quad[1][0], quad[2][0]) + room + .1 && p.z > Math.min(quad[0][1], quad[1][1]) - room && p.z < Math.max(quad[2][1], quad[3][1]) + room + .45) || away.some(one => Math.hypot(p.x - one.x, p.z - one.z) < one.far)) continue;
+      const p = { x: x0 + (c + .5) * cell, z: z0 + (r + .5) * cell }; if (!ok || (out ? p.z < 2.4 || tall.some(one => p.x > one.x[0] - .4 && p.x < one.x[1] + .4 && p.z > one.z - 3.7 && p.z < one.z + .2) : p.z > 1.5) || beds.some(({ quad }) => p.x > Math.min(quad[0][0], quad[3][0]) - room - .1 && p.x < Math.max(quad[1][0], quad[2][0]) + room + .1 && p.z > Math.min(quad[0][1], quad[1][1]) - room && p.z < Math.max(quad[2][1], quad[3][1]) + room + .45) || away.some(one => Math.hypot(p.x - one.x, p.z - one.z) < one.far) || hides(p)) continue;
       least = far; best = p;
     }
-    return best ?? { x, z };
+    return best ?? (thumb ? this.clearing(x, z, room, away) : { x, z });
   }
 
   /** Descarga un modelo de criatura, se lo enseña al director y lo deja listo para dibujar. */
