@@ -1,0 +1,1014 @@
+{
+  "bed_cloud-0.webp": {
+    "size": [
+      378,
+      342
+    ],
+    "ground": [
+      187,
+      337
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_cloud-1.webp": {
+    "size": [
+      424,
+      342
+    ],
+    "ground": [
+      211,
+      337
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_cloud-2.webp": {
+    "size": [
+      403,
+      342
+    ],
+    "ground": [
+      202,
+      337
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_cloud-3.webp": {
+    "size": [
+      430,
+      342
+    ],
+    "ground": [
+      212,
+      337
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_nest-0.webp": {
+    "size": [
+      508,
+      491
+    ],
+    "ground": [
+      255,
+      486
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_nest-1.webp": {
+    "size": [
+      371,
+      492
+    ],
+    "ground": [
+      190,
+      487
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_nest-2.webp": {
+    "size": [
+      504,
+      492
+    ],
+    "ground": [
+      252,
+      487
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_nest-3.webp": {
+    "size": [
+      386,
+      491
+    ],
+    "ground": [
+      187,
+      486
+    ],
+    "pxPerMeter": 220
+  },
+  "nightstand-0.webp": {
+    "size": [
+      262,
+      252
+    ],
+    "ground": [
+      130,
+      247
+    ],
+    "pxPerMeter": 389
+  },
+  "nightstand-1.webp": {
+    "size": [
+      223,
+      252
+    ],
+    "ground": [
+      109,
+      247
+    ],
+    "pxPerMeter": 389
+  },
+  "nightstand-2.webp": {
+    "size": [
+      263,
+      252
+    ],
+    "ground": [
+      132,
+      247
+    ],
+    "pxPerMeter": 389
+  },
+  "nightstand-3.webp": {
+    "size": [
+      219,
+      252
+    ],
+    "ground": [
+      109,
+      247
+    ],
+    "pxPerMeter": 389
+  },
+  "wardrobe-0.webp": {
+    "size": [
+      248,
+      369
+    ],
+    "ground": [
+      124,
+      364
+    ],
+    "pxPerMeter": 220
+  },
+  "wardrobe-1.webp": {
+    "size": [
+      212,
+      363
+    ],
+    "ground": [
+      103,
+      358
+    ],
+    "pxPerMeter": 220
+  },
+  "wardrobe-2.webp": {
+    "size": [
+      246,
+      369
+    ],
+    "ground": [
+      123,
+      364
+    ],
+    "pxPerMeter": 220
+  },
+  "wardrobe-3.webp": {
+    "size": [
+      224,
+      363
+    ],
+    "ground": [
+      112,
+      358
+    ],
+    "pxPerMeter": 220
+  },
+  "armchair-0.webp": {
+    "size": [
+      249,
+      268
+    ],
+    "ground": [
+      124,
+      263
+    ],
+    "pxPerMeter": 220
+  },
+  "armchair-1.webp": {
+    "size": [
+      223,
+      268
+    ],
+    "ground": [
+      120,
+      263
+    ],
+    "pxPerMeter": 220
+  },
+  "armchair-2.webp": {
+    "size": [
+      246,
+      268
+    ],
+    "ground": [
+      121,
+      263
+    ],
+    "pxPerMeter": 220
+  },
+  "armchair-3.webp": {
+    "size": [
+      225,
+      268
+    ],
+    "ground": [
+      103,
+      263
+    ],
+    "pxPerMeter": 220
+  },
+  "rocker-0.webp": {
+    "size": [
+      224,
+      328
+    ],
+    "ground": [
+      110,
+      323
+    ],
+    "pxPerMeter": 220
+  },
+  "rocker-1.webp": {
+    "size": [
+      247,
+      328
+    ],
+    "ground": [
+      121,
+      323
+    ],
+    "pxPerMeter": 220
+  },
+  "rocker-2.webp": {
+    "size": [
+      220,
+      328
+    ],
+    "ground": [
+      109,
+      323
+    ],
+    "pxPerMeter": 220
+  },
+  "rocker-3.webp": {
+    "size": [
+      250,
+      328
+    ],
+    "ground": [
+      124,
+      323
+    ],
+    "pxPerMeter": 220
+  },
+  "egg_chair-0.webp": {
+    "size": [
+      447,
+      711
+    ],
+    "ground": [
+      222,
+      706
+    ],
+    "pxPerMeter": 399
+  },
+  "egg_chair-1.webp": {
+    "size": [
+      395,
+      701
+    ],
+    "ground": [
+      187,
+      696
+    ],
+    "pxPerMeter": 399
+  },
+  "egg_chair-2.webp": {
+    "size": [
+      439,
+      712
+    ],
+    "ground": [
+      219,
+      707
+    ],
+    "pxPerMeter": 399
+  },
+  "egg_chair-3.webp": {
+    "size": [
+      403,
+      700
+    ],
+    "ground": [
+      202,
+      695
+    ],
+    "pxPerMeter": 399
+  },
+  "chair-0.webp": {
+    "size": [
+      158,
+      253
+    ],
+    "ground": [
+      78,
+      248
+    ],
+    "pxPerMeter": 253
+  },
+  "chair-1.webp": {
+    "size": [
+      157,
+      253
+    ],
+    "ground": [
+      86,
+      248
+    ],
+    "pxPerMeter": 253
+  },
+  "chair-2.webp": {
+    "size": [
+      162,
+      253
+    ],
+    "ground": [
+      81,
+      248
+    ],
+    "pxPerMeter": 253
+  },
+  "chair-3.webp": {
+    "size": [
+      158,
+      253
+    ],
+    "ground": [
+      72,
+      248
+    ],
+    "pxPerMeter": 253
+  },
+  "table_long-0.webp": {
+    "size": [
+      426,
+      198
+    ],
+    "ground": [
+      213,
+      193
+    ],
+    "pxPerMeter": 220
+  },
+  "table_long-1.webp": {
+    "size": [
+      195,
+      198
+    ],
+    "ground": [
+      98,
+      193
+    ],
+    "pxPerMeter": 220
+  },
+  "table_long-2.webp": {
+    "size": [
+      426,
+      198
+    ],
+    "ground": [
+      213,
+      193
+    ],
+    "pxPerMeter": 220
+  },
+  "table_long-3.webp": {
+    "size": [
+      196,
+      198
+    ],
+    "ground": [
+      98,
+      193
+    ],
+    "pxPerMeter": 220
+  },
+  "desk-0.webp": {
+    "size": [
+      295,
+      280
+    ],
+    "ground": [
+      148,
+      275
+    ],
+    "pxPerMeter": 220
+  },
+  "desk-1.webp": {
+    "size": [
+      190,
+      280
+    ],
+    "ground": [
+      93,
+      275
+    ],
+    "pxPerMeter": 220
+  },
+  "desk-2.webp": {
+    "size": [
+      292,
+      280
+    ],
+    "ground": [
+      144,
+      275
+    ],
+    "pxPerMeter": 220
+  },
+  "desk-3.webp": {
+    "size": [
+      188,
+      280
+    ],
+    "ground": [
+      93,
+      275
+    ],
+    "pxPerMeter": 220
+  },
+  "bookcase_low-0.webp": {
+    "size": [
+      293,
+      263
+    ],
+    "ground": [
+      147,
+      258
+    ],
+    "pxPerMeter": 220
+  },
+  "bookcase_low-1.webp": {
+    "size": [
+      129,
+      263
+    ],
+    "ground": [
+      64,
+      258
+    ],
+    "pxPerMeter": 220
+  },
+  "bookcase_low-2.webp": {
+    "size": [
+      292,
+      263
+    ],
+    "ground": [
+      145,
+      258
+    ],
+    "pxPerMeter": 220
+  },
+  "bookcase_low-3.webp": {
+    "size": [
+      130,
+      263
+    ],
+    "ground": [
+      65,
+      258
+    ],
+    "pxPerMeter": 220
+  },
+  "fireplace-0.webp": {
+    "size": [
+      355,
+      468
+    ],
+    "ground": [
+      177,
+      463
+    ],
+    "pxPerMeter": 220
+  },
+  "fireplace-1.webp": {
+    "size": [
+      196,
+      468
+    ],
+    "ground": [
+      96,
+      463
+    ],
+    "pxPerMeter": 220
+  },
+  "fireplace-2.webp": {
+    "size": [
+      349,
+      468
+    ],
+    "ground": [
+      175,
+      463
+    ],
+    "pxPerMeter": 220
+  },
+  "fireplace-3.webp": {
+    "size": [
+      196,
+      468
+    ],
+    "ground": [
+      100,
+      463
+    ],
+    "pxPerMeter": 220
+  },
+  "counter-0.webp": {
+    "size": [
+      297,
+      251
+    ],
+    "ground": [
+      149,
+      246
+    ],
+    "pxPerMeter": 293
+  },
+  "counter-1.webp": {
+    "size": [
+      167,
+      255
+    ],
+    "ground": [
+      83,
+      250
+    ],
+    "pxPerMeter": 293
+  },
+  "counter-2.webp": {
+    "size": [
+      289,
+      251
+    ],
+    "ground": [
+      145,
+      246
+    ],
+    "pxPerMeter": 293
+  },
+  "counter-3.webp": {
+    "size": [
+      173,
+      255
+    ],
+    "ground": [
+      86,
+      250
+    ],
+    "pxPerMeter": 293
+  },
+  "sink-0.webp": {
+    "size": [
+      214,
+      252
+    ],
+    "ground": [
+      106,
+      247
+    ],
+    "pxPerMeter": 227
+  },
+  "sink-1.webp": {
+    "size": [
+      143,
+      252
+    ],
+    "ground": [
+      68,
+      247
+    ],
+    "pxPerMeter": 227
+  },
+  "sink-2.webp": {
+    "size": [
+      215,
+      252
+    ],
+    "ground": [
+      107,
+      247
+    ],
+    "pxPerMeter": 227
+  },
+  "sink-3.webp": {
+    "size": [
+      142,
+      252
+    ],
+    "ground": [
+      74,
+      247
+    ],
+    "pxPerMeter": 227
+  },
+  "stove-0.webp": {
+    "size": [
+      198,
+      255
+    ],
+    "ground": [
+      99,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "stove-1.webp": {
+    "size": [
+      144,
+      255
+    ],
+    "ground": [
+      67,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "stove-2.webp": {
+    "size": [
+      200,
+      255
+    ],
+    "ground": [
+      100,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "stove-3.webp": {
+    "size": [
+      146,
+      255
+    ],
+    "ground": [
+      78,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "fridge-0.webp": {
+    "size": [
+      204,
+      357
+    ],
+    "ground": [
+      102,
+      352
+    ],
+    "pxPerMeter": 220
+  },
+  "fridge-1.webp": {
+    "size": [
+      202,
+      357
+    ],
+    "ground": [
+      91,
+      352
+    ],
+    "pxPerMeter": 220
+  },
+  "fridge-2.webp": {
+    "size": [
+      207,
+      357
+    ],
+    "ground": [
+      102,
+      352
+    ],
+    "pxPerMeter": 220
+  },
+  "fridge-3.webp": {
+    "size": [
+      210,
+      357
+    ],
+    "ground": [
+      115,
+      352
+    ],
+    "pxPerMeter": 220
+  },
+  "tub_sunflower-0.webp": {
+    "size": [
+      425,
+      255
+    ],
+    "ground": [
+      214,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "tub_sunflower-1.webp": {
+    "size": [
+      263,
+      255
+    ],
+    "ground": [
+      131,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "tub_sunflower-2.webp": {
+    "size": [
+      419,
+      255
+    ],
+    "ground": [
+      208,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "tub_sunflower-3.webp": {
+    "size": [
+      258,
+      255
+    ],
+    "ground": [
+      127,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "toilet-0.webp": {
+    "size": [
+      189,
+      274
+    ],
+    "ground": [
+      95,
+      269
+    ],
+    "pxPerMeter": 220
+  },
+  "toilet-1.webp": {
+    "size": [
+      225,
+      274
+    ],
+    "ground": [
+      116,
+      269
+    ],
+    "pxPerMeter": 220
+  },
+  "toilet-2.webp": {
+    "size": [
+      187,
+      274
+    ],
+    "ground": [
+      91,
+      269
+    ],
+    "pxPerMeter": 220
+  },
+  "toilet-3.webp": {
+    "size": [
+      224,
+      274
+    ],
+    "ground": [
+      102,
+      269
+    ],
+    "pxPerMeter": 220
+  },
+  "basin-0.webp": {
+    "size": [
+      215,
+      264
+    ],
+    "ground": [
+      108,
+      259
+    ],
+    "pxPerMeter": 220
+  },
+  "basin-1.webp": {
+    "size": [
+      148,
+      264
+    ],
+    "ground": [
+      64,
+      259
+    ],
+    "pxPerMeter": 220
+  },
+  "basin-2.webp": {
+    "size": [
+      212,
+      264
+    ],
+    "ground": [
+      106,
+      259
+    ],
+    "pxPerMeter": 220
+  },
+  "basin-3.webp": {
+    "size": [
+      131,
+      264
+    ],
+    "ground": [
+      65,
+      259
+    ],
+    "pxPerMeter": 220
+  },
+  "washer-0.webp": {
+    "size": [
+      202,
+      252
+    ],
+    "ground": [
+      101,
+      247
+    ],
+    "pxPerMeter": 221
+  },
+  "washer-1.webp": {
+    "size": [
+      204,
+      252
+    ],
+    "ground": [
+      97,
+      247
+    ],
+    "pxPerMeter": 221
+  },
+  "washer-2.webp": {
+    "size": [
+      205,
+      252
+    ],
+    "ground": [
+      102,
+      247
+    ],
+    "pxPerMeter": 221
+  },
+  "washer-3.webp": {
+    "size": [
+      211,
+      252
+    ],
+    "ground": [
+      111,
+      247
+    ],
+    "pxPerMeter": 221
+  },
+  "bed_nest-0-front.webp": {
+    "size": [
+      508,
+      491
+    ],
+    "ground": [
+      255,
+      486
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_nest-1-front.webp": {
+    "size": [
+      371,
+      492
+    ],
+    "ground": [
+      190,
+      487
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_nest-2-front.webp": {
+    "size": [
+      504,
+      492
+    ],
+    "ground": [
+      252,
+      487
+    ],
+    "pxPerMeter": 220
+  },
+  "bed_nest-3-front.webp": {
+    "size": [
+      386,
+      491
+    ],
+    "ground": [
+      187,
+      486
+    ],
+    "pxPerMeter": 220
+  },
+  "egg_chair-0-front.webp": {
+    "size": [
+      447,
+      711
+    ],
+    "ground": [
+      222,
+      706
+    ],
+    "pxPerMeter": 399
+  },
+  "egg_chair-1-front.webp": {
+    "size": [
+      395,
+      701
+    ],
+    "ground": [
+      187,
+      696
+    ],
+    "pxPerMeter": 399
+  },
+  "egg_chair-2-front.webp": {
+    "size": [
+      439,
+      712
+    ],
+    "ground": [
+      219,
+      707
+    ],
+    "pxPerMeter": 399
+  },
+  "egg_chair-3-front.webp": {
+    "size": [
+      403,
+      700
+    ],
+    "ground": [
+      202,
+      695
+    ],
+    "pxPerMeter": 399
+  },
+  "tub_sunflower-0-front.webp": {
+    "size": [
+      425,
+      255
+    ],
+    "ground": [
+      214,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "tub_sunflower-1-front.webp": {
+    "size": [
+      263,
+      255
+    ],
+    "ground": [
+      131,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "tub_sunflower-2-front.webp": {
+    "size": [
+      419,
+      255
+    ],
+    "ground": [
+      208,
+      250
+    ],
+    "pxPerMeter": 220
+  },
+  "tub_sunflower-3-front.webp": {
+    "size": [
+      258,
+      255
+    ],
+    "ground": [
+      127,
+      250
+    ],
+    "pxPerMeter": 220
+  }
+}
