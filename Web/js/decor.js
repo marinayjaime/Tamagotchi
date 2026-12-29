@@ -303,7 +303,7 @@ export class Decor {
       if (this.fingers.size > 2) return;
       const { stage } = this.app, ray = stage.ray(event.clientX, event.clientY).clone(), d = this.drag = { x: event.clientX, y: event.clientY, moved: 0, mode: 'pan' };
       if (this.mode === 'home' || this.mode === 'item') {
-        const held = this.item(), own = held && stage.house.hit(ray, (_, o) => o.id === held.id), any = this.trial ? null : stage.house.hit(ray); d.hit = own ? held.id : any?.id ?? null;
+        const held = this.item(), thumb = 44 * stage.span / stage.size.width, sure = this.trial ? null : stage.house.hit(ray), own = held && !(sure && sure.id !== held.id && this.info[this.item(sure.id).kind].slot !== 'rug') && stage.house.hit(ray, (_, o) => o.id === held.id, thumb * 1.35), any = sure ?? (this.trial ? null : stage.house.hit(ray, null, thumb)); d.hit = own ? held.id : any?.id ?? null;
         // Las alfombras ocupan media habitación: para moverlas hay que tocarlas antes.
         d.grabs = d.hit != null && (!!own || this.info[this.item(d.hit).kind].slot !== 'rug');
       } else if (this.mode === 'walls') Object.assign(d, { mode: 'wall', a: this.corner(ray), edge: this.edge(ray) });

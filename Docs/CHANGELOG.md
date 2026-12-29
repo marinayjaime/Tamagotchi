@@ -1,5 +1,12 @@
 # Cambios
 
+## 0.3.1 (29-12-2026)
+
+- Corregido: quien ya tenía partida seguía con la planta antigua. Se veía un cuadrado en el suelo y solo se podía decorar dentro. La casa pasa a la lámina entera la primera vez que se abre; no se pierde ninguna pieza y se devuelven los tabiques.
+- Las piezas pequeñas se cogen con el dedo sin tener que acertar en el dibujo.
+- El jardín de delante de cuatro casas (Bosque de la Bruma, Arboleda de Ámbar, Valle de las Luciérnagas y Pradera del Rocío) ya no lleva manchas de hierba borrosa ni piedras cortadas.
+- Prueba nueva: `heredada.js`, que abre una partida guardada con la versión anterior.
+
 ## 0.3.0: escenas fijas (29-12-2026)
 
 - **Nadie camina.** La criatura y los vecinos están en viñetas: cada visita puede encontrarlos en otro sitio y haciendo otra cosa. Si cambian mientras miras, pasa una hoja de papel.

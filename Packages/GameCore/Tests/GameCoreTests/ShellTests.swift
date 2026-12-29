@@ -88,6 +88,33 @@ final class ShellTests: XCTestCase {
         }
     }
 
+    /// Una partida corriente de la versión de la cuadrícula, abierta con el reloj en hora: pasa a la lámina entera sin perder nada y deja decorar hasta el fondo.
+    func testAGameInProgressMovesToThePaintedHomeWhenOpened() throws {
+        for biome in HomeShell.biomes {
+            var game = try CozyTests.Calm(biome: biome)
+            try game.settle()
+            var old = game.save.home.dwelling!
+            old.plan.shell = nil
+            old.plan.items[0].x = -1; old.plan.items[0].z = -16
+            old.plan.across = "##" + old.plan.across.dropFirst(2)
+            let walls = old.plan.wallCount
+            XCTAssertGreaterThan(walls, 0)
+            game.save.home.dwelling = old
+            let seeds = game.save.wallet.seeds
+            game.wait(60)
+            let home = game.engine.dwelling(of: game.save)
+            XCTAssertEqual(home.plan.shell, biome)
+            XCTAssertEqual(home.plan.items.map(\.kind) + home.stock.flatMap { Array(repeating: $0.key, count: $0.value) }, ["pouf"], biome)
+            XCTAssertEqual(game.save.wallet.seeds, seeds + walls * game.engine.homeRules.wallPrice, "las medianeras se devuelven")
+            XCTAssertEqual(home.plan.wallCount, 0)
+            // Al fondo, donde la cuadrícula no llegaba.
+            let shell = try XCTUnwrap(home.plan.painted), back = try XCTUnwrap(shell.floor.min { $0.x + $0.z < $1.x + $1.z })
+            var plan = home.plan; plan.items = []
+            let item = try XCTUnwrap(plan.spot(for: "pouf", nearX: back.x, z: back.z, game.engine.catalog.home)); plan.items = [item]
+            XCTAssertNoThrow(try game.run(.arrangeHome(plan)), biome)
+        }
+    }
+
     func testPlansFromBeforeStillLoad() throws {
         var plan = HomePlan(cols: 9, rows: 9)
         var data = try JSONEncoder().encode(plan)

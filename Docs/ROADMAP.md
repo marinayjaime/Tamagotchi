@@ -108,6 +108,7 @@ Armario, escuela, generaciones y ampliación de contenido. Del mundo explorable 
 | Casa de Codex entera en los ocho biomas y decorar en todo el suelo y los muros dibujados | hecho; probado en Swift (cada pieza cabe en cada casa recién estrenada) y en Chromium. **Sin probar en un iPhone real** |
 | Cosecha cada 2 horas y tiendas cada 6 | hecho; probado en Swift y simulado con `economia.py` |
 | Retirada única de las partidas anteriores a esta versión | hecho; probado en Chromium (`estreno.js`) |
+| Partidas de la versión de la cuadrícula: la casa pasa a la lámina entera al abrirlas | hecho; probado en Swift (301 pruebas, ocho casas) y en Chromium con `heredada.js` y partidas hechas con la versión anterior en cuatro casas. **Sin probar en un iPhone** |
 
 ## Siguiente tarea
 **Recibir el informe de «Prueba del móvil» de Jaime** y ajustar fluidez y sonidos con esos datos. Después, **F3-06, quinto minijuego**.

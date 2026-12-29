@@ -253,14 +253,15 @@ export class House {
   /** Señala el que se tiene cogido. */
   hold(id, bad = false) { if (this.held?.id === id && this.held?.bad === bad || !this.held && id == null) return; this.held = id == null ? null : { id, bad }; this.lifts.clear(); this.draw(); }
   /** Mueble bajo el dedo: el dibujo de más adelante que esté pintado en ese punto. */
-  hit(ray, only) {
+  /** Qué pieza hay bajo el dedo. `finger`: el ancho de un dedo, en metros; con él vale también tocar cerca de una pieza pequeña o en un hueco de su dibujo. */
+  hit(ray, only, finger = 0) {
     let best = null; const at = V(0, 0, 0);
     for (const item of this.plan.items) {
       const info = this.info[item.kind], box = this.boxes.get(item.id); if (!info || !box || only && !only(info, item)) continue; let on = false;
       if (box.rug) { const k = -ray.origin.y / ray.direction.y, x = ray.origin.x + ray.direction.x * k, z = ray.origin.z + ray.direction.z * k, q = box.rug; on = x > q.x * U && x < (q.x + q.w) * U && z > q.z * U && z < (q.z + q.d) * U; }
       else {
-        at.copy(ray.origin).addScaledVector(ray.direction, (box.plane.clone().sub(ray.origin)).dot(this.near) / ray.direction.dot(this.near)); const a = at.dot(this.right), b = at.dot(this.up), pad = info.slot === 'top' ? .10 : .03; if (a < box.l - pad || a > box.r + pad || b < box.b - pad || b > box.t + pad) continue;
-        const u = (a - box.l) / (box.r - box.l), v = (b - box.b) / (box.t - box.b); on = box.rect || info.slot === 'top' || this.sprites.solid(box.name, box.flip ? 1 - u : u, v);
+        at.copy(ray.origin).addScaledVector(ray.direction, (box.plane.clone().sub(ray.origin)).dot(this.near) / ray.direction.dot(this.near)); const a = at.dot(this.right), b = at.dot(this.up), pad = info.slot === 'top' ? .10 : .03, wide = Math.max(pad, (finger - box.r + box.l) / 2), tall = Math.max(pad, (finger - box.t + box.b) / 2); if (a < box.l - wide || a > box.r + wide || b < box.b - tall || b > box.t + tall) continue;
+        const u = (a - box.l) / (box.r - box.l), v = (b - box.b) / (box.t - box.b); on = finger > 0 || box.rect || info.slot === 'top' || this.sprites.solid(box.name, box.flip ? 1 - u : u, v);
       }
       const near = box.depth + (info.slot === 'top' ? .4 : 0); if (on && (!best || near > best.near)) best = { id: item.id, near };
     }

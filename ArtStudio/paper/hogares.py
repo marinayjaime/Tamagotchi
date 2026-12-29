@@ -110,11 +110,11 @@ PLAN = {      # `tint`: qué hay que repintar de las láminas de alrededor; `pat
     'cloudisles': dict(tint=cream, path=[('general', 0, 760, 1300), ('general', 1, 700, 1480), ('general', 0, 760, 1660), ('general', 1, 700, 1840)], ground=['general', 'coral', 'ola', 'perla']),
     'crystaloasis': dict(tint=clay, path=[('zafiro', 0, 760, 1300), ('zafiro', 1, 700, 1450), ('general', 0, 760, 1620), ('zafiro', 1, 700, 1800)], ground=['zafiro', 'general', 'zafiro', 'perla']),
 }
-def glade(q, biome, plan):
-    """Un claro tranquilo a los dos lados del camino: hierba, arena o nieve de Codex, sin nada encima."""
+def paving(q, biome, plan):
+    """Las losas del camino no las tapa ni las corta ningún trozo del jardín."""
     if biome in ('snowlantern', 'pearlcove', 'cloudisles', 'crystaloasis'): return
-    top = PAD[1] + 1270; h = FULL[0] - top; w = 1300; cloth = lam.meadow('pearlcove' if biome == 'cloudisles' else biome, h, w); cloth = cream(cloth) if biome == 'cloudisles' else cloth; mid = PAD[0] + plan['path'][1][2]; y, x = np.mgrid[0:h, 0:w].astype(np.float32); edge = lam.noise(h, w, 90, 5) * 46 + lam.noise(h, w, 34, 8) * 16
-    half = 270 + 40 * np.sin(y / 150); band = (np.abs(np.arange(FULL[1]) - mid) < 80)[None] & (np.arange(FULL[0])[:, None] > top); q.lock |= q.known & band; q.put(cloth, (np.abs(x - w / 2) < half + edge) & (y > 30 + edge * .5), top, mid - w // 2, match=.6)
+    top = PAD[1] + 1200; mid = np.interp(np.arange(top, FULL[0]), [PAD[1] + p[3] for p in plan['path']], [PAD[0] + p[2] for p in plan['path']]); im = q.im[top:]; hs = rgb2hsv(im); near = np.abs(np.arange(FULL[1])[None] - mid[:, None]) < 250
+    stone = q.known[top:] & near & (lam.greens(im) < .45) & (hs[..., 1] < .56) & (hs[..., 2] > .34); stone = nd.binary_fill_holes(nd.binary_closing(nd.binary_opening(stone, iterations=4), iterations=4)); ids, n = nd.label(stone); size = nd.sum(stone, ids, np.arange(n + 1)); q.lock[top:] |= nd.binary_dilation((size > 1500)[ids], iterations=9) & q.known[top:]
 LEAVES = [(127, 98, 26), (232, 88, 26), (462, 60, 24), (255, 22, 24), (322, 84, 22), (380, 14, 22), (95, 30, 24), (543, 16, 24)]; BLOOMS = [(305, 47, 33), (350, 91, 22), (158, 57, 35), (482, 42, 19), (508, 24, 23), (75, 83, 22), (382, 41, 19), (38, 62, 36)]
 def canopy(out, im, seed=4):
     """La copa del árbol florido, que la lámina corta por arriba y por la izquierda: se termina con sus mismas hojas y flores, una a una."""
@@ -142,7 +142,7 @@ def build(biome):
     q.base(im, oy, ox, keep)
     if plan.get('bare'): q.known[oy:oy + H, ox:ox + W] = ~(free & (nd.distance_transform_edt(free) > 46)); q.im[~q.known] = 0
     strips(q, plan['path'], tint); G = [foot(n, f, tint) for n in plan['ground'] for f in (0, 1)]
-    glade(q, biome, plan)
+    paving(q, biome, plan)
     fill(q, zone(oy + 1040, FULL[0]), G, seed=2)
     up = yy < 560; tree = poly((H, W), [(0, 0), (712, 0), (690, 60), (470, 100), (380, 140), (320, 200), (190, 240), (120, 262), (60, 340), (0, 430)]) > .5
     if base == 'mistwood':      # la copa del árbol sigue alrededor

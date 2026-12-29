@@ -49,6 +49,8 @@ extension GameEngine {
             }
             return []
         }
+        // También la partida de siempre, con el reloj en hora: la casa pasa a su lámina la primera vez que se abre.
+        if save.cozy != nil { paintHome(&save) }
         let start = save.lastSimulatedAt, needsBefore = save.pet?.hasHatched == true ? save.pet?.needs : nil
         save.timeZoneID = timeZone.identifier
         var ctx = SimContext(tz: timeZone)
