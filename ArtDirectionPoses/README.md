@@ -1,6 +1,6 @@
 # NIDO · Paperwood V5 · poses estáticas (vecinos y jugador completos)
 
-**Estado:** 112 ilustraciones nuevas en total: 64 para los 16 vecinos y comerciantes (4 por vecino), y 48 para las 12 formas básicas del jugador (4 por forma). Quedan pendientes las cinco casas de bioma y la integración en el juego.
+**Estado:** 112 ilustraciones nuevas en total: 64 para los 16 vecinos y comerciantes (4 por vecino), y 48 para las 12 formas básicas del jugador (4 por forma). Las cinco casas de bioma también tienen su propio paquete en `../ArtDirectionHomes/`. Queda pendiente integrar y probar ambos paquetes en el juego.
 
 ## Archivos
 
@@ -42,6 +42,6 @@ Las expresiones y los objetos están horneados en los dibujos. En comida y juego
 
 ## Pendiente
 
-El catálogo de las 16 criaturas vecinas y las 12 formas básicas del jugador está completo como paquete artístico. Falta integrar y probar dentro del motor. Además, crear láminas independientes de Amberwood, Cloudisles, Crystaloasis, Dewmeadow y Snowlantern, conservando el sistema de máscaras editables y proyectando el suelo/puerta de cada casa a la geometría real de la escena.
+El catálogo de las 16 criaturas vecinas y las 12 formas básicas del jugador está completo como paquete artístico. Falta integrar y probar dentro del motor. Las láminas independientes de Amberwood, Cloudisles, Crystaloasis, Dewmeadow y Snowlantern ya se entregan en `../ArtDirectionHomes/`, con sus mapas de capas, proyecciones de suelo y anclas de puerta. También necesitan integración y pruebas en el motor.
 
 Esta carpeta está aislada; no modifica Web, Art, Packages, ni las otras carpetas de dirección artística.
