@@ -22,6 +22,13 @@ extension GameEngine {
                          farm: .init(crop: crop.id, since: since, plots: rules.farm.plots.filter { $0 == 0 }.count, basket: 0, crops: [crop.id]), wildSince: t)
     }
 
+    /// Las cosechas ya no se acumulan, así que una cesta más honda no sirve de nada: a quien la compró se le devuelve lo que costó.
+    func returnBasket(_ save: inout GameSave) {
+        guard let basket = save.cozy?.farm.basket, basket > 0 else { return }
+        save.wallet.seeds += [500, 2600].prefix(basket).reduce(0, +)
+        save.cozy?.farm.basket = 0
+    }
+
     /// Una casa sin nada: paredes, suelo y luz.
     public func bareDwelling(_ biome: String) -> Dwelling {
         let level = homeRules.levels[0]
@@ -151,6 +158,7 @@ extension GameEngine {
         (0..<restocks).map { GameEngine.nextTimeOfDay((Int(GameEngine.restockHour) + $0 * cozy!.shops.hours) % 24 * 60, after: t, tz) }.min()!
     }
 
+    /// Las tiendas están siempre abiertas. Estas horas solo dicen cuándo su dueño está en ella y no en casa o en la plaza; si se entra a otra hora, también está.
     func keeping(_ shop: CozyRules.Shop, at t: Date, _ tz: TimeZone) -> Bool {
         let hour = GameEngine.localMinutes(t, tz) / 60
         return (hour >= Double(shop.open) && hour < Double(shop.close)) || hour + 24 < Double(shop.close)
@@ -367,7 +375,7 @@ extension GameEngine {
         if day >= rules.away.fromDay, !pet.sleep.isAsleep, !night, hour >= 9, hour < 20, save.village?.guest == nil {
             guard let next = state.nextAwayAt else { state.nextAwayAt = t.addingTimeInterval(3600); save.cozy = state; return true }
             if t >= next {
-                let options = state.places.filter { CozyRules.outdoors.contains($0) || ($0.hasPrefix("shop.") && rules.shop(String($0.dropFirst(5))).map { keeping($0, at: t, tz) } ?? false) || ($0.hasPrefix("home.") && hearts(save.village?.friends[String($0.dropFirst(5))]?.points ?? 0) >= village.tripHeart) }
+                let options = state.places.filter { CozyRules.outdoors.contains($0) || ($0.hasPrefix("shop.") && rules.shop(String($0.dropFirst(5))) != nil) || ($0.hasPrefix("home.") && hearts(save.village?.friends[String($0.dropFirst(5))]?.points ?? 0) >= village.tripHeart) }
                 let wet = save.biome.map { [.rain, .snow].contains(spell(at: t, biome: $0, save, tz).kind) } ?? false
                 if state.rng.chance(wet ? rules.away.chance / 2 : rules.away.chance), let place = state.rng.pick(options) {
                     state.away = .init(place: place, from: t, until: t.addingTimeInterval(state.rng.nextDouble(in: rules.away.minutes[0]...rules.away.minutes[1]) * 60))

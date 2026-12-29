@@ -3,7 +3,7 @@
 import * as THREE from '../vendor/three.module.min.js';
 import { GLTFLoader } from '../vendor/GLTFLoader.js';
 import { fetchModel } from './models.js';
-import { raisePet, raiseEgg, tilt, stretched } from './pet.js';
+import { raisePet, raiseEgg, tilt, stretched, plainly } from './pet.js';
 import { dressWorld, worldUniforms } from './world.js';
 import { Effects } from './fx.js';
 import { Yard } from './yard.js';
@@ -31,10 +31,10 @@ const CENTER = new THREE.Vector3(0, .3, .1);
 const VIEWS = { home: 'bed', kitchen: 'food', care: 'bath', garden: [0, .3, 4] };
 // Luz por momento del día. `sun`: de dónde viene; por la mañana entra por la izquierda, por la tarde por la derecha y de noche es la luna. `haze` tiñe el cielo del bioma; `lamp` y `glow` encienden farolillos y objetos con luz propia.
 export const LIGHTS = {
-  dawn: { sun: [-11, 9.5, 8], light: '#fff0dc', shade: '#d9bcc2', haze: ['#ffd4b0', .42], lamp: .25, glow: .5, pane: '#ffe3c8', low: '#ffc49a' },
-  day: { sun: [-6.5, 15, 7.5], light: '#fffaf0', shade: '#b7a79c', haze: ['#ffffff', 0], lamp: .04, glow: .3, pane: '#bfe6f7', low: '#fff3d6' },
-  dusk: { sun: [11, 9.5, 8], light: '#ffd2ac', shade: '#b98fa6', haze: ['#e08a78', .7], lamp: .75, glow: 1.0, pane: '#9a86c2', low: '#ffad78' },
-  night: { sun: [6, 14, 8], light: '#a3a6dc', shade: '#7377b8', haze: ['#2a3266', .96], lamp: 1.5, glow: 1.5, pane: '#27306a', low: '#5a5fa0' },
+  dawn: { sun: [-11, 9.5, 8], light: '#fff0dc', shade: '#d9bcc2', cosy: '#fff0dc', haze: ['#ffd4b0', .42], lamp: .25, glow: .5, pane: '#ffe3c8', low: '#ffc49a' },
+  day: { sun: [-6.5, 15, 7.5], light: '#fffaf0', shade: '#b7a79c', cosy: '#fff5e2', haze: ['#ffffff', 0], lamp: .04, glow: .3, pane: '#bfe6f7', low: '#fff3d6' },
+  dusk: { sun: [11, 9.5, 8], light: '#ffd2ac', shade: '#b98fa6', cosy: '#dcb692', haze: ['#e08a78', .7], lamp: .75, glow: 1.0, pane: '#9a86c2', low: '#ffad78' },
+  night: { sun: [6, 14, 8], light: '#9498d4', shade: '#7377b8', cosy: '#a87f5c', haze: ['#2a3266', .96], lamp: 1.5, glow: 1.5, pane: '#27306a', low: '#5a5fa0' },
 };
 const CARING = new Set(['Eat', 'Drink', 'Bathe', 'Birth', 'Evolve']);
 const MOODS = { hungry: ['sad', 'small'], thirsty: ['sad', 'small'], exhausted: ['half', 'small'], dirty: ['open', 'wavy'], needsToilet: ['wide', 'wavy'], sad: ['sad', 'sad'], lonely: ['sad', 'small'], bored: ['half', 'flat'], uncomfortable: ['sad', 'flat'], happy: ['open', 'open'], radiant: ['sparkle', 'open'] };
@@ -402,13 +402,13 @@ export class Stage {
   applyLighting(now = false) {
     const { phase, lampOn } = this.lighting, look = LIGHTS[phase] || LIGHTS.day, color = value => new THREE.Color(value), tint = c => { c.r *= this.tint[0]; c.g *= this.tint[1]; c.b *= this.tint[2]; return c; };
     this.goal = { light: tint(color(look.light)), shade: tint(color(look.shade)), back: washed(tint(color(this.world?.info.lawn || '#93c15a')), color(look.light)),
-      sun: new THREE.Vector3(...look.sun), lamp: look.lamp * (lampOn ? 1 : .18), glow: look.glow * (lampOn ? 1 : .45), pane: color(look.pane), low: color(look.low) };
+      sun: new THREE.Vector3(...look.sun), cosy: color(look.cosy), lamp: look.lamp * (lampOn ? 1 : .18), glow: look.glow * (lampOn ? 1 : .45), pane: color(look.pane), low: color(look.low) };
     this.sky.shine(this.goal, phase); edgeTone('#' + this.goal.back.getHexString());
     if (now) this.glide(1);
   }
   glide(k) {
     const g = this.goal, u = this.uniforms, near = (object, key, value) => { object[key] += (value - object[key]) * k; };
-    paint.uLight.value.lerp(g.light, k); paint.uShade.value.lerp(g.shade, k);
+    paint.uLight.value.lerp(g.light, k); paint.uShade.value.lerp(g.shade, k); paint.uCosy.value.lerp(g.cosy, k);
     this.scene.background.lerp((this.far_ ??= new THREE.Color()).copy(g.back).lerp(washed((this.white ??= new THREE.Color()).set('#eef3f8'), g.light), u.uSnow.value * .96), k); u.uSky.value.copy(this.scene.background).convertLinearToSRGB();
     if (this.key.position.distanceToSquared(g.sun) > .0004) this.key.position.lerp(g.sun, k);
     near(paint.uLampOn, 'value', g.lamp); near(u.uLamp, 'value', g.lamp); near(u.uGlow, 'value', g.glow); u.uPane.value.lerp(g.pane, k); u.uPaneLow.value.lerp(g.low, k);
@@ -448,6 +448,8 @@ export class Stage {
     }
     this.tickGuest(f, dt);
     this.yard.update(dt, { clip: visible ? clip : null, time: f[8], length: pet?.actions.get(clip)?.getClip().duration, working: f[19] > 0 && visible, hand: pet?.hand, pet: this.fx.pet, night: this.lighting.phase === 'night' || this.lighting.phase === 'dusk', still: this.fx.still });
+    // Dentro de un mueble, lo que lleva en la mano queda detrás del borde, no por delante.
+    if (this.perched && this.yard.held) this.yard.held.scale.z = .001;
     this.onWork?.(dt);
     (this.fx.eye ??= new THREE.Vector3()).setFromMatrixColumn(this.camera.matrixWorld, 2); this.fx.update(dt, visible && !this.groom ? clip : null, f[8], this.lighting.phase === 'night' || this.lighting.phase === 'dusk');
     if (pet) { const s = pet.dress.shared; s.uWet.value = this.fx.level.wet; s.uIndoor.value = this.place === 'home' && f[4] < 1.5 ? .94 : 0; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2); }
@@ -468,7 +470,7 @@ export class Stage {
     if (guest.dish && this.clock > guest.dishUntil) this.servedGuest(false);
     const own = this.clipNames[f[25]], says = (guest.talk = Math.max(0, (guest.talk ?? 0) - dt)) > 0 && own !== 'Sleep' && record.actions.has('Talk'), clip = says ? 'Talk' : own; guest.asleep = own === 'Sleep'; this.yard.grip(guest, guest.job?.hold && clip !== 'Sleep' ? guest.job.hold : null, record.hand, dt);
     const size = PRESENCE(record.height, record.girth) * (OUTSIDE[this.place] ?? 1), q = record.posed ? 0 : Math.max(-.12, Math.min(.12, guest.spring.q || 0));
-    holder.position.set(f[21], f[22], f[23]); if (this.house.perch(f[21], f[22], f[23], this.perchTo ??= new THREE.Vector3())) holder.position.add(this.perchTo); holder.rotation.y = f[24]; holder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
+    holder.position.set(f[21], f[22], f[23]); if (this.house.perch(f[21], f[22], f[23], this.perchTo ??= new THREE.Vector3())) { holder.position.add(this.perchTo); if (guest.tool) guest.tool.scale.z = .001; } holder.rotation.y = f[24]; holder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
     const pet = this.fx.pet, near = pet.visible && Math.hypot(pet.x - at.x, pet.z - at.z) < 2.6, glance = Math.sin(this.clock * .7) > -.45;
     if (near && glance) { (guest.gaze.at ??= new THREE.Vector3()).copy(pet.top); guest.gaze.until = this.clock + .2; if (this.gaze.until < this.clock + .2) { (this.gaze.at ??= new THREE.Vector3()).copy(at.top); this.gaze.until = this.clock + .2; } }
     record.face_(Math.sin(f[24] - this.facing)); record.stand(this.facing, f[24]); this.follow(record, clip, says ? this.clock : f[26], says || f[27] > 0, this.clipNames[f[28]] === 'Blink', dt, guest);
@@ -744,7 +746,7 @@ async function pose(art, forms, size = 420, eyes = ['sparkle', 'open'], ready = 
       if (pet.bust) { const [x, y, half] = pet.bust; pet.root.rotation.y = 0; camera.position.set(x, y, half / Math.tan(THREE.MathUtils.degToRad(10))); camera.lookAt(x, y, 0); }
       // Siempre con luz de día, sea la hora que sea: el retrato se guarda.
       const keep = [paint.uLight.value.clone(), paint.uShade.value.clone(), paint.uLampOn.value], day = LIGHTS.day; paint.uLight.value.set(day.light); paint.uShade.value.set(day.shade); paint.uLampOn.value = 0;
-      renderer.render(scene, camera);
+      plainly(() => renderer.render(scene, camera));
       paint.uLight.value.copy(keep[0]); paint.uShade.value.copy(keep[1]); paint.uLampOn.value = keep[2];
       out[form] = canvas.toDataURL('image/png'); ready?.(form, out[form]);
       scene.remove(pet.root); pet.dress.dispose(); dispose(pet.root);

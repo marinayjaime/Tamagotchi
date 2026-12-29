@@ -55,7 +55,7 @@ PIEZAS = {
 
 QUIENES = {
     "moka": "Lleva el café. Quema las galletas y las regala igual.", "coral": "Vende muebles con historia. Las historias cambian según el día.", "trufa": "Cuida el invernadero. Habla bajito para no despertar a las plantas.", "nispero": "Carpintero. Mide antes de saludar.",
-    "astra": "Abre cuando se va el sol. Dice que ya sabía que vendrías.", "copo": "Llega tarde a todo, sin prisa y con sopa.", "kiwi": "Corre. No se sabe hacia dónde.", "perla": "Actriz. También cuando compra el pan.", "brisa": "Reparte el correo por el aire. Aterriza donde puede.",
+    "astra": "Vende cosas que caen del cielo. Dice que ya sabía que vendrías.", "copo": "Llega tarde a todo, sin prisa y con sopa.", "kiwi": "Corre. No se sabe hacia dónde.", "perla": "Actriz. También cuando compra el pan.", "brisa": "Reparte el correo por el aire. Aterriza donde puede.",
     "tinta": "Pinta deprisa y no termina ningún cuadro.", "zafiro": "Llegó con una maleta. Mira las casas como si las contara.", "lira": "Compone una canción a la que le falta el final.", "brote": "Sale en primavera, casi siempre debajo de algo.", "ola": "Viene con el verano y deja charcos.",
     "hojarasca": "Otoño, setas y un rastrillo que no suelta.", "escarcha": "Dibuja en los cristales de noche. No firma.",
 }

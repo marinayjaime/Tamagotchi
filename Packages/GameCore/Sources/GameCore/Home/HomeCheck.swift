@@ -107,10 +107,11 @@ extension HomePlan {
 
     /// Dónde cabe una pieza nueva, lo más cerca posible de un punto (en metros). Prefiere sitios en los que todo se pueda seguir usando.
     /// `level`: en qué planta se busca; sin decirlo, abajo y, si no cabe, en el altillo.
-    public func spot(for kind: String, nearX x: Double, z: Double, _ catalog: HomeCatalog, level: Int? = nil) -> HomeItem? {
+    /// `turn`: hacia dónde miraba ya, para que no se dé la vuelta al buscarle hueco.
+    public func spot(for kind: String, nearX x: Double, z: Double, _ catalog: HomeCatalog, level: Int? = nil, turn kept: Int? = nil) -> HomeItem? {
         guard let level else {
-            let low = spot(for: kind, nearX: x, z: z, catalog, level: 0)
-            return low == nil && (painted?.stories ?? 1) > 1 ? spot(for: kind, nearX: x, z: z, catalog, level: 1) : low
+            let low = spot(for: kind, nearX: x, z: z, catalog, level: 0, turn: kept)
+            return low == nil && (painted?.stories ?? 1) > 1 ? spot(for: kind, nearX: x, z: z, catalog, level: 1, turn: kept) : low
         }
         guard let info = catalog.item(kind), !problems(catalog).contains(where: { $0.code == .broken }), let judge = HomeJudge(self, catalog) else { return nil }
         let id = nextID, shell = painted, box = shell?.box(level) ?? area
@@ -153,7 +154,8 @@ extension HomePlan {
             }
         case .floor, .rug, .toy:
             // Donde los muebles se ven por sus cuatro caras, entran de frente.
-            let bias = shell?.snug == true ? [12, 18, 12, 0] : [0, 0.5, 2, 0.5]
+            var bias = shell?.snug == true ? [12, 18, 12, 0] : [0, 0.5, 2, 0.5]
+            if let kept { bias = bias.map { $0 + 6 }; bias[((kept % 4) + 4) % 4] = 0 }
             for turn in 0..<(info.slot == .toy ? 1 : 4) {
                 let w = turn % 2 == 0 ? info.w : info.d, d = turn % 2 == 0 ? info.d : info.w
                 guard w <= box.w, d <= box.d else { continue }

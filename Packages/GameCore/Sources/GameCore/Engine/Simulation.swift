@@ -37,7 +37,7 @@ extension GameEngine {
         if now < save.lastSimulatedAt {
             // Una partida de antes se adapta también cuando su reloj va por delante de este.
             if cozy != nil, save.cozy == nil, save.pet != nil { adopt(&save, at: save.lastSimulatedAt) }
-            paintHome(&save)
+            paintHome(&save); returnBasket(&save)
             let gap = save.lastSimulatedAt.timeIntervalSince(now)
             // Pequeños desajustes (<2 s) son ruido del sistema; lo demás se anota sin castigo.
             if gap > 2, save.clockAnomalies.last?.detectedAt != now {
@@ -50,7 +50,7 @@ extension GameEngine {
             return []
         }
         // También la partida de siempre, con el reloj en hora: la casa pasa a su lámina la primera vez que se abre.
-        if save.cozy != nil { paintHome(&save) }
+        if save.cozy != nil { paintHome(&save); returnBasket(&save) }
         let start = save.lastSimulatedAt, needsBefore = save.pet?.hasHatched == true ? save.pet?.needs : nil
         save.timeZoneID = timeZone.identifier
         var ctx = SimContext(tz: timeZone)

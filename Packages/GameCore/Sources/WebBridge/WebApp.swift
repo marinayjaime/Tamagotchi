@@ -713,7 +713,13 @@ public final class WebApp {
         case "homeSpot":
             guard let data = try? JSONEncoder().encode(args["plan"]), let plan = try? JSONDecoder().decode(HomePlan.self, from: data),
                   let kind = args["kind"].string, let x = args["x"].double, let z = args["z"].double else { return failure("badRequest") }
-            return encode(Reply(extra: plan.spot(for: kind, nearX: x, z: z, session.engine.catalog.home, level: args["level"].double.map { Int($0) }).map { WebApp.json($0) } ?? .null))
+            return encode(Reply(extra: plan.spot(for: kind, nearX: x, z: z, session.engine.catalog.home, level: args["level"].double.map { Int($0) }, turn: args["turn"].double.map { Int($0) }).map { WebApp.json($0) } ?? .null))
+        case "homeLean":
+            guard let data = try? JSONEncoder().encode(args["plan"]), let plan = try? JSONDecoder().decode(HomePlan.self, from: data),
+                  let id = args["id"].double, let item = plan.item(Int(id)), let info = session.engine.catalog.home.item(item.kind) else { return failure("badRequest") }
+            struct Lean: Encodable { var item: HomeItem, backs: [Int] }
+            let next = plan.leaned(item, info, own: args["own"].bool ?? false)
+            return encode(Reply(extra: WebApp.json(Lean(item: next, backs: plan.backs(next, info)))))
         case "companion":
             guard let form = args["form"].string else { return failure("badRequest") }
             do { director.addCompanion(try Model3D.load(glb: Data(binary), geometry: false), formID: form, radius: Float(args["radius"].double ?? 0.35)) } catch { return failure("badModel", ["\(error)"]) }

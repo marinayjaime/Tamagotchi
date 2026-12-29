@@ -72,7 +72,7 @@ extension GameEngine {
                         crops: rules.farm.crops.map { .init(id: $0.id, minutes: $0.minutes, seeds: $0.seeds, price: $0.price, owned: state.farm.crops.contains($0.id)) }),
             shops: rules.shops.list.map { shop in
                 let mine = state.shops[shop.id]
-                return .init(id: shop.id, keeper: shop.keeper, biome: shop.biome, known: mine != nil, open: state.intro != .done || keeping(shop, at: now, tz) /* quien llega de noche también encuentra a Coral */, from: shop.open, to: shop.close % 24, renew: renew,
+                return .init(id: shop.id, keeper: shop.keeper, biome: shop.biome, known: mine != nil, open: true /* no hay horario: siempre se puede entrar y comprar */, from: shop.open, to: shop.close % 24, renew: renew,
                              offers: (mine?.offers ?? []).map { .init(piece: $0.piece, price: $0.price, sold: $0.sold, rarity: catalog.home.item($0.piece)?.rarity ?? "common", left: max(0, $0.until.timeIntervalSince(now)),
                                                                      owned: home.owned($0.piece), new: !state.seen.contains($0.piece), star: $0.star == true) },
                              order: mine?.order.map { .init(piece: $0.piece, left: max(0, $0.readyAt.timeIntervalSince(now))) }, visits: mine?.visits ?? 0)

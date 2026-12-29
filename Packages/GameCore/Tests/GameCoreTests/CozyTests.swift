@@ -32,13 +32,12 @@ final class CozyTests: XCTestCase {
         mutating func seeds(_ n: Int) throws { try run(.debugGrantSeeds(n)) }
     }
 
-    /// Quien empieza de noche también encuentra a quien le habla en la primera tienda.
-    func testTheFirstShopIsOpenDuringTheArrivalAtAnyHour() throws {
+    func testShopsAreAlwaysOpen() throws {
         var c = try Calm()
         for _ in 0..<24 { XCTAssertEqual(c.report.shops.first { $0.id == "general" }?.open, true); c.wait(3600) }
         try c.settle()
-        let open = (0..<24).filter { _ in c.wait(3600); return c.report.shops.first { $0.id == "general" }!.open }
-        XCTAssertEqual(open.count, 11)
+        // No hay horario: a cualquier hora se entra en todas.
+        for _ in 0..<24 { c.wait(3600); XCTAssertTrue(c.report.shops.allSatisfy(\.open)) }
     }
 
     func testRulesAndStoryAreValid() throws {
@@ -52,7 +51,7 @@ final class CozyTests: XCTestCase {
         // Jaime: 500 semillas cada 2 horas desde el primer cultivo, con las parcelas de salida.
         XCTAssertEqual(rules.farm.crops[0].seeds * rules.farm.plots.filter { $0 == 0 }.count, 500)
         XCTAssertTrue(rules.farm.crops.allSatisfy { $0.minutes == 120 })
-        XCTAssertEqual(rules.farm.baskets[0].harvests, 3)
+        XCTAssertEqual(rules.farm.baskets.map(\.harvests), [1], "las cosechas no se acumulan")
     }
 
     /// Llega a una casa sin nada y todo lo de la llegada pasa haciendo cosas.
@@ -68,9 +67,9 @@ final class CozyTests: XCTestCase {
         XCTAssertEqual(c.save.village?.guest?.who, "moka")
         try c.do(.intro(.farm))
         XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start)
-        XCTAssertEqual(c.report.farm.ready, 3)
+        XCTAssertEqual(c.report.farm.ready, 1)
         try c.do(.harvest)
-        XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start + 1500)
+        XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start + 500)
         XCTAssertEqual(c.report.intro, "shop")
         XCTAssertEqual(c.report.shops.first { $0.id == "general" }!.offers.map(\.piece).sorted(), c.engine.cozy!.shop("general")!.first.sorted())
         try c.do(.buy(shop: "general", piece: "pouf"))
@@ -87,35 +86,44 @@ final class CozyTests: XCTestCase {
         XCTAssertEqual(c.save.wallet.seeds, c.engine.cozy!.economy.start)
         XCTAssertNotNil(c.save.village?.friends["moka"])
         XCTAssertTrue(c.report.shops[0].known)
-        XCTAssertEqual(c.report.farm.ready, 3)
+        XCTAssertEqual(c.report.farm.ready, 1)
     }
 
-    /// Crece con la aplicación cerrada, se guarda hasta tres cosechas y no se estropea nunca.
+    /// Crece con la aplicación cerrada, no se estropea nunca y no se acumula: pase lo que pase, espera una sola cosecha.
     func testFarmRunsInRealTime() throws {
         var c = try Calm(); try c.settle()
         XCTAssertEqual(c.report.farm.ready, 0)
         c.wait(119 * 60); XCTAssertEqual(c.report.farm.ready, 0)
         c.wait(61); XCTAssertEqual(c.report.farm.seeds, 500)
-        c.wait(2 * 3600); XCTAssertEqual(c.report.farm.seeds, 1000)
-        c.wait(90 * 86400); XCTAssertEqual(c.report.farm.seeds, 1500)
+        c.wait(2 * 3600); XCTAssertEqual(c.report.farm.seeds, 500)
+        c.wait(90 * 86400); XCTAssertEqual(c.report.farm.seeds, 500)
         XCTAssertNil(c.report.farm.next)
         let before = c.save.wallet.seeds
         try c.do(.harvest)
-        XCTAssertEqual(c.save.wallet.seeds, before + 1500)
+        XCTAssertEqual(c.save.wallet.seeds, before + 500)
         XCTAssertThrowsError(try c.do(.harvest))
-        // Lo que llevaba la siguiente no se pierde.
-        c.wait(150 * 60); try c.do(.harvest); c.wait(90 * 60 + 1)
-        XCTAssertEqual(c.report.farm.ready, 1)
+        // La siguiente empieza a crecer al recoger.
+        c.wait(150 * 60); try c.do(.harvest); c.wait(119 * 60); XCTAssertEqual(c.report.farm.ready, 0)
+        c.wait(61); XCTAssertEqual(c.report.farm.ready, 1)
     }
 
-    func testCropsPlotsAndBasket() throws {
+    /// Quien compró una cesta más honda cuando servía de algo recupera lo que pagó, una sola vez.
+    func testADeeperBasketIsPaidBack() throws {
+        for (basket, back) in [(1, 500), (2, 3100)] {
+            var c = try Calm(); try c.settle(); c.save.cozy?.farm.basket = basket; let before = c.save.wallet.seeds
+            c.wait(5 * 86400); XCTAssertEqual(c.save.wallet.seeds, before + back); XCTAssertEqual(c.report.farm.seeds, 500)
+            c.wait(86400); XCTAssertEqual(c.save.wallet.seeds, before + back)
+        }
+    }
+
+    func testCropsAndPlots() throws {
         var c = try Calm(); try c.settle(); try c.seeds(20000)
         XCTAssertThrowsError(try c.do(.unlockCrop("lettuce")), "sin conocer el invernadero")
         try c.do(.debugShop("nursery"))
         try c.do(.unlockCrop("lettuce")); try c.do(.plant("lettuce"))
-        try c.do(.buyPlot); try c.do(.buyBasket)
+        try c.do(.buyPlot); XCTAssertThrowsError(try c.do(.buyBasket))
         c.wait(86400)
-        XCTAssertEqual(c.report.farm.seeds, 130 * 5 * 4)
+        XCTAssertEqual(c.report.farm.seeds, 130 * 5)
         try c.do(.buyPlot)
         XCTAssertEqual(c.report.farm.ready, 0, "la parcela nueva no multiplica lo que ya esperaba")
         XCTAssertThrowsError(try c.do(.buyPlot))
@@ -392,7 +400,7 @@ final class CozyTests: XCTestCase {
     }
 
     func testWorksAndExpansionTakeTimeNotEffort() throws {
-        var c = try Calm(); try c.settle(); try c.seeds(20000)
+        var c = try Calm(); try c.settle(); try c.seeds(22000)
         XCTAssertThrowsError(try c.run(.growHome))
         try c.do(.debugShop("workshop"))
         try c.do(.work("scarecrow"))

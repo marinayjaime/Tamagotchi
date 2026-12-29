@@ -305,3 +305,14 @@ Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El deta
 - **Sellos sin racha.** La hoja se rellena con días jugados, seguidos o no. Contradice a cualquier calendario diario que caduque: aquí no se castiga la ausencia. Se cuenta por fecha local y atrasar el reloj no da otro.
 - **Momentos sale de la partida, no de un servicio.** Cada publicación se calcula con la partida, el día y la franja, así que no cambia al recargar. Las frases están en `scripts/momentos.py`; se guardan solo los «me gusta».
 - **Durante la llegada la primera tienda está abierta a cualquier hora.**
+
+### Tanda 1 de muebles cardinales y ajustes de Jaime (29-12-2026)
+
+- **La cosecha no se acumula** (Jaime). Espera una sola, se tarde lo que se tarde. La cesta grande deja de venderse y se devuelve lo pagado. Consecuencia medida: quien entra tres veces al día avanza unas 3,5 veces más despacio.
+- **Las tiendas no tienen horario** (Jaime). Siempre abiertas y con su dueño. Las horas de cada tendero solo deciden dónde se le ve cuando no está atendiendo a quien juega.
+- **De noche, dentro de casa y en las tiendas hay poca luz** (Jaime). La luz de interior (`cosy` en `LIGHTS`) baja y cada farol o fuego pintado alumbra su rincón. Dónde están lo dice `Art/paper/faroles.json`, puesto a mano: buscarlos por color confundía papeles y cojines con llamas.
+- **Las salas ya no se desenfocan por arriba y por abajo** (Jaime): lo que falta de lámina sigue nítido, en espejo. A los lados, en apaisado, el desenfoque se queda porque el espejo parecía otra sala igual. Si en un iPhone con iOS 26 sigue viéndose una franja difusa tras el reloj, la pone el sistema en las aplicaciones instaladas y una web no puede quitarla sin que haya que reinstalar el icono; se probó a tapar con una tira lisa y quedaba peor.
+- **Las cuatro caras son dato, no código.** `muebles.py` lee cada `index.json` de `NIDOV6/`; lo que el índice no trae (asiento, espalda) se apunta en `caras.json`. Una tanda nueva no toca el motor.
+- **Al arrimar un mueble a un muro se gira solo** para darle la espalda (`HomePlan.leaned`). Quien quiera otra cara, pulsa Girar.
+- **La capa `-front` va por delante de la criatura y el mueble por detrás.** Dentro de un mueble no se dibuja lo que lleve en la mano.
+- **Los retratos se hacen siempre con la misma medida.** Los hechos dentro de la casa V6 heredaban el estirado de su cámara y la cara salía baja.

@@ -35,7 +35,7 @@ Bucle: **recoger → curiosear en las tiendas → comprar → colocar → ver qu
 
 Todos los números están en `cozy.json` y `home.json`; se simulan con `python3 scripts/economia.py`.
 
-**Plantación.** Se recoge cada 2 horas (Jaime, 28-12-2026, con Tsuki's Odyssey como referencia). La cesta guarda tres cosechas; el tiempo sobrante no se pierde y nada se estropea. Todos los cultivos tardan lo mismo: el siguiente da más, así que es una mejora y no un cálculo.
+**Plantación.** Se recoge cada 2 horas (Jaime, 28-12-2026, con Tsuki's Odyssey como referencia). **No se acumula:** espera una sola cosecha, se tarde lo que se tarde en volver (Jaime, 29-12-2026). Nada se estropea. Todos los cultivos tardan lo mismo: el siguiente da más, así que es una mejora y no un cálculo.
 
 | Cultivo | Semillas por parcela | Cuesta |
 |---|---|---|
@@ -49,7 +49,7 @@ Todos los números están en `cozy.json` y `home.json`; se simulan con `python3 
 | Melón | 190 | 3 400 |
 | Carambola | 200 | 5 000 |
 
-Con cuatro parcelas la primera cosecha da **500** (Jaime, 29-12-2026); con seis y carambola, 1 200. Mejoras: quinta y sexta parcela (1 500 y 4 000) y cesta de cuatro y cinco cosechas (500 y 2 600). Una pieza sencilla vale entre 50 y 450.
+Con cuatro parcelas la primera cosecha da **500** (Jaime, 29-12-2026); con seis y carambola, 1 200. Mejoras: quinta y sexta parcela (1 500 y 4 000). La cesta grande ya no se vende; a quien la compró se le devuelve lo que costó. Una pieza sencilla vale entre 50 y 450.
 
 **Otros ingresos.** Hallazgos (uno cada dos horas y media, hasta ocho esperando), encargos opcionales, regalos en cartas, vender muebles a mitad de precio.
 
@@ -59,33 +59,33 @@ Con cuatro parcelas la primera cosecha da **500** (Jaime, 29-12-2026); con seis 
 
 | | 1 vez al día | 3 veces | 6 veces |
 |---|---|---|---|
-| Ingreso el día 1 / 7 / 30 | 1 575 / 4 453 / 6 126 | 4 935 / 13 316 / 13 330 | 5 624 / 14 528 / 14 544 |
+| Ingreso el día 1 / 7 / 30 | 575 / 728 / 1 310 | 1 668 / 3 526 / 3 724 | 3 480 / 7 312 / 7 344 |
 | Primera pieza | el primer rato | el primer rato | el primer rato |
-| 8 piezas | 2 | 1 | el primer día |
-| 25 piezas | 15 | 5 | 5 |
-| Primera ampliación | 12 | 4 | 4 |
-| 60 piezas | 54 | 23 | 21 |
-| Primera pieza rara | 76 | 35 | 32 |
-| Casa al máximo | 76 | 33 | 30 |
-| 120 piezas | 85 | 36 | 32 |
+| 8 piezas | 6 | 2 | 1 |
+| 25 piezas | 45 | 16 | 8 |
+| Primera ampliación | 40 | 14 | 7 |
+| 60 piezas | 220 | 78 | 39 |
+| Primera pieza rara | 353 | 124 | 63 |
+| Casa al máximo | 320 | 113 | 57 |
+| 120 piezas | 338 | 120 | 61 |
 
-Jugar 16 horas seguidas el primer día da unas 5 700 semillas.
+Jugar 16 horas seguidas el primer día da unas 4 800 semillas.
 
-Quien entra tres veces al día tiene la casa al máximo en un mes largo; la historia dura tres. Si se queda corto, se tocan los precios de ampliaciones y piezas raras, no la cosecha.
+Quien entra tres veces al día tiene la casa al máximo en unos cuatro meses; la historia dura tres. Antes de que la cosecha dejara de acumularse era un mes largo. Si se queda corto, se tocan los precios de ampliaciones y piezas raras, no la cosecha.
 
 La simulación no cuenta los regalos de la historia ni las piezas repetidas (sillas, lámparas), que tiran en direcciones contrarias.
 
 ## 4. Comercios
 
-| Tienda | Quién | Bioma | Horario | Se descubre | Vende |
-|---|---|---|---|---|---|
-| El Desván de la Marea | Coral | Cala Perla | 9–20 | Primer rato | Muebles de casa, baño, alfombras |
-| La Tetera Coja (café) | Moka | Bosque Ámbar | 8–23 | Día 1 | Mesa, música, detalles; allí se conoce a los vecinos y se dejan encargos |
-| El Invernadero | Trufa | Bosque Niebla | 8–19 | Día 2 | Plantas, luces, jardín; cultivos, parcelas y cesta |
-| Taller Níspero | Níspero | Valle Farol | 10–19 | Día 4 | Madera, ventanas, suelos, papeles; ampliaciones y obras del jardín |
-| Bazar de Media Luna | Astra | Arboleda Estrella | 17–1 | Día 7, de noche | Rarezas, cielo, antigüedades |
+| Tienda | Quién | Bioma | Se descubre | Vende |
+|---|---|---|---|---|
+| El Desván de la Marea | Coral | Cala Perla | Primer rato | Muebles de casa, baño, alfombras |
+| La Tetera Coja (café) | Moka | Bosque Ámbar | Día 1 | Mesa, música, detalles; allí se conoce a los vecinos y se dejan encargos |
+| El Invernadero | Trufa | Bosque Niebla | Día 2 | Plantas, luces, jardín; cultivos y parcelas |
+| Taller Níspero | Níspero | Valle Farol | Día 4 | Madera, ventanas, suelos, papeles; ampliaciones y obras del jardín |
+| Bazar de Media Luna | Astra | Arboleda Estrella | Día 7, de noche | Rarezas, cielo, antigüedades |
 
-Cada una es un interior propio con sus muebles, su luz y su dueño dentro. Lo que se vende está puesto en la sala, sin letreros: el precio solo sale al tocar la pieza. Sobre la estrella flota una estrella. Fuera de horario la puerta sigue abierta y hay un tarro para dejar las semillas: así un horario da ambiente y no deja fuera a quien solo puede entrar de noche.
+Cada una es un interior propio con sus muebles, su luz y su dueño dentro. Lo que se vende está puesto en la sala, sin letreros: el precio solo sale al tocar la pieza. Sobre la estrella flota una estrella. Las cinco están siempre abiertas y con su dueño dentro, a cualquier hora (Jaime, 29-12-2026).
 
 **Rotación.** Se decide con el azar guardado en la partida y el número de turno: recargar no cambia nada y atrasar el reloj tampoco. Cada tienda tiene cinco piezas: cuatro normales y una estrella, que es siempre la más cara del turno. Todo cambia a la vez cada 6 horas. Lo comprado deja su hueco hasta la reposición. Una pieza que hace tiempo que no sale tiene cada vez más posibilidades, así que nada queda fuera para siempre. Lo que ya se ha visto se puede **encargar** por un 25 % más: llega en uno, dos o cuatro días.
 

@@ -113,6 +113,8 @@ Armario, escuela, generaciones y ampliación de contenido. Del mundo explorable 
 | Las cinco casas propias: suelo, muros, revestimientos, ampliaciones, oclusión y partidas anteriores | hecho; probado en Swift y en Chromium a 390×844 y 1440×900, con partidas hechas en la versión publicada en las cinco. **Sin probar en Safari ni en un iPhone real** |
 | Piloto V6 en la Pradera del Rocío: casa de dos plantas, ocho muebles de cuatro caras, árboles y agua que responden, plaza nueva | hecho; probado en Swift y en Chromium (`llegada.js` de noche, `heredada.js` con una partida de la versión publicada, decorar en las dos plantas). **Sin probar en Safari ni en un iPhone real** |
 | Mochila, martillo y móvil: mapa, recompensas, Momentos, colecciones, enciclopedia y correo | hecho; probado en Swift y en Chromium a 390×844, 320×568, 844×390 y 1280×800. **Sin probar en Safari ni en un iPhone real** |
+| Tanda 1 de muebles de cuatro caras: 20 piezas, capas delanteras, arrimar a los muros y lector por datos para las siguientes | hecho; probado en Swift (321 pruebas), en Chromium (caras, muros de la planta baja, criatura dentro, partidas anteriores) y en WebKitGTK 2.52.6 (24 vistas y la criatura durmiendo en tres camas). Los muros del altillo, solo en Swift. **Sin probar en Safari de iOS** |
+| Cosecha sin acumular, tiendas siempre abiertas, noche en los interiores y salas sin desenfoque | hecho; probado en Swift y en Chromium. **Sin probar en un iPhone real** |
 | V6 en los otros siete biomas y cuatro caras en el resto del catálogo | pendiente del visto bueno de Jaime al piloto y de los dibujos de Codex |
 
 ## Siguiente tarea

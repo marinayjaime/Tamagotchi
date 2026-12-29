@@ -1,5 +1,18 @@
 # Cambios
 
+## 0.6.0: muebles de cuatro caras, tanda 1 (29-12-2026)
+
+Primera tanda del catálogo cardinal de Codex (`NIDOV6/furniture/`, commit `7bd386b`): 20 muebles, 80 vistas y 12 capas delanteras.
+
+- **Se ven de frente, de espaldas y de los dos lados.** Corregidas las caras 1 y 3 de la cama, el sofá y el banco, que estaban cambiadas.
+- **La criatura se mete dentro** de camas, nidos, bañeras y sillones: el borde delantero la tapa.
+- **Los muebles se arriman a cualquier pared** y se giran solos para darle la espalda. Al cogerlos ya no se quedan lejos del dedo.
+- **La cosecha no se acumula**: espera una, como mucho. La cesta grande se retira y se devuelve lo que costó.
+- **Las tiendas están siempre abiertas.**
+- **De noche los interiores se ven de noche**, con la luz en cada farol.
+- **Las salas ya no salen borrosas por arriba.**
+- Los retratos de los vecinos vuelven a estar centrados.
+
 ## 0.5.0: piloto V6 en la Pradera del Rocío (29-12-2026)
 
 Primera entrega de NIDO V6 de Codex (`NIDOV6/`, commit `d1e1e92`), solo en Dewmeadow. Los otros siete biomas siguen con sus láminas.

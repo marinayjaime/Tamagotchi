@@ -4,7 +4,7 @@ Prepara lo que hay en `Art/` a partir de **Paperwood V5** (`ArtDirectionV4/`, de
 
 ## Lo que viene de Codex tal cual
 
-    python3 muebles.py      # las 150 piezas, los 20 suelos y papeles: solo se empaquetan en hojas (Art/paper/v5). También las ocho piezas de cuatro caras de `NIDOV6/`
+    python3 muebles.py      # las 150 piezas, los 20 suelos y papeles: solo se empaquetan en hojas (Art/paper/v5). También las de cuatro caras de `NIDOV6/`: ver «Una tanda nueva»
     python3 caras.py        # las 12 formas: se separan ojos y boca para que parpadeen y hablen
     python3 vecinos.py      # los 16 vecinos: la lámina «sin cara» de `ArtDirectionVecinos/` tal cual, sus gestos y dónde van según `vecinos.json`
     python3 locales.py      # las 21 láminas de `ArtDirectionComercios/` sin tocar, y en `rooms.json` su suelo, huecos y anclajes en metros
@@ -37,3 +37,12 @@ Cultivos, comida, herramientas, obras del jardín, utensilios, estanque, cocina,
 
 Las medidas de la lámina de cada hogar (dónde está la puerta y cuánto es un metro) están en `SPEC` de `laminas.py` y repetidas en `PLATES` de `Web/js/paper.js`: se cambian en los dos sitios.
 Cuando Codex entregue uno de los dibujos que ahora se pintan aquí, sustituye al nuestro con el mismo nombre en `Art/paper/`.
+
+## Una tanda nueva de muebles de cuatro caras
+
+1. Traer la carpeta de Codex a `NIDOV6/` sin editarla.
+2. `python3 muebles.py`: lee cada `index.json` (vistas, capas `-front`, `size`, `ground`, `pxPerMeter`) y avisa de lo que haya tenido que suponer, por ejemplo la altura del asiento.
+3. Corregir esos avisos en `caras.json`. Es lo único que se escribe a mano.
+4. `python3 apoyos.py`, `python3 manifiesto.py` y `python3 ../comprobar.py`.
+
+No hay que tocar ni Swift ni JavaScript. `faroles.py` hace lo mismo con los faroles pintados en las tiendas y casas ajenas.

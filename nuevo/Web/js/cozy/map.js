@@ -1,8 +1,8 @@
 // El mapa del valle: una lámina que se va pintando. Lo que no se conoce está a lápiz; al descubrirlo aparece en color.
-// Se toca un rincón y dice qué hay: la tienda con su horario, la casa de quien vive allí, la plaza, el bosque o la playa.
+// Se toca un rincón y dice qué hay: la tienda, la casa de quien vive allí, la plaza, el bosque o la playa.
 import { t, h, pic, duration } from '../ui.js';
 import { OUT_BIOME } from './walk.js';
-import { hours } from './shop.js';
+
 
 /** Dónde va cada rincón en el papel (en partes de cien, centro) y qué trozo de la lámina le toca. */
 export const VALLEY = { snowlantern: [27, 11], cloudisles: [73, 18], starlitgrove: [26, 32], mistwood: [73, 39.5], amberwood: [27, 54], dewmeadow: [73, 61], crystaloasis: [27, 76], pearlcove: [72, 84] };
@@ -26,7 +26,7 @@ export class ValleyMap {
   page() {
     const { app } = this, { cozy, village } = app.state(), known = new Set([...cozy.biomes, app.biome]), at = known.has(this.at) ? this.at : app.biome;
     const plan = ValleyMap.PLANS[at], tabs = plan && h('div', { class: 'tabs', role: 'tablist' }, [false, true].map(near => h('button', { role: 'tab', id: near ? 'map-near' : 'map-valley', 'aria-selected': String(this.near === near), onclick: () => { app.sound.play('page'); this.near = near; app.refresh(); } }, near ? t('c.biome.' + at) : t('c.map'))));
-    return { tabs, tab: plan && this.near ? at : '', key: JSON.stringify([at, this.near, app.view, [...known], cozy.places, cozy.scenes.map(item => item.id), cozy.away, cozy.shops.map(item => [item.known, item.open]), village?.friends.map(item => [item.met, item.hearts, item.visit])]), title: t('c.phone.map'), body: () => {
+    return { tabs, tab: plan && this.near ? at : '', key: JSON.stringify([at, this.near, app.view, [...known], cozy.places, cozy.scenes.map(item => item.id), cozy.away, cozy.shops.map(item => item.known), village?.friends.map(item => [item.met, item.hearts, item.visit])]), title: t('c.phone.map'), body: () => {
       if (plan && this.near) return [this.plan(at, plan)];
       const paper = h('div', { class: 'valley' }); paper.innerHTML = `<svg viewBox="0 0 100 95" preserveAspectRatio="none" aria-hidden="true"><path d="${ROAD}"/></svg>`;
       for (const biome of ORDER) {
@@ -48,7 +48,7 @@ export class ValleyMap {
   }
   spot(place) {
     const { app } = this, { cozy, village } = app.state(), shop = place.startsWith('shop.') && cozy.shops.find(item => 'shop.' + item.id === place), one = place.startsWith('home.') && village.friends.find(item => 'home.' + item.id === place), here = place === app.view || place === 'home' && ['garden', 'meadow'].includes(app.view);
-    const shut = shop ? !shop.open : one ? one.visit === 'heart' || one.visit === 'season' : false, note = shop ? t(shop.open ? 'c.map.open' : 'c.map.shut', hours(shop)) : one ? t(one.visit === 'heart' ? 'c.map.heart' : one.visit === 'season' ? 'c.map.season' : 'c.map.friend') : t('c.map.' + place);
+    const shut = shop ? false : one ? one.visit === 'heart' || one.visit === 'season' : false, note = shop ? t('c.map.open') : one ? t(one.visit === 'heart' ? 'c.map.heart' : one.visit === 'season' ? 'c.map.season' : 'c.map.friend') : t('c.map.' + place);
     return h('button', { class: 'spot' + (shut ? ' shut' : ''), id: 'go-' + place.replace('.', '-'), disabled: shut || here, onclick: () => { app.sound.play('tap'); app.close(); app.go(place); } }, one ? h('span', { class: 'face' }, app.face(one.id)) : shop ? h('span', { class: 'face' }, app.face(shop.keeper)) : pic({ home: 'ui_home', plaza: 'ui_social', forest: 'ui_leaf', beach: 'ui_shell' }[place], 44, 'ui_map'),
       h('span', { class: 'grow' }, h('b', {}, app.placeName(place)), h('small', {}, here ? t('c.map.here') : note)), this.waits(place) && h('i', { class: 'dot' }, '…'), shop?.order?.left <= 0 && pic('ui_gift', 26));
   }

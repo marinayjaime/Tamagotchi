@@ -2,9 +2,7 @@
   "farm": {
     "plots": [0, 0, 0, 0, 1500, 4000],
     "baskets": [
-      {"harvests": 3, "price": 0},
-      {"harvests": 4, "price": 500},
-      {"harvests": 5, "price": 2600}
+      {"harvests": 1, "price": 0}
     ],
     "crops": [
       {"id": "radish", "minutes": 120, "seeds": 125, "price": 0},

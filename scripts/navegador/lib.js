@@ -36,11 +36,11 @@ function quietos() {
   const look = () => {
     requestAnimationFrame(look); const { stage, view, walk, talker } = nido; if (!stage?.shown || stage.paused) return; vigila.frames += 1; const { page } = stage, hidden = page.way === 2 && (page.k < .15 || last.way !== 2) || stage.veiled || stage.unseen && !stage.play || document.getElementById('stage').classList.contains('away') || document.body.classList.contains('filming') || nido.arrange?.on;
     for (const [who, holder] of [['la criatura', stage.petHolder], ['la compañía', walk?.friend ? walk.friend.petHolder : stage.guest.petHolder]]) {
-      const now = { x: holder.position.x, y: holder.position.y, z: holder.position.z, on: holder.visible && !!holder.children.length, view }, was = last[who]; last[who] = now; if (!was || hidden || was.view !== view) continue;
+      const now = { x: holder.position.x, y: holder.position.y, z: holder.position.z, on: holder.visible && !!holder.children.length, view }, was = last[who]; last[who] = now; if (!was || hidden || last.film || was.view !== view) continue; // con el telón de la llegada aún puesto en el fotograma anterior, lo de antes no se vio
       if (now.on && was.on && Math.hypot(now.x - was.x, now.y - was.y, now.z - was.z) > .02) note(`${who} se mueve a la vista en ${view}: ${[was.x, was.z].map(n => n.toFixed(2))} → ${[now.x, now.z].map(n => n.toFixed(2))}`);
       if (now.on !== was.on && (now.on || was.on) && !(page.way === 2) && !talker?.on) note(`${who} ${now.on ? 'aparece' : 'desaparece'} de golpe en ${view}`);
     }
-    last.way = page.way; const { who } = talker ?? {};
+    last.way = page.way; last.film = document.body.classList.contains('filming'); const { who } = talker ?? {};
     if (talker?.on && who && who !== 'yo' && !(walk ? walk.friend : stage.guest.record && stage.guest.petHolder.visible)) note(`habla ${who} y no se le ve en ${view}`);
   };
   requestAnimationFrame(look);

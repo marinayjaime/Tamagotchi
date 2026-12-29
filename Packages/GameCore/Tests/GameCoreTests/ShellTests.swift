@@ -226,6 +226,54 @@ final class ShellTests: XCTestCase {
         XCTAssertTrue(plan.nudge(middle, info).x == 0 && plan.nudge(middle, info).z == 0)
     }
 
+    /// Cada pieza de vistas rectas cabe pegada a los muros de las dos plantas, de espaldas a ellos y sin dejar hueco.
+    func testEveryStraightPieceSitsAgainstEveryWall() throws {
+        let catalog = try cozy().catalog.home
+        let kinds = ["armchair", "basin", "bed_bear", "bed_cloud", "bed_nest", "bench", "bookcase", "bookcase_low", "chair", "chest", "coffee_table", "counter", "desk", "dresser", "egg_chair", "fireplace", "fridge", "nightstand", "rocker", "sink", "sofa_cloud", "stove", "table_long", "toilet", "tub_sunflower", "wardrobe", "washer"]
+        for (cols, rows) in [(9, 9), (13, 11), (19, 17)] { for kind in kinds {
+            guard let info = catalog.item(kind) else { XCTFail(kind); continue }
+            for level in 0...1 { for turn in [0, 3] {
+                var plan = tall(cols, rows); let shell = try XCTUnwrap(plan.painted), box = shell.box(level), w = turn % 2 == 0 ? info.w : info.d, d = turn % 2 == 0 ? info.d : info.w
+                var fits = 0
+                look: for x in box.x...max(box.x, box.x + box.w - w) { for z in box.z...max(box.z, box.z + box.d - d) {
+                    let item = HomeItem(id: 1, kind: kind, x: x, z: z, turn: turn, level: level == 0 ? nil : level), by = plan.nudge(item, info)
+                    guard by.x != 0 || by.z != 0, shell.holds(plan.rect(item, info), level) else { continue }
+                    XCTAssertTrue(plan.backs(item, info).contains(turn), "\(kind) \(turn)")
+                    plan.items = [item]; if !plan.problems(catalog).contains(where: { ![.unreachable, .missing].contains($0.code) }) { fits += 1; break look }
+                } }
+                XCTAssertGreaterThan(fits, 0, "\(cols) \(kind) planta \(level) giro \(turn)")
+            } }
+        } }
+    }
+
+    /// Empujada más allá de cualquiera de los dos muros, en las dos plantas, la pieza se queda pegada y de espaldas; girada a mano, no se da la vuelta.
+    func testAPiecePushedIntoAWallStaysAgainstIt() throws {
+        let catalog = try cozy().catalog.home, plan = tall(13, 11), shell = try XCTUnwrap(plan.painted)
+        for kind in ["armchair", "bed_cloud", "bookcase", "table_long", "fireplace", "tub_sunflower", "bench"] { let info = try XCTUnwrap(catalog.item(kind))
+            for level in 0...1 { let line = shell.floors[level], box = shell.box(level), mid = (x: line.reduce(0) { $0 + $1.x } / Double(line.count), z: line.reduce(0) { $0 + $1.z } / Double(line.count))
+                for (turn, x, z) in [(0, Int(mid.x / 0.3), box.z - 1), (3, box.x + box.w - 1, Int(mid.z / 0.3))] { for start in 0..<4 {
+                    let item = HomeItem(id: 1, kind: kind, x: x, z: z, turn: start, level: level == 0 ? nil : level), next = plan.leaned(item, info)
+                    XCTAssertTrue(shell.holds(plan.rect(next, info), level), "\(kind) \(level)"); // En un rincón vale cualquiera de los dos muros, y no cambia si ya le daba la espalda a uno.
+                    let backs = plan.backs(next, info); XCTAssertTrue(backs.contains(turn) && (next.turn == turn || start == next.turn && backs.contains(start)), "\(kind) planta \(level) desde \(start): \(next.turn) \(backs)")
+                    XCTAssertEqual(plan.leaned(item, info, own: true).turn, start)
+                } }
+            }
+        }
+    }
+
+    /// Junto a un muro se sabe a cuál darle la espalda; en medio de la sala, a ninguno. Al buscarle hueco conserva hacia dónde miraba.
+    func testAPieceKnowsWhichWallIsBehindIt() throws {
+        let catalog = try cozy().catalog.home, info = try XCTUnwrap(catalog.item("chest")), plan = tall(13, 11), shell = try XCTUnwrap(plan.painted)
+        var seen: Set<Int> = []
+        for x in shell.box.x..<(shell.box.x + shell.box.w) { for z in shell.box.z..<(shell.box.z + shell.box.d) {
+            let item = HomeItem(id: 1, kind: "chest", x: x, z: z, turn: 3); if shell.holds(plan.rect(item, info)) { seen.formUnion(plan.backs(item, info)) }
+        } }
+        XCTAssertEqual(seen, [0, 3])
+        for turn in 0..<4 { XCTAssertEqual(plan.spot(for: "chest", nearX: 0, z: -2, catalog, turn: turn)?.turn, turn) }
+        let middle = try XCTUnwrap(plan.spot(for: "chest", nearX: shell.floor.reduce(0) { $0 + $1.x } / Double(shell.floor.count), z: shell.floor.reduce(0) { $0 + $1.z } / Double(shell.floor.count), catalog))
+        XCTAssertEqual(plan.backs(middle, info), [])
+    }
+
     /// Quien ya vivía en la lámina anterior de Dewmeadow se muda con todo; lo que no quepa queda en el baúl.
     func testAnOldDewmeadowHomeMovesToTheTwoFloors() throws {
         let engine = try cozy(), catalog = engine.catalog.home

@@ -26,7 +26,8 @@ const VERTEX = `attribute vec2 corner; attribute vec2 sway; uniform float uTime;
     float sx = length(a), sy = length(b), turn = atan(a.y / max(sx, 1e-5), b.y / max(sy, 1e-5)), c = cos(turn), s = sin(turn); vec2 q = corner * vec2(sx, sy); q.x += sin(uTime * 1.6 + sway.y) * sway.x * sx; q = vec2(c * q.x - s * q.y, s * q.x + c * q.y);
     if (determinant(mat3(modelMatrix)) < 0.) q.x = -q.x; vec3 p = (modelMatrix * vec4(position, 1.)).xyz + right * q.x; float tall = viewMatrix[1][1], deep = max(viewMatrix[1][2], .05);
     // Lo que baja del apoyo se tiende en el suelo hacia quien mira; lo demás sube de pie. En pantalla mide lo mismo.
-    p += q.y < 0. ? normalize(vec3(viewMatrix[0][2], 0., viewMatrix[2][2])) * (-q.y / deep) : vec3(0., q.y / tall, 0.);
+    // Aplastado a lo hondo (escala z casi cero), cuelga: es lo que lleva en la mano quien está dentro de un mueble.
+    p += q.y < 0. && length(modelMatrix[2].xyz) > .02 ? normalize(vec3(viewMatrix[0][2], 0., viewMatrix[2][2])) * (-q.y / deep) : vec3(0., q.y / tall, 0.);
     #ifdef SHADE
     gl_Position = settle(p);
     #else

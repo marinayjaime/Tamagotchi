@@ -94,6 +94,45 @@ public struct HomePlan: Codable, Equatable, Sendable {
         return far > -0.13 && far < 0.45 ? (bx * min(far, 0.28), bz * min(far, 0.28)) : (0, 0)
     }
 
+    /// Los muros que tiene al lado un mueble, dichos por el giro que le pondría la espalda contra cada uno, del más cercano al más lejano.
+    /// Las barandillas no cuentan: ahí la espalda miraría a quien juega.
+    public func backs(_ item: HomeItem, _ info: HomeCatalog.Item) -> [Int] {
+        guard info.slot == .floor, let shell = painted, shell.snug else { return [] }
+        let q = rect(item, info), at = q.center, story = item.level ?? 0
+        return (0..<4).compactMap { turn -> (Int, Double)? in
+            let (bx, bz) = HomePlan.turned(0, -1, turn), (rx, rz) = HomePlan.turned(1, 0, turn)
+            guard bx * shell.near.x + bz * shell.near.z < 0 else { return nil }
+            let deep = Double(turn % 2 == 0 ? q.d : q.w) * HomePlan.unit / 2 - 0.15, half = Double(turn % 2 == 0 ? q.w : q.d) * HomePlan.unit / 2 - 0.08
+            let far = [-half, 0, half].map { shell.reach(at.x + rx * $0 + bx * deep, at.z + rz * $0 + bz * deep, bx, bz, story) - 0.15 }.min()!
+            return far < 0.45 ? (turn, far) : nil
+        }.sorted { $0.1 < $1.1 }.map(\.0)
+    }
+
+    /// Dónde queda una pieza que se lleva con el dedo: si se empuja contra un muro resbala y se queda pegada, y se pone de espaldas a él.
+    /// `own`: se giró a mano junto a ese muro y no hay que tocarla.
+    public func leaned(_ item: HomeItem, _ info: HomeCatalog.Item, own: Bool = false) -> HomeItem {
+        guard let shell = painted, [.floor, .rug, .toy].contains(info.slot) else { return item }
+        let story = item.level ?? 0
+        func slid(_ item: HomeItem) -> HomeItem {
+            var best = item, least = Int.max
+            if shell.holds(rect(item, info), story) { return item }
+            for dx in -9...9 { for dz in -9...9 where dx * dx + dz * dz < least {
+                var next = item; next.x += dx; next.z += dz
+                if shell.holds(rect(next, info), story) { best = next; least = dx * dx + dz * dz }
+            } }
+            return best
+        }
+        let here = slid(item), near = backs(here, info)
+        // Entre dos muros, el que se está empujando; si no se empuja ninguno, el más cercano.
+        func push(_ turn: Int) -> Double { let (bx, bz) = HomePlan.turned(0, -1, turn); return Double(item.x - here.x) * bx + Double(item.z - here.z) * bz }
+        guard !own, !near.contains(((here.turn % 4) + 4) % 4), var turn = near.first else { return here }
+        for other in near where push(other) > push(turn) { turn = other }
+        // Gira sobre su centro, que es por donde se lleva cogida.
+        let q = rect(item, info); var next = item; next.turn = turn
+        let r = rect(next, info); next.x += Int((Double(q.w - r.w) / 2).rounded()); next.z += Int((Double(q.d - r.d) / 2).rounded())
+        next = slid(next); return shell.holds(rect(next, info), story) ? next : here
+    }
+
     /// Un punto de la pieza, girado con ella y ya en metros.
     public func point(_ local: [Double], of item: HomeItem, _ info: HomeCatalog.Item) -> (x: Double, y: Double, z: Double) {
         if info.slot == .wall || info.slot == .window, let on = painted?.hung(item, info) {

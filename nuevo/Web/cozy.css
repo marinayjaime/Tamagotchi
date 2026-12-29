@@ -162,3 +162,6 @@ body.decorating #toast { top: calc(var(--top) + 128px) !important; bottom: auto 
 .dwide[aria-pressed="true"] { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
 
 @media (max-width: 359px) { .pinned.job { flex-wrap: wrap; } .pinned.job .grow { flex: 1 1 60%; } .pinned.job button { margin-left: auto; } }
+/* Un paquete está en la habitación: de noche se oscurece con ella. */
+[data-sky=night] .mark.gift > * { filter: brightness(.66) saturate(.8) drop-shadow(0 2px 0 rgb(40 30 40 / .3)); }
+[data-sky=dusk] .mark.gift > * { filter: brightness(.88) drop-shadow(0 2px 0 rgb(74 54 43 / .28)); }

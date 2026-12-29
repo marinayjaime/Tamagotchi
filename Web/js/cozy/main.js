@@ -141,6 +141,7 @@ function atmosphere() {
   // La llegada ocurre al amanecer, sea la hora que sea fuera.
   const phase = arriving() ? (['home', 'welcome'].includes(state.cozy.intro) ? 'dawn' : 'day') : state.phase;
   stage.setTint(look.tint, look.accent); stage.setMood(state.snapshot?.mood); stage.setSky(arriving() ? { ...state.sky, kind: 'clear' } : state.sky, where); stage.setMotes(look.motes);
+  document.documentElement.dataset.sky = phase;
   stage.setLighting(phase, state.save.home.lampOn || !HERE.includes(view)); sound.setSky(stage.world && !arriving() ? state.sky : null); sound.setBiome(look, phase === 'night' || phase === 'dusk', where);
 }
 
@@ -495,7 +496,7 @@ async function main() {
   if (reply.state.session === 'corrupted') return stopped(t('recovery.title'), t('recovery.body'), t('recovery.earlier'), earlier);
   const rules = JSON.parse(home); app.rules = rules; app.rules_ = JSON.parse(cozy).economy; app.item = Object.fromEntries(rules.items.map(item => [item.id, item]));
   stage = new Stage($('stage'), engine, art, reply.extra.clips); stage.house.setRules(rules); stage.onMissing = needModel; stage.onCue = (name, force) => sound.play(name, force === undefined ? null : sound.settings.effectsVolume * Math.min(1, .25 + force * .75));
-  arrange = new Arrange({ stage, sound, root: $('decor'), haptic: app.haptic, state: app.state, command, ask, toast, tale: () => '', check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z, level) => engine.call('homeSpot', { plan, kind, x, z, ...(level == null ? {} : { level }) }).extra, covers: tab => rules[tab === 'floor' ? 'floors' : 'papers'],
+  arrange = new Arrange({ stage, sound, root: $('decor'), haptic: app.haptic, state: app.state, command, ask, toast, tale: () => '', check: plan => engine.call('homeCheck', { plan }).extra, spot: (plan, kind, x, z, level, turn) => engine.call('homeSpot', { plan, kind, x, z, ...(level == null ? {} : { level }), ...(turn == null ? {} : { turn }) }).extra, lean: (plan, id, own) => engine.call('homeLean', { plan, id, own }).extra, covers: tab => rules[tab === 'floor' ? 'floors' : 'papers'],
     works: () => state.cozy.places.includes('shop.workshop'), closed: () => { film?.signal('arranged'); render(); } });
   stage.onWork = dt => arrange.tick(dt);
   stage.hold = () => talker.on || !!sheetName || !!shop.open_ || !$('overlay').hidden || !$('ask').hidden; stage.onTurn = reply => accept(reply, 'turn');
