@@ -1,0 +1,13 @@
+{
+  "complete": false,
+  "state": "two-batches-published",
+  "stationaryPoses": 32,
+  "neighborsCompleted": 8,
+  "neighborsTotal": 16,
+  "playerFormsCompleted": 0,
+  "playerFormsTotal": 12,
+  "missingNeighbors": ["brisa","tinta","zafiro","lira","brote","ola","hojarasca","escarcha"],
+  "missingPlayerHomeBiomes": ["amberwood","cloudisles","crystaloasis","dewmeadow","snowlantern"],
+  "validation": "32 WebP alpha images, dimensions and mobile preview checked; in-engine calibration pending",
+  "integration": "asset pack only; no application code modified"
+}

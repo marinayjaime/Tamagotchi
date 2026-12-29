@@ -1,14 +1,14 @@
-# NIDO · Paperwood V5 · poses estáticas (tanda 1)
+# NIDO · Paperwood V5 · poses estáticas (tandas 1 y 2)
 
-**Estado:** piloto de 20 ilustraciones nuevas para Moka, Coral, Trufa, Níspero y Astra. No es todavía la ampliación de los 28 personajes ni las cinco casas del jugador.
+**Estado:** 32 ilustraciones nuevas para ocho de los 16 vecinos: Moka, Coral, Trufa, Níspero, Astra, Copo, Kiwi y Perla. No es todavía la ampliación completa de los 28 personajes ni las cinco casas del jugador.
 
 ## Archivos
 
-- `poses/`: WebP RGBA individuales, recortados de láminas originales de cada comerciante, a resolución nativa; sin suelo ni sombra.
+- `poses/`: WebP RGBA individuales, recortados de láminas originales de cada vecino, a resolución nativa; sin suelo ni sombra.
 - `poses.json`: catálogo de actividades y apoyo por personaje.
 - `movil_90px.webp`: hoja de revisión a escala aproximada de móvil. Incluye la pose base para comparar identidad.
 
-No se sustituyen las láminas actuales. Se añaden cuatro estados visuales por comerciante.
+No se sustituyen las láminas actuales. Se añaden cuatro estados visuales por vecino.
 
 ## Contrato de integración
 
@@ -31,6 +31,6 @@ Usar únicamente cuando el personaje esté en un lugar apropiado: de pie detrás
 
 ## Pendiente
 
-La segunda fase deberá completar los 11 vecinos restantes y las 12 formas del jugador; después crear láminas independientes de Amberwood, Cloudisles, Crystaloasis, Dewmeadow y Snowlantern, conservando el sistema de máscaras editables y proyectando el suelo/puerta de cada casa a la geometría real de la escena.
+Quedan ocho vecinos (Brisa, Tinta, Zafiro, Lira, Brote, Ola, Hojarasca y Escarcha) y las 12 formas del jugador; después crear láminas independientes de Amberwood, Cloudisles, Crystaloasis, Dewmeadow y Snowlantern, conservando el sistema de máscaras editables y proyectando el suelo/puerta de cada casa a la geometría real de la escena.
 
 Esta carpeta está aislada; no modifica Web, Art, Packages, ni las otras carpetas de dirección artística.

@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "scope": "pilot",
+  "scope": "expansion-in-progress",
   "style": "Paperwood V5",
   "mode": "staticVignette",
   "units": "pixels",
@@ -403,6 +403,249 @@
             520
           ],
           "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "copo": {
+      "base": "ArtDirectionVecinos/copo.webp",
+      "poses": [
+        {
+          "id": "knit",
+          "label": "Tejiendo una bufanda",
+          "file": "poses/copo_knit.webp",
+          "size": [
+            562,
+            573
+          ],
+          "ground": [
+            292,
+            541
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "tea",
+          "label": "Tomando una infusión",
+          "file": "poses/copo_tea.webp",
+          "size": [
+            475,
+            587
+          ],
+          "ground": [
+            251,
+            571
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "blanket",
+          "label": "Doblando una manta",
+          "file": "poses/copo_blanket.webp",
+          "size": [
+            581,
+            584
+          ],
+          "ground": [
+            313,
+            551
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/copo_doze.webp",
+          "size": [
+            546,
+            584
+          ],
+          "ground": [
+            288,
+            568
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "kiwi": {
+      "base": "ArtDirectionVecinos/kiwi.webp",
+      "poses": [
+        {
+          "id": "map",
+          "label": "Consultando un mapa",
+          "file": "poses/kiwi_map.webp",
+          "size": [
+            502,
+            559
+          ],
+          "ground": [
+            218,
+            543
+          ],
+          "heightFactor": 0.67,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "compass",
+          "label": "Mirando una brújula",
+          "file": "poses/kiwi_compass.webp",
+          "size": [
+            357,
+            634
+          ],
+          "ground": [
+            169,
+            618
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "journal",
+          "label": "Escribiendo su diario de viaje",
+          "file": "poses/kiwi_journal.webp",
+          "size": [
+            426,
+            588
+          ],
+          "ground": [
+            189,
+            572
+          ],
+          "heightFactor": 0.72,
+          "posture": "kneel",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "rest",
+          "label": "Descansando con los ojos cerrados",
+          "file": "poses/kiwi_rest.webp",
+          "size": [
+            610,
+            544
+          ],
+          "ground": [
+            277,
+            464
+          ],
+          "heightFactor": 0.65,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "perla": {
+      "base": "ArtDirectionVecinos/perla.webp",
+      "poses": [
+        {
+          "id": "sew",
+          "label": "Cosiendo una pequeña tela",
+          "file": "poses/perla_sew.webp",
+          "size": [
+            502,
+            576
+          ],
+          "ground": [
+            237,
+            560
+          ],
+          "heightFactor": 0.8,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "embroidery",
+          "label": "Bordando flores",
+          "file": "poses/perla_embroidery.webp",
+          "size": [
+            441,
+            616
+          ],
+          "ground": [
+            208,
+            600
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "ribbon",
+          "label": "Eligiendo un lazo",
+          "file": "poses/perla_ribbon.webp",
+          "size": [
+            559,
+            597
+          ],
+          "ground": [
+            285,
+            581
+          ],
+          "heightFactor": 0.8,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/perla_doze.webp",
+          "size": [
+            483,
+            600
+          ],
+          "ground": [
+            237,
+            584
+          ],
+          "heightFactor": 0.8,
           "posture": "sit",
           "faceMode": "baked",
           "props": "baked",
