@@ -5,9 +5,7 @@ import * as THREE from '../vendor/three.module.min.js';
 /** Colores de luz compartidos por toda la escena; los mueve `Stage` según la hora. */
 export const paint = { uLight: { value: new THREE.Color(1, 1, 1) }, uShade: { value: new THREE.Color(.82, .76, .84) }, uGrain: { value: 1 }, uInk: { value: 0 }, uSide: { value: 1 },
   // Farolillos de la parcela (posición y fuerza): alumbran lo que se mueve igual que la luz grabada en las paredes.
-  uLamps: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uLampOn: { value: 0 },
-  /** La luz de dentro de casa, según la hora: de noche, poca y cálida. */
-  uCosy: { value: new THREE.Color(1, 1, 1) } };
+  uLamps: { value: Array.from({ length: 16 }, () => new THREE.Vector4()) }, uLampOn: { value: 0 } };
 
 /** Ángulo de la cámara en toda la app. Muy cerrado y desde lejos: casi no hay perspectiva, como en una ilustración, y las cosas dejan de inflarse. */
 export const FOV = 1.2, HALF = Math.tan(THREE.MathUtils.degToRad(FOV / 2));

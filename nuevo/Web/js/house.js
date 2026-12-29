@@ -106,7 +106,7 @@ export class House {
     const { shell } = this, xs = shell?.floor.map(p => p[0]) ?? [-this.width, this.width], zs = shell?.floor.map(p => p[1]) ?? [this.back, 1.2], x0 = Math.min(...xs), x1 = Math.max(...xs), z0 = Math.min(...zs), z1 = Math.max(...zs); this.box = { x0, x1, z0, z1 };
     this.deck.scale.set(x1 - x0, 1, z1 - z0); this.deck.position.set((x0 + x1) / 2, 0, (z0 + z1) / 2); this.deck.updateMatrixWorld(true); this.floor = [this.deck];
     // Qué dibujos hacen falta y a qué tamaño: 260 puntos por metro es lo más cerca que se llega a ver.
-    const want = {}; for (const item of plan.items) if (art(item.kind)) { const name = this.drawn(item); want[name] = Math.max(48, Math.round((art(name).tall ?? this.measure(item.kind)[1]) * 290)); if (art(name).front) want[name + 'f'] = want[name]; } want.toy_ball ??= 110;
+    const want = {}; for (const item of plan.items) if (art(item.kind)) { const name = this.drawn(item); want[name] = Math.max(48, Math.round((art(name).tall ?? this.measure(item.kind)[1]) * 290)); } want.toy_ball ??= 110;
     // En la casa pintada, el suelo y el papel elegidos los pone la propia lámina.
     if (shell) { const c = (COLS - plan.cols) / 2, f = this.floors[letter(plan.floor, c, 0)], p = this.papers[letter(plan.paper, c, 0)]; this.onDress?.(f === OWN_FLOOR ? null : f, p === OWN_PAPER ? null : p); }
     else for (let r = 0; r < plan.rows; r++) for (let c = 0; c < COLS; c++) { const f = this.floors[letter(plan.floor, c, r)], p = this.papers[letter(plan.paper, c, r)]; if (f) want['floor_' + f] = 256; if (p) want['paper_' + p] = 256; }
@@ -188,7 +188,7 @@ export class House {
       else { const long = Math.abs(info.w - info.d) > 3, k = long ? .62 : .5, W = w * (long ? .60 : .52), D = h * (long ? .62 : .5) * .55 / this.near.y, f = this.fore, r = this.right, p = (a, b) => V(at.x + r.x * a - f.x * b, y, at.z + r.z * a - f.z * b); void k; c = [p(-W, D), p(W, D), p(W, -D), p(-W, -D)]; }
       ground.quad(c, q, { flip, tint: sketch ? [1, 1, 1, .55] : tint }); this.boxes.set(item.id, { rug: this.rect(item), y: up, depth: -1e3 + up, top: V(at.x, up + .05, at.z) }); return;
     }
-    let P = V(at.x, at.y + lift, at.z), plane, flip = !faced && this.flipped(at.turn), b0; const [gu, gv] = one.ground ?? [.5, 0];
+    let P = V(at.x, at.y + lift, at.z), plane, flip = !faced && this.flipped(at.turn), b0;
     if (info.slot === 'top') {
       if (sketch) return; const host = this.plan.items.find(o => o.id === item.host), base = host && this.boxes.get(host.id), spot = art(base?.name)?.tops?.[item.spot]; if (!base?.where || !spot) return;
       P = base.where(base.flip ? 1 - spot[0] : spot[0], spot[1]).addScaledVector(this.near, .12 + (1 - spot[1]) * .1); plane = { at: P, way: this.fore }; b0 = -h * .07 + (this.lifts.get(item.id) || 0);
@@ -196,8 +196,6 @@ export class House {
       const g = this.rect(item), W = g.w * U / 2, D = g.d * U / 2, front = V((this.corner > 0 ? W : -W), 0, D), edge = V((this.corner > 0 ? -W : W), 0, D), line = edge.clone().sub(V(-edge.x, 0, -D)).normalize(), way = V(-line.z, 0, line.x); if (way.dot(this.fore) < 0) way.negate();
       // La hoja va en la diagonal del hueco: así lo que está delante la tapa y lo que está detrás queda detrás, píxel a píxel.
       plane = { at: P.clone().addScaledVector(this.fore, -.12), way }; b0 = front.dot(this.up) * (faced ? .8 : (one.foot ?? .9) * Math.min(1, w / ((info.w + info.d) * U * .636) + .1));
-      // El apoyo que mide Codex es el que cae en el sitio, no el centro del recorte.
-      P.addScaledVector(this.right, (.5 - gu) * w); b0 -= gv * h;
     }
     const p = (a, b) => this.onto(P, a, b, plane), corners = [p(-w / 2, b0 + h), p(w / 2, b0 + h), p(w / 2, b0), p(-w / 2, b0)], where = (u, v) => p((u - .5) * w, b0 + v * h);
     (sketch ? ground : stand).quad(corners, q, { flip, tint: sketch ? [1, 1, 1, .42] : tint, sway: one.sway || 0, phase: seed });
@@ -207,9 +205,7 @@ export class House {
     // Dónde se apoya quien lo usa y lo que le queda por delante.
     const use = info.uses?.find(u => u.seat); if (one.seat && use && !sketch) {
       const seat = V(...this.mover(at)(...use.seat)), to = where(flip ? 1 - one.seat[0] : one.seat[0], one.seat[1]), d = to.clone().sub(seat), shift = this.right.clone().multiplyScalar(d.dot(this.right)).addScaledVector(this.up, d.dot(this.up)); this.seats.push({ at: seat, shift, id: item.id, kind, role: use.role });
-      const near = one.front && this.sprites.at(name + 'f'), front = { at: seat.clone().addScaledVector(this.fore, .8), way: this.fore }, ahead = (u, v) => this.onto(P, (u - .5) * w, b0 + v * h, front);
-      // Lo que Codex dibuja por delante de quien lo usa; si no hay capa, el trozo del propio dibujo.
-      if (near) stand.quad([ahead(0, 1), ahead(1, 1), ahead(1, 0), ahead(0, 0)], near, { tint }); else for (const shape of one.rim ?? []) stand.piece(shape, q, ahead, { flip, tint });
+      if (one.rim) { const front = { at: seat.clone().addScaledVector(this.fore, .62), way: this.fore }; for (const shape of one.rim) stand.piece(shape, q, (u, v) => this.onto(P, (u - .5) * w, b0 + v * h, front), { flip, tint }); }
     }
   }
   /** Lo que un mueble deja en el suelo: su silueta para la sombra y una mancha por pata. Lo que va encima de otro la deja en su tablero. */
@@ -238,7 +234,7 @@ export class House {
     if (!this.room) for (const item of plan.items) if (this.info[item.kind]?.slot === 'toy') { const at = this.spot(item), part = item.kind.slice(4), id = names[part] = (names[part] || 0) + 1; this.toy(item.kind, id > 1 ? `${part}_${id}` : part, at.x, at.z); }
     if (!this.movers.ball) { const p = this.anchors.play_look || [0, 0, 0]; this.toy('toy_ball', 'ball', p[0], p[2]).userData.ghost = true; }
     // El fuego: sin dibujo propio (ya está en la chimenea), pero de ahí salen las pavesas.
-    const fire = plan.items.find(o => o.kind === 'fireplace'), box = fire && this.boxes.get(fire.id); if (fire) { const flame = new THREE.Object3D(), at = this.spot(fire), lit = art(this.drawn(fire))?.glow; flame.userData.hidden = !lit; box?.where ? flame.position.copy(box.where(...(lit ?? [.5, .36]))) : flame.position.set(at.x, .5, at.z + .3); this.movers.flame = flame; this.root.add(flame); }
+    const fire = plan.items.find(o => o.kind === 'fireplace'), box = fire && this.boxes.get(fire.id); if (fire) { const flame = new THREE.Object3D(), at = this.spot(fire); box?.where ? flame.position.copy(box.where(.5, .36)) : flame.position.set(at.x, .5, at.z + .3); this.movers.flame = flame; this.root.add(flame); }
     const plate = this.anchors.food_plate; if (plate) { const meal = new THREE.Object3D(); meal.position.set(...plate); const seat = this.seats.find(s => s.role === 'food'); if (seat) meal.position.copy(seat.at).add(seat.shift).addScaledVector(this.near, .4); this.movers.meal = meal; this.root.add(meal); }
   }
   toy(kind, name, x, z) {

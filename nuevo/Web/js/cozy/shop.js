@@ -5,6 +5,7 @@ import { t, h, has, drawing, pic, duration } from '../ui.js';
 const RARE = { common: 0, uncommon: 1, rare: 2, seasonal: 3 };
 /** Lo que falta, contado en minutos enteros: una hoja abierta no se rehace a cada segundo, que parpadearía. */
 const calm = value => JSON.stringify(value, (key, one) => (key === 'left' || key === 'renew' || key === 'workLeft') && one != null ? Math.ceil(one / 60) : one);
+export const hours = one => `${one.from}–${one.to} h`;
 /** Lo que cuesta algo, en semillas. */
 export const price = (amount, poor = false) => h('span', { class: 'price' + (poor ? ' poor' : '') }, drawing('goldSeed', 20), h('b', {}, Number(amount).toLocaleString('es')));
 

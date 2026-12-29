@@ -8,16 +8,14 @@ let data = null, about = null; const images = new Map();
 /** Qué hay en cada atlas y cómo se usa cada mueble. */
 export function openSprites() { return about ??= fetch(HOME + 'muebles.json').then(r => { if (!r.ok) throw new Error('faltan las ilustraciones'); return r.json(); }).then(d => data = d).catch(error => { about = null; throw error; }); }
 export const art = kind => data?.items[kind];
-/** En los hogares de NIDO V6 las piezas se ven rectas: `dresser@0` de frente, `@1` con el frente a la derecha, `@2` por detrás, `@3` con el frente a la izquierda, `@i` la miniatura o la única vista de lo que es redondo.
- *  Lo que aún no tiene vistas rectas, y todo fuera de ahí, va con el dibujo de siempre. Qué hay lo dice muebles.json. */
+/** En los hogares de NIDO V6 hay piezas con cuatro caras de verdad: `dresser@0` de frente, `@1` lado derecho, `@2` por detrás, `@3` lado izquierdo, `@i` la miniatura. Fuera de ahí, el dibujo de siempre. */
 const faces = { on: false }; export const useFaces = on => { faces.on = !!on; };
-export const faceOf = (kind, face = 'i') => faces.on && data ? [`${kind}@${face}`, `${kind}@${face === 'i' ? 0 : 'i'}`].find(name => data.items[name]) ?? kind : kind;
+export const faceOf = (kind, face = 'i') => faces.on && data?.items[`${kind}@${face}`] ? `${kind}@${face}` : kind;
 /** Un atlas, recién pedido o de los últimos que se han usado. */
 export function atlas(file) {
   let one = images.get(file); if (one) { images.delete(file); images.set(file, one); return one.task; }
   one = { image: null }; one.task = new Promise((done, fail) => { const image = new Image(); image.onload = () => { one.image = image; done(image); }; image.onerror = () => { images.delete(file); fail(new Error('falta ' + file)); }; image.src = HOME + file; }); images.set(file, one);
-  // Se guardan los últimos que quepan en lo que ocupan cuatro atlas grandes; las hojas de un solo mueble son pequeñas.
-  let room = 16e6; for (const key of [...images.keys()].reverse()) { const { image } = images.get(key); if (!image) continue; room -= image.width * image.height; if (room < 0 && key !== file) images.delete(key); }
+  for (const old of images.keys()) { if (images.size <= 4) break; if (images.get(old).image) images.delete(old); }
   return one.task;
 }
 /** De dónde sale un dibujo: [archivo, x, y, ancho, alto]. `floor_x` y `paper_x`: suelos y papeles. */
@@ -66,14 +64,14 @@ const VERTEX = `attribute vec4 tint; attribute vec2 sway; uniform float uTime; u
     gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.);
     #endif
   }`;
-const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform vec3 uCosy; uniform float uLampOn; uniform float uIndoor; uniform float uCut; varying vec2 vAt; varying vec4 vTint;
+const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform float uIndoor; uniform float uCut; varying vec2 vAt; varying vec4 vTint;
   void main() { vec4 c = texture2D(uMap, vAt); float a = mix(c.a, clamp((c.a - .5) / max(fwidth(c.a), .02) + .5, 0., 1.), uCut) * vTint.a; if (a < .02) discard; vec3 s = c.rgb / max(c.a, .004) * vTint.rgb;
-    vec3 light = mix(uLight, uCosy, min(.7, uLampOn * .55) * uIndoor); gl_FragColor = vec4(pow(min(s, 1.), vec3(2.2)) * light, a);\n#include <colorspace_fragment>\n }`;
+    vec3 light = mix(uLight, vec3(1.03, .91, .76), min(.7, uLampOn * .55) * uIndoor); gl_FragColor = vec4(pow(min(s, 1.), vec3(2.2)) * light, a);\n#include <colorspace_fragment>\n }`;
 /** El papel del que está hecho todo lo de la casa. `cut`: se recorta y tapa lo de detrás; si no, se funde con el suelo. */
 export function paperMaterial(map, uniforms, { cut = true, indoor = .94 } = {}) {
-  const material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: map }, uLight: paint.uLight, uLampOn: paint.uLampOn, uCosy: paint.uCosy, uIndoor: { value: indoor }, uCut: { value: cut ? 1 : 0 }, uTime: uniforms.uTime || { value: 0 }, uRight: { value: new THREE.Vector3(1, 0, 0) } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...(cut ? CUTOUT : {}) }); return cut ? material : underfoot(material);
+  const material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: map }, uLight: paint.uLight, uLampOn: paint.uLampOn, uIndoor: { value: indoor }, uCut: { value: cut ? 1 : 0 }, uTime: uniforms.uTime || { value: 0 }, uRight: { value: new THREE.Vector3(1, 0, 0) } }, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...(cut ? CUTOUT : {}) }); return cut ? material : underfoot(material);
 }
-const GLOW = 'varying vec2 vAt; varying float vK; uniform float uLampOn; uniform float uTime; void main() { float r = length(vAt - .5) * 2.; float a = pow(smoothstep(1., 0., r), 3.6) * vK * min(.72, uLampOn * .7) * (.94 + .06 * sin(uTime * 5.3 + vK * 40.)); if (a < .0002) discard; gl_FragColor = vec4(vec3(1., .66, .30) * a, 1.);\n#include <colorspace_fragment>\n }';
+const GLOW = 'varying vec2 vAt; varying float vK; uniform float uLampOn; uniform float uTime; void main() { float r = length(vAt - .5) * 2.; float a = pow(max(0., 1. - r), 2.2) * vK * min(1., uLampOn * .8) * (.94 + .06 * sin(uTime * 5.3 + vK * 40.)); if (a < .004) discard; gl_FragColor = vec4(vec3(1., .66, .30) * a, 1.);\n#include <colorspace_fragment>\n }';
 export function glowMaterial(uniforms) { return new THREE.ShaderMaterial({ uniforms: { uLampOn: paint.uLampOn, uTime: uniforms.uTime || { value: 0 } }, vertexShader: 'attribute vec4 tint; varying vec2 vAt; varying float vK; void main() { vAt = uv; vK = tint.a; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: GLOW, transparent: true, blending: THREE.AdditiveBlending, depthTest: false, depthWrite: false, toneMapped: false }); }
 
 /** Va juntando hojas de papel en una sola malla. */

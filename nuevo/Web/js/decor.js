@@ -189,8 +189,8 @@ export class Decor {
   }
   /** Coge la pieza por donde se ha tocado. */
   grip(d) {
-    const { stage } = this.app, { house } = stage; this.held = d.hit; this.mode = 'item'; const item = this.item(), info = this.info[item.kind], mural = info.slot === 'wall' || info.slot === 'window', ray = d.ray /* el de cuando se apoyó el dedo: la cámara puede estar acomodándose */, at = house.spot(item);
-    Object.assign(d, { mode: 'carry', from: JSON.stringify(this.plan), turn: item.turn, wall: null, grab: { x: 0, z: 0, along: 0, y: 0 }, own: false }); if (this.shell?.snug && info.slot === 'floor') { const { backs } = this.app.lean(this.plan, item.id, true); d.own = backs.length > 0 && !backs.includes(item.turn); } stage.decor.rate = 14; const first = this.aim(ray, { clientX: d.x, clientY: d.y });
+    const { stage } = this.app, { house } = stage; this.held = d.hit; this.mode = 'item'; const item = this.item(), info = this.info[item.kind], mural = info.slot === 'wall' || info.slot === 'window', ray = stage.ray(d.x, d.y).clone(), at = house.spot(item);
+    Object.assign(d, { mode: 'carry', from: JSON.stringify(this.plan), turn: item.turn, wall: null, grab: { x: 0, z: 0, along: 0, y: 0 } }); stage.decor.rate = 14; const first = this.aim(ray, { clientX: d.x, clientY: d.y });
     if (mural && this.shell) { if (first?.z === item.z) d.grab = { along: (first.x - item.x) * U, y: ((first.lift || 0) - (item.lift || 0)) * .1 }; d.wall = item.z; }
     else if (mural) { const q = house.rect(first ? { ...item, ...first } : item), p = house.rect(item); d.grab = first?.turn === item.turn ? { along: (item.turn === 0 ? q.x - p.x : q.z - p.z) * U, y: ((first.lift || 0) - (item.lift || 0)) * .1 } : { along: 0, y: 0 }; }
     else if (info.slot !== 'top') { const k = (house.rise(item) - ray.origin.y) / ray.direction.y; d.grab = { x: ray.origin.x + ray.direction.x * k - at.x, z: ray.origin.z + ray.direction.z * k - at.z }; }
@@ -199,13 +199,8 @@ export class Decor {
   carry(event) {
     const d = this.drag, ray = this.app.stage.ray(event.clientX, event.clientY), item = this.item(); d.last = { clientX: event.clientX, clientY: event.clientY };
     const box = this.panel.getBoundingClientRect(), over = event.clientX > box.left && event.clientX < box.right && event.clientY > box.top; if (over !== !!d.over) { d.over = over; this.panel.classList.toggle('over', over); this.app.sound.play('tap', .3); }
-    const to = this.aim(ray, event), want = JSON.stringify(to); if (!to || want === d.want || Object.entries(to).every(([k, v]) => (item[k] ?? null) === v)) return; d.want = want;
-    const was = { x: item.x, z: item.z, turn: item.turn, level: item.level }; for (const [k, v] of Object.entries(to)) if (v === null) delete item[k]; else item[k] = v;
-    if (this.shell && ['floor', 'rug', 'toy'].includes(this.info[item.kind].slot)) {
-      // Contra un muro resbala y se pone de espaldas a él. Si ya estaba junto a uno mirando a otro lado, se giró a mano: se respeta hasta que se aparte.
-      const { item: next, backs } = this.app.lean(this.plan, item.id, d.own); Object.assign(item, { x: next.x, z: next.z, turn: next.turn }); if (!backs.length) d.own = false;
-      if (item.turn !== was.turn) { this.rebuild(); this.draw(); } else if (['x', 'z', 'level'].every(k => item[k] === was[k])) return;
-    }
+    const to = this.aim(ray, event); if (!to || Object.entries(to).every(([k, v]) => (item[k] ?? null) === v)) return;
+    for (const [k, v] of Object.entries(to)) if (v === null) delete item[k]; else item[k] = v;
     const verdict = this.judge(this.plan); d.bad = verdict.problems.find(p => HERE.has(p.code) && (p.item === item.id || p.other === item.id)) || null; if (!d.bad) this.report = verdict;
     this.app.stage.house.place(item, .1); this.mark(); this.app.sound.play('tap', .22);
   }
@@ -214,7 +209,7 @@ export class Decor {
     this.app.root.classList.remove('moving'); this.panel.classList.remove('over'); const item = this.item(), back = () => { this.plan = JSON.parse(d.from); this.verdict(); };
     if (d.over) { back(); if (this.trial) return this.decline(); return this.store(); }
     if (d.bad) {
-      const at = this.app.stage.house.spot(item), bare = copy(this.plan), was = { ...item }; bare.items = bare.items.filter(o => o.id !== item.id); const near = this.app.spot(bare, item.kind, at.x, at.z, this.shell?.rises?.length > 1 ? this.app.stage.house.story(item) : null, this.shell?.snug ? item.turn : null), { bad } = d; back();
+      const at = this.app.stage.house.spot(item), bare = copy(this.plan), was = { ...item }; bare.items = bare.items.filter(o => o.id !== item.id); const near = this.app.spot(bare, item.kind, at.x, at.z, this.shell?.rises?.length > 1 ? this.app.stage.house.story(item) : null), { bad } = d; back();
       const next = copy(this.plan), o = near && next.items.find(i => i.id === was.id); let good = false;
       if (o) { for (const k of ['x', 'z', 'lift', 'host', 'spot', 'level']) if (near[k] == null) delete o[k]; else o[k] = near[k]; o.turn = near.turn; const p = this.app.stage.house.spot(o, next); good = p && Math.hypot(p.x - at.x, p.z - at.z) < 1.6 && !this.judge(next).problems.some(q => HERE.has(q.code)); }
       if (!good) { this.nope(bad); return this.refresh(); }
@@ -312,7 +307,7 @@ export class Decor {
       if (!this.on || event.target !== node) return; event.preventDefault(); if (this.mode === 'shop') return this.go('home'); node.setPointerCapture(event.pointerId); this.fingers.set(event.pointerId, [event.clientX, event.clientY]);
       if (this.fingers.size === 2) { this.cancel(); const [a, b] = [...this.fingers.values()]; this.pinch = Math.hypot(a[0] - b[0], a[1] - b[1]); return; }
       if (this.fingers.size > 2) return;
-      const { stage } = this.app, ray = stage.ray(event.clientX, event.clientY).clone(), d = this.drag = { x: event.clientX, y: event.clientY, ray, moved: 0, mode: 'pan' };
+      const { stage } = this.app, ray = stage.ray(event.clientX, event.clientY).clone(), d = this.drag = { x: event.clientX, y: event.clientY, moved: 0, mode: 'pan' };
       if (this.mode === 'home' || this.mode === 'item') {
         const held = this.item(), thumb = 44 * stage.span / stage.size.width, sure = this.trial ? null : stage.house.hit(ray), own = held && !(sure && sure.id !== held.id && this.info[this.item(sure.id).kind].slot !== 'rug') && stage.house.hit(ray, (_, o) => o.id === held.id, thumb * 1.35), any = sure ?? (this.trial ? null : stage.house.hit(ray, null, thumb)); d.hit = own ? held.id : any?.id ?? null;
         // Las alfombras ocupan media habitación: para moverlas hay que tocarlas antes.

@@ -316,3 +316,4 @@ Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El deta
 - **Al arrimar un mueble a un muro se gira solo** para darle la espalda (`HomePlan.leaned`). Quien quiera otra cara, pulsa Girar.
 - **La capa `-front` va por delante de la criatura y el mueble por detrás.** Dentro de un mueble no se dibuja lo que lleve en la mano.
 - **Los retratos se hacen siempre con la misma medida.** Los hechos dentro de la casa V6 heredaban el estirado de su cámara y la cara salía baja.
+- **Se publica siempre en la dirección principal y nunca más en `/nuevo/`** (Jaime). La carpeta se queda como estaba en la 0.5.0; no se borra porque alguien pudo añadirla a su pantalla de inicio y ahí tendría su partida.

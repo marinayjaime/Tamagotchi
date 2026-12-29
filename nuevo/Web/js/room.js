@@ -9,17 +9,14 @@ const SIN = Math.sin(PITCH), V = (x, y, z) => new THREE.Vector3(x, y, z);
 /** Cuánto de la lámina se ve siempre: el ancho y el alto mínimos, en partes de la lámina. En un móvil de pie entra la sala entera y casi toda la lámina. */
 const WIDE = .67, TALL = .72;
 
-/** La misma luz que llevan las criaturas y los muebles: así nada parece pegado encima. Donde la lámina no llega sigue del revés: nítida arriba y abajo (en un móvil alto falta un poco) y cada vez más borrosa a los lados (con el móvil tumbado, para que no parezca otra sala). */
-const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform vec3 uCosy; uniform vec4 uFires[6]; uniform float uLampOn; uniform vec2 uSize; varying vec2 vAt;
-  void main() { vec2 out_ = max(max(-vAt, vAt - 1.), 0.) * uSize; vec3 c = texture2D(uMap, vAt).rgb;
-    if (out_.x > 0.) { float soft = min(1., out_.x / 90.); vec2 r = vec2(26. * soft) / uSize; vec3 sum = vec3(0.); for (int i = 0; i < 12; i++) { float a = float(i) * 2.4, d = sqrt((float(i) + .5) / 12.); sum += textureLod(uMap, vAt + vec2(cos(a), sin(a)) * d * r, 3.4 * soft).rgb; } c = sum / 12.; }
-    float near_ = 0.; for (int i = 0; i < 6; i++) { vec2 d = (vAt - uFires[i].xy) * vec2(1., uSize.y / uSize.x) / uFires[i].z; near_ += uFires[i].w * exp(-dot(d, d)); }
+/** La misma luz que llevan las criaturas y los muebles: así nada parece pegado encima. Fuera de la lámina, lo mismo del revés y cada vez más borroso. */
+const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform float uLampOn; uniform vec2 uSize; varying vec2 vAt;
+  void main() { vec2 out_ = max(max(-vAt, vAt - 1.), 0.) * uSize; float far = max(out_.x, out_.y); vec3 c = texture2D(uMap, vAt).rgb;
+    if (far > 0.) { float soft = min(1., far / 90.); vec2 r = vec2(26. * soft) / uSize; vec3 sum = vec3(0.); for (int i = 0; i < 12; i++) { float a = float(i) * 2.4, d = sqrt((float(i) + .5) / 12.); sum += textureLod(uMap, vAt + vec2(cos(a), sin(a)) * d * r, 3.4 * soft).rgb; } c = sum / 12.; }
     vec2 mid = (vAt - vec2(.5, .52)) * vec2(1.25, 1.2); float lamp = min(.7, uLampOn * .55) * .94 * smoothstep(1.05, .55, length(mid));
-    gl_FragColor = vec4(c * mix(mix(uLight, uCosy, lamp), vec3(1.02, .88, .70), min(1., near_) * smoothstep(.3, 1.4, uLampOn)) * mix(1., .80, smoothstep(0., 260., out_.x)), 1.);\n#include <colorspace_fragment>\n }`;
+    gl_FragColor = vec4(c * mix(uLight, vec3(1.03, .91, .76), lamp) * mix(1., .80, smoothstep(0., 260., far)), 1.);\n#include <colorspace_fragment>\n }`;
 
 const loader = new THREE.TextureLoader(), kept = new Map();
-/** Dónde hay faroles en cada lámina. Si no llega, la sala se ve igual, solo que sin rincones alumbrados. */
-let lamps = null; const openLamps = () => lamps ??= fetch('../Art/paper/faroles.json').then(r => r.ok ? r.json() : {}).catch(() => (lamps = null, {}));
 /** La lámina de un sitio. Solo se guardan dos: la que se ve y la anterior. */
 export function roomSheet(name) {
   let task = kept.get(name); if (task) { kept.delete(name); kept.set(name, task); return task; }
@@ -30,12 +27,10 @@ export function roomSheet(name) {
 export class RoomPlate extends Plate {
   constructor() {
     super(-19, {}, 1); const g = this.mesh.geometry, p = g.attributes.position, q = g.attributes.uv; for (let i = 0; i < 4; i++) { const x = q.getX(i) * 3 - 1, y = q.getY(i) * 3 - 1; q.setXY(i, x, y); p.setXY(i, x, y - 1); }
-    this.material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: null }, uFlip: { value: 0 }, uInside: { value: 1 }, uSize: { value: new THREE.Vector2(1, 1) }, uLight: paint.uLight, uLampOn: paint.uLampOn, uCosy: paint.uCosy, uFires: { value: Array.from({ length: 6 }, () => new THREE.Vector4(0, 0, 1, 0)) } }, vertexShader: 'varying vec2 vAt; void main() { vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: FRAGMENT, depthTest: false, depthWrite: false, toneMapped: false });
+    this.material = new THREE.ShaderMaterial({ uniforms: { uMap: { value: null }, uFlip: { value: 0 }, uInside: { value: 1 }, uSize: { value: new THREE.Vector2(1, 1) }, uLight: paint.uLight, uLampOn: paint.uLampOn }, vertexShader: 'varying vec2 vAt; void main() { vAt = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }', fragmentShader: FRAGMENT, depthTest: false, depthWrite: false, toneMapped: false });
     this.mesh.material = this.material; this.room = null;
   }
-  async open(room) { const [map, lit] = await Promise.all([roomSheet(room.plate), openLamps()]); this.show(map); this.fires(lit[room.plate]); this.material.uniforms.uSize.value.set(...room.size); this.room = room; this.pin(room.pin, V(0, 0, 0), room.unit, 0); }
-  /** Los faroles y fuegos pintados en la lámina (`Art/paper/faroles.json`): de noche cada uno alumbra su rincón. */
-  fires(spots = []) { this.material.uniforms.uFires.value.forEach((v, i) => { const o = spots[i]; if (o) v.set(o[0], o[1], o[2], .95); else v.set(0, 0, 1, 0); }); }
+  async open(room) { const map = await roomSheet(room.plate); this.show(map); this.material.uniforms.uSize.value.set(...room.size); this.room = room; this.pin(room.pin, V(0, 0, 0), room.unit, 0); }
   hide() { this.room = null; this.mesh.visible = false; }
   /** Metros que caben a lo alto de la pantalla para que se vea la sala entera. */
   tall(aspect) { const { size: [w, h], unit } = this.room; return Math.max(WIDE * w / unit / aspect, TALL * h / unit); }

@@ -12,4 +12,4 @@
 - Antes de publicar algo visual: pasar `llegada.js` y `vuelta.js` de `scripts/navegador`, mirar las fotos y compararlos con lo que pidió Jaime. Que cargue sin errores no basta.
 - Nada se marca como probado en `Docs/ROADMAP.md` sin haber ejecutado la prueba.
 - Especificación completa: `Docs/PROMPT_MAESTRO.md`. Lo que la contradice está en `Docs/DECISIONS.md` y manda.
-- Publicar: `python3 scripts/publicar.py <carpeta>` deja solo lo que el navegador necesita. La página sale de `claude/amazing-archimedes-5o7kr6`; tras cada cambio, `python3 scripts/publicar.py nuevo` para que `/nuevo/` sirva lo mismo.
+- Publicar: `python3 scripts/publicar.py <carpeta>` deja solo lo que el navegador necesita. La página sale de `claude/amazing-archimedes-5o7kr6`. Se publica siempre ahí, en la principal; `/nuevo/` ya no se actualiza nunca (Jaime, 29-12-2026).

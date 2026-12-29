@@ -7,8 +7,6 @@ import { sheet, letGo, PITCH } from './paper.js';
 const STRETCH = 1 / Math.cos(PITCH), stretch = { value: STRETCH };
 /** Cada lámina se mira desde su altura: quien está de pie en ella se estira lo justo para verse entero. */
 export const tilt = pitch => { stretch.value = 1 / Math.cos(pitch); }, stretched = () => stretch.value / STRETCH;
-/** Dibuja con la medida de siempre, mire como mire la cámara del sitio donde se está: los retratos salen iguales en todas partes. */
-export function plainly(draw) { const keep = stretch.value; stretch.value = STRETCH; try { draw(); } finally { stretch.value = keep; } }
 
 const { sin, cos, abs, max, min, PI } = Math, clamp = (v, a = 0, b = 1) => min(b, max(a, v)), ease = v => { v = clamp(v); return v * v * (3 - 2 * v); };
 const EYES = ['open', 'closed', 'happy', 'sad', 'sparkle', 'half', 'wide', 'dizzy'], MOUTHS = ['smile', 'open', 'chew', 'small', 'sad', 'wavy', 'flat', 'yawn'];
@@ -77,7 +75,7 @@ const VERTEX = `uniform float uStretch; uniform vec4 uBody; uniform vec4 uHead; 
     gl_Position = projectionMatrix * modelViewMatrix * vec4(at, 1.);
     #endif
   }`;
-const FRAGMENT = `uniform sampler2D uMap; uniform sampler2D uFace; uniform vec4 uBox[3]; uniform vec4 uShow; uniform vec3 uLight; uniform vec3 uCosy; uniform vec4 uKind; uniform float uShift; uniform float uWet; uniform float uFade; uniform float uLampOn; uniform float uIndoor; varying vec2 vAt;
+const FRAGMENT = `uniform sampler2D uMap; uniform sampler2D uFace; uniform vec4 uBox[3]; uniform vec4 uShow; uniform vec3 uLight; uniform vec4 uKind; uniform float uShift; uniform float uWet; uniform float uFade; uniform float uLampOn; uniform float uIndoor; varying vec2 vAt;
   vec3 toHSV(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-5)),d/(q.x+1e-5),q.x); }
   vec3 toRGB(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
   void main() { vec4 c = texture2D(uMap, vAt, -.7); float a = clamp((c.a - .5) / max(fwidth(c.a), .02) + .5, 0., 1.); if (a < .02) discard; vec3 s = pow(c.rgb, vec3(1. / 2.2));
@@ -85,7 +83,7 @@ const FRAGMENT = `uniform sampler2D uMap; uniform sampler2D uFace; uniform vec4 
     vec4 far = texture2D(uMap, vAt, 1.6); s = clamp(s + (s - pow(far.rgb / max(far.a, .3), vec3(1. / 2.2))) * uKind.w * smoothstep(.7, 1., far.a), 0., 1.);
     { vec3 h = toHSV(s); float coat = smoothstep(.10, .24, h.y) * smoothstep(.30, .42, h.z) * (1. - smoothstep(.0, .015, h.x) * (1. - smoothstep(.105, .135, h.x))); vec3 k = vec3(fract(h.x + uKind.x + uShift), clamp(h.y * uKind.y, 0., 1.), min(1., h.z * uKind.z)); s = mix(s, toRGB(k), coat); }
     for (int i = 0; i < 3; i++) { vec2 q = (vAt - uBox[i].xy) / uBox[i].zw; if (max(abs(q.x), abs(q.y)) < .97) { float n = i < 2 ? uShow.x : uShow.y; vec4 f = texture2D(uFace, vec2((n + .5 + q.x * .5) / 8., 1. - (float(i) + .5 - q.y * .5) / 3.), -.9); s = mix(s, pow(f.rgb, vec3(1. / 2.2)), f.a); } }
-    s *= mix(1., .86, uWet); gl_FragColor = vec4(pow(s, vec3(2.2)) * mix(uLight, uCosy, min(.7, uLampOn * .55) * uIndoor), a * uFade);\n#include <colorspace_fragment>\n }`;
+    s *= mix(1., .86, uWet); gl_FragColor = vec4(pow(s, vec3(2.2)) * mix(uLight, vec3(1.03, .91, .76), min(.7, uLampOn * .55) * uIndoor), a * uFade);\n#include <colorspace_fragment>\n }`;
 
 let info = null; const about = () => info ??= Promise.all(['criaturas', 'vecinos'].map(name => fetch(`../Art/paper/${name}.json`).then(r => r.json()))).then(all => Object.assign({}, ...all)).catch(error => { info = null; throw error; });
 /** Las ilustraciones fijas de Codex: cada una es una lámina entera, con su cara y lo que lleva en la mano ya pintados. */
@@ -116,7 +114,7 @@ function footing(solid, spec, w) {
 export async function raisePet(buffer, form) {
   const all = await about(), kin = all[form]?.tall ? [form, 0, 1, 1] : sheetOf(form); if (!kin) throw new Error('sin lámina para ' + form);
   const [name, turn, rich, glow] = kin, spec = all[name], [map, face] = await Promise.all([sheet(`../Art/paper/pet_${name}.webp`), sheet(`../Art/paper/cara_${name}.webp`)]), two = !!spec.tall, tall = spec.tall ?? TALL[name], height = tall * STRETCH, w = tall * spec.size[0] / spec.size[1];
-  const u = { uMap: { value: map }, uFace: { value: face }, uBox: { value: spec.face.map(b => new THREE.Vector4(...b)) }, uShow: { value: new THREE.Vector4() }, uLight: paint.uLight, uKind: { value: new THREE.Vector4(turn, rich, glow, two ? .45 : .12) }, uShift: { value: 0 }, uWet: { value: 0 }, uFade: { value: 1 }, uLampOn: paint.uLampOn, uCosy: paint.uCosy, uIndoor: { value: 0 },
+  const u = { uMap: { value: map }, uFace: { value: face }, uBox: { value: spec.face.map(b => new THREE.Vector4(...b)) }, uShow: { value: new THREE.Vector4() }, uLight: paint.uLight, uKind: { value: new THREE.Vector4(turn, rich, glow, two ? .45 : .12) }, uShift: { value: 0 }, uWet: { value: 0 }, uFade: { value: 1 }, uLampOn: paint.uLampOn, uIndoor: { value: 0 },
     uStretch: stretch, uBody: { value: new THREE.Vector4(1, 1, 0, 0) }, uHead: { value: new THREE.Vector4() }, uMove: { value: new THREE.Vector4() }, uSize: { value: new THREE.Vector4(w, tall, spec.mid, 1 - spec.foot) }, uGait: { value: two ? new THREE.Vector4(1, spec.split, spec.neck, 0) : new THREE.Vector4() } };
   const material = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...CUTOUT });
   // La malla en reposo también sirve para saber qué se toca con el dedo.
