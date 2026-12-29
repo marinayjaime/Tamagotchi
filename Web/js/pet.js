@@ -1,7 +1,7 @@
 // La criatura de papel: una lámina de Codex que respira, camina, salta y pone caras. No hay volumen: se dobla el dibujo.
 import * as THREE from '../vendor/three.module.min.js';
 import { paint, SHADE, CUTOUT } from './paint.js';
-import { sheet, PITCH } from './paper.js';
+import { sheet, letGo, PITCH } from './paper.js';
 
 /** De pie sobre el suelo pero dibujada de cara a la cámara: se estira lo que la vista desde arriba la acorta. */
 const STRETCH = 1 / Math.cos(PITCH);
@@ -38,7 +38,7 @@ const POSES = {
   Idle: t => ({ sy: 1 + .016 * sin(t * 2.3), sx: 1 - .008 * sin(t * 2.3), tail: .5 * sin(t * 1.7) }),
   Happy: t => ({ hop: .13 * abs(sin(t * 6)), rot: .06 * sin(t * 6), sy: 1 + .05 * sin(t * 12), tail: 2 * sin(t * 9) }),
   Sad: t => ({ sy: .965 + .01 * sin(t * 1.4), hy: -.045 + .008 * sin(t * 1.4), hx: -.01, tail: -.8 }),
-  Sleep: t => ({ sy: .82 + .022 * sin(t * 1.5), sx: 1.06 - .008 * sin(t * 1.5), hy: -.05, tail: -.4 }),
+  Sleep: t => ({ sy: .985 + .008 * sin(t * 1.5), hy: -.02, tail: -.4 }),
   Eat: t => ({ hy: -.05 * abs(sin(t * 5.4)), hx: -.012, lean: -.03, sy: 1 - .02 * abs(sin(t * 5.4)), tail: sin(t * 5), arm: .5 }),
   Drink: t => ({ lean: -.06, hy: -.045 + .010 * sin(t * 8), hx: -.02, tail: .6 * sin(t * 3), arm: .5 }), Sip: (t, u) => ({ hy: .02 * sin(u * PI), hx: -.01, arm: .3 + .6 * sin(u * PI), tail: .5 * sin(t * 2) }),
   Pet: t => ({ rot: -.05 + .02 * sin(t * 3), sy: .97 + .02 * sin(t * 4), hx: -.012 * sin(t * 3), hy: -.01, tail: 1.6 * sin(t * 6) }),
@@ -77,11 +77,16 @@ const FRAGMENT = `uniform sampler2D uMap; uniform sampler2D uFace; uniform vec4 
   vec3 toHSV(vec3 c){ vec4 K=vec4(0.,-1./3.,2./3.,-1.); vec4 p=mix(vec4(c.bg,K.wz),vec4(c.gb,K.xy),step(c.b,c.g)); vec4 q=mix(vec4(p.xyw,c.r),vec4(c.r,p.yzx),step(p.x,c.r)); float d=q.x-min(q.w,q.y); return vec3(abs(q.z+(q.w-q.y)/(6.*d+1e-5)),d/(q.x+1e-5),q.x); }
   vec3 toRGB(vec3 c){ vec3 p=abs(fract(c.xxx+vec3(1.,2./3.,1./3.))*6.-3.); return c.z*mix(vec3(1.),clamp(p-1.,0.,1.),c.y); }
   void main() { vec4 c = texture2D(uMap, vAt, -.7); float a = clamp((c.a - .5) / max(fwidth(c.a), .02) + .5, 0., 1.); if (a < .02) discard; vec3 s = pow(c.rgb, vec3(1. / 2.2));
+    // En pequeño, el trazo fino se diluye en el pelo: se le devuelve lo que se pierde al reducir la lámina.
+    vec4 far = texture2D(uMap, vAt, 1.6); s = clamp(s + (s - pow(far.rgb / max(far.a, .3), vec3(1. / 2.2))) * uKind.w * smoothstep(.7, 1., far.a), 0., 1.);
     { vec3 h = toHSV(s); float coat = smoothstep(.10, .24, h.y) * smoothstep(.30, .42, h.z) * (1. - smoothstep(.0, .015, h.x) * (1. - smoothstep(.105, .135, h.x))); vec3 k = vec3(fract(h.x + uKind.x + uShift), clamp(h.y * uKind.y, 0., 1.), min(1., h.z * uKind.z)); s = mix(s, toRGB(k), coat); }
     for (int i = 0; i < 3; i++) { vec2 q = (vAt - uBox[i].xy) / uBox[i].zw; if (max(abs(q.x), abs(q.y)) < .97) { float n = i < 2 ? uShow.x : uShow.y; vec4 f = texture2D(uFace, vec2((n + .5 + q.x * .5) / 8., 1. - (float(i) + .5 - q.y * .5) / 3.), -.9); s = mix(s, pow(f.rgb, vec3(1. / 2.2)), f.a); } }
     s *= mix(1., .86, uWet); gl_FragColor = vec4(pow(s, vec3(2.2)) * mix(uLight, vec3(1.03, .91, .76), min(.7, uLampOn * .55) * uIndoor), a * uFade);\n#include <colorspace_fragment>\n }`;
 
 let info = null; const about = () => info ??= Promise.all(['criaturas', 'vecinos'].map(name => fetch(`../Art/paper/${name}.json`).then(r => r.json()))).then(all => Object.assign({}, ...all)).catch(error => { info = null; throw error; });
+/** Las ilustraciones fijas de Codex: cada una es una lámina entera, con su cara y lo que lleva en la mano ya pintados. */
+let still = null; const stills = () => still ??= fetch('../Art/paper/poses.json').then(r => r.json()).catch(error => { still = null; throw error; });
+const AWAY = new THREE.Vector4(-9, -9, 1, 1);
 /** Lo que dura cada clip, leído del archivo de ritmo que comparte con el motor. */
 function lengths(buffer) {
   const view = new DataView(buffer), json = JSON.parse(new TextDecoder().decode(new Uint8Array(buffer, 20, view.getUint32(12, true)))), out = {};
@@ -107,24 +112,41 @@ function footing(solid, spec, w) {
 export async function raisePet(buffer, form) {
   const all = await about(), kin = all[form]?.tall ? [form, 0, 1, 1] : sheetOf(form); if (!kin) throw new Error('sin lámina para ' + form);
   const [name, turn, rich, glow] = kin, spec = all[name], [map, face] = await Promise.all([sheet(`../Art/paper/pet_${name}.webp`), sheet(`../Art/paper/cara_${name}.webp`)]), two = !!spec.tall, tall = spec.tall ?? TALL[name], height = tall * STRETCH, w = tall * spec.size[0] / spec.size[1];
-  const u = { uMap: { value: map }, uFace: { value: face }, uBox: { value: spec.face.map(b => new THREE.Vector4(...b)) }, uShow: { value: new THREE.Vector4() }, uLight: paint.uLight, uKind: { value: new THREE.Vector4(turn, rich, glow, 0) }, uShift: { value: 0 }, uWet: { value: 0 }, uFade: { value: 1 }, uLampOn: paint.uLampOn, uIndoor: { value: 0 },
+  const u = { uMap: { value: map }, uFace: { value: face }, uBox: { value: spec.face.map(b => new THREE.Vector4(...b)) }, uShow: { value: new THREE.Vector4() }, uLight: paint.uLight, uKind: { value: new THREE.Vector4(turn, rich, glow, two ? .45 : .12) }, uShift: { value: 0 }, uWet: { value: 0 }, uFade: { value: 1 }, uLampOn: paint.uLampOn, uIndoor: { value: 0 },
     uBody: { value: new THREE.Vector4(1, 1, 0, 0) }, uHead: { value: new THREE.Vector4() }, uMove: { value: new THREE.Vector4() }, uSize: { value: new THREE.Vector4(w, tall, spec.mid, 1 - spec.foot) }, uGait: { value: two ? new THREE.Vector4(1, spec.split, spec.neck, 0) : new THREE.Vector4() } };
   const material = new THREE.ShaderMaterial({ uniforms: u, vertexShader: VERTEX, fragmentShader: FRAGMENT, side: THREE.DoubleSide, toneMapped: false, ...CUTOUT });
   // La malla en reposo también sirve para saber qué se toca con el dedo.
   const geometry = new THREE.PlaneGeometry(1, 1, 16, 14), at = geometry.attributes.position; for (let i = 0; i < at.count; i++) at.setXY(i, (at.getX(i) + .5 - spec.mid) * w, (at.getY(i) + .5 - 1 + spec.foot) * height);
+  const lay = (mid, foot, w, height) => { for (let i = 0; i < at.count; i++) at.setXY(i, (geometry.attributes.uv.getX(i) - mid) * w, (geometry.attributes.uv.getY(i) - 1 + foot) * height); at.needsUpdate = true; geometry.boundingBox = geometry.boundingSphere = null; };
   const root = new THREE.Group(), card = new THREE.Group(), body = new THREE.Mesh(geometry, material), crown = new THREE.Object3D(), hand = new THREE.Object3D(), mouth = new THREE.Object3D(); body.name = 'body'; body.frustumCulled = false; body.renderOrder = 2; crown.name = 'socket_head'; hand.name = 'socket_hand_R'; mouth.name = 'socket_mouth';
   root.add(card); card.add(body, crown, hand, mouth); const place = (b, y = 0) => [(b[0] - spec.mid) * w, (b[1] - 1 + spec.foot) * height + y];
   const solid = await outline(name, map.image), eyes = place([(spec.face[0][0] + spec.face[1][0]) / 2, (spec.face[0][1] + spec.face[1][1]) / 2]), lips = place(spec.face[2]), top = spec.foot * height, grip = two ? place(spec.hands[0]) : [lips[0] - .10 * w, height * .27], clips = lengths(buffer);
   const shared = { uTime: { value: 0 }, uShift: u.uShift, uWet: u.uWet, uIndoor: u.uIndoor, uDark: { value: 0 } }, actions = new Map(Object.entries(clips).map(([n, d]) => [n, new Beat(n, d)])), now = { rot: 0, lean: 0, sx: 1, sy: 1, hx: 0, hy: 0, tail: 0, arm: 0, swing: 0 }, extra = { bend: 0, side: 0, gx: 0, gy: 0 };
+  // La ilustración que lleva puesta (`worn`), la que ha de llevar (`wish`) y las que están a mano. Con una puesta no lleva nada en la mano: lo que use ya va dibujado.
+  let worn = null, wish = null, gone = false; const kept = new Map(), print = id => `../Art/paper/pose_${name}_${id}.webp`, rest = { boxes: u.uBox.value, size: u.uSize.value.clone(), gait: u.uGait.value.clone(), soles: footing(solid, spec, w) };
+  const wear = one => {
+    if (worn === one) return; worn = one; hand.visible = !one; const s = one?.spec, wide = s && s.tall * s.size[0] / s.size[1]; u.uMap.value = one ? one.map : map; u.uBox.value = one ? [AWAY, AWAY, AWAY] : rest.boxes; one ? u.uSize.value.set(wide, s.tall, s.mid, 1 - s.foot) : u.uSize.value.copy(rest.size); one ? u.uGait.value.set(0, 0, 0, 0) : u.uGait.value.copy(rest.gait);
+    one ? lay(s.mid, s.foot, wide, s.tall * STRETCH) : lay(spec.mid, spec.foot, w, height); record.soles = one ? s.soles : rest.soles; record.stature = one ? s.top[1] * STRETCH : height; record.look = form + (one ? ':' + one.id : '');
+  };
   const record = {
-    form, sheet: name, root, card, body, height, crown, hand, mouth, girth: .43, radius: .43, bones: {}, actions, current: null, tintRevision: -1, clips: Object.entries(clips).map(([n, duration]) => ({ name: n, duration })), side: 1, facing: 1,
+    form, sheet: name, look: form, stature: height, soles: rest.soles,
+    get posed() { return worn?.id ?? null; },
+    /** Trae una ilustración para que esté lista cuando haga falta. `null` si no la hay. */
+    async prepare(id) {
+      if (!id || gone) return null; if (!kept.has(id)) kept.set(id, (async () => { const spec = (await stills())[name]?.[id]; if (!spec) return null; const map = await sheet(print(id)); return { id, spec, map, solid: await outline(name + ':' + id, map.image) }; })().catch(error => { kept.delete(id); console.error(error); return null; }));
+      // En la mano, la puesta, la pedida y esta: las demás se sueltan.
+      for (const other of kept.keys()) if (kept.size > 3 && other !== id && other !== wish && other !== worn?.id) { kept.delete(other); letGo(print(other)); }
+      return kept.get(id);
+    },
+    /** Se pone una ilustración entera, o vuelve a su lámina de siempre (`null`). */
+    strike(id) { if (wish === (id ??= null)) return; wish = id; if (!id) return wear(null); this.prepare(id).then(one => { if (!gone && wish === id) wear(one); }); }, root, card, body, height, crown, hand, mouth, girth: .43, radius: .43, bones: {}, actions, current: null, tintRevision: -1, clips: Object.entries(clips).map(([n, duration]) => ({ name: n, duration })), side: 1, facing: 1,
     /** Hacia dónde mira en la lámina: 1, a la izquierda; -1, a la derecha. Se gira como una hoja. */
     face_(way) { if (abs(way) > .12) this.facing = way < 0 ? 1 : -1; },
     /** Pone la lámina de cara a la cámara. `yaw`: hacia dónde mira la cámara; `turn`: lo girado que está quien la lleva. */
     stand(yaw, turn = 0) { card.rotation.set(0, yaw - turn, 0); },
     /** Punto de la escena que corresponde a un sitio de su lámina, y si ahí hay cuerpo. */
-    point(u, v, out = new THREE.Vector3()) { return card.localToWorld(out.set((u - spec.mid) * w, (v - 1 + spec.foot) * height, .02)); },
-    solid(u, v) { return solid(u, v); }, soles: footing(solid, spec, w), eyes: spec.face.map(b => [b[0], b[1], b[2], b[3]]),
+    point(u, v, out = new THREE.Vector3()) { const s = worn?.spec; return card.localToWorld(s ? out.set((u - s.mid) * s.tall * s.size[0] / s.size[1], (v - 1 + s.foot) * s.tall * STRETCH, .02) : out.set((u - spec.mid) * w, (v - 1 + spec.foot) * height, .02)); },
+    solid(u, v) { return (worn?.solid ?? solid)(u, v); }, eyes: spec.face.map(b => [b[0], b[1], b[2], b[3]]),
     /** Cabeza y hombros, para los retratos pequeños: [x, y, medio lado]. */
     bust: two ? [...place(spec.bust), spec.bust[2] * height] : null,
     sway(bend, side, gx, gy) { Object.assign(extra, { bend, side, gx, gy }); },
@@ -134,7 +156,10 @@ export async function raisePet(buffer, form) {
       for (const key in now) { const goal = next[key] ?? (key === 'sx' || key === 'sy' ? 1 : 0); now[key] += (goal - now[key]) * (dt > 0 ? k : 1); }
       record.side += (record.facing - record.side) * (dt > 0 ? 1 - Math.exp(-dt * 16) : 1); const thin = abs(record.side) < .12 ? .12 * (record.side < 0 ? -1 : 1) : record.side;
       u.uBody.value.set(now.sx, now.sy, now.lean + extra.bend * .10, now.rot); u.uHead.value.set(now.hx + extra.gx * .02, now.hy + extra.gy * .02, 0, 0); u.uMove.value.set(now.tail * .022 + extra.side * .10, extra.bend * .10 + .006 * sin(shared.uTime.value * 1.9), 0, 0);
-      card.scale.x = thin; const put = (o, x, y, z) => { y *= now.sy; o.position.set(x * now.sx + now.lean * y - now.rot * y, y + now.rot * x, z); };
+      card.scale.x = thin;
+      // Una ilustración entera no se dobla: solo respira, sin despegarse de donde apoya.
+      if (worn) { const [x, y] = worn.spec.top; u.uBody.value.set(1, 1 + .004 * sin(shared.uTime.value * (worn.id === 'doze' || worn.id === 'sleep' ? 1.3 : 1.9)), 0, 0); u.uHead.value.set(0, 0, 0, 0); u.uMove.value.set(0, 0, 0, 0); crown.position.set(x, y * STRETCH, .02); mouth.position.set(x, y * STRETCH * .6, .03); return; }
+      const put = (o, x, y, z) => { y *= now.sy; o.position.set(x * now.sx + now.lean * y - now.rot * y, y + now.rot * x, z); };
       put(crown, eyes[0] + (now.hx) * height, top + now.hy * height, .02); put(mouth, lips[0] + now.hx * height, lips[1] + now.hy * height, .03); put(hand, grip[0] + now.swing * height, grip[1] + abs(now.arm) * .05 * height, .10); hand.rotation.set(0, 0, now.arm * .8 + now.rot);
     }, stopAllAction() {} },
   };
@@ -143,7 +168,7 @@ export async function raisePet(buffer, form) {
     face(clip, dt, blink, mood) {
       clock += dt; const [look, first, second, rate] = (mood && ['Idle', 'Sit', 'LookAround'].includes(clip) && mood) || FACES[clip] || FACES.Idle; this.showing = [blink ? 'closed' : look, second && Math.floor(clock * rate) % 2 ? second : first];
       u.uShow.value.set(max(0, EYES.indexOf(this.showing[0])), max(0, MOUTHS.indexOf(this.showing[1])), 0, 0); shared.uTime.value = clock;
-    }, dispose() { material.dispose(); geometry.dispose(); } };
+    }, dispose() { gone = true; for (const id of kept.keys()) letGo(print(id)); material.dispose(); geometry.dispose(); } };
   return record;
 }
 

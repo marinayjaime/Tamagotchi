@@ -42,7 +42,7 @@ def posts(area, host, visitor):
                 x, z = i * .1, min(p[1] for p in area) + j * .15
                 if inside(area, x, z) < .55: continue
                 # Uno al lado del otro, sin taparse; o bien detrás, muy arriba en la lámina.
-                clear = max(abs(x - visitor[0]) - 1.45, (visitor[1] - z) - 4.2)
+                clear = max(abs(x - visitor[0]) - 1.95, (visitor[1] - z) - 4.2)
                 away = min(math.hypot(x - a, (z - b) * .7) for a, b in out)
                 if clear < 0 or away < 1.1: continue
                 score = min(away, 2.6) + min(inside(area, x, z), 1.2) * .5

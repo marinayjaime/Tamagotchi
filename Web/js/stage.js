@@ -77,7 +77,7 @@ export class Stage {
     this.sky = new Sky(this.scene, this.uniforms, this.fx);
     this.house = new House(this.uniforms); this.scene.add(this.house.root); this.fx.physics.view = this.house; this.paper = new Paper(this.scene, this.uniforms); this.house.onDress = (floor, paper) => this.paper.dress(floor, paper).catch(error => console.error(error)); this.local = new RoomPlate(); this.scene.add(this.local.mesh); this.shadow = shadeFloor(this.house.uniforms.uNook.value); this.scene.add(this.shadow);
     // El suelo: una sola luz para las sombras de todo, y lo que queda delante de qué.
-    this.soil = new GroundKit(); this.ground = this.yard.ground = this.house.soil = new Ground(this.scene, this.soil, () => this.sense()); this.ground.house = this.house; this.ground.onRetreat = () => { this.paper.layered = this.fx.grounded = false; if (this.house.plan) this.house.shade(); }; this.stepIn(this.ground, this.petHolder, {}); this.stepIn(this.ground, this.guest.petHolder, { feet: () => this.guest.record?.soles, kind: () => this.guest.record?.form, strength: 1 }); this.renderer.debug.onShaderError = (gl, program, vertex, fragment) => { console.error('sombreador', gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)); this.soil.fail(new Error('un dibujo no se ha podido preparar')); };
+    this.soil = new GroundKit(); this.ground = this.yard.ground = this.house.soil = new Ground(this.scene, this.soil, () => this.sense()); this.ground.house = this.house; this.ground.onRetreat = () => { this.paper.layered = this.fx.grounded = false; if (this.house.plan) this.house.shade(); }; this.stepIn(this.ground, this.petHolder, {}); this.stepIn(this.ground, this.guest.petHolder, { feet: () => this.guest.record?.soles, kind: () => this.guest.record?.look, strength: 1 }); this.renderer.debug.onShaderError = (gl, program, vertex, fragment) => { console.error('sombreador', gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)); this.soil.fail(new Error('un dibujo no se ha podido preparar')); };
     this.loader = new GLTFLoader();
     // Dónde se está mirando: dentro de casa, en el jardín o en el prado. Cada sitio es una lámina.
     this.page = new Page(); this.place = 'home'; this.kept = null; this.outZoom = 1;
@@ -139,7 +139,7 @@ export class Stage {
     world.root.updateMatrixWorld(true);
     this.fx.setWorld(world.root);
     this.yard.setWorld(world.root); this.loadKit();
-    await this.paper.setHome(biome || 'mistwood', world.info); this.corner = this.paper.side; this.enter('home'); this.ground.lay(this.paper, biome || 'mistwood', world.info).then(() => { this.paper.layered = this.fx.grounded = this.ground.ok; if (this.house.plan) this.house.draw(); });
+    await this.paper.setHome(biome || 'mistwood', world.info); this.corner = this.paper.side; this.house.open(this.corner); this.enter('home'); this.ground.lay(this.paper, biome || 'mistwood', world.info).then(() => { this.paper.layered = this.fx.grounded = this.ground.ok; if (this.house.plan) this.house.draw(); });
     this.worldKey = entry.id;
     const ready = this.engine.call('ground', this.walkable());
     this.raiseHouse(true); await this.house.ready;
@@ -175,7 +175,7 @@ export class Stage {
   /** Lo que decide la luz de las sombras: el hogar, la hora, el tiempo y la nieve. */
   sense(biome = this.local.room ? this.local.biome : this.world ? this.paper.biome : 'mistwood') { return { biome, phase: this.lighting?.phase ?? 'day', weather: this.sky?.kind ?? 'sunny', snow: this.uniforms.uSnow.value }; }
   /** Quien está de pie: pisa con sus pies, y al subirse a un mueble la sombra se suelta. */
-  stepIn(ground, holder, options) { return ground.anchor(holder, { feet: () => this.shown?.soles, kind: () => this.shown?.form, strength: () => this.perched && ground === this.ground ? 0 : 1, ...options }); }
+  stepIn(ground, holder, options) { return ground.anchor(holder, { feet: () => this.shown?.soles, kind: () => this.shown?.look, strength: () => this.perched && ground === this.ground ? 0 : 1, ...options }); }
   /** Lo pide el dedo: se queda ahí un rato aunque la criatura esté en otro lado. */
   visit(place) { this.looking = null; this.kept = { place, until: this.clock + 40 }; }
   /** A dónde hay que mirar ahora: a donde se ha pedido o, si no, a donde esté la criatura. */
@@ -277,7 +277,7 @@ export class Stage {
     return guest.task = (async () => {
       const buffer = await fetchModel(this.art.creature(form)), record = [guest.record, guest.spare].find(one => one?.form === form) ?? await raiseCreature(buffer, form);
       if (guest.loading !== form) { if (record !== guest.record && record !== guest.spare) this.scrap(record); return; }
-      if (record !== guest.record && record !== guest.spare) { this.scrap(guest.spare); guest.spare = record; } guest.loading = null;
+      if (record !== guest.record && record !== guest.spare) { this.scrap(guest.spare); guest.spare = record; } guest.loading = null; await record.prepare(this.stageInfo?.coming?.[1]);
       const reply = this.engine.call('companion', { form, radius: record.radius }, buffer);
       if (!reply.ok) throw new Error('visita no válida (' + form + '): ' + reply.error?.code);
       this.applyStage(reply.stage);
@@ -296,7 +296,7 @@ export class Stage {
   settle() { if (!this.stale) return; this.stale = null; const reply = this.engine.call('turn'); if (reply.ok) { this.applyStage(reply.stage); this.settled = false; this.onTurn?.(reply); } }
   /** Pasa la hoja y espera a que se vea lo nuevo. */
   async leaf() {
-    const pause = ms => new Promise(done => setTimeout(done, ms)); await Promise.race([this.guest.task, pause(9000)]); if (!this.stale) return;
+    const pause = ms => new Promise(done => setTimeout(done, ms)); await Promise.race([(async () => { await this.guest.task; await this.sketch; })(), pause(9000)]); if (!this.stale) return;
     if (this.unseen) return this.settle(); for (let i = 0; i < 30 && this.page.busy; i++) await pause(60);
     this.onCue?.('page'); await Promise.race([new Promise(done => this.page.turn(() => { this.settle(); setTimeout(done, 480); })), pause(2500)]); this.settle();
   }
@@ -304,7 +304,7 @@ export class Stage {
   get unseen() { return this.covered || this.veiled || this.paused || !!this.decor || !!this.cine || !!this.play || this.fx.still; }
   /** Una viñeta nueva espera a que no se esté hablando ni eligiendo nada. */
   turnPage() {
-    if (!this.stale || this.page.busy || this.hold?.()) return; if (this.unseen || !this.stale.some(z => this.here(z))) return this.settle();
+    if (!this.stale || this.drawing || this.page.busy || this.hold?.()) return; if (this.unseen || !this.stale.some(z => this.here(z))) return this.settle();
     this.onCue?.('page'); this.page.turn(() => this.settle());
   }
 
@@ -324,6 +324,8 @@ export class Stage {
     const record = stage.form ? this.creatures.get(stage.form) : null;
     if (stage.form && !record && stage.missing !== stage.form) this.onMissing?.(stage.form);
     this.petExpected = !!record;
+    // Las ilustraciones de ahora se ponen; las que vienen se traen antes de pasar la hoja.
+    this.pose(stage); { const { coming = [] } = stage, key = JSON.stringify([stage.form, stage.guest, stage.pose, stage.guestPose, coming]); if (this.sketchKey !== key) { this.sketchKey = key; this.drawing = true; const mine = this.sketch = Promise.all([record?.prepare(stage.pose), record?.prepare(coming[0]), this.guest.record?.prepare(stage.guestPose), ...[this.guest.record, this.guest.spare].filter(one => one && one.form === coming[2]).map(one => one.prepare(coming[1]))]).then(() => { if (this.sketch === mine) this.drawing = false; }); } }
     this.showEgg(!!stage.egg);
     if (this.shown !== record) {
       if (this.shown) this.petHolder.remove(this.shown.root);
@@ -341,6 +343,9 @@ export class Stage {
       record.dress.shared.uShift.value = Math.max(-.12, Math.min(.12, shift));
     }
   }
+
+  /** Cada cual, en la ilustración que le toca. Al nacer y al crecer se ve la lámina de siempre. */
+  pose(stage = this.stageInfo, clip = null) { this.guest.record?.strike(stage?.guestPose ?? null); if (stage?.form && !this.play) this.creatures.get(stage.form)?.strike(clip === 'Evolve' || clip === 'Birth' ? null : stage.pose ?? null); }
 
   /** Lo que hay por el suelo y el váter, como los tenga el motor. */
   syncThings() { const info = this.stageInfo; if (info && this.world) { this.fx.messes.sync(info.messes || [], info.toiletFull, this.fx.anchor.toilet); for (const item of this.fx.messes.items.values()) if (item.kind === 'poop') item.pie ??= this.ground.anchor(item.group, { kind: 'poop_firm', loose: true }); } }
@@ -418,11 +423,11 @@ export class Stage {
     if (f[0] !== this.revision || f[14] > 0 !== this.missingFlag) { this.revision = f[0]; this.missingFlag = f[14] > 0; this.applyStage(this.engine.call('poll').stage); }
     if (f[12] !== this.signalCount) { this.signalCount = f[12]; const stage = this.engine.call('poll').stage, { signals } = stage; this.applyStage(stage); for (const name of signals) { this.fx.signal(name); if (name === 'friend:snack') this.servedGuest(true); if (name.startsWith('thanks') && !this.looking) this.careUntil = this.clock + 2.4; } if (signals.length) this.onSignals?.(signals); }
     // Un juego con sitio propio (estanque o cocina) dibuja su escena con esta misma criatura.
-    this.turnPage(); if (this.play) return this.play.tick(dt, time);
+    this.turnPage(); if (this.play) { this.shown?.strike(this.play.pose ?? null); return this.play.tick(dt, time); }
     if (this.cine) return this.cine.tick(dt, time);
     if (this.covered) return;
     const pet = this.shown, clip = this.clipNames[f[7]], visible = f[1] > 0 && !!pet && !this.decor && !this.preview && !this.away && !(this.egg?.opening > 0);
-    this.lastFrame = f; this.follow_(f); tickCards(this.clock); if (this.egg) this.tickEgg(dt, time);
+    this.pose(this.stageInfo, clip); this.lastFrame = f; this.follow_(f); tickCards(this.clock); if (this.egg) this.tickEgg(dt, time);
     // Trabajando un bancal, si la criatura queda entre la cámara y la tierra se aparta de la vista.
     this.petHolder.visible = visible && this.here(f[4]) && !(this.close && !this.close.keep && Math.abs(f[2] - this.close.x) < 1.25 && f[4] > this.close.z - .55 && f[4] < this.close.z + 2.6);
     if (pet && f[1] > 0) {
@@ -430,13 +435,13 @@ export class Stage {
       this.petHolder.rotation.order = 'XYZ'; this.petHolder.rotation.y = f[5];
       const size = f[6] * PRESENCE(pet.height, pet.girth) * (OUTSIDE[this.place] ?? 1);
       // Se aplasta un poco al caer y al frenar y vuelve a su forma como un muelle.
-      const q = Math.max(-.12, Math.min(.12, this.spring.q || 0)); this.petHolder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
+      const q = pet.posed ? 0 : Math.max(-.12, Math.min(.12, this.spring.q || 0)); this.petHolder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
       // En la bañera se sienta a la altura que deja la cara y los brazos fuera del agua.
       const tub = this.fx.anchor.bath, soak = tub && Math.hypot(f[2] - tub.x, f[4] - tub.z) < .1 && f[3] > .2 ? Math.max(0, .5 - .3 * pet.height * size - f[3]) : 0;
       this.soak = (this.soak || 0) + (soak - (this.soak || 0)) * Math.min(1, dt * 8);
       this.petHolder.position.y += this.soak; this.perched = this.house.perch(f[2], f[3], f[4], this.perchAt ??= new THREE.Vector3()); if (this.perched) this.petHolder.position.add(this.perchAt);
       const own = this.groom?.posed ? this.groom : null; pet.face_(Math.sin(f[5] - this.facing)); pet.stand(this.facing, f[5]); this.follow(pet, own ? own.clip : clip, own ? own.time : f[8], own ? true : f[15] > 0, this.clipNames[f[10]] === 'Blink', dt);
-      const at = this.fx.pet; Object.assign(at, { grown: f[6], x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, seen: this.petHolder.visible, height: pet.height * size, girth: pet.girth * size });
+      const at = this.fx.pet; Object.assign(at, { grown: f[6], x: f[2], y: f[3] + this.soak, z: f[4], yaw: f[5], visible, seen: this.petHolder.visible, height: pet.stature * size, girth: pet.girth * size });
       this.petHolder.updateMatrixWorld(true);
       if (pet.crown) pet.crown.getWorldPosition(at.top); else at.top.set(f[2], f[3] + at.height, f[4]);
       if (visible && CARING.has(clip) && !(this.looking && f[19] > 0)) this.careUntil = Math.max(this.careUntil, this.clock + .8);
@@ -462,12 +467,12 @@ export class Stage {
     if (!here) return;
     if (guest.dish && this.clock > guest.dishUntil) this.servedGuest(false);
     const own = this.clipNames[f[25]], says = (guest.talk = Math.max(0, (guest.talk ?? 0) - dt)) > 0 && own !== 'Sleep' && record.actions.has('Talk'), clip = says ? 'Talk' : own; guest.asleep = own === 'Sleep'; this.yard.grip(guest, guest.job?.hold && clip !== 'Sleep' ? guest.job.hold : null, record.hand, dt);
-    const size = PRESENCE(record.height, record.girth) * (OUTSIDE[this.place] ?? 1), q = Math.max(-.12, Math.min(.12, guest.spring.q || 0));
+    const size = PRESENCE(record.height, record.girth) * (OUTSIDE[this.place] ?? 1), q = record.posed ? 0 : Math.max(-.12, Math.min(.12, guest.spring.q || 0));
     holder.position.set(f[21], f[22], f[23]); if (this.house.perch(f[21], f[22], f[23], this.perchTo ??= new THREE.Vector3())) holder.position.add(this.perchTo); holder.rotation.y = f[24]; holder.scale.set(size * (1 + q * .5), size * (1 - q), size * (1 + q * .5));
     const pet = this.fx.pet, near = pet.visible && Math.hypot(pet.x - at.x, pet.z - at.z) < 2.6, glance = Math.sin(this.clock * .7) > -.45;
     if (near && glance) { (guest.gaze.at ??= new THREE.Vector3()).copy(pet.top); guest.gaze.until = this.clock + .2; if (this.gaze.until < this.clock + .2) { (this.gaze.at ??= new THREE.Vector3()).copy(at.top); this.gaze.until = this.clock + .2; } }
     record.face_(Math.sin(f[24] - this.facing)); record.stand(this.facing, f[24]); this.follow(record, clip, says ? this.clock : f[26], says || f[27] > 0, this.clipNames[f[28]] === 'Blink', dt, guest);
-    Object.assign(at, { x: f[21], y: f[22], z: f[23], height: record.height * size, girth: record.girth * size });
+    Object.assign(at, { x: f[21], y: f[22], z: f[23], height: record.stature * size, girth: record.girth * size });
     holder.updateMatrixWorld(true);
     if (record.crown) record.crown.getWorldPosition(at.top); else at.top.set(at.x, at.y + at.height, at.z);
     const s = record.dress.shared; s.uIndoor.value = this.place === 'home' && f[23] < 1.5 ? .94 : 0; s.uDark.value += ((this.lighting.phase === 'night' ? 1 : 0) - s.uDark.value) * Math.min(1, dt * 2);

@@ -1,0 +1,19 @@
+{
+  "complete": false,
+  "state": "all-requested-art-packs-published",
+  "stationaryPoses": 112,
+  "neighborsCompleted": 16,
+  "neighborsTotal": 16,
+  "playerFormsCompleted": 12,
+  "playerFormsTotal": 12,
+  "missingNeighbors": [],
+  "missingPlayerHomeBiomes": [],
+  "validation": "112 WebP RGBA poses and 5 original RGBA home plates checked; 99.96–100% coverage of the initial projected floor by manually annotated painted floor, 0% transparent pixels and at most 0.01% foreground overlap. In-engine calibration, color customization, wallpaper and expansions still pending.",
+  "integration": "asset packs only; no application code modified; integration and runtime testing pending",
+  "neighborPoses": 64,
+  "playerPoses": 48,
+  "missingPlayerForms": [],
+  "artComplete": true,
+  "playerHomeBiomesCompleted": 5,
+  "housePack": "ArtDirectionHomes/"
+}

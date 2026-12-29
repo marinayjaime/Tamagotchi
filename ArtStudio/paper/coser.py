@@ -12,8 +12,8 @@ class Quilt:
     def base(self, im, y, x, keep):
         """La lámina de partida. `keep`: lo que no puede tapar nadie."""
         h, w = im.shape[:2]; self.im[y:y + h, x:x + w] = im; self.known[y:y + h, x:x + w] = True; self.lock[y:y + h, x:x + w] = keep; self.home = (y, x, h, w)
-    def put(self, im, ok, y, x, match=.8, reach=150):
-        """Pone `im` (y lo que vale de él, `ok`) con su esquina en (y, x). `match`: cuánto se acerca su color al de alrededor."""
+    def put(self, im, ok, y, x, match=.8, reach=150, curvy=False):
+        """Pone `im` (y lo que vale de él, `ok`) con su esquina en (y, x). `match`: cuánto se acerca su color al de alrededor. `curvy`: el corte sigue las formas del dibujo."""
         H, W = self.known.shape; h, w = ok.shape; y0, x0, y1, x1 = max(0, y), max(0, x), min(H, y + h), min(W, x + w)
         if y1 - y0 < 8 or x1 - x0 < 8: return
         ys, xs = np.nonzero(ok[y0 - y:y1 - y, x0 - x:x1 - x])
@@ -27,12 +27,14 @@ class Quilt:
             new = np.clip(new, 0, 1)
         if not both.any(): take = ok & ~known
         else:
-            diff = np.sqrt(((old - new) ** 2).sum(2)); diff = nd.gaussian_filter(diff, 1.2); grad = lambda a: np.hypot(nd.sobel(a.mean(2), 0), nd.sobel(a.mean(2), 1)); ink = grad(old) + grad(new)
-            c = (diff + .012) / (1 + ink * 0) ; c = np.where(both, c, INF * .001)
-            g = maxflow.Graph[float](); ids = g.add_grid_nodes(both.shape)
-            right = c + np.roll(c, -1, 1); down = c + np.roll(c, -1, 0); g.add_grid_edges(ids, weights=right, structure=np.array([[0, 0, 0], [0, 0, 1], [0, 0, 0]]), symmetric=True); g.add_grid_edges(ids, weights=down, structure=np.array([[0, 0, 0], [0, 0, 0], [0, 1, 0]]), symmetric=True)
+            diff = nd.gaussian_filter(np.sqrt(((old - new) ** 2).sum(2)), 1.2); line = nd.gaussian_filter(np.hypot(nd.sobel(diff, 0), nd.sobel(diff, 1)), 1)
+            # Cortar por donde no coinciden sale mucho más caro que dar un rodeo, y ningún rodeo cuesta lo mismo que otro: si no, el corte sale recto.
+            wave = nd.zoom(np.random.default_rng(self.n).random((both.shape[0] // 14 + 3, both.shape[1] // 14 + 3)), 14, order=1)[:both.shape[0], :both.shape[1]]; c = ((diff + .35 * line) ** 2 * 12 + .004) * (.45 + 1.1 * wave) if curvy else diff + .012; c = np.where(both, c, INF * .001)
+            g = maxflow.Graph[float](); ids = g.add_grid_nodes(both.shape); near = ((0, 1), (1, 0), (1, 1), (1, -1)) if curvy else ((0, 1), (1, 0))
+            for dy, dx in near: way = np.zeros((3, 3)); way[1 + dy, 1 + dx] = 1; g.add_grid_edges(ids, weights=(c + np.roll(c, (-dy, -dx), (0, 1))) / np.hypot(dy, dx), structure=way, symmetric=True)
             # Lo viejo manda donde está fijo y en el borde de lo que vale; lo nuevo, donde aún no había nada.
-            must_old = known & (~ok | lock); must_new = ok & ~known; rim = both & ~nd.binary_erosion(ok, iterations=3, border_value=1); must_old |= rim
+            must_old = known & (~ok | lock); must_new = ok & ~known; frame = np.pad(ok, 1); frame[0] = y0 == 0; frame[-1] = y1 == H; frame[:, 0] = x0 == 0; frame[:, -1] = x1 == W      # el borde del trozo es borde, salvo donde se acaba el lienzo
+            rim = both & ~nd.binary_erosion(frame, iterations=3, border_value=1)[1:-1, 1:-1]; must_old |= rim
             g.add_grid_tedges(ids, np.where(must_new, INF, 0), np.where(must_old, INF, 0)); g.maxflow(); take = ~g.get_grid_segments(ids) & ok & ~must_old
         self.n += 1; self.im[at] = np.where(take[..., None], new, old); self.known[at] = known | take; self.who[at] = np.where(take, self.n, self.who[at])
     def melt(self, hold=90, most=.10):
@@ -53,26 +55,29 @@ def under(shape, line):
     """Lo que queda por debajo de una línea de puntos (x, y)."""
     xs, ys = zip(*line); y = np.interp(np.arange(shape[1]), xs, ys)[None, :]; return np.arange(shape[0])[:, None] >= y
 
-def fill(q, where, sources, seed=1, tries=260, near=70, most=90, **kw):
+def fill(q, where, sources, seed=1, tries=260, near=70, most=90, lap=0, **kw):
     """Llena lo que queda vacío en `where`: en cada hueco prueba muchos trozos y se queda con el que mejor continúa lo de alrededor.
-    `sources`: [(imagen, máscara, libre)], donde `libre` dice cuánto puede correrse en vertical respecto al lienzo (None, lo que sea; un número, eso arriba y abajo de su sitio) y, si trae un cuarto valor, su sitio."""
+    `sources`: [(imagen, máscara, libre)], donde `libre` dice cuánto puede correrse en vertical respecto al lienzo (None, lo que sea; un número, eso arriba y abajo de su sitio) y, si trae un cuarto valor, su sitio.
+    `lap`: cuánto debe montar cada trozo sobre lo que ya hay. Si solo lo roza, no hay por dónde cortar y se ve el borde recto."""
     r = np.random.default_rng(seed); H, W = q.known.shape; pool = []
     for im, ok, *rest in sources:
         ys, xs = np.nonzero(ok[::4, ::4] & (nd.distance_transform_edt(np.pad(ok, 1))[1:-1, 1:-1][::4, ::4] > 24)); pool.append((im, ok, ys * 4, xs * 4, rest[0] if rest else None, rest[1] if len(rest) > 1 else 0))
     thumb = [(p[0][::4, ::4].astype(np.float32), p[1][::4, ::4]) for p in pool]; sizes = np.array([len(p[2]) for p in pool], float); sizes /= sizes.sum()
+    deep = [nd.binary_erosion(m, iterations=lap // 4) for _, m in thumb] if lap else None      # lo que queda lejos del borde del trozo
     r8 = where[::4, ::4]
     for step in range(most):
         small, kn = q.im[::4, ::4], q.known[::4, ::4]; gap = r8 & ~kn
         if gap.sum() < 3: break
         out = nd.distance_transform_edt(~kn); rim = kn & (nd.distance_transform_edt(kn) < near / 4); close = np.argwhere(gap & (out < 8))
         if not len(close): close = np.argwhere(gap)
-        cy, cx = close[r.integers(len(close))] * 4; best = (1e9, None)
+        front = gap & (out < 2); cy, cx = close[r.integers(len(close))] * 4; best = (1e9, None)
         for _ in range(tries):
             k = r.choice(len(pool), p=sizes); im, ok, ys, xs, free, home = pool[k]; n = r.integers(len(ys)); y, x = int(cy - ys[n]) // 4, int(cx - xs[n]) // 4
             if free is not None and abs(y * 4 - home) > free: continue
             a, m = thumb[k]; h, w = m.shape; y0, x0, y1, x1 = max(0, y), max(0, x), min(kn.shape[0], y + h), min(kn.shape[1], x + w); at = (slice(y0, y1), slice(x0, x1)); part = (slice(y0 - y, y1 - y), slice(x0 - x, x1 - x)); m = m[part]; edge = m & rim[at]; count = edge.sum()
             if count < (30 if step < most * .6 else 6): continue
             new = (m & gap[at]).sum(); d = np.sqrt(((small[at][edge] - a[part][edge]) ** 2).sum(1)).mean(); score = d * (1 + 12 / np.sqrt(count)) - .16 * min(1, new / 9000) + sum(.10 for a, b in q.used.get(id(im), ()) if abs(a - y * 4) + abs(b - x * 4) < 700)
+            if lap: meet = m & front[at]; score += .5 * (meet & ~deep[k][part]).sum() / max(1, meet.sum())
             if score < best[0]: best = (score, (k, y * 4, x * 4))
         if best[1] is None: continue
         k, y, x = best[1]; q.used.setdefault(id(pool[k][0]), []).append((y, x)); q.put(pool[k][0], pool[k][1], y, x, **kw)

@@ -1,0 +1,1306 @@
+{
+  "schemaVersion": 1,
+  "scope": "all-neighbors",
+  "style": "Paperwood V5",
+  "mode": "staticVignette",
+  "units": "pixels",
+  "orientation": "left",
+  "characters": {
+    "moka": {
+      "base": "ArtDirectionVecinos/moka.webp",
+      "poses": [
+        {
+          "id": "tea",
+          "label": "Tomando café",
+          "file": "poses/moka_tea.webp",
+          "size": [
+            485,
+            591
+          ],
+          "ground": [
+            238,
+            575
+          ],
+          "heightFactor": 0.76,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "mix",
+          "label": "Mezclando una masa",
+          "file": "poses/moka_mix.webp",
+          "size": [
+            406,
+            616
+          ],
+          "ground": [
+            203,
+            600
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "cookie",
+          "label": "Probando una galleta",
+          "file": "poses/moka_cookie.webp",
+          "size": [
+            447,
+            619
+          ],
+          "ground": [
+            219,
+            603
+          ],
+          "heightFactor": 0.78,
+          "posture": "kneel",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/moka_doze.webp",
+          "size": [
+            458,
+            609
+          ],
+          "ground": [
+            229,
+            593
+          ],
+          "heightFactor": 0.76,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "coral": {
+      "base": "ArtDirectionVecinos/coral.webp",
+      "poses": [
+        {
+          "id": "polish",
+          "label": "Puliendo un espejo antiguo",
+          "file": "poses/coral_polish.webp",
+          "size": [
+            457,
+            573
+          ],
+          "ground": [
+            190,
+            557
+          ],
+          "heightFactor": 0.75,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "read",
+          "label": "Leyendo sobre antigüedades",
+          "file": "poses/coral_read.webp",
+          "size": [
+            451,
+            614
+          ],
+          "ground": [
+            171,
+            598
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "vase",
+          "label": "Examinando una pieza de cerámica",
+          "file": "poses/coral_vase.webp",
+          "size": [
+            454,
+            604
+          ],
+          "ground": [
+            185,
+            588
+          ],
+          "heightFactor": 0.81,
+          "posture": "kneel",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "daydream",
+          "label": "Soñando despierta",
+          "file": "poses/coral_daydream.webp",
+          "size": [
+            547,
+            504
+          ],
+          "ground": [
+            232,
+            488
+          ],
+          "heightFactor": 0.72,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "trufa": {
+      "base": "ArtDirectionVecinos/trufa.webp",
+      "poses": [
+        {
+          "id": "seedling",
+          "label": "Cuidando una maceta",
+          "file": "poses/trufa_seedling.webp",
+          "size": [
+            511,
+            595
+          ],
+          "ground": [
+            260,
+            579
+          ],
+          "heightFactor": 0.82,
+          "posture": "kneel",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "water",
+          "label": "Regando plantas",
+          "file": "poses/trufa_water.webp",
+          "size": [
+            499,
+            621
+          ],
+          "ground": [
+            259,
+            605
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "seed",
+          "label": "Examinando una semilla",
+          "file": "poses/trufa_seed.webp",
+          "size": [
+            531,
+            607
+          ],
+          "ground": [
+            250,
+            591
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Descansando bajo el sombrero",
+          "file": "poses/trufa_doze.webp",
+          "size": [
+            517,
+            585
+          ],
+          "ground": [
+            254,
+            569
+          ],
+          "heightFactor": 0.77,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "nispero": {
+      "base": "ArtDirectionVecinos/nispero.webp",
+      "poses": [
+        {
+          "id": "ruler",
+          "label": "Midiendo una tabla, sentado",
+          "file": "poses/nispero_ruler.webp",
+          "size": [
+            557,
+            566
+          ],
+          "ground": [
+            226,
+            550
+          ],
+          "heightFactor": 0.77,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "measure",
+          "label": "Comprobando una medida",
+          "file": "poses/nispero_measure.webp",
+          "size": [
+            491,
+            602
+          ],
+          "ground": [
+            176,
+            586
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "plane",
+          "label": "Cepillando madera",
+          "file": "poses/nispero_plane.webp",
+          "size": [
+            544,
+            601
+          ],
+          "ground": [
+            210,
+            585
+          ],
+          "heightFactor": 0.83,
+          "posture": "kneel",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "sketch",
+          "label": "Dibujando un plano",
+          "file": "poses/nispero_sketch.webp",
+          "size": [
+            561,
+            598
+          ],
+          "ground": [
+            227,
+            582
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "astra": {
+      "base": "ArtDirectionVecinos/astra.webp",
+      "poses": [
+        {
+          "id": "atlas",
+          "label": "Consultando un atlas estelar",
+          "file": "poses/astra_atlas.webp",
+          "size": [
+            493,
+            521
+          ],
+          "ground": [
+            196,
+            505
+          ],
+          "heightFactor": 0.82,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "crystal",
+          "label": "Examinando un cristal",
+          "file": "poses/astra_crystal.webp",
+          "size": [
+            411,
+            615
+          ],
+          "ground": [
+            137,
+            599
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "cards",
+          "label": "Consultando las cartas",
+          "file": "poses/astra_cards.webp",
+          "size": [
+            457,
+            550
+          ],
+          "ground": [
+            182,
+            534
+          ],
+          "heightFactor": 0.83,
+          "posture": "kneel",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando entre su capa",
+          "file": "poses/astra_doze.webp",
+          "size": [
+            484,
+            536
+          ],
+          "ground": [
+            192,
+            520
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "copo": {
+      "base": "ArtDirectionVecinos/copo.webp",
+      "poses": [
+        {
+          "id": "knit",
+          "label": "Tejiendo una bufanda",
+          "file": "poses/copo_knit.webp",
+          "size": [
+            562,
+            573
+          ],
+          "ground": [
+            292,
+            541
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "tea",
+          "label": "Tomando una infusión",
+          "file": "poses/copo_tea.webp",
+          "size": [
+            475,
+            587
+          ],
+          "ground": [
+            251,
+            571
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "blanket",
+          "label": "Doblando una manta",
+          "file": "poses/copo_blanket.webp",
+          "size": [
+            581,
+            584
+          ],
+          "ground": [
+            313,
+            551
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/copo_doze.webp",
+          "size": [
+            546,
+            584
+          ],
+          "ground": [
+            288,
+            568
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "kiwi": {
+      "base": "ArtDirectionVecinos/kiwi.webp",
+      "poses": [
+        {
+          "id": "map",
+          "label": "Consultando un mapa",
+          "file": "poses/kiwi_map.webp",
+          "size": [
+            502,
+            559
+          ],
+          "ground": [
+            218,
+            543
+          ],
+          "heightFactor": 0.67,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "compass",
+          "label": "Mirando una brújula",
+          "file": "poses/kiwi_compass.webp",
+          "size": [
+            357,
+            634
+          ],
+          "ground": [
+            169,
+            618
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "journal",
+          "label": "Escribiendo su diario de viaje",
+          "file": "poses/kiwi_journal.webp",
+          "size": [
+            426,
+            588
+          ],
+          "ground": [
+            189,
+            572
+          ],
+          "heightFactor": 0.72,
+          "posture": "kneel",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "rest",
+          "label": "Descansando con los ojos cerrados",
+          "file": "poses/kiwi_rest.webp",
+          "size": [
+            610,
+            544
+          ],
+          "ground": [
+            277,
+            464
+          ],
+          "heightFactor": 0.65,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "perla": {
+      "base": "ArtDirectionVecinos/perla.webp",
+      "poses": [
+        {
+          "id": "sew",
+          "label": "Cosiendo una pequeña tela",
+          "file": "poses/perla_sew.webp",
+          "size": [
+            502,
+            576
+          ],
+          "ground": [
+            237,
+            560
+          ],
+          "heightFactor": 0.8,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "embroidery",
+          "label": "Bordando flores",
+          "file": "poses/perla_embroidery.webp",
+          "size": [
+            441,
+            616
+          ],
+          "ground": [
+            208,
+            600
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "ribbon",
+          "label": "Eligiendo un lazo",
+          "file": "poses/perla_ribbon.webp",
+          "size": [
+            559,
+            597
+          ],
+          "ground": [
+            285,
+            581
+          ],
+          "heightFactor": 0.8,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/perla_doze.webp",
+          "size": [
+            483,
+            600
+          ],
+          "ground": [
+            237,
+            584
+          ],
+          "heightFactor": 0.8,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "brisa": {
+      "base": "ArtDirectionVecinos/brisa.webp",
+      "poses": [
+        {
+          "id": "postcard",
+          "label": "Escribiendo una postal",
+          "file": "poses/brisa_postcard.webp",
+          "size": [
+            468,
+            494
+          ],
+          "ground": [
+            208,
+            478
+          ],
+          "heightFactor": 0.78,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "letter",
+          "label": "Preparando una carta",
+          "file": "poses/brisa_letter.webp",
+          "size": [
+            412,
+            562
+          ],
+          "ground": [
+            172,
+            546
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "sort",
+          "label": "Ordenando correspondencia",
+          "file": "poses/brisa_sort.webp",
+          "size": [
+            492,
+            494
+          ],
+          "ground": [
+            218,
+            478
+          ],
+          "heightFactor": 0.78,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/brisa_doze.webp",
+          "size": [
+            488,
+            505
+          ],
+          "ground": [
+            206,
+            463
+          ],
+          "heightFactor": 0.76,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "tinta": {
+      "base": "ArtDirectionVecinos/tinta.webp",
+      "poses": [
+        {
+          "id": "paint",
+          "label": "Pintando una acuarela",
+          "file": "poses/tinta_paint.webp",
+          "size": [
+            532,
+            551
+          ],
+          "ground": [
+            236,
+            535
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "palette",
+          "label": "Preparando los pinceles",
+          "file": "poses/tinta_palette.webp",
+          "size": [
+            477,
+            580
+          ],
+          "ground": [
+            212,
+            564
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "sketch",
+          "label": "Dibujando en su cuaderno",
+          "file": "poses/tinta_sketch.webp",
+          "size": [
+            512,
+            563
+          ],
+          "ground": [
+            227,
+            547
+          ],
+          "heightFactor": 0.79,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Descansando",
+          "file": "poses/tinta_doze.webp",
+          "size": [
+            538,
+            551
+          ],
+          "ground": [
+            239,
+            535
+          ],
+          "heightFactor": 0.76,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "zafiro": {
+      "base": "ArtDirectionVecinos/zafiro.webp",
+      "poses": [
+        {
+          "id": "gem",
+          "label": "Examinando una gema",
+          "file": "poses/zafiro_gem.webp",
+          "size": [
+            453,
+            542
+          ],
+          "ground": [
+            197,
+            526
+          ],
+          "heightFactor": 0.76,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "compass",
+          "label": "Consultando una brújula",
+          "file": "poses/zafiro_compass.webp",
+          "size": [
+            429,
+            595
+          ],
+          "ground": [
+            179,
+            579
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "parchment",
+          "label": "Investigando un pergamino",
+          "file": "poses/zafiro_parchment.webp",
+          "size": [
+            473,
+            564
+          ],
+          "ground": [
+            205,
+            548
+          ],
+          "heightFactor": 0.76,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/zafiro_doze.webp",
+          "size": [
+            466,
+            579
+          ],
+          "ground": [
+            195,
+            532
+          ],
+          "heightFactor": 0.74,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "lira": {
+      "base": "ArtDirectionVecinos/lira.webp",
+      "poses": [
+        {
+          "id": "lyre",
+          "label": "Tocando la lira",
+          "file": "poses/lira_lyre.webp",
+          "size": [
+            349,
+            592
+          ],
+          "ground": [
+            168,
+            576
+          ],
+          "heightFactor": 0.76,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "lyre_stand",
+          "label": "Preparando su instrumento",
+          "file": "poses/lira_lyre_stand.webp",
+          "size": [
+            231,
+            606
+          ],
+          "ground": [
+            111,
+            590
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "score",
+          "label": "Leyendo una partitura",
+          "file": "poses/lira_score.webp",
+          "size": [
+            344,
+            602
+          ],
+          "ground": [
+            166,
+            586
+          ],
+          "heightFactor": 0.75,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Descansando",
+          "file": "poses/lira_doze.webp",
+          "size": [
+            333,
+            600
+          ],
+          "ground": [
+            160,
+            584
+          ],
+          "heightFactor": 0.74,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "brote": {
+      "base": "ArtDirectionVecinos/brote.webp",
+      "poses": [
+        {
+          "id": "repot",
+          "label": "Trasplantando un brote",
+          "file": "poses/brote_repot.webp",
+          "size": [
+            484,
+            550
+          ],
+          "ground": [
+            233,
+            514
+          ],
+          "heightFactor": 0.83,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "water",
+          "label": "Regando",
+          "file": "poses/brote_water.webp",
+          "size": [
+            540,
+            560
+          ],
+          "ground": [
+            260,
+            544
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "botany",
+          "label": "Consultando un cuaderno botánico",
+          "file": "poses/brote_botany.webp",
+          "size": [
+            463,
+            565
+          ],
+          "ground": [
+            223,
+            549
+          ],
+          "heightFactor": 0.83,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/brote_doze.webp",
+          "size": [
+            476,
+            572
+          ],
+          "ground": [
+            229,
+            556
+          ],
+          "heightFactor": 0.81,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "ola": {
+      "base": "ArtDirectionVecinos/ola.webp",
+      "poses": [
+        {
+          "id": "shell",
+          "label": "Observando una concha",
+          "file": "poses/ola_shell.webp",
+          "size": [
+            486,
+            508
+          ],
+          "ground": [
+            243,
+            492
+          ],
+          "heightFactor": 0.82,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "boat",
+          "label": "Construyendo un barquito de papel",
+          "file": "poses/ola_boat.webp",
+          "size": [
+            442,
+            566
+          ],
+          "ground": [
+            221,
+            550
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "float",
+          "label": "Examinando un flotador",
+          "file": "poses/ola_float.webp",
+          "size": [
+            493,
+            514
+          ],
+          "ground": [
+            247,
+            498
+          ],
+          "heightFactor": 0.82,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Descansando",
+          "file": "poses/ola_doze.webp",
+          "size": [
+            502,
+            525
+          ],
+          "ground": [
+            251,
+            509
+          ],
+          "heightFactor": 0.81,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "hojarasca": {
+      "base": "ArtDirectionVecinos/hojarasca.webp",
+      "poses": [
+        {
+          "id": "leaves",
+          "label": "Clasificando hojas",
+          "file": "poses/hojarasca_leaves.webp",
+          "size": [
+            448,
+            560
+          ],
+          "ground": [
+            207,
+            544
+          ],
+          "heightFactor": 0.8,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "acorn",
+          "label": "Examinando una bellota",
+          "file": "poses/hojarasca_acorn.webp",
+          "size": [
+            410,
+            587
+          ],
+          "ground": [
+            190,
+            571
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "wreath",
+          "label": "Trenzando una corona",
+          "file": "poses/hojarasca_wreath.webp",
+          "size": [
+            475,
+            574
+          ],
+          "ground": [
+            220,
+            558
+          ],
+          "heightFactor": 0.8,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/hojarasca_doze.webp",
+          "size": [
+            465,
+            579
+          ],
+          "ground": [
+            215,
+            563
+          ],
+          "heightFactor": 0.78,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    },
+    "escarcha": {
+      "base": "ArtDirectionVecinos/escarcha.webp",
+      "poses": [
+        {
+          "id": "parcel",
+          "label": "Envolviendo un regalo",
+          "file": "poses/escarcha_parcel.webp",
+          "size": [
+            489,
+            507
+          ],
+          "ground": [
+            208,
+            491
+          ],
+          "heightFactor": 0.76,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "tea",
+          "label": "Tomando una infusión",
+          "file": "poses/escarcha_tea.webp",
+          "size": [
+            385,
+            578
+          ],
+          "ground": [
+            164,
+            562
+          ],
+          "heightFactor": 1,
+          "posture": "stand",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "read",
+          "label": "Leyendo",
+          "file": "poses/escarcha_read.webp",
+          "size": [
+            492,
+            515
+          ],
+          "ground": [
+            209,
+            499
+          ],
+          "heightFactor": 0.76,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        },
+        {
+          "id": "doze",
+          "label": "Dormitando",
+          "file": "poses/escarcha_doze.webp",
+          "size": [
+            509,
+            523
+          ],
+          "ground": [
+            216,
+            507
+          ],
+          "heightFactor": 0.74,
+          "posture": "sit",
+          "faceMode": "baked",
+          "props": "baked",
+          "direction": "left",
+          "canMirror": true
+        }
+      ]
+    }
+  }
+}

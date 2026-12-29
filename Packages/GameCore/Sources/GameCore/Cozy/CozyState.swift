@@ -53,6 +53,8 @@ public struct CozyState: Codable, Equatable, Sendable {
         public var seeds: Int
         public var at: Date
     }
+    /// En qué se encontró a alguien la última vez: el rato, lo último que se le ha visto hacer (lo más reciente, delante) y en cuántos ratos distintos se le ha visitado.
+    public struct Met: Codable, Equatable, Sendable { public var turn: Int, last: [String], times: Int }
     public struct Work: Codable, Equatable, Sendable { public var from: Date, until: Date }
     public struct Away: Codable, Equatable, Sendable { public var place: String, from: Date, until: Date }
 
@@ -91,6 +93,8 @@ public struct CozyState: Codable, Equatable, Sendable {
     public var nextAwayAt: Date?
     /// Último día que se charló con cada cual.
     public var chats: [String: Int] = [:]
+    /// Lo que se ha visto de cada cual en cada sitio. Las partidas de antes no lo llevan.
+    public var met: [String: Met]?
 }
 
 public enum CozyCommand: Equatable, Sendable {

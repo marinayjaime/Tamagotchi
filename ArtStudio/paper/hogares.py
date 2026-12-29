@@ -22,7 +22,7 @@ FEET = {
     'astra': ([(0, 1000), (190, 1120), (240, 1290), (600, 1290), (900, 1230), (1122, 1120)], 390),
     'tinta': ([(0, 1210), (260, 1200), (330, 1262), (640, 1262), (740, 1240), (830, 1190), (1122, 1150)], 600),
     'brote': ([(0, 1100), (250, 1180), (370, 1232), (765, 1232), (880, 1180), (1122, 1120)], 560),
-    'kiwi': ([(0, 1090), (300, 1120), (370, 1138), (800, 1138), (850, 1100), (1122, 1060)], 570),
+    'kiwi': ([(0, 1090), (300, 1120), (370, 1168), (800, 1168), (850, 1120), (1122, 1060)], 570),
     'nursery': ([(0, 1090), (240, 1120), (350, 1215), (760, 1215), (860, 1110), (1122, 1080)], 560),
     'trufa': ([(0, 1080), (200, 1130), (340, 1150), (740, 1150), (780, 1260), (1000, 1230), (1122, 1200)], 560),
     'nispero': ([(0, 1170), (230, 1180), (320, 1372), (780, 1372), (800, 1190), (1122, 1160)], 560),
@@ -49,13 +49,13 @@ def plate(name):
         _book[name] = np.asarray(Image.open(path).convert('RGB').resize((W, H), Image.LANCZOS), np.float32) / 255
     return _book[name]
 
-def strips(q, rows, tint):
+def strips(q, rows, tint, **kw):
     """Tramos del camino que baja de la puerta, de detrás adelante: [lámina, del revés, dónde sale el camino, fila donde empieza]."""
     ox, oy = PAD[0], PAD[1]
     for name, flip, path, top in rows:
         line, out = FEET[name]; im = tint(name); ok = under((H, W), line) & (np.abs(np.arange(W) - out)[None] < {'escarcha': 300, 'workshop': 300, 'general': 420, 'zafiro': 420}.get(name, 235) + 30 * np.sin(np.arange(H) / 41)[:, None]); first = min(y for _, y in line)
         if flip: im, ok, out = im[:, ::-1], ok[:, ::-1], W - out
-        q.put(im[first:], ok[first:], oy + top, ox + path - out)
+        q.put(im[first:], ok[first:], oy + top, ox + path - out, **kw)
 AWAY = {'copo': (50, 1130, 180, 1270), 'escarcha': (890, 1170, 1050, 1370), 'coral': (0, 1190, 420, 1402)}      # faroles y charcos que, repetidos, cansan
 def foot(name, flip, tint, path=200):
     """El suelo de una lámina sin su camino, listo para rellenar."""
@@ -141,7 +141,7 @@ def build(biome):
     if plan.get('bare'): steps = poly((H, W), [(150, 1200), (225, 1110), (370, 1120), (400, 1180), (345, 1270), (330, 1300), (130, 1300)]) > .5; free = (yy > 900) & wild & ~steps; keep &= ~free
     q.base(im, oy, ox, keep)
     if plan.get('bare'): q.known[oy:oy + H, ox:ox + W] = ~(free & (nd.distance_transform_edt(free) > 46)); q.im[~q.known] = 0
-    strips(q, plan['path'], tint); G = [foot(n, f, tint) for n in plan['ground'] for f in (0, 1)]
+    strips(q, plan['path'], tint, match=plan.get('match', .8)); G = [foot(n, f, tint) for n in plan['ground'] for f in (0, 1)]
     paving(q, biome, plan)
     fill(q, zone(oy + 1040, FULL[0]), G, seed=2)
     up = yy < 560; tree = poly((H, W), [(0, 0), (712, 0), (690, 60), (470, 100), (380, 140), (320, 200), (190, 240), (120, 262), (60, 340), (0, 430)]) > .5
@@ -161,5 +161,72 @@ def build(biome):
         canopy(out, im)
     return out[:, ::-1] if spec['flip'] else out
 
+# ---------- Las cinco casas con lámina propia ----------
+HOMES = ROOT + '/ArtDirectionHomes/plates/'
+def ember(im):      # Bosque ámbar: la copa del árbol, del naranja de los arces de Codex
+    n = lam.noise(H, W, 60, 4) * .5 + .5; hs = rgb2hsv(im); hs[..., 0] = .040 + .055 * n; hs[..., 1] = np.clip(hs[..., 1] * 1.18 + .06, 0, 1); hs[..., 2] = np.clip(hs[..., 2] * 1.04 + .02, 0, 1); return hsv2rgb(hs).astype(np.float32)
+OWN = {      # `land`: por debajo de qué línea la lámina es ya suelo de fuera; `path`: el camino desde el último escalón; `ground`: de dónde sale el jardín
+    'amberwood': dict(land=[(0, 1190), (240, 1260), (820, 1260), (880, 1215), (1122, 1150)], path=[('cafe', 0, 640, 1330), ('hojarasca', 0, 560, 1500), ('moka', 1, 620, 1680), ('cafe', 1, 540, 1840)], ground=['moka', 'hojarasca', 'cafe']),
+    'dewmeadow': dict(match=.25, land=[(0, 1290), (240, 1340), (700, 1345), (760, 1370), (1122, 1290)], path=[('kiwi', 0, 830, 1360), ('brote', 0, 760, 1520), ('kiwi', 1, 830, 1690), ('brote', 1, 740, 1850)], ground=['kiwi', 'brote', 'nursery']),
+    'snowlantern': dict(land=[(0, 1300), (370, 1330), (560, 1350), (900, 1350), (1122, 1290)], path=[('escarcha', 0, 260, 1350), ('workshop', 0, 330, 1520), ('escarcha', 1, 280, 1690), ('workshop', 1, 340, 1850)], ground=['copo', 'escarcha', 'workshop']),
+    'cloudisles': dict(land=[(0, 1330), (300, 1330), (460, 1310), (1122, 1200)], path=[], ground=[]),
+    'crystaloasis': dict(tint=clay, land=[(0, 1220), (300, 1290), (640, 1300), (840, 1340), (1122, 1380)], path=[('zafiro', 0, 920, 1370), ('general', 0, 840, 1540), ('zafiro', 1, 900, 1700), ('general', 1, 830, 1860)], ground=['zafiro', 'general', 'perla']),
+}
+def raw(biome): return np.asarray(Image.open(f'{HOMES}home_{biome}.webp').convert('RGBA'), np.float32) / 255
+def drawn(name):
+    """El dibujo de una casa sin su paisaje."""
+    return raw(name)[..., :3] if name in OWN else lam.src(name)
+def silhouette(name):
+    """Dónde hay casa en la lámina: lo demás es paisaje."""
+    return (raw(name)[..., 3] > .6) & ~under((H, W), OWN[name]['land']) if name in OWN else poly((H, W), HOUSE[name]) > .5
+def own(biome):
+    """La casa de Codex tal cual viene, con su transparencia, sobre el paisaje de su bioma."""
+    plan = OWN[biome]; oy, ox = PAD[1], PAD[0]; yy, xx = np.mgrid[0:H, 0:W]; art = raw(biome); im, a = art[..., :3], art[..., 3]; made = {}
+    def tint(name):
+        if name not in made: made[name] = plate(name) if 'tint' not in plan or name == 'zafiro' else plan['tint'](plate(name))
+        return made[name]
+    q = Quilt(*FULL); below = under((H, W), plan['land']); land = below & nd.binary_erosion(a > .97, iterations=6, border_value=0); at = (slice(oy, oy + H), slice(ox, ox + W))
+    q.im[at][land] = im[land]; q.known[at] = land; q.lock[at] = land & (nd.distance_transform_edt(~below | land) > 46) | land & nd.binary_dilation(~below, iterations=8)      # por el resto se busca el mejor corte: fundirlo dejaba un cerco claro
+    if biome == 'cloudisles': return heaven(q, plan, im, a, below)
+    strips(q, plan['path'], tint, match=plan.get('match', .8)); G = [foot(n, f, tint) for n in plan['ground'] for f in (0, 1)]; paving(q, biome, plan)
+    far = lam.SPEC[biome]['src']; back = ember(lam.src(far)) if biome == 'amberwood' else skin(biome); sky(q, biome, far, back, yy, xx, 44)
+    edge = oy + (560 if biome in ('dewmeadow', 'snowlantern') else 640); fill(q, zone(edge, FULL[0]), G, seed=2, most=140, lap=44, curvy=True); fill(q, zone(0, FULL[0]), G, seed=5, lap=44, curvy=True); fill(q, zone(0, FULL[0]), G, seed=7, curvy=True); q.close(); q.melt(); out = q.im
+    part = out[at]; part += (im - part) * (a * nd.gaussian_filter((~below).astype(np.float32), 2))[..., None]; return out
+PUFFS = [      # dos nubes de la propia lámina, por su contorno
+    [(545, 1322), (565, 1290), (590, 1265), (615, 1250), (650, 1245), (675, 1255), (690, 1235), (725, 1230), (765, 1235), (795, 1255), (810, 1275), (840, 1250), (875, 1228), (915, 1230), (945, 1250), (970, 1265), (975, 1295), (960, 1322)],
+    [(846, 1222), (866, 1190), (900, 1174), (935, 1170), (962, 1184), (985, 1200), (1012, 1204), (1024, 1222), (1030, 1250), (980, 1262), (930, 1254), (880, 1240)],
+]
+def heaven(q, plan, im, a, below):
+    """Islas nube: el cielo de día de Codex, en lila, y un mar de nubes hecho con las nubes que hay al pie de la casa, de lejos a cerca."""
+    oy, ox = PAD[1], PAD[0]; FH, FW = FULL; rnd = np.random.default_rng(11); yy, xx = np.mgrid[0:H, 0:W]; Y = np.arange(FH, dtype=np.float32)[:, None]
+    mist = np.array([.915, .90, .955], np.float32); blue = im[250:300, 470:610].reshape(-1, 3).mean(0); grain = lam.noise(FH, FW, 90, 4)[..., None] * .016 + rnd.normal(0, .010, (FH, FW, 1)).astype(np.float32)
+    out = (blue + (mist - blue) * smooth(oy - 160, oy + 330, Y)[..., None]) * np.ones((FH, FW, 1), np.float32) + grain      # el azul es el de sus ventanas
+    forms = []
+    for p in PUFFS:
+        shape = nd.gaussian_filter(nd.binary_erosion(poly((H, W), p) > .5, iterations=5).astype(np.float32), 1.8); x0, x1, y0, y1 = min(q_[0] for q_ in p) - 6, max(q_[0] for q_ in p) + 6, min(q_[1] for q_ in p) - 6, max(q_[1] for q_ in p); cut = im[y0:y1, x0:x1]; k = np.arange(y1 - y0)[:, None] / (y1 - y0); forms.append((cut, shape[y0:y1, x0:x1] * smooth(1., .52, k)))
+    y, t = oy - 30., 0
+    while y < FH + 160:
+        size = .34 + 1.35 * min(1, max(0, y - oy) / 2100); y += 40 * size; t += 1
+        for x in np.arange(-260 + (t % 2) * 105 * size, FW + 260, 210 * size):
+            if y < oy + 170 and rnd.random() > .10 + .9 * max(0, y - oy + 30) / 200: continue
+            cx, cy = x + rnd.uniform(-60, 60) * size, y + rnd.uniform(-14, 14) * size; form, shape = forms[rnd.integers(2)]; s_ = size * rnd.uniform(.85, 1.25); w, h = int(form.shape[1] * s_), int(form.shape[0] * s_)
+            c = np.asarray(Image.fromarray((form * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS), np.float32) / 255; b = np.asarray(Image.fromarray((np.clip(shape, 0, 1) * 255).astype(np.uint8)).resize((w, h), Image.LANCZOS), np.float32) / 255
+            if rnd.random() < .5: c, b = c[:, ::-1], b[:, ::-1]
+            y0, x0 = int(cy - h), int(cx - w / 2); Y0, X0, Y1, X1 = max(0, y0), max(0, x0), min(FH, y0 + h), min(FW, x0 + w)
+            if Y1 <= Y0 or X1 <= X0: continue
+            spot = out[Y0:Y1, X0:X1]; part = (slice(Y0 - y0, Y1 - y0), slice(X0 - x0, X1 - x0)); hue = np.array([[1., .985, 1.0], [.965, .965, 1.01], [1., .965, .985], [.98, .975, 1.0]][rnd.integers(4)], np.float32); spot += (c[part] * hue - spot) * b[part][..., None]
+    at = (slice(oy, oy + H), slice(ox, ox + W)); edge = np.minimum(1, nd.distance_transform_edt(np.pad(a > .9, ((0, 0), (1, 1))))[:, 1:-1] / 60); fade = np.where(below, a * edge, a); out[at] += (im - out[at]) * fade[..., None]; return np.clip(out, 0, 1)
+def sky(q, biome, base, im, yy, xx, lap=0):
+    oy, ox = PAD[1], PAD[0]; wild = poly((H, W), HOUSE[base]) < .5
+    if lap: wild = nd.binary_erosion(wild, iterations=22, border_value=1)      # que no se cuele un pico del tejado
+    if base == 'mistwood':
+        leaf = (yy < 235) & ((xx < 330 - yy * 1.1) | (xx > 830 + yy * .75)) | (yy < 95) & ((xx < 420) | (xx > 540))
+        for f, y, x in ((1, oy, ox), (-1, oy + 40, ox - 760), (-1, oy + 20, ox + 760), (1, oy - 150, ox - 380), (-1, oy - 150, ox + 380)): q.put(im[:, ::f], leaf[:, ::f], y, x)
+        fill(q, zone(0, oy + 700), [(im[:, ::f], leaf[:, ::f]) for f in (1, -1)], seed=3, most=200, lap=lap, curvy=lap > 0); return
+    sea = base == 'pearlcove'; tree = poly((H, W), [(0, 0), (712, 0), (690, 60), (470, 100), (380, 140), (320, 200), (190, 240), (120, 262), (60, 340), (0, 430)]) > .5; side = wild & (yy < 560) & ~(tree if not sea else xx > 600)
+    for f, x in ((1, ox), (-1, ox), (1, ox - 560), (-1, ox + 560)): q.put(im[:, ::f], side[:, ::f], oy, x)
+    fill(q, zone(oy - 20, oy + (330 if not sea else 460)), [(im[:, ::f], side[:, ::f], 26, oy) for f in (1, -1)], seed=3, most=140, lap=lap, curvy=lap > 0)
+    lofty = side & (yy < 150); fill(q, zone(0, oy + 60), [(im[:, ::f], lofty[:, ::f]) for f in (1, -1)], seed=6, most=140, lap=lap, curvy=lap > 0)
+
 if __name__ == '__main__':
-    for b in sys.argv[1:] or lam.SPEC: out = build(b); lam.save(out, f'{ART}home_{b}.webp', q=86); print(b, os.path.getsize(f'{ART}home_{b}.webp') // 1024, 'KB', flush=True)
+    for b in sys.argv[1:] or lam.SPEC: out = (own if b in OWN else build)(b); lam.save(out, f'{ART}home_{b}.webp', q=86); print(b, os.path.getsize(f'{ART}home_{b}.webp') // 1024, 'KB', flush=True)

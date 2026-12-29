@@ -63,7 +63,7 @@ public struct StageDirector: Sendable {
     /// La visita, o quien recibe en su casa, tal como se ve ahora.
     public internal(set) var companion: Companion?
     /// Quién debería estar.
-    var expected: Companion?
+    public internal(set) var expected: Companion?
     var guestModel: (form: String, model: Model3D, radius: Float)?
     /// Centro de cada pieza que se puede registrar.
     func searchPoint(_ item: HomeItem) -> V3? { sizes?.item(item.kind).flatMap { info in home.map { let c = $0.plan.rect(item, info).center; return V3(Float(c.x), 0, Float(c.z)) } } }
@@ -264,6 +264,10 @@ public struct StageDirector: Sendable {
         if pendingForm == nil { if loose { turn() } else if stale { warned = false } }
     }
 
+    /// La ilustración fija de cada una, ella y su compañía: la que se ve y la que se verá al pasar la hoja.
+    public var poses: (mine: String?, other: String?, nextMine: String?, nextOther: String?) {
+        (actor?.scene.pose, companion?.actor?.scene.pose, petStale ? wanted?.pose : actor?.scene.pose, expected.map { $0.act?.pose } ?? companion?.actor?.scene.pose)
+    }
     /// Hay una viñeta nueva esperando a que se pase la hoja.
     public var stale: Bool { petStale || companionStale }
     /// Dónde está lo que cambia (la z de lo que se ve y de lo que se verá): si nada de eso está a la vista, no hace falta pasar la hoja.
@@ -297,9 +301,9 @@ public struct StageDirector: Sendable {
         guard let layout else { return nil }
         if let home, home.room != nil, let at = home.anchors["visitor"] {
             let here = V3(Float(at.x), 0, Float(at.z)), host = home.anchors["host"].map { V3(Float($0.x), 0, Float($0.z)) }
-            return StageScene(id: "visit:\(act?.act ?? "")", at: here, look: host, beats: act?.beats ?? [], hold: act?.hold)
+            return StageScene(id: "visit:\(act?.act ?? "")", at: here, look: host, beats: act?.beats ?? [], hold: act?.hold, pose: act?.pose)
         }
-        if asleep { return StageScene(id: "sleep", at: layout.bed, stand: layout.bedApproach, asleep: true) }
+        if asleep { return StageScene(id: "sleep", at: layout.bed, stand: layout.bedApproach, asleep: true, pose: "sleep") }
         let own = doing.flatMap { doing in activity.flatMap { scene(doing, $0) } }
         // Cuando alguien viene a contar algo, está donde se cuenta: si ya andaba por allí con lo suyo, sigue; si no, a su lado.
         if let place = expected?.telling, waiting || place == .garden || (own?.at.z ?? 9) > 1.2 { return StageScene(id: "hear:" + place.rawValue, at: standing(place.listener)) }
@@ -350,7 +354,7 @@ public struct StageDirector: Sendable {
         guard let at = layout.place(name) else { return nil }
         let stand = standing(at), seat = part("_seat")
         return StageScene(id: "\(doing.id)@\(Int(doing.startedAt.timeIntervalSince1970))", at: seat ?? stand, stand: stand, look: activity.set.flatMap { ground(for: $0, at: stand) } ?? part("_look"),
-                          beats: activity.beats, hold: activity.hold, set: activity.set, doing: doing)
+                          beats: activity.beats, hold: activity.hold, set: activity.set, pose: activity.pose, doing: doing)
     }
 
     /// Dónde va en el césped lo que saca para jugar: el charco y las hojas, bajo sus pies; el muñeco, a un lado; el mantel, delante.

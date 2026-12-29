@@ -55,7 +55,7 @@ extension StageDirector {
             post = beside(next.telling?.teller ?? (next.host ? V3(0.6, 0, 0.3) : layout.rest), radius: guestModel.radius)
         }
         let act = next.act, asleep = act?.beats.first?.hasPrefix("Sleep") == true
-        let scene = StageScene(id: "\(next.who):\(act?.act ?? "")", at: post, asleep: asleep, beats: asleep ? [] : act?.beats ?? [], hold: act?.hold)
+        let scene = StageScene(id: "\(next.who):\(act?.act ?? "")", at: post, asleep: asleep, beats: asleep ? [] : act?.beats ?? [], hold: act?.hold, pose: act?.pose)
         var actor = PetActor(model: guestModel.model, scene: scene, seed: StableHash.fnv1a(next.who))
         actor.restYaw = restYaw
         actor.radius = guestModel.radius

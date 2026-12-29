@@ -102,6 +102,7 @@ Regla de Jaime (28-12-2026): **ningún personaje camina, se desliza ni se despla
 
 - Cada cual está en una **viñeta**: un sitio fijo, una postura y algo entre manos. Sale de la hora real, de su carácter, de sus costumbres y de lo que pasa (`Vignettes.swift` para vecinos y paseos; `StageScene` para la criatura en casa).
 - En su sitio respira, parpadea, come, lee, cocina, pinta o duerme. Los gestos no mueven los pies.
+- Cuando Codex tiene dibujado ese momento, se enseña su ilustración entera (`Art/paper/poses.json`); si no, los gestos de la lámina de siempre.
 - La viñeta cambia con el tiempo. Si toca cambiar mientras se mira, se pasa una **hoja de papel** y detrás ya está la nueva; no se pasa en mitad de una conversación ni con un menú abierto.
 - Tocar el suelo no hace nada. Se cambia de sitio con el mapa y las pestañas.
 - La prueba lo vigila: `lib.js` anota cualquier personaje que se mueva, aparezca o desaparezca a la vista, y a quien hable sin que se le vea.

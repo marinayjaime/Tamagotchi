@@ -35,6 +35,8 @@ extension Balance {
             public var hold: String?
             public var set: String?
             public var beats: [String]
+            /// La ilustración entera que lo cuenta (`ArtDirectionPoses/player`).
+            public var pose: String?
             /// Solo con este tiempo, en estas estaciones, o con al menos esta nieve o estos charcos.
             public var sky: [SkyKind]?
             public var seasons: [Season]?

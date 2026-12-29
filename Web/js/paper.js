@@ -9,14 +9,14 @@ export const YAW = Math.PI / 4, PITCH = .60;
 /** Cómo se apoya el plano de la casa en cada lámina (las mismas medidas que `HomeShell.swift`, con el paisaje que añade ArtStudio/paper/hogares.py). `door`: píxel donde cae la puerta (0, 0, 1.2);
  *  `unit`: píxeles por metro con la casa de partida; `side`: hacia dónde queda el jardín (1, abajo a la izquierda; -1, abajo a la derecha); `base`: la lámina de Codex de la que sale, y si va del revés. */
 export const PLATES = {
-  mistwood: { door: [838, 1222], unit: 92, side: 1, base: 'mistwood' }, amberwood: { door: [1210, 1222], unit: 92, side: -1, base: 'mistwood', mirror: 1 },
-  starlitgrove: { door: [788, 1240], unit: 92, side: 1, base: 'starlitgrove' }, snowlantern: { door: [788, 1240], unit: 92, side: 1, base: 'starlitgrove' }, dewmeadow: { door: [1260, 1240], unit: 92, side: -1, base: 'starlitgrove', mirror: 1 },
-  pearlcove: { door: [1298, 1145], unit: 97, side: -1, base: 'pearlcove' }, crystaloasis: { door: [1298, 1145], unit: 97, side: -1, base: 'pearlcove' }, cloudisles: { door: [750, 1145], unit: 97, side: 1, base: 'pearlcove', mirror: 1 },
+  mistwood: { door: [838, 1222], unit: 92, side: 1, base: 'mistwood' }, pearlcove: { door: [1298, 1145], unit: 97, side: -1, base: 'pearlcove' }, starlitgrove: { door: [788, 1240], unit: 92, side: 1, base: 'starlitgrove' },
+  amberwood: { door: [1385, 1247], unit: 85, side: -1, base: 'amberwood' }, cloudisles: { door: [611, 1314], unit: 94, side: 1, base: 'cloudisles' }, crystaloasis: { door: [1420, 1253], unit: 91, side: -1, base: 'crystaloasis' },
+  dewmeadow: { door: [1255, 1300], unit: 86, side: -1, base: 'dewmeadow' }, snowlantern: { door: [771, 1330], unit: 80, side: 1, base: 'snowlantern' },
 };
 export const plateOf = biome => PLATES[biome] ? biome : 'mistwood';
 const START = 7.8 + 6.6, RIM = 34, HEART = [1024, 800];
 /** Lo claros que son el suelo y la pared pintados: lo que se ponga encima toma sus mismas sombras (ArtStudio/paper/salas.py). */
-const TONE = { mistwood: [.629, .48], pearlcove: [.745, .631], starlitgrove: [.524, .691] };
+const TONE = { mistwood: [0.63, 0.48], pearlcove: [0.746, 0.631], starlitgrove: [0.53, 0.691], amberwood: [0.582, 0.703], cloudisles: [0.886, 0.672], crystaloasis: [0.736, 0.624], dewmeadow: [0.715, 0.807], snowlantern: [0.602, 0.771] };
 
 const VERTEX = 'uniform float uFlip; varying vec2 vAt; varying vec2 vReal; varying float vUp; void main() { vUp = 2.; vAt = uFlip > .5 ? vec2(1. - uv.x, uv.y) : uv; vReal = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }';
 /** El tiempo sobre la lámina: las hojas se mecen, el mar ondula, los verdes cambian con la estación y la nieve cuaja en lo que no es cielo ni agua. */
@@ -78,9 +78,13 @@ export const FRAGMENT = `uniform sampler2D uMap; uniform vec3 uLight; uniform fl
 #else
     cover *= 1. - uFirm * (1. - moss * .45) * smoothstep(.06, .24, max(base.r, max(base.g, base.b)) - min(base.r, min(base.g, base.b)));
 #endif
+#ifdef HOUSE
+    // Lo que ya es blanco de por sí (las nubes, la nieve pintada) se queda como está dibujado.
+    cover *= 1. - .92 * smoothstep(.74, .86, dot(pow(texture2D(uMap, vAt, 4.5).rgb, vec3(1. / 2.2)), vec3(.32, .56, .12)));
+#endif
     // La nieve toma la luz de lo que tapa: así se siguen viendo la hierba, las piedras y el trazo.
     s = mix(s, mix(mix(vec3(.66, .73, .85), vec3(.62, .69, .80), flat_), vec3(.985, .982, .97), smoothstep(.16, .78, l + (fine - .5) * .16)), cover * mix(.86, .74, flat_) * step(.01, uSnow)); s *= mix(vec3(1.), vec3(.70, .76, .78), cover * step(.01, uSnow) * (1. - uInside * .4) * smoothstep(.8, 1.4, uLampOn));
-    s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * .13 * (1. - uInside) * smoothstep(.40, .72, veil(px * .0024 + vec2(uTime * .012, uTime * .004)));
+    s *= 1. - uWet * .16 * (1. - uInside) * (1. - uSnow); s *= 1. - uCloud * mix(vec3(.13), vec3(.13, .11, .04), smoothstep(.62, .84, l)) * (1. - uInside) * smoothstep(.40, .72, veil(px * .0024 + vec2(uTime * .012, uTime * .004)));
     #ifdef HOUSE
     vec2 mid = (vAt - vec2(.5, .68)) * vec2(2.74, 2.46);
     #else
@@ -156,6 +160,8 @@ export function sheet(url) {
   if (!cache.has(url)) cache.set(url, loader.loadAsync(url).then(t => { t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 4; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; return t; }).catch(error => { cache.delete(url); throw error; }));
   return cache.get(url);
 }
+/** Suelta una lámina que ya no se ve. */
+export function letGo(url) { const task = cache.get(url); if (task) { cache.delete(url); task.then(t => t.dispose()).catch(() => {}); } }
 /** Suelta de la memoria las láminas de los demás hogares. */
 function forget(keep) { for (const [url, task] of cache) if (/(home|garden|prado|sala)_/.test(url) && !keep.some(name => url.includes('_' + name + '.'))) { cache.delete(url); task.then(t => t.dispose()).catch(() => {}); } }
 

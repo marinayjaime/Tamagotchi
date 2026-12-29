@@ -1,5 +1,15 @@
 # Cambios
 
+## 0.4.0: poses y cinco casas propias (29-12-2026)
+
+- **Ilustraciones enteras para cada momento.** 64 de los vecinos y 48 de la criatura, de Codex (`ArtDirectionPoses/`). Se ven comiendo, jugando, leyendo, tejiendo, tocando, bañándose o durmiendo según la hora, el sitio, su rutina y lo que se les ha visitado. Quien se queda en el mismo rato sigue igual al volver.
+- **Cinco casas con lámina propia** (`ArtDirectionHomes/`): Arboleda de Ámbar, Islas de Algodón, Oasis de Cristal, Pradera del Rocío y Cumbres de los Faroles, cada una con su suelo, sus muros, sus revestimientos y lo que tapa por delante. Las partidas hechas en la lámina anterior pasan a la nueva sin perder piezas.
+- Los vecinos se ven más nítidos en pequeño: ojos y trazo se perdían al reducir la lámina.
+- Corregido: estando de visita en casa de un vecino, la criatura también salía dibujada en la plaza, el bosque y la playa.
+- Corregido: en los paseos podía quedar detrás de una farola, delante de la fuente o pegada a quien la esperaba. Los puestos están ahora elegidos a mano sobre cada lámina.
+- Corregido: en varias casas ajenas quien recibía casi tocaba a la criatura; en el prado, al pintar pisaba la tumbona.
+- Corregido: un salto de sitio en el primer fotograma al abrir la casa.
+
 ## 0.3.1 (29-12-2026)
 
 - Corregido: quien ya tenía partida seguía con la planta antigua. Se veía un cuadrado en el suelo y solo se podía decorar dentro. La casa pasa a la lámina entera la primera vez que se abre; no se pierde ninguna pieza y se devuelven los tabiques.

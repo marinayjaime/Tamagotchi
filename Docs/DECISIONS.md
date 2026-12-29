@@ -284,4 +284,12 @@ Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El deta
 - **Cosecha cada 2 horas y tiendas cada 6** (Jaime). Con todos los cultivos iguales en tiempo desaparece la elección rápido o lento: queda una mejora detrás de otra, más fácil de entender.
 - **La lámina de casa es la de Codex entera.** Antes se recortaba por su silueta y se pegaba sobre un prado: quedaba resaltada y sin tejado. Alrededor sigue el paisaje con trozos de sus propias láminas (`hogares.py`).
 - **Se coloca en el suelo dibujado, no en una cuadrícula** (`HomeShell`): el contorno del suelo y los muros está medido en cada lámina. Con ello se van los tabiques (se devuelve lo que costaron) y el botón de ver desde otra esquina, y el suelo y el papel son los mismos en toda la casa. Las guirnaldas se recogen para caber en muros cortos.
-- **Amberwood, cloudisles, crystaloasis, dewmeadow y snowlantern** usan una de las tres casas vacías de Codex con su propio color y paisaje, hasta que haya lámina propia.
+- **Amberwood, cloudisles, crystaloasis, dewmeadow y snowlantern** usaron una de las tres casas vacías de Codex hasta el 29-12-2026; ya tienen lámina propia (`ArtDirectionHomes/`).
+
+### Poses y casas propias (29-12-2026)
+
+- **Una pose es una ilustración entera.** No se le mueven brazos ni cara: solo respira un poco. Con ella no se dibuja nada en la mano. Las doce formas dibujadas prestan sus poses a sus parientes, con el mismo filtro de color.
+- **Qué pose toca lo decide Swift** (`Vignettes.swift`, `cozy.json`): hora, carácter, sitio y número de visitas. Dentro del mismo rato no cambia; JavaScript solo la enseña.
+- **La planta antigua se distingue de la nueva** por el sufijo `.v5` en `plan.shell`. Al abrir, cada pieza va al sitio equivalente más cercano y la que no quepa vuelve al baúl.
+- **El suelo de las cinco casas es redondeado**, como lo dibujó Codex. Se coloca en todo él, pero no es una base cuadrada como la que comentó Jaime al enseñar Tsuki's Odyssey. Cambiarlo es cosa de la lámina.
+- **Los puestos de la plaza, el bosque y la playa se eligen mirando la lámina** (`POSTS` en `outdoors.js`). Calcularlos con el mapa del suelo los dejaba encima del tiovivo o dentro del claro, porque ese mapa no sabe qué hay dibujado encima.

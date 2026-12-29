@@ -26,7 +26,7 @@ extension GameEngine {
     public func bareDwelling(_ biome: String) -> Dwelling {
         let level = homeRules.levels[0]
         var out = Dwelling(plan: HomePlan(cols: level.cols, rows: level.rows), level: 1, stock: [:], styles: [], work: nil, stars: [:], roles: [], charm: 0)
-        if HomeShell.sources[biome] != nil { out.plan.shell = biome }
+        if HomeShell.sources[biome] != nil { out.plan.shell = HomeShell.house(of: biome) }
         out.review(catalog.home, homeRules)
         return out
     }
@@ -34,7 +34,7 @@ extension GameEngine {
     /// La casa es la de la lámina de su bioma. A quien ya jugaba se le recoloca lo que tuviera fuera del dibujo; lo que no quepa vuelve al trastero.
     @discardableResult
     func paintHome(_ save: inout GameSave) -> Bool {
-        guard cozy != nil, var home = save.home.dwelling, let biome = save.biome, HomeShell.sources[biome] != nil, home.plan.shell != biome else { return false }
+        guard cozy != nil, var home = save.home.dwelling, let biome = save.biome, HomeShell.sources[biome] != nil, home.plan.shell != HomeShell.house(of: biome) else { return false }
         // Las medianeras eran de la cuadrícula: se devuelve lo que costaron.
         save.wallet.seeds += home.plan.wallCount * homeRules.wallPrice
         for kind in home.plan.settle(in: biome, catalog.home) { home.stock[kind, default: 0] += 1 }
@@ -542,6 +542,14 @@ extension GameEngine {
             }
             if state.errand?.kind == "visit", state.errand?.what == place { state.errand!.have = state.errand!.need }
             events.append(.cozy("entered", ["place": place]))
+            // Lo que se encuentra al llegar queda apuntado: así la próxima visita trae otra cosa.
+            let kind = place.hasPrefix("shop.") ? "shop" : place.hasPrefix("home.") ? "home" : place, name = String(place.dropFirst(5)), busy = rules.shops.list.contains { $0.keeper == name && keeping($0, at: now, tz) }
+            func telling(_ who: String) -> Bool { state.waiting.contains { id in book.stories.first { $0.id == id }.map { $0.who == who && $0.at == place } ?? false } }
+            let host = kind == "shop" ? rules.shop(name)?.keeper : kind == "home" && place != "home" ? (busy ? nil : name) : state.waiting.lazy.compactMap { id in self.book.stories.first { $0.id == id && $0.at == place }?.who }.first
+            save.cozy = state
+            if let host, place != "home", place != "garden" { glimpse(host, in: kind, awake: telling(host), &save, at: now, timeZone: tz) }
+            if place != "home", place != "garden" { glimpse("yo", in: ["shop", "home"].contains(kind) ? "visit" : kind, awake: false, &save, at: now, timeZone: tz) }
+            state = save.cozy ?? state
         case let .buy(shop, piece):
             guard let i = state.shops[shop]?.offers.firstIndex(where: { $0.piece == piece && !$0.sold }) else { throw GameError.unknownItem(piece) }
             let price = state.shops[shop]!.offers[i].price

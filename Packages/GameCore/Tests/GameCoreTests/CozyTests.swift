@@ -231,15 +231,16 @@ final class CozyTests: XCTestCase {
     /// A los vecinos se les encuentra en cosas distintas según la hora y su carácter, y siempre en lo mismo dentro del mismo rato.
     func testNeighboursHaveTheirOwnRoutines() throws {
         var c = try Calm(); try c.settle()
-        let folk = c.engine.balance.village.neighbours.map(\.id), start = c.now
+        let folk = c.engine.balance.village.neighbours.map(\.id), start = c.now, poses = c.engine.cozy!.folk.poses
         for place in ["home", "shop", "plaza", "forest", "beach", "visit"] { for who in folk + ["yo"] {
             var acts: [String: Int] = [:], last: Vignette?, changes = 0
             for i in 0..<(7 * 24 * 12) {
                 let t = start.addingTimeInterval(Double(i) * 300), hour = GameEngine.localMinutes(t, c.tz) / 60
                 let one = try XCTUnwrap(c.engine.vignette(of: who, in: place, c.save, at: t, timeZone: c.tz))
                 if one.turn == last?.turn { XCTAssertEqual(one, last) } else { changes += 1 }
-                if place == "home", hour < 6 { XCTAssertEqual(one.act, "nap") }
-                if (10..<21).contains(hour) { XCTAssertNotEqual(one.act, "nap"); acts[one.act, default: 0] += 1 }
+                // De noche, en casa, quien tiene su ilustración durmiendo duerme.
+                if place == "home", hour < 6, let bed = poses[who]?.first(where: { $0.firm == true }) { XCTAssertEqual(one.act, bed.id, who); XCTAssertEqual(one.pose, bed.id, who) }
+                if (10..<21).contains(hour) { acts[one.act, default: 0] += 1 }
                 last = one
             }
             XCTAssertGreaterThanOrEqual(acts.count, 3, "\(who) \(place) \(acts)")
@@ -249,6 +250,45 @@ final class CozyTests: XCTestCase {
         func times(_ who: String, _ act: String) -> Int { (0..<2000).filter { c.engine.vignette(of: who, in: "home", c.save, at: start.addingTimeInterval(Double($0) * 2700), timeZone: c.tz)?.act == act }.count }
         XCTAssertGreaterThan(times("lira", "music"), times("nispero", "music") * 3 / 2)
         XCTAssertGreaterThan(times("nispero", "write"), times("copo", "write") * 3 / 2)
+    }
+
+    /// Las 64 ilustraciones de los vecinos se llegan a ver, a su hora y en su sitio, y ninguna se dobla detrás de un mostrador.
+    func testEveryPoseIsFound() throws {
+        var c = try Calm(); try c.settle(); let poses = c.engine.cozy!.folk.poses, folk = c.engine.balance.village.neighbours.map(\.id)
+        XCTAssertEqual(folk.reduce(0) { $0 + Set(poses[$1]!.map(\.id)).count }, 64)
+        for who in folk {
+            var seen = Set<String>(); c.save.cozy!.met = Dictionary(uniqueKeysWithValues: ["home", "shop", "plaza", "forest", "beach"].map { (GameEngine.met(who, $0), CozyState.Met(turn: 0, last: [], times: 9)) })
+            for place in ["home", "shop", "plaza", "forest", "beach"] { for i in 0..<900 {
+                let one = try XCTUnwrap(c.engine.vignette(of: who, in: place, c.save, at: c.now.addingTimeInterval(Double(i) * 2700), timeZone: c.tz)); guard let pose = one.pose else { continue }
+                XCTAssertNil(one.hold, "lo que lleva en la mano ya está pintado"); seen.insert(pose)
+                if place == "shop" { XCTAssertEqual(poses[who]!.filter { $0.at.contains("shop") }.map(\.id), [pose], "\(who): en la tienda, solo de pie") }
+            } }
+            XCTAssertEqual(seen, Set(poses[who]!.map(\.id)), who)
+        }
+    }
+
+    /// Entrar y salir no cambia nada; volver más tarde enseña otra cosa. Y quien tiene algo que contar no está dormido.
+    func testVisitsRememberWhatWasSeen() throws {
+        var c = try Calm(); try c.settle(); c.save.village!.friends["moka"] = Friend(metAt: c.now); var other = 0, turns = 0, before: Vignette?
+        for _ in 0..<60 {
+            c.engine.glimpse("moka", in: "home", awake: true, &c.save, at: c.now, timeZone: c.tz)
+            let one = try XCTUnwrap(c.engine.vignette(of: "moka", in: "home", c.save, at: c.now, timeZone: c.tz, awake: true)); XCTAssertNotEqual(one.act, "doze")
+            for _ in 0..<3 { c.engine.glimpse("moka", in: "home", awake: true, &c.save, at: c.now, timeZone: c.tz); XCTAssertEqual(c.engine.vignette(of: "moka", in: "home", c.save, at: c.now, timeZone: c.tz, awake: true), one) }
+            // De madrugada apenas hay qué hacer: ahí sí se repite.
+            if let before, before.turn != one.turn, (8..<22).contains(GameEngine.localMinutes(c.now, c.tz) / 60) { turns += 1; if before.act != one.act { other += 1 } }
+            before = one; c.wait(3 * 3600 + 700)
+        }
+        XCTAssertGreaterThan(turns, 25); XCTAssertEqual(other, turns, "cada visita, otra escena")
+        XCTAssertLessThanOrEqual(c.save.cozy!.met!["moka@home"]!.last.count, 3)
+    }
+
+    /// La criatura come, juega y se baña por su cuenta, a sus horas, y en la escena sale con su ilustración.
+    func testItsOwnPosesComeWithItsDay() throws {
+        var c = try Calm(); try c.settle(); var seen: [String: Int] = [:]
+        let list = c.engine.balance.life.activities, pose = Dictionary(uniqueKeysWithValues: list.compactMap { one in one.pose.map { (one.id, $0) } })
+        XCTAssertEqual(Set(pose.values), ["eat", "play", "bath"])
+        for _ in 0..<(8 * 96) { c.wait(900); if let id = c.save.pet!.life?.doing?.id, let one = pose[id] { seen[one, default: 0] += 1 } }
+        XCTAssertEqual(Set(seen.keys), ["eat", "play", "bath"], "\(seen)")
     }
 
     /// Las cinco tiendas y las dieciséis casas tienen su lámina, con los sitios fijos de cada cual.

@@ -1,0 +1,42 @@
+{
+  "amberwood": {
+    "planPixels": 209648,
+    "insidePaintedFloorPercent": 99.99,
+    "foregroundOverlapPercent": 0,
+    "transparentPercent": 0,
+    "doorOnPaintedFloor": true,
+    "wallMask": "masks/walls_amberwood.png"
+  },
+  "cloudisles": {
+    "planPixels": 256619,
+    "insidePaintedFloorPercent": 100,
+    "foregroundOverlapPercent": 0,
+    "transparentPercent": 0,
+    "doorOnPaintedFloor": true,
+    "wallMask": "masks/walls_cloudisles.png"
+  },
+  "crystaloasis": {
+    "planPixels": 240747,
+    "insidePaintedFloorPercent": 99.99,
+    "foregroundOverlapPercent": 0.01,
+    "transparentPercent": 0,
+    "doorOnPaintedFloor": true,
+    "wallMask": "masks/walls_crystaloasis.png"
+  },
+  "dewmeadow": {
+    "planPixels": 215342,
+    "insidePaintedFloorPercent": 99.96,
+    "foregroundOverlapPercent": 0,
+    "transparentPercent": 0,
+    "doorOnPaintedFloor": true,
+    "wallMask": "masks/walls_dewmeadow.png"
+  },
+  "snowlantern": {
+    "planPixels": 186151,
+    "insidePaintedFloorPercent": 100,
+    "foregroundOverlapPercent": 0,
+    "transparentPercent": 0,
+    "doorOnPaintedFloor": true,
+    "wallMask": "masks/walls_snowlantern.png"
+  }
+}

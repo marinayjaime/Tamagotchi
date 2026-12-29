@@ -77,14 +77,18 @@ RAILS = {
     'pearlcove': [([(18, 740), (60, 850), (110, 932), (182, 1005), (270, 1058), (350, 1052), (470, 1104), (560, 1099), (722, 1102), (760, 1062), (830, 1003), (880, 902), (960, 842), (1050, 815), (1122, 818), (1122, 1402), (0, 1402), (0, 760)], [(0, 1180), (300, 1240), (720, 1262), (1122, 1220)], 0)],
     'starlitgrove': [(p, CURVE, 0) for p in ([(372, 1062), (375, 1050), (420, 1050), (470, 1075), (550, 1095), (600, 1105), (660, 1120), (740, 1132), (820, 1130), (900, 1105), (980, 1060), (1040, 1005), (1065, 960), (1060, 920), (1030, 890), (985, 880), (985, 873), (1040, 885), (1080, 930), (1087, 965), (1060, 1012), (1000, 1067), (940, 1107), (860, 1142), (780, 1159), (700, 1152), (600, 1124), (500, 1097), (400, 1072)],
         [(560, 1080), (600, 1050), (680, 1060), (735, 1130), (735, 1175), (650, 1120), (620, 1150), (590, 1200), (560, 1280), (500, 1270), (540, 1200)], [(388, 1100), (440, 1092), (484, 1130), (470, 1165), (400, 1180)], band(375, 408, 1060, 1186), band(427, 440, 1080, 1168), band(492, 508, 1095, 1198), band(610, 640, 1120, 1232), band(696, 711, 1140, 1232), band(772, 788, 1150, 1230), band(848, 861, 1145, 1217), band(928, 942, 1110, 1188), band(988, 1012, 1060, 1157), band(1032, 1045, 1010, 1112), band(965, 990, 878, 1052), band(922, 968, 866, 996))] }
+def rails(base):
+    """Lo que va por delante del suelo. En las cinco casas nuevas, el contorno que ha trazado Codex."""
+    if base in RAILS: return RAILS[base]
+    book = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../ArtDirectionHomes/geometry.json')))['homes'][base]; return [([tuple(p) for p in f['polygon']], [tuple(p) for p in f['foot']], 0) for f in book['foreground']]
 def house(base):
     """La lámina del hogar con su paisaje (hogares.py). En las paredes no cae ninguna sombra: solo en el suelo de la sala y fuera."""
-    from hogares import HOUSE, PAD
+    from hogares import PAD, silhouette, OWN
     from salas import shells
     im = np.asarray(Image.open(f'{ART}home_{base}.webp').convert('RGB')); H, W = im.shape[:2]; dx, dy = PAD[0], PAD[1]; out = np.full((H, W), GROUND, np.uint8); move = lambda pts: [(x + dx, y + dy) for x, y in pts]
-    room = cut((H, W), move(HOUSE[base])); floor = cut((H, W), move(shells()[base]['floor'])); out[room & ~floor] = 0; out[:dy + 560][~room[:dy + 560]] = 0
+    room = np.zeros((H, W), bool); room[dy:dy + 1402, dx:dx + 1122] = silhouette(base); floor = cut((H, W), move(shells()[base]['floor'])); out[room & ~floor] = 0; out[:dy + 560][~room[:dy + 560]] = 0
     side = lambda p: move(p) if hasattr(p[0], '__len__') else (p[0] + dx, p[1] + dy, p[2] + dx, p[3] + dy)
-    lay(out, im, [(cut((H, W), side(p)), foot + dy if np.isscalar(foot) else move(foot), fit) for p, foot, fit in RAILS[base]]); return out[1::2, 1::2]
+    lay(out, im, [(cut((H, W), side(p)), foot + dy if np.isscalar(foot) else move(foot), fit) for p, foot, fit in rails(base)]); return out[1::2, 1::2]
 
 # ---------- Prados ----------
 def field(name):
@@ -103,11 +107,12 @@ def field(name):
         if a.any(): ys, xs = np.nonzero(a); casts.append([int(at[1].start + xs.min()) // 2, int(at[0].start + ys.min()) // 2, int(at[1].start + xs.max()) // 2 + 1, int(at[0].start + ys.max()) // 2 + 1, v])
     return out[1::2, 1::2], casts
 
+HOMES = [*RAILS, 'amberwood', 'cloudisles', 'crystaloasis', 'dewmeadow', 'snowlantern']
 def main():
     want = sys.argv[1:] or ['prados', 'jardines', 'casas']; path = ART + 'capas.json'; book = json.load(open(path)) if os.path.exists(path) else {'reach': REACH, 'de': FROM, 'prados': {}}; done = []
     keep = lambda name, im: (Image.fromarray(im).convert('RGB').save(f'{ART}{name}.webp', lossless=True, quality=100, method=6), done.append((name, os.path.getsize(f'{ART}{name}.webp') // 1024)))
     if 'jardines' in want: [keep('capa_garden_' + b, garden(b)) for b in STANDS]
-    if 'casas' in want: [keep('capa_home_' + b, house(b)) for b in RAILS]
+    [keep('capa_home_' + b, house(b)) for b in HOMES if 'casas' in want or 'casa:' + b in want]
     for b in FROM:
         if 'prados' in want or 'prado:' + b in want: im, casts = field(b); keep('capa_prado_' + b, im); book['prados'][b] = casts
     json.dump(book, open(path, 'w'), separators=(',', ':')); print(done)

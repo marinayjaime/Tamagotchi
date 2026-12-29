@@ -50,11 +50,13 @@ public struct StageScene: Equatable, Sendable {
     public var hold: String?
     /// Lo que monta en el suelo, en `look`.
     public var set: String?
+    /// La ilustración fija que lo cuenta: mientras dure no se mueve nada más que el aire.
+    public var pose: String?
     /// Lo que el motor dice que está haciendo.
     public var doing: Doing?
 
-    public init(id: String, at: V3, stand: V3? = nil, look: V3? = nil, asleep: Bool = false, beats: [String] = [], hold: String? = nil, set: String? = nil, doing: Doing? = nil) {
-        self.id = id; self.at = at; self.stand = stand ?? at; self.look = look; self.asleep = asleep; self.beats = beats; self.hold = hold; self.set = set; self.doing = doing
+    public init(id: String, at: V3, stand: V3? = nil, look: V3? = nil, asleep: Bool = false, beats: [String] = [], hold: String? = nil, set: String? = nil, pose: String? = nil, doing: Doing? = nil) {
+        self.id = id; self.at = at; self.stand = stand ?? at; self.look = look; self.asleep = asleep; self.beats = beats; self.hold = hold; self.set = set; self.pose = pose; self.doing = doing
     }
 
     var seated: Bool { at.y > stand.y + 0.05 || at.groundDistance(to: stand) > 0.05 }

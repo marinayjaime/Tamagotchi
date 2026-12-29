@@ -12,6 +12,15 @@ const clamp = (x, a = 0, b = 1) => Math.max(a, Math.min(b, x)), ease = (dt, rate
 /** Quien necesita ayuda no aparece hasta que se le puede ayudar. */
 const WAITS = new Set(['turtle']);
 
+/** Puestos elegidos sobre cada lámina, donde nada tapa a quien se pone ni queda tapado: `me`, la criatura; `by`, quien está a su lado; `eye`, hacia dónde se mira para que quepan los dos. */
+export const POSTS = {
+  market: [{ me: [.35, 3.1], by: [-1.6, .6], eye: -.6 }, { me: [-1.6, .5], by: [.4, 3.1], eye: -.6 }, { me: [-4.1, .3], by: [-1.6, .6], eye: -2.9 }],
+  forest: [{ me: [.4, 2.7], by: [-2.3, 3.8], eye: -.95 }, { me: [-2.3, 3.8], by: [.4, 2.7], eye: -.95 }, { me: [-4, .55], by: [-2.3, 3.8], eye: -3.1 }],
+  beach: [{ me: [.2, 3.6], by: [-1.9, 3], eye: -.85 }, { me: [2.3, .3], by: [.2, 3.6], eye: 1.25 }, { me: [-3.2, .6], by: [-1.6, 3.2], eye: -2.4 }, { me: [-1.9, 3], by: [.2, 3.6], eye: -.85 }]
+};
+/** Dónde queda lo que se puede recoger: suelo a la vista, lejos de los puestos. */
+export const THINGS = { market: [[1.6, 3.2], [3.2, .1], [-3.3, 2.7], [1.7, -.2]], forest: [[1.9, 2.3], [2, -.6], [-.9, .4], [-4.9, 2.6]], beach: [[3.6, 3], [-.3, -1.4], [-3, 3.9], [3.7, -.4]] };
+
 export class Outdoors extends Playset {
   constructor(stage, id) { super(stage, 'out', id); this.id = id; this.pan = V(0, 0, 0); this.span = null; this.steps = {}; this.states = []; this.movers = {}; this.turn = 0; this.lift = 0; this.spin = 0; this.owed = {}; this.beat = 0; this.vignette = null; }
   async load() {
@@ -25,7 +34,7 @@ export class Outdoors extends Playset {
       const base = this.place.children.find(other => other.name === `base_${key.endsWith('old') ? 'old' : 'new'}`); if (key.startsWith('wheel') && base) (one.base = base).visible = false;
     }
     paint.uLamps.value.forEach((lamp, i) => lamp.set(...(info.lamps[i] || [0, -50, 0, 0])));
-    this.survey(); this.stand = this.post(this.vignette?.spot ?? 0); this.lay(); this.settle(); for (const [key, one] of Object.entries(this.movers)) if (one.skin.views) this.ground.anchor(one.node, { phases: () => one.skin.views }); else if (key !== 'boat' && !key.startsWith('wheel')) this.ground.anchor(one.node, { kind: one.skin.name }); this.seat(); this.pan.set(0, 0, 0); this.sync(true); this.ready = true;
+    this.stand = this.post(this.vignette?.spot ?? 0); this.lay(); this.settle(); for (const [key, one] of Object.entries(this.movers)) if (one.skin.views) this.ground.anchor(one.node, { phases: () => one.skin.views }); else if (key !== 'boat' && !key.startsWith('wheel')) this.ground.anchor(one.node, { kind: one.skin.name }); this.seat(); this.pan.set(0, 0, 0); this.sync(true); this.ready = true;
   }
   /** El suelo y las tablas del muelle. */
   levels() { return [0, ...new Set((this.info.decks ?? []).map(deck => deck[4]))]; }
@@ -69,29 +78,9 @@ export class Outdoors extends Playset {
     this.ray_.visible = lit > .02; this.ray_.material.opacity = lit; this.ray_.rotation.y = this.clock * .5;
   }
 
-  // ---------- Suelo ----------
-  cell(x, z) { const { x0, z0, cell } = this.info.ground; return [Math.floor((x - x0) / cell), Math.floor((z - z0) / cell)]; }
-  open(c, r) { const { cols, rows } = this.info.ground; return r >= 0 && r < rows.length && c >= 0 && c < cols && this.land[r * cols + c] === 1; }
-  /** Suelo despejado: los huecos sueltos entre cosas no cuentan. */
-  survey() {
-    const { cols, rows } = this.info.ground, seen = new Uint8Array(cols * rows.length), group = new Int16Array(cols * rows.length); let best = 0, most = 0, id = 0;
-    for (let i = 0; i < group.length; i++) if (!group[i] && rows[Math.floor(i / cols)][i % cols] === '.') { const todo = [i]; let n = 0; group[i] = ++id; while (todo.length) { const at = todo.pop(), c = at % cols, r = Math.floor(at / cols); n++; for (const [dc, dr] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const x = c + dc, z = r + dr, k = z * cols + x; if (x >= 0 && x < cols && z >= 0 && z < rows.length && !group[k] && rows[z][x] === '.') { group[k] = id; todo.push(k); } } } if (n > most) { most = n; best = id; } }
-    group.forEach((g, i) => { seen[i] = g === best ? 1 : 0; }); this.land = seen;
-  }
-  centre(c, r) { const { x0, z0, cell } = this.info.ground; return V(x0 + (c + .5) * cell, 0, z0 + (r + .5) * cell); }
-  /** Un sitio donde ponerse sin quedar encima de nada: hueco a los lados y por delante. */
-  roomy(x, z) {
-    const [c0, r0] = this.cell(x, z), { cell } = this.info.ground, side = Math.round(.75 / cell), fore = Math.round(.5 / cell), reach = Math.round(2.2 / cell); let best = null, far = 1e9;
-    for (let r = r0 - reach; r <= r0 + reach; r++) for (let c = c0 - reach; c <= c0 + reach; c++) { const d = (c - c0) ** 2 + (r - r0) ** 2; if (d >= far) continue; let ok = true; for (let i = -side; i <= side && ok; i++) for (let j = -2; j <= fore && ok; j++) ok = this.open(c + i, r + j); if (ok) { far = d; best = [c, r]; } }
-    return best ? this.centre(...best) : this.nearest(x, z);
-  }
-  nearest(x, z) { const [c0, r0] = this.cell(x, z); let best = null, far = 1e9; for (let r = r0 - 9; r <= r0 + 9; r++) for (let c = c0 - 9; c <= c0 + 9; c++) if (this.open(c, r)) { const d = (c - c0) ** 2 + (r - r0) ** 2; if (d < far) { far = d; best = [c, r]; } } return best ? this.centre(...best) : V(x, 0, z); }
-  /** Los sitios fijos de esta escena, siempre los mismos y a la vista: cada rato del día toca uno. */
-  get posts() {
-    if (this.posts_) return this.posts_; const out = [this.roomy(0, 2.9)];
-    for (const { stand: [x, , z] } of Object.values(this.sites)) { const at = this.roomy(x, z + .2); if (Math.abs(at.x) < this.info.wide / 2 - 1.4 && out.every(p => p.distanceTo(at) > 1.6)) out.push(at); }
-    return this.posts_ = out;
-  }
+  // ---------- Puestos ----------
+  /** Los sitios fijos de esta escena: cada rato del día toca uno. */
+  get posts() { return this.posts_ ??= POSTS[this.id].map(({ me: [x, z] }) => V(x, 0, z)); }
   post(n) { return this.posts[n % this.posts.length].clone(); }
   /** Sobre las tablas del muelle se está más alto. */
   lay() { const deck = this.info.decks?.find(([a, b, c, d]) => this.stand.x > a - .15 && this.stand.x < c + .15 && this.stand.z > b && this.stand.z < d - .45); this.stand.y = deck?.[4] ?? 0; }
@@ -125,9 +114,10 @@ export class Outdoors extends Playset {
   drag(dx, dy) { const { width, height } = this.stage.size, wide = this.at?.wide ?? 6; this.pan.x -= dx / width * wide; this.pan.z -= dy / height * wide * .8; this.hold = this.clock; }
   zoom(k) { this.span = clamp((this.span ?? this.best()) * k, 3.6, this.info.wide); }
   best() { const { width, height } = this.stage.size; return width > height ? 9 : 5.6; }
+  get eye() { return POSTS[this.id][(this.vignette?.spot ?? 0) % this.posts.length].eye; }
   shot() {
     const wide = Math.min(this.span ?? this.best(), this.info.wide), edge = Math.max(0, this.info.wide / 2 - wide / 2);
-    const x = clamp(this.stand.x + this.pan.x, -edge, edge), z = clamp(this.stand.z * .5 - .35 + this.pan.z, -2.2, 1.6); this.pan.x = x - this.stand.x + (Math.abs(this.stand.x + this.pan.x) > edge ? 0 : 0); if (this.clock - (this.hold ?? -9) > 6) this.pan.multiplyScalar(.985);
+    const x = clamp(this.eye + this.pan.x, -edge, edge), z = clamp(this.stand.z * .5 - .35 + this.pan.z, -2.2, 1.6); this.pan.x = x - this.eye; if (this.clock - (this.hold ?? -9) > 6) this.pan.multiplyScalar(.985);
     return { at: [x, .75, z], wide, tall: .1, pace: this.clock - (this.hold ?? -9) < .4 ? 14 : 2.6 };
   }
   /** Dónde cae en pantalla el aire sobre un sitio, o sobre la criatura. */

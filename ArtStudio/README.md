@@ -8,6 +8,7 @@ Prepara lo que hay en `Art/` a partir de **Paperwood V5** (`ArtDirectionV4/`, de
     python3 caras.py        # las 12 formas: se separan ojos y boca para que parpadeen y hablen
     python3 vecinos.py      # los 16 vecinos: la lámina «sin cara» de `ArtDirectionVecinos/` tal cual, sus gestos y dónde van según `vecinos.json`
     python3 locales.py      # las 21 láminas de `ArtDirectionComercios/` sin tocar, y en `rooms.json` su suelo, huecos y anclajes en metros
+    python3 poses.py        # las 112 ilustraciones de `ArtDirectionPoses/`, con su escala y su apoyo en `poses.json`
     python3 hogares.py      # los ocho hogares: la lámina de Codex entera y, alrededor, su paisaje continuado con trozos de sus láminas (necesita `pymaxflow`)
     python3 salas.py        # dentro de cada hogar, qué es sala, pared y suelo; lee las medidas de HomeShell.swift
     python3 laminas.py      # los prados

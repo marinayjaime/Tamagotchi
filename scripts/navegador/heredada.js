@@ -8,10 +8,10 @@ const { open } = require('./lib.js'), fs = require('fs'), [,, fuente, carpeta, m
   for (let i = 0; i < 4 && await p.$('#overlay:not([hidden]) .primary'); i++) { await p.click('#overlay .primary'); await wait(250); }
   await p.evaluate(() => nido.go('home')); await wait(1800); await shot('casa');
   const now = await p.evaluate(() => { const { home, save } = nido.state; return { shell: home.plan.shell, biome: save.biome, drawn: !!nido.stage.house.shell, nook: nido.stage.house.nook.some(v => v > 0), items: home.plan.items.length, stock: Object.values(home.stock).reduce((a, b) => a + b, 0) }; });
-  console.log(JSON.stringify(now)); check(now.shell === now.biome && now.drawn, 'la casa es la de la lámina'); check(!now.nook, 'el suelo no lleva sombras de la planta anterior');
+  console.log(JSON.stringify(now)); check([now.biome, now.biome + '.v5'].includes(now.shell) && now.drawn, 'la casa es la de la lámina'); check(!now.nook, 'el suelo no lleva sombras de la planta anterior');
   // Con el dedo: una pieza a cada esquina del suelo dibujado, más allá de donde llegaba la cuadrícula.
   await p.evaluate(() => nido.arrange.open()); await wait(1200);
-  const kinds = await p.evaluate(() => { const a = nido.arrange; for (const item of [...a.plan.items]) { a.hold(item.id); a.store?.(); } return Object.keys(nido.state.home.stock).concat(nido.state.home.plan.items.map(i => i.kind)).filter(k => ['floor'].includes(a.info[k].slot)).sort((x, y) => a.info[x].w * a.info[x].d - a.info[y].w * a.info[y].d).slice(0, 3); });
+  const kinds = await p.evaluate(() => { const a = nido.arrange; for (const { id } of [...a.plan.items]) { if (!a.plan.items.some(item => item.id === id)) continue; a.hold(id); a.store?.(); } return Object.keys(nido.state.home.stock).concat(nido.state.home.plan.items.map(i => i.kind)).filter(k => ['floor'].includes(a.info[k].slot)).sort((x, y) => a.info[x].w * a.info[x].d - a.info[y].w * a.info[y].d).slice(0, 3); });
   const corners = await p.evaluate(() => { const s = nido.stage, floor = s.house.shell.floor, y = ([x, z]) => s.heart.clone().set(x, 0, z).project(s.camera), pick = f => floor.reduce((a, b) => f(y(b)) > f(y(a)) ? b : a), n = floor.length, mid = [0, 1].map(i => floor.reduce((sum, q) => sum + q[i], 0) / n), near = q => q.map((v, i) => v + (mid[i] - v) / Math.hypot(mid[0] - q[0], mid[1] - q[1]) * .9); return { fondo: near(pick(v => v.y)), izquierda: near(pick(v => -v.x)), derecha: near(pick(v => v.x)) }; });
   const where = ([x, z]) => p.evaluate(([x, z]) => { const s = nido.stage, v = s.heart.clone().set(x, 0, z).project(s.camera); return [(v.x * .5 + .5) * innerWidth, (.5 - v.y * .5) * innerHeight]; }, [x, z]);
   const middle = () => p.evaluate(() => { const at = nido.stage.house.spot(nido.arrange.item()); return [at.x, at.z]; });
@@ -26,5 +26,5 @@ const { open } = require('./lib.js'), fs = require('fs'), [,, fuente, carpeta, m
     await p.evaluate(() => nido.arrange.hold(null)); await wait(500);
   }
   await shot('colocado'); await p.evaluate(() => nido.arrange.save()); await wait(1500); check(await p.evaluate(() => !nido.arrange.on), 'se guarda'); await shot('guardado');
-  const kept = await p.evaluate(() => { nido.send('persist'); return nido.state.home.plan.items.length; }); await g.load(); await wait(1200); check(await p.evaluate(n => nido.state.home.plan.items.length === n && nido.state.home.plan.shell === nido.state.save.biome, kept), 'sigue igual al volver'); await g.end();
+  const kept = await p.evaluate(() => { nido.send('persist'); return nido.state.home.plan.items.length; }); await g.load(); await wait(1200); check(await p.evaluate(n => nido.state.home.plan.items.length === n && nido.state.home.plan.shell.split('.')[0] === nido.state.save.biome, kept), 'sigue igual al volver'); await g.end();
 })().catch(error => { console.log('FALLO:', error.stack.slice(0, 500)); process.exit(1); });

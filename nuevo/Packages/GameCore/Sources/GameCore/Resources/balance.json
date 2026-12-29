@@ -3064,6 +3064,82 @@
         ]
       },
       {
+        "id": "munch",
+        "craft": "home",
+        "job": "none",
+        "at": [
+          "petting",
+          "photo"
+        ],
+        "weight": 2.2,
+        "minStage": "newborn",
+        "traits": [
+          "patience",
+          "humor"
+        ],
+        "cooldownHours": 2.5,
+        "needs": {
+          "happiness": 5,
+          "comfort": 2
+        },
+        "clip": "Sit",
+        "beats": [
+          "Idle:60"
+        ],
+        "pose": "eat"
+      },
+      {
+        "id": "ball",
+        "craft": "home",
+        "job": "none",
+        "at": [
+          "play",
+          "meadow",
+          "photo"
+        ],
+        "weight": 2,
+        "minStage": "newborn",
+        "traits": [
+          "humor",
+          "vigor"
+        ],
+        "cooldownHours": 2,
+        "needs": {
+          "stimulation": 8,
+          "happiness": 6,
+          "energy": -2
+        },
+        "clip": "Sit",
+        "beats": [
+          "Idle:60"
+        ],
+        "pose": "play"
+      },
+      {
+        "id": "splash",
+        "craft": "home",
+        "job": "none",
+        "at": [
+          "mat",
+          "meadow"
+        ],
+        "weight": 1.6,
+        "minStage": "newborn",
+        "traits": [
+          "order"
+        ],
+        "cooldownHours": 9,
+        "needs": {
+          "happiness": 4,
+          "comfort": 4
+        },
+        "clip": "Sit",
+        "beats": [
+          "Idle:60"
+        ],
+        "pose": "bath"
+      },
+      {
         "id": "puddles",
         "craft": "nature",
         "job": "none",

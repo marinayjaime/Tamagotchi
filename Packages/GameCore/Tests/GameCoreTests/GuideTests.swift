@@ -47,7 +47,10 @@ final class GuideTests: XCTestCase {
         h.save.home.scrub(); h.save.home.toiletFull = nil
         for list in [h.save.goals!.starter, h.save.goals!.daily, h.save.goals!.weekly].flatMap({ $0 }) where list.completedAt != nil && list.claimedAt == nil { try h.run(.claimQuest(list.id)) }
         h.save.yard!.plots[0] = Plot(tilled: true, crop: "carrot", grown: 1e9, since: h.now, wateredAt: h.now)
-        XCTAssertEqual(guide(h).step.chore, "harvest")
+        // A esa hora le puede haber dado por echarse una siesta: se espera a que despierte.
+        for _ in 0..<24 where h.save.pet!.sleep.isAsleep { h.advance(600) }
+        h.fill()
+        XCTAssertEqual(guide(h).step.chore, "harvest", "\(guide(h).step)")
         XCTAssertEqual(guide(h).when["harvests"], .now)
     }
 }

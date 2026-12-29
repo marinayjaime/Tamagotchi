@@ -8,8 +8,8 @@ final class ShellTests: XCTestCase {
     func testEveryHomeHasRoomForFurnitureOnAllItsFloor() throws {
         let catalog = try cozy().catalog.home
         for biome in HomeShell.biomes { for (cols, rows) in [(9, 9), (13, 11), (19, 17)] {
-            let shell = try XCTUnwrap(HomeShell(biome, cols: cols, rows: rows)), side = Double(cols) * 0.6 * Double(rows) * 0.6
-            var plan = HomePlan(cols: cols, rows: rows); plan.shell = biome
+            let shell = try XCTUnwrap(HomeShell(HomeShell.house(of: biome), cols: cols, rows: rows)), side = Double(cols) * 0.6 * Double(rows) * 0.6
+            var plan = HomePlan(cols: cols, rows: rows); plan.shell = HomeShell.house(of: biome)
             var fits = 0, all = 0
             for x in shell.box.x..<(shell.box.x + shell.box.w) { for z in shell.box.z..<4 where shell.inside((Double(x) + 0.5) * 0.3, (Double(z) + 0.5) * 0.3) > 0 {
                 all += 1
@@ -27,7 +27,7 @@ final class ShellTests: XCTestCase {
     func testTheBackOfTheRoomIsUsable() throws {
         let catalog = try cozy().catalog.home, kind = try XCTUnwrap(catalog.items.first { $0.slot == .floor && $0.w == 3 && $0.d == 3 }).id
         for biome in HomeShell.biomes {
-            var plan = HomePlan(cols: 9, rows: 9); plan.shell = biome
+            var plan = HomePlan(cols: 9, rows: 9); plan.shell = HomeShell.house(of: biome)
             let shell = try XCTUnwrap(plan.painted), back = shell.floor.min { $0.x * ($0.x > 0 ? 0 : 0) + $0.z < $1.z }!
             let item = try XCTUnwrap(plan.spot(for: kind, nearX: back.x, z: back.z, catalog), biome), q = plan.rect(item, catalog.item(kind)!)
             XCTAssertLessThan(hypot(q.center.x - back.x, q.center.z - back.z), 1.7, "\(biome): cabe al fondo del todo")
@@ -54,7 +54,7 @@ final class ShellTests: XCTestCase {
     func testThingsHangOnThePaintedWallsWithoutOverlapping() throws {
         let catalog = try cozy().catalog.home
         for biome in HomeShell.biomes {
-            var plan = HomePlan(cols: 9, rows: 9); plan.shell = biome
+            var plan = HomePlan(cols: 9, rows: 9); plan.shell = HomeShell.house(of: biome)
             var hung = 0
             for info in catalog.items where info.slot == .wall || info.slot == .window {
                 guard let item = plan.spot(for: info.id, nearX: 0, z: -3, catalog) else { continue }
@@ -103,7 +103,7 @@ final class ShellTests: XCTestCase {
             let seeds = game.save.wallet.seeds
             game.wait(60)
             let home = game.engine.dwelling(of: game.save)
-            XCTAssertEqual(home.plan.shell, biome)
+            XCTAssertEqual(home.plan.shell, HomeShell.house(of: biome))
             XCTAssertEqual(home.plan.items.map(\.kind) + home.stock.flatMap { Array(repeating: $0.key, count: $0.value) }, ["pouf"], biome)
             XCTAssertEqual(game.save.wallet.seeds, seeds + walls * game.engine.homeRules.wallPrice, "las medianeras se devuelven")
             XCTAssertEqual(home.plan.wallCount, 0)
@@ -115,6 +115,36 @@ final class ShellTests: XCTestCase {
         }
     }
 
+    /// Quien ya vivía en una de las cinco casas prestadas se muda a la suya con todo.
+    func testAHomeOnABorrowedPlateMovesToItsOwn() throws {
+        let engine = try cozy(), catalog = engine.catalog.home
+        for biome in HomeShell.biomes where HomeShell.house(of: biome) != biome {
+            var game = try CozyTests.Calm(biome: biome)
+            try game.settle()
+            var old = game.save.home.dwelling!
+            old.plan.shell = biome; old.plan.items = []
+            for (n, kind) in ["bed", "table", "shelf", "painting", "bookcase", "lamp"].enumerated() where catalog.item(kind) != nil { if var item = old.plan.spot(for: kind, nearX: Double(n % 3) - 1, z: -Double(n), catalog) { item.id = n + 1; old.plan.items.append(item) } }
+            XCTAssertGreaterThan(old.plan.items.count, 2)
+            let had = (old.plan.items.map(\.kind) + old.stock.flatMap { Array(repeating: $0.key, count: $0.value) }).sorted()
+            game.save.home.dwelling = old
+            game.wait(60)
+            let home = game.engine.dwelling(of: game.save)
+            XCTAssertEqual(home.plan.shell, biome + ".v5")
+            XCTAssertEqual((home.plan.items.map(\.kind) + home.stock.flatMap { Array(repeating: $0.key, count: $0.value) }).sorted(), had, biome)
+            XCTAssertEqual(home.plan.problems(catalog).filter { ![.unreachable, .missing].contains($0.code) }.map(\.code), [], biome)
+        }
+    }
+
+    /// Un cuadro busca pared, no cristal; y si solo queda cristal, se puede poner donde se quiera.
+    func testPicturesPreferPlasterToGlass() throws {
+        let catalog = try cozy().catalog.home, info = try XCTUnwrap(catalog.item("frame_face"))
+        for biome in ["amberwood", "dewmeadow", "snowlantern"] {
+            var plan = HomePlan(cols: 9, rows: 9); plan.shell = HomeShell.house(of: biome)
+            let shell = try XCTUnwrap(plan.painted), item = try XCTUnwrap(plan.spot(for: info.id, nearX: 0, z: -3, catalog)), from = Double(item.x) * 0.3, rise = Double(item.lift ?? 0) * 0.1
+            XCTAssertLessThan(shell.onGlass(item.z, from: from, to: from + Double(shell.cells(item.z, info)!) * 0.3, low: info.y0 + rise, high: info.y1 + rise), 0.05, biome)
+        }
+    }
+
     func testPlansFromBeforeStillLoad() throws {
         var plan = HomePlan(cols: 9, rows: 9)
         var data = try JSONEncoder().encode(plan)
@@ -122,5 +152,17 @@ final class ShellTests: XCTestCase {
         XCTAssertNil(try JSONDecoder().decode(HomePlan.self, from: data).shell)
         plan.shell = "pearlcove"; data = try JSONEncoder().encode(plan)
         XCTAssertEqual(try JSONDecoder().decode(HomePlan.self, from: data), plan)
+    }
+
+    /// En una casa recién estrenada, la criatura nunca se pone pegada a la barandilla de delante, que la taparía.
+    func testItNeverHidesBehindTheRail() throws {
+        let engine = try cozy(), catalog = engine.catalog.home
+        for biome in HomeShell.biomes {
+            let plan = engine.bareDwelling(biome).plan, space = HomeSpace(plan, catalog), shell = try XCTUnwrap(plan.painted)
+            for role in ["spawn", "play", "blocks", "play_side"] {
+                let at = try XCTUnwrap(space.anchors[role], "\(biome) \(role)")
+                XCTAssertGreaterThan(shell.inside(at.x + shell.near.x * 0.9, at.z + shell.near.z * 0.9), 0, "\(biome) \(role)")
+            }
+        }
     }
 }

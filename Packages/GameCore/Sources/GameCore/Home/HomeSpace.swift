@@ -194,11 +194,13 @@ public struct HomeSpace: Sendable {
         let rugs = plan.items.compactMap { item in catalog.item(item.kind).flatMap { $0.slot == .rug && $0.w * $0.d >= 24 ? plan.rect(item, $0) : nil } }
         func onRug(_ p: Point) -> Bool { rugs.contains { let q = $0; return p.x > Double(q.x) * 0.3 && p.x < Double(q.x + q.w) * 0.3 && p.z > Double(q.z) * 0.3 && p.z < Double(q.z + q.d) * 0.3 } }
         var taken: [Point] = []
+        // Pegada a la barandilla de delante solo se le vería la cabeza.
+        func hidden(_ p: Point) -> Double { plan.painted.map { 3 * max(0, min(1, 1 - $0.inside(p.x + $0.near.x * 1.1, p.z + $0.near.z * 1.1) / 0.3)) } ?? 0 }
         func pick(_ score: (Point) -> Double) -> Point {
             var best = HomeSpace.center(cells[0]), top = -Double.infinity
             for i in cells {
                 let p = HomeSpace.center(i), away = taken.map { p.distance($0) }.min() ?? 9
-                let s = Double(min(clearance[i], 1.0)) * 2 + min(away, 1.8) * 1.1 + score(p)
+                let s = Double(min(clearance[i], 1.0)) * 2 + min(away, 1.8) * 1.1 + score(p) - hidden(p)
                 if s > top { top = s; best = p }
             }
             taken.append(best)

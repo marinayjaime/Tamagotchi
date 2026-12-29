@@ -10,6 +10,7 @@ import { t, h, has, icon, drawing, pic, usePictures, setTexts, duration, formNam
 import { Talker, Letters } from './talker.js';
 import { Marks } from './marks.js';
 import { Walk, OUT, OUT_BIOME } from './walk.js';
+import { THINGS } from '../outdoors.js';
 import { Arrange } from './arrange.js';
 import { Film } from './film.js';
 import { Shop } from './shop.js';
@@ -154,7 +155,7 @@ async function travel(place) {
   if (walk) { stage.play = null; walk.close(); walk = null; }
   if (OUT[place]) {
     await Walk.preload(stage, place); if (!enter(place)) return back(from); stage.leaveRoom();
-    const next = walk = new Walk(stage, place, []); next.onCue = name => sound.play(name); stage.play = next; await next.load(); await hosts(); hosts();
+    const next = walk = new Walk(stage, place, []); next.onCue = name => sound.play(name); stage.play = next; await next.load(); await hosts(); hosts(); await Promise.race([next.sketch, wait(6000)]);
   } else {
     // Primero se carga el sitio; si no llega, se sigue donde se estaba.
     const reply = enter(HERE.includes(place) ? 'home' : place); if (!reply) return back(from); if (HERE.includes(place)) view = place; offers = reply.extra?.offers ?? {};
@@ -176,7 +177,7 @@ let walk = null;
 function hosts() {
   // Quien viene a contar algo está ya dentro, al lado de la criatura.
   if (view === 'home' && !busy && (!travelling || stage.veiled) && !arriving() && !arrange?.on) { const who = asleep() || gone() ? null : waiting('home')[0]?.who ?? null; if (who !== hosts.who) { hosts.who = who; accept(engine.call('cast', { who, at: 'home' }), 'cast'); } }
-  if (!walk || talker.on) return; const here = waiting(view)[0], coming = here?.who ? walk.host(FORM[here.who], null, here.vignette) : null; walk.show(gone() ? null : state.cozy.outside[view], walk.friend ? here?.vignette ?? null : null); return coming;
+  if (!walk || talker.on) return; const here = waiting(view)[0], coming = here?.who ? walk.host(FORM[here.who], here.vignette) : null; walk.show(gone() ? null : state.cozy.outside[view], walk.friend ? here?.vignette ?? null : null); return coming;
 }
 
 async function needModel(form) {
@@ -328,7 +329,7 @@ function still(id, find) { const key = stage.place + stage.worldKey + (stage.pla
 /** Los paquetes se dejan en la esquina de delante, por donde casi no se pasa, en suelo libre y cada uno en su sitio. */
 function boxSpot(i) { return still('box' + i, () => stage.clearing(stage.corner * (2.7 - i * .9), 1.2, .3, [...[stage.fx.pet, stage.fx.guest].filter(one => one.visible).map(({ x, z }) => ({ x, z, far: 1.1 })), ...(i ? [{ ...boxSpot(0), far: .8 }] : [])], 46)); }
 function loose(one) {
-  if (walk?.ready) { const sites = Object.keys(walk.sites), site = walk.sites[sites[(one.id * 7) % sites.length]]; return walk.screen(V().set(site.stand[0] + ((one.id * 13) % 7 - 3) * .1, .15, site.stand[2] + .25)); }
+  if (walk?.ready) { const list = THINGS[walk.id], [x, z] = list[one.id % list.length]; return walk.screen(V().set(x, .15, z)); }
   const [x, z] = LOOSE.garden[one.id % LOOSE.garden.length], p = still('wild' + one.id, () => stage.clearing(x, z, .12)), at = project(p.x, .06, p.z); at.y += 18; return at;
 }
 function pick(one, event) {

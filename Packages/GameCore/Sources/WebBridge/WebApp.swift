@@ -134,6 +134,10 @@ public final class WebApp {
         var guestJob: JobDTO?
         /// Hay una viñeta nueva esperando a que se pase la hoja: a qué profundidad de la parcela queda lo que cambia.
         var turn: [Float]?
+        /// La ilustración fija de cada una, y las que tendrán al pasar la hoja: hay que traerlas antes.
+        var pose: String?
+        var guestPose: String?
+        var coming: [String?]
     }
 
     /// Lo que tiene entre manos: el navegador pone la herramienta y monta lo que haga falta.
@@ -306,7 +310,8 @@ public final class WebApp {
                                        at: $0.mess.at.timeIntervalSince1970 * 1000, place: [$0.at.x, $0.at.y, $0.at.z])
                            },
                            toiletFull: director.toiletFull, urge: director.urge, job: jobState(),
-                           guestJob: director.companion?.actor.flatMap { $0.scene.beats.isEmpty ? nil : WebApp.work($0.scene) }, turn: director.turning)
+                           guestJob: director.companion?.actor.flatMap { $0.scene.beats.isEmpty ? nil : WebApp.work($0.scene) }, turn: director.turning,
+                           pose: director.poses.mine, guestPose: director.poses.other, coming: [director.poses.nextMine, director.poses.nextOther, director.expected?.form])
         if drainSignals { signals.removeAll() }
         return out
     }

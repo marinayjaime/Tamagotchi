@@ -130,7 +130,9 @@ extension HomePlan {
                         guard let at = shell.hung(item, info) else { continue }
                         // Mejor a la altura de los ojos y donde se mira.
                         let middle = (info.y0 + info.y1) / 2 + Double(lift) * 0.1, eye = min(1.55, at.top * 0.55)
-                        tries.append((item, ((at.x - x) * (at.x - x) + (at.z - z) * (at.z - z)) * 0.05 + (middle - eye) * (middle - eye) * 4))
+                        // Un cristal pintado no se tapa si queda pared.
+                        let from = Double(i) * HomePlan.unit, rise = Double(lift) * 0.1, glass = shell.onGlass(wall, from: from, to: from + Double(wide) * HomePlan.unit, low: info.y0 + rise, high: info.y1 + rise)
+                        tries.append((item, ((at.x - x) * (at.x - x) + (at.z - z) * (at.z - z)) * 0.05 + (middle - eye) * (middle - eye) * 4 + glass * 6))
                     } }
                 }
                 break
