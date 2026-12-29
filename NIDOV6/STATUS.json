@@ -1,0 +1,16 @@
+{
+  "stage": "vertical-slice",
+  "biome": "dewmeadow",
+  "finishedProductionIntegration": false,
+  "scenes": 2,
+  "homeLevels": 2,
+  "map": 1,
+  "rotatableObjectTypes": 8,
+  "cardinalViews": 32,
+  "phoneApps": 6,
+  "layoutChecks": "passed",
+  "nativeCanvasMockDomSmoke": "passed",
+  "safariReal": "pending",
+  "remainingBiomes": 7,
+  "existingAppModified": false
+}

@@ -1,0 +1,17 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#8b9b70"><title>NIDO · Dewmeadow</title><link rel="stylesheet" href="style.css"></head><body>
+<div id="game">
+ <canvas id="world" aria-label="Escenario de NIDO. Desplaza con un dedo y amplía con dos."></canvas>
+ <header id="hud"><div><span class="place" id="location">Dewmeadow</span><small id="clock"></small></div><div class="money"><span aria-hidden="true">✦</span> <b id="money">1134</b></div></header>
+ <button class="daylight" id="light-toggle" aria-label="Cambiar vista día y noche" title="Previsualizar iluminación">☀</button>
+ <nav id="dock" aria-label="Herramientas del mundo">
+  <button data-open="inventory" aria-label="Inventario"><img src="assets/objects/satchel.webp" alt=""><span>Mochila</span></button>
+  <button data-open="decorate" aria-label="Decoración"><img src="assets/objects/mallet.webp" alt=""><span>Decorar</span></button>
+  <button data-open="phone" aria-label="Abrir Brújula"><img src="assets/objects/pocket.webp" alt=""><span>Brújula</span></button>
+ </nav>
+ <section id="edit" hidden><div class="edit-top"><button id="cancel-edit" aria-label="Cancelar">×</button><button id="undo-edit" aria-label="Deshacer">↶</button><button id="save-edit">Guardar</button></div><div class="edit-panel"><div class="edit-level"><button data-floor="ground">Planta baja</button><button data-floor="loft">Altillo</button></div><p id="selection-label">Toca un mueble para seleccionarlo</p><div class="edit-actions"><button id="rotate" disabled>↻ Girar</button><button id="stash" disabled>Guardar objeto</button><button id="add-item">＋ Añadir</button></div><small>Arrastra los objetos · Imán a las paredes</small></div></section>
+ <div id="toast" role="status" hidden></div>
+ <div id="dialog" hidden><b id="dialog-name"></b><p id="dialog-text"></p><button id="dialog-close">Cerrar</button></div>
+ <div id="shade" hidden><section id="panel" role="dialog" aria-modal="true" aria-label="Menú de NIDO"><div id="panel-head"><button id="back" aria-label="Volver">‹</button><h1 id="panel-title"></h1><button id="close" aria-label="Cerrar">×</button></div><div id="panel-content"></div></section></div>
+ <div id="loading">NIDO<small>Preparando el prado…</small></div>
+</div><script type="module" src="main.mjs"></script>
+</body></html>
