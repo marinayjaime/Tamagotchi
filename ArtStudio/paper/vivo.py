@@ -3,7 +3,7 @@
     python vivo.py   → Art/paper/home_, prado_, vivo_, vida_ y capa_prado_dewmeadow.webp, scene_dewmeadow_plaza.webp y vivo.json (con SALIDA=carpeta, allí)
 
 Lo que la hoja de la casa cortaba por el canto (el roble, el olmo, los setos) se termina aquí con sus mismos racimos. Ninguna ilustración se deforma: cada racimo, flor o junco es una pieza rígida o clavada por la raíz."""
-import json, os, sys
+import hashlib, json, os, sys
 import numpy as np
 from PIL import Image
 from scipy import ndimage as nd
@@ -143,7 +143,7 @@ def garden(shop):
 
 def atlas(shop, lists, wide=1536):
     """Todas las piezas, con un margen de su propio color para que el canto no coja halo."""
-    names = sorted({one[0] for l in lists for one in l}, key=lambda n: -shop.art[n]['a'].shape[0]); x = y = tall = 0; spots = {}; gap = 6
+    names = sorted({one[0] for l in lists for one in l}, key=lambda n: (-shop.art[n]['a'].shape[0], n)); x = y = tall = 0; spots = {}; gap = 6
     for n in names:
         h, w = shop.art[n]['a'].shape
         if x + w + gap > wide: x, y, tall = 0, y + tall + gap, 0
@@ -170,6 +170,9 @@ def small(shop):
     return ['ala_rosa', 'ala_limon', 'ala_crema', 'hoja_verde', 'hoja_oro']
 
 SWING = {'roble': .020, 'olmo': .026, 'haya': .024, 'flor': .085, 'hortensia': .03, 'tronco': .03}
+# El árbol en flor de la plaza, para el dedo: la copa y el tronco. Sus racimos se sacuden juntos.
+FLORAL = [(676, 146, 860, 268), (735, 268, 800, 318)]
+def within(one, box): h, w = one['a'].shape; x, y = one['at'][0] + w / 2, one['at'][1] + h / 2; return box[0] < x < box[2] and box[1] < y < box[3]
 def book(shop, list_, off, spots, firm):
     """Lo que lee `Web/js/vivo.js`, pieza a pieza: sitio en el atlas (x, y, ancho, alto), sitio en la lámina (x, y), tamaño, del revés, de dónde cuelga (x, y), modo, grupo, cuánto se mueve, y si va por delante de la casa."""
     groups = ['']; out = []; rnd = np.random.default_rng(2)
@@ -196,7 +199,7 @@ AIR = {'home': {'butterflies': [(1420, 1560, 0), (900, 1420, 1), (560, 1010, 2),
 def main():
     from rocio import ROOF, GLASS, TOWN_WATER, TOWN_FIRM; import rocio_prado as prado
     shop = Shop(); keep = lambda im, name: Image.fromarray((np.clip(im, 0, 1) * 255).astype(np.uint8)).save(f'{ART}{name}.webp', quality=88, method=6); ox, oy = land.PAD[:2]; poly_all = lambda shapes, size, by=(0, 0): np.logical_or.reduce([poly([(x + by[0], y + by[1]) for x, y in q], size) for q in shapes])
-    out, here, extra, trunks, pool = garden(shop); town = shop.plain['town']; there = [(n, *shop.art[n]['at'], 1., False, '') for n, _ in shop.own['town']]; field, near, more, stems, pond, front = prado.meadow(shop); flying = small(shop)
+    out, here, extra, trunks, pool = garden(shop); town = shop.plain['town']; there = [(n, *shop.art[n]['at'], 1., False, 'floral' if within(shop.art[n], FLORAL[0]) else '') for n, _ in shop.own['town']]; field, near, more, stems, pond, front = prado.meadow(shop); flying = small(shop)
     sheet, spots = atlas(shop, [here, extra, there, near, more, [(n,) for n in flying]]); Image.fromarray((sheet * 255).astype(np.uint8)).save(ART + 'vivo_dewmeadow.webp', quality=92, exact=True, method=6)
     size = out.shape[:2]; firm = poly([(x + ox, y + oy) for x, y in ROOF], size); p = blur(out, 1.); pane = nd.binary_opening(poly_all(GLASS, size, (ox, oy)) & (p[..., 2] > p[..., 0] - .02) & (p @ GREY > .68), iterations=1); life(out, (sky_of(out, oy + 190) & ~firm) | pane, wet(out, nd.binary_dilation(pool, iterations=6)), firm, 'dewmeadow')
     tsize = town.shape[:2]; tfirm = poly_all(TOWN_FIRM, tsize); life(town, sky_of(town, 250) & ~tfirm, wet(town, poly_all(TOWN_WATER, tsize)), tfirm, 'dewmeadow_plaza')
@@ -205,7 +208,7 @@ def main():
     Image.fromarray(front).convert('RGB').save(ART + 'capa_prado_dewmeadow.webp', lossless=True, quality=100, method=6)
     if not os.environ.get('SALIDA'): layers = json.load(open(ART + 'capas.json')); layers['prados']['dewmeadow'] = []; json.dump(layers, open(ART + 'capas.json', 'w'), separators=(',', ':'))      # su sombra va pintada
     def page(im, pieces, off, wood, trunks, **more): out_, groups = book(shop, pieces, off, spots, wood); return {'size': [im.shape[1], im.shape[0]], **more, 'groups': groups, 'trunks': [[round(v) for v in t[1:]] + [groups.index(t[0])] for t in trunks if t[0] in groups], 'pieces': out_}
-    data = {'atlas': [sheet.shape[1], sheet.shape[0]], 'small': {n: spots[n] for n in flying}, 'home': page(out, here + extra, (ox, oy), firm, trunks, flow=[-.80, .60], horizon=330, air=AIR['home']), 'plaza': page(town, there, (0, 0), tfirm, [], flow=[-.86, .50], horizon=150, air=AIR['plaza']), 'prado': page(field, near + more, (0, 0), none, stems, flow=[-.98, .20], horizon=prado.SHORE, air=prado.AIR)}
+    data = {'v': hashlib.md5(open(ART + 'vivo_dewmeadow.webp', 'rb').read()).hexdigest()[:10], 'atlas': [sheet.shape[1], sheet.shape[0]], 'small': {n: spots[n] for n in flying}, 'home': page(out, here + extra, (ox, oy), firm, trunks, flow=[-.80, .60], horizon=330, air=AIR['home']), 'plaza': page(town, there, (0, 0), tfirm, [('floral', *box) for box in FLORAL], flow=[-.86, .50], horizon=150, air=AIR['plaza']), 'prado': page(field, near + more, (0, 0), none, stems, flow=[-.98, .20], horizon=prado.SHORE, air=prado.AIR)}
     json.dump(data, open(ART + 'vivo.json', 'w'), separators=(',', ':'), default=lambda v: v.item()); print({k: len(data[k]['pieces']) for k in ('home', 'plaza', 'prado')}, sheet.shape, {n: os.path.getsize(ART + n) // 1024 for n in ('home_dewmeadow.webp', 'scene_dewmeadow_plaza.webp', 'prado_dewmeadow.webp', 'vivo_dewmeadow.webp', 'vivo.json')})
 
 if __name__ == '__main__': main()

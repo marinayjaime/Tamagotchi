@@ -6,7 +6,10 @@ import * as THREE from '../vendor/three.module.min.js';
 const HOLD = '../Art/paper/', TOUCHES = 3; let book = null, atlas = null;
 /** El atlas y las cuentas, una sola vez. */
 export function openVivo() {
-  return book ??= Promise.all([fetch(HOLD + 'vivo.json').then(r => { if (!r.ok) throw new Error('falta vivo.json'); return r.json(); }), new THREE.TextureLoader().loadAsync(HOLD + 'vivo_dewmeadow.webp').then(t => { t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; return atlas = t; })]).then(([data]) => data).catch(error => { book = null; throw error; });
+  return book ??= (async () => {
+    const r = await fetch(HOLD + 'vivo.json'); if (!r.ok) throw new Error('falta vivo.json'); const data = await r.json(), t = await new THREE.TextureLoader().loadAsync(HOLD + 'vivo_dewmeadow.webp?v=' + data.v);
+    t.colorSpace = THREE.SRGBColorSpace; t.generateMipmaps = true; t.minFilter = THREE.LinearMipmapLinearFilter; t.anisotropy = 4; atlas = t; return data;
+  })().catch(error => { book = null; throw error; });
 }
 
 /** `seat`: de dónde cuelga (x, y, en puntos de la lámina), modo y fase. `way`: cuánto se mueve, grupo, altura sobre la raíz y si va por delante de la casa. */
