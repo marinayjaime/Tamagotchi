@@ -120,7 +120,9 @@ export class House {
     const ground = new Leaves(), stand = new Leaves(), glow = new Leaves(), fall = this.falls = new Leaves(), rest = this.rests = new Leaves(); this.soles = []; this.bodies = []; const loft = this.loft_ = { falls: new Leaves(), soles: [], bodies: [] }, first = (COLS - plan.cols) / 2, last = first + plan.cols - 1; this.white = { u0: .001, v0: .001, u1: .002, v1: .002 };
     if (this.room) display(this, { ground, stand, glow }); else {
     if (this.shell) this.bare = false; else { this.lay(ground, first, last); this.walls(stand, ground, first, last); }
-    const list = this.pieces(), order = o => o.info.slot === 'rug' ? -1e3 : this.depth(o.at.x, o.at.z);
+    const list = this.pieces(), under = new Map(list.map(o => [o.item.id, o]));
+    // Lo que va encima de un mueble, justo después de él: necesita saber dónde ha quedado.
+    const order = o => { const host = o.info.slot === 'top' && under.get(o.item.host); return host ? order(host) + 1e-6 : o.info.slot === 'rug' ? -1e3 : this.depth(o.at.x, o.at.z); };
     list.sort((a, b) => order(a) - order(b)); for (const one of list) this.leaf(one, ground, stand, glow); }
     // Lo que se tiene cogido se adivina también detrás de lo demás.
     const veil = new Leaves(), held = this.editing && this.pieces().find(one => one.item.id === this.held?.id && one.info.slot !== 'rug'); if (held) this.leaf(held, veil, veil, new Leaves(), .55);
@@ -191,7 +193,7 @@ export class House {
     let P = V(at.x, at.y + lift, at.z), plane, flip = !faced && this.flipped(at.turn), b0; const [gu, gv] = one.ground ?? [.5, 0];
     if (info.slot === 'top') {
       if (sketch) return; const host = this.plan.items.find(o => o.id === item.host), base = host && this.boxes.get(host.id), spot = art(base?.name)?.tops?.[item.spot]; if (!base?.where || !spot) return;
-      P = base.where(base.flip ? 1 - spot[0] : spot[0], spot[1]).addScaledVector(this.near, .12 + (1 - spot[1]) * .1); plane = { at: P, way: this.fore }; b0 = -h * .07 + (this.lifts.get(item.id) || 0);
+      P = base.where(base.flip ? 1 - spot[0] : spot[0], spot[1]).addScaledVector(this.near, .12 + (1 - spot[1]) * .1); plane = { at: P, way: base.way ?? this.fore } /* paralela a la del mueble: si no, el tablero le tapaba un trozo */; b0 = -h * .07 + (this.lifts.get(item.id) || 0);
     } else {
       const g = this.rect(item), W = g.w * U / 2, D = g.d * U / 2, front = V((this.corner > 0 ? W : -W), 0, D), edge = V((this.corner > 0 ? -W : W), 0, D), line = edge.clone().sub(V(-edge.x, 0, -D)).normalize(), way = V(-line.z, 0, line.x); if (way.dot(this.fore) < 0) way.negate();
       // La hoja va en la diagonal del hueco: así lo que está delante la tapa y lo que está detrás queda detrás, píxel a píxel.
@@ -202,7 +204,7 @@ export class House {
     const p = (a, b) => this.onto(P, a, b, plane), corners = [p(-w / 2, b0 + h), p(w / 2, b0 + h), p(w / 2, b0), p(-w / 2, b0)], where = (u, v) => p((u - .5) * w, b0 + v * h);
     (sketch ? ground : stand).quad(corners, q, { flip, tint: sketch ? [1, 1, 1, .42] : tint, sway: one.sway || 0, phase: seed });
     if (!sketch) this.ground_(item, info, { P, w, h, b0, q, flip, seed, sway: one.sway || 0, p, picked, base: name, up });
-    const a0 = P.dot(this.right), bb = P.dot(this.up) + b0; this.boxes.set(item.id, { l: a0 - w / 2, r: a0 + w / 2, b: bb, t: bb + h, depth: this.depth(P.x, P.z), plane: P, flip, where, name, top: where(.5, 1) });
+    const a0 = P.dot(this.right), bb = P.dot(this.up) + b0; this.boxes.set(item.id, { l: a0 - w / 2, r: a0 + w / 2, b: bb, t: bb + h, depth: this.depth(P.x, P.z), plane: P, way: plane.way, flip, where, name, top: where(.5, 1) });
     if (one.glow && !sketch) this.gleam(glow, where(flip ? 1 - one.glow[0] : one.glow[0], one.glow[1]), info.lamp?.[3] || 1);
     // Dónde se apoya quien lo usa y lo que le queda por delante.
     const use = info.uses?.find(u => u.seat); if (one.seat && use && !sketch) {

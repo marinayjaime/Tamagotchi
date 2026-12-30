@@ -78,6 +78,8 @@ export class Decor {
   }
   /** Acerca la vista a un sitio y recuerda la de antes. */
   look(x, z, span) { const { stage } = this.app, eye = stage.decor; this.view ??= { x: eye.at.x, z: eye.at.z, span: eye.span }; eye.at.set(x, .3, z); eye.span = Math.min(this.view.span, span); eye.rate = 5; stage.leash(); }
+  /** Una pieza en la mano: en las casas dibujadas se sigue viendo la casa entera, que es donde se va a poner. Quien quiera acercarse, pellizca. */
+  near_({ x, z }) { if (!this.shell) this.look(x, z, 5.6); }
   wide() { if (!this.view) return; const eye = this.app.stage.decor; eye.at.set(this.view.x, .3, this.view.z); eye.span = this.view.span; eye.rate = 5; this.view = null; }
 
   // ---------- Borrador ----------
@@ -118,7 +120,7 @@ export class Decor {
   // ---------- Muebles ----------
   hold(id) {
     this.held = id; this.mode = id == null ? 'home' : 'item'; const item = this.item();
-    if (item) { const at = this.app.stage.house.spot(item); this.look(at.x, at.z, 5.6); this.pop = 1; this.app.sound.play('tap'); } else this.wide();
+    if (item) { const at = this.app.stage.house.spot(item); this.near_(at); this.pop = 1; this.app.sound.play('tap'); } else this.wide();
     this.mark(); this.draw();
   }
   add(kind) {
@@ -126,7 +128,7 @@ export class Decor {
     if (!item) { this.app.toast(t(this.info[kind].slot === 'top' ? 'decor.notop' : 'decor.full')); this.app.sound.play('sad'); return; }
     if (this.left(kind) <= 0) this.trial = { what: kind, price: this.info[kind].price, before };
     const { held, mode } = this; this.held = item.id; this.mode = 'item'; if (!this.change(plan => plan.items.push(item))) { this.trial = null; this.held = held; this.mode = mode; return; }
-    const spot = stage.house.spot(this.item()); this.look(spot.x, spot.z, 5.6); this.pop = 1; this.mark(); this.app.sound.play('pop'); this.app.haptic();
+    const spot = stage.house.spot(this.item()); this.near_(spot); this.pop = 1; this.mark(); this.app.sound.play('pop'); this.app.haptic();
   }
   sell(kind) { this.app.ask(t('decor.sell.title', this.name(kind)), t('decor.sell.detail', Math.floor(this.info[kind].price * this.home.sellShare)), t('decor.sell'), () => { this.app.command('sellFurniture', { id: kind }); this.draw(); }); }
   store() {
@@ -161,12 +163,22 @@ export class Decor {
       return best && { host: best.host, spot: best.spot };
     }
     if (this.shell && (info.slot === 'wall' || info.slot === 'window')) {
-      // El muro pintado que toca el rayo; si no toca ninguno, el que quede más cerca.
-      const { origin: o, direction: d } = ray, mid = (info.y0 + info.y1) / 2; let best = null;
-      this.shell.walls.forEach((line, wall) => { let from = 0; for (let i = 0; i + 1 < line.length; i++) { const [x0, z0, t0] = line[i], [x1, z1, t1] = line[i + 1], long = Math.hypot(x1 - x0, z1 - z0), dx = (x1 - x0) / long, dz = (z1 - z0) / long, k = ((x0 - o.x) * -dz + (z0 - o.z) * dx) / (d.x * -dz + d.z * dx), s = (o.x + d.x * k - x0) * dx + (o.z + d.z * k - z0) * dz, y = o.y + d.y * k, out = Math.max(0, -s, s - long) + Math.max(0, .2 - y) + Math.max(0, y - (t0 + (t1 - t0) * clamp(s / long, 0, 1))); if (!best || out < best.out) best = { wall, out, y, along: from + clamp(s, 0, long) }; from += long; } });
-      const { walls } = this.shell, room = walls[best.wall].reduce((sum, p, i, line) => i ? sum + Math.hypot(p[0] - line[i - 1][0], p[1] - line[i - 1][1]) : 0, 0), wide = this.app.stage.house.cells(best.wall, info); if (!wide) return null; const most = Math.max(0, Math.floor(room / U + .02) - wide);
-      const lift = Math.max(Math.ceil((.32 - info.y0) * 10), Math.round((best.y - grab.y - mid) * 10));
-      return { x: clamp(Math.round((best.along - (best.wall === this.drag.wall ? grab.along : 0)) / U - wide / 2), 0, most), z: best.wall, turn: 0, lift: lift || null };
+      // En cada muro dibujado, tramo a tramo y a la altura que toque, el hueco libre que se vea más cerca.
+      const px = event.clientX - (this.drag.grip?.x ?? 0), py = event.clientY - (this.drag.grip?.y ?? 0), mid = (info.y0 + info.y1) / 2, all = [];
+      const hung = this.plan.items.filter(o => o.id !== item.id && ['wall', 'window'].includes(this.info[o.kind].slot)).map(o => { const i = this.info[o.kind], up = (o.lift || 0) * .1; return { wall: o.z, from: o.x, to: o.x + (house.cells(o.z, i) ?? i.w), low: i.y0 + up, high: i.y1 + up }; });
+      this.shell.walls.forEach((line, wall) => {
+        const wide = house.cells(wall, info); if (!wide || line.length < 2) return; const along = [0]; for (let i = 1; i < line.length; i++) along.push(along[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
+        const top = v => { let i = 1; while (i < line.length - 1 && along[i] < v) i++; return line[i - 1][2] + (line[i][2] - line[i - 1][2]) * clamp((v - along[i - 1]) / (along[i] - along[i - 1] || 1), 0, 1); };
+        for (let x = 0; (x + wide) * U <= along.at(-1) + .01; x++) {
+          const roof = Math.min(...[.12, .5, .88].map(k => top((x + wide * k) * U))), lo = Math.max(-20, Math.ceil((.32 - info.y0) * 10 - .01)), hi = Math.min(20, Math.floor((roof + .06 - info.y1) * 10 + .01)); if (hi < lo) continue;
+          const at = house.spot({ ...item, x, z: wall, turn: 0, lift: 0 }), [ax, ay] = this.shown(at.x, at.y + mid, at.z), [bx, by] = this.shown(at.x, at.y + mid + 1, at.z), rise = [(bx - ax) / 10, (by - ay) / 10], want = clamp(Math.round(((px - ax) * rise[0] + (py - ay) * rise[1]) / (rise[0] ** 2 + rise[1] ** 2)), lo, hi);
+          // Si ahí ya cuelga algo, justo por encima o por debajo.
+          const near = hung.filter(o => o.wall === wall && o.from < x + wide && x < o.to), clear = lift => near.every(o => info.y0 + lift * .1 >= o.high - .01 || o.low >= info.y1 + lift * .1 - .01);
+          for (const lift of clear(want) ? [want] : near.flatMap(o => [Math.ceil((o.high - info.y0) * 10 - .01), Math.floor((o.low - info.y1) * 10 + .01)]).filter(v => v >= lo && v <= hi && clear(v))) all.push({ to: { x, z: wall, turn: 0, lift: lift || null }, far: Math.hypot(ax + rise[0] * lift - px, ay + rise[1] * lift - py) });
+        }
+      });
+      all.sort((a, b) => a.far - b.far);
+      return all[0]?.to ?? null;
     }
     if (info.slot === 'wall' || info.slot === 'window') {
       // Los tres muros: gana el que toca el rayo de verdad; si no toca ninguno, el del fondo.
@@ -177,21 +189,36 @@ export class Decor {
       const at = best.turn === 0 ? { x: clamp(n, -cols, cols - info.w), z: deep } : { x: best.turn === 1 ? -cols : cols - info.d, z: clamp(n, deep, 4 - info.w) };
       const lo = Math.ceil((.93 - info.y0) * 10 - .01); return { ...at, turn: best.turn, lift: lift == null ? null : Math.max(lo, lift) || null };
     }
-    const level = this.floorAt(ray, item.level || 0), k = ((this.shell?.rises?.[level] ?? 0) - ray.origin.y) / ray.direction.y, x = ray.origin.x + ray.direction.x * k - grab.x, z = ray.origin.z + ray.direction.z * k - grab.z, c = this.plan.cols, r = this.plan.rows, box = house.boxOf(level);
-    if (this.shell) return { level: level || null, x: clamp(Math.round(x / U - q.w / 2), Math.floor(box.x0 / U), Math.ceil(box.x1 / U) - q.w), z: clamp(Math.round(z / U - q.d / 2), Math.floor(box.z0 / U), (this.shell.snug ? Math.ceil(box.z1 / U) : 4) - q.d) };
+    if (this.shell) {
+      // Manda dónde apoya la pieza, no dónde está el dedo; fuera del suelo, el borde dibujado que se vea más cerca.
+      const { level, x, z } = this.foot(event.clientX - (this.drag.grip?.x ?? 0), event.clientY - (this.drag.grip?.y ?? 0), item.level || 0); return { level: level || null, x: Math.round(x / U - q.w / 2), z: Math.round(z / U - q.d / 2) };
+    }
+    const k = -ray.origin.y / ray.direction.y, x = ray.origin.x + ray.direction.x * k - grab.x, z = ray.origin.z + ray.direction.z * k - grab.z, c = this.plan.cols, r = this.plan.rows;
     return { x: clamp(Math.round(x / U - q.w / 2), -c, c - q.w), z: clamp(Math.round(z / U - q.d / 2), 4 - 2 * r, 4 - q.d) };
   }
-  /** Qué planta hay bajo el dedo: el altillo tapa lo de abajo, así que gana si se toca su suelo. Con algo de margen para no saltar de una a otra en el canto. */
-  floorAt(ray, now) {
-    const { shell } = this; if (!(shell?.rises?.length > 1)) return 0; const line = shell.floors[1], k = (shell.rises[1] - ray.origin.y) / ray.direction.y, x = ray.origin.x + ray.direction.x * k, z = ray.origin.z + ray.direction.z * k; let inside = false, far = Infinity;
-    for (let i = 0, j = line.length - 1; i < line.length; j = i++) { const [ax, az] = line[i], [bx, bz] = line[j]; if (az > z !== bz > z && x < (bx - ax) * (z - az) / (bz - az) + ax) inside = !inside; const l = (bx - ax) ** 2 + (bz - az) ** 2, t = l ? clamp(((x - ax) * (bx - ax) + (z - az) * (bz - az)) / l, 0, 1) : 0; far = Math.min(far, Math.hypot(x - ax - (bx - ax) * t, z - az - (bz - az) * t)); }
-    return inside && (now || far > .12) || !inside && now && far < .3 ? 1 : 0;
+  /** Un punto del suelo, en la pantalla. */
+  shown(x, y, z) { const { camera, size } = this.app.stage, p = (this.pin ??= new THREE.Vector3()).set(x, y, z).project(camera); return [(p.x * .5 + .5) * size.width, (.5 - p.y * .5) * size.height]; }
+  /** El punto de suelo que se ve en ese sitio de la pantalla. El altillo tapa lo de abajo, así que gana; si no hay suelo, el borde más cercano a la vista. */
+  foot(px, py, now) {
+    const { shell } = this, floors = shell.floors ?? [shell.floor], rise = l => shell.rises?.[l] ?? 0; let best = null;
+    for (let level = floors.length - 1; level >= 0; level--) {
+      const line = floors[level].map(([x, z]) => this.shown(x, rise(level), z)); let inside = false, near = null;
+      for (let i = 0, j = line.length - 1; i < line.length; j = i++) {
+        const [ax, ay] = line[i], [bx, by] = line[j]; if (ay > py !== by > py && px < (bx - ax) * (py - ay) / (by - ay) + ax) inside = !inside;
+        const l = (bx - ax) ** 2 + (by - ay) ** 2, t = l ? clamp(((px - ax) * (bx - ax) + (py - ay) * (by - ay)) / l, 0, 1) : 0, x = ax + (bx - ax) * t, y = ay + (by - ay) * t, far = Math.hypot(px - x, py - y); if (!near || far < near.far) near = { x, y, far };
+      }
+      // En el canto, se queda en la planta en la que ya estaba.
+      const one = inside && (level === now || level === 0 || near.far > 4) ? { level, x: px, y: py, far: -1 } : { level, ...near, far: near.far - (level === now ? 8 : 0) }; if (!best || one.far < best.far) best = one; if (one.far === -1) break;
+    }
+    const ray = this.app.stage.ray(best.x, best.y), k = (rise(best.level) - ray.origin.y) / ray.direction.y; return { level: best.level, x: ray.origin.x + ray.direction.x * k, z: ray.origin.z + ray.direction.z * k };
   }
   /** Coge la pieza por donde se ha tocado. */
   grip(d) {
     const { stage } = this.app, { house } = stage; this.held = d.hit; this.mode = 'item'; const item = this.item(), info = this.info[item.kind], mural = info.slot === 'wall' || info.slot === 'window', ray = d.ray /* el de cuando se apoyó el dedo: la cámara puede estar acomodándose */, at = house.spot(item);
-    Object.assign(d, { mode: 'carry', from: JSON.stringify(this.plan), turn: item.turn, wall: null, grab: { x: 0, z: 0, along: 0, y: 0 }, own: false }); if (this.shell?.snug && info.slot === 'floor') { const { backs } = this.app.lean(this.plan, item.id, true); d.own = backs.length > 0 && !backs.includes(item.turn); } stage.decor.rate = 14; const first = this.aim(ray, { clientX: d.x, clientY: d.y });
-    if (mural && this.shell) { if (first?.z === item.z) d.grab = { along: (first.x - item.x) * U, y: ((first.lift || 0) - (item.lift || 0)) * .1 }; d.wall = item.z; }
+    Object.assign(d, { mode: 'carry', from: JSON.stringify(this.plan), turn: item.turn, wall: null, grab: { x: 0, z: 0, along: 0, y: 0 }, own: false }); if (this.shell?.snug && info.slot === 'floor') { const { backs } = this.app.lean(this.plan, item.id, true); d.own = backs.length > 0 && !backs.includes(item.turn); } stage.decor.rate = 14;
+    if (this.shell && ['floor', 'rug', 'toy'].includes(info.slot)) { const q = house.rect(item), [x, y] = this.shown((q.x + q.w / 2) * U, house.rise(item), (q.z + q.d / 2) * U); d.grip = { x: d.x - x, y: d.y - y }; }
+    const first = mural && !this.shell ? this.aim(ray, { clientX: d.x, clientY: d.y }) : null;
+    if (mural && this.shell) { const [x, y] = this.shown(at.x, at.y + (info.y0 + info.y1) / 2, at.z); d.grip = { x: d.x - x, y: d.y - y }; }
     else if (mural) { const q = house.rect(first ? { ...item, ...first } : item), p = house.rect(item); d.grab = first?.turn === item.turn ? { along: (item.turn === 0 ? q.x - p.x : q.z - p.z) * U, y: ((first.lift || 0) - (item.lift || 0)) * .1 } : { along: 0, y: 0 }; }
     else if (info.slot !== 'top') { const k = (house.rise(item) - ray.origin.y) / ray.direction.y; d.grab = { x: ray.origin.x + ray.direction.x * k - at.x, z: ray.origin.z + ray.direction.z * k - at.z }; }
     this.app.root.classList.add('moving'); this.app.haptic(); this.mark(); this.draw();
@@ -206,7 +233,11 @@ export class Decor {
       const { item: next, backs } = this.app.lean(this.plan, item.id, d.own); Object.assign(item, { x: next.x, z: next.z, turn: next.turn }); if (!backs.length) d.own = false;
       if (item.turn !== was.turn) { this.rebuild(); this.draw(); } else if (['x', 'z', 'level'].every(k => item[k] === was[k])) return;
     }
-    const verdict = this.judge(this.plan); d.bad = verdict.problems.find(p => HERE.has(p.code) && (p.item === item.id || p.other === item.id)) || null; if (!d.bad) this.report = verdict;
+    const clash = v => v.problems.find(p => HERE.has(p.code) && (p.item === item.id || p.other === item.id)) || null; let verdict = this.judge(this.plan); d.bad = clash(verdict);
+    // Encima de otra cosa o a medias fuera: al hueco más cercano, a la vista, para que al soltar no salte.
+    if (d.bad && this.shell && ['floor', 'rug', 'toy'].includes(this.info[item.kind].slot)) { const q = this.app.stage.house.rect(item), bare = copy(this.plan); bare.items = bare.items.filter(o => o.id !== item.id && o.host !== item.id); const free = this.app.spot(bare, item.kind, (q.x + q.w / 2) * U, (q.z + q.d / 2) * U, item.level || 0, item.turn);
+      if (free) { const kept = { ...item }; for (const k of ['x', 'z', 'turn', 'level']) if (free[k] == null) delete item[k]; else item[k] = free[k]; const next = this.judge(this.plan); if (clash(next)) Object.assign(item, kept); else { verdict = next; d.bad = null; if (item.turn !== kept.turn) { this.rebuild(); this.draw(); } } } }
+    if (!d.bad) this.report = verdict;
     this.app.stage.house.place(item, .1); this.mark(); this.app.sound.play('tap', .22);
   }
   /** Suelta la pieza. Si justo ahí no cabe, se queda en el hueco más cercano; si no lo hay, vuelve a donde estaba. */
@@ -367,7 +398,7 @@ export class Decor {
     if (!this.on) return; const { stage } = this.app, item = this.item(), d = this.drag; this.shoot();
     if (this.pop > 0 && item && !d?.from) { this.pop = Math.max(0, this.pop - dt * 2.6); stage.house.place(item, Math.abs(Math.sin(this.pop * 7.5)) * this.pop * .13); }
     if (this.flash > 0) { this.flash = Math.max(0, this.flash - dt * 1.6); this.area.material.opacity = this.flash * .55; }
-    if (d?.last && !d.over) { const { clientX: x, clientY: y } = d.last, side = x < 34 ? -1 : x > stage.size.width - 34 ? 1 : 0, deep = y < this.top.getBoundingClientRect().bottom + 10 ? -1 : 0; if (side || deep) { const at = stage.decor.at, was = at.x + at.z, step = dt * 2.4 * stage.size.width / stage.span; stage.drag(-side * step, -deep * step); if (at.x + at.z !== was) this.carry(d.last); } }
+    if (d?.last && !d.over && (!this.shell || stage.decor.span < stage.zoom * .94)) { const { clientX: x, clientY: y } = d.last, side = x < 34 ? -1 : x > stage.size.width - 34 ? 1 : 0, deep = y < this.top.getBoundingClientRect().bottom + 10 ? -1 : 0; if (side || deep) { const at = stage.decor.at, was = at.x + at.z, step = dt * 2.4 * stage.size.width / stage.span; stage.drag(-side * step, -deep * step); if (at.x + at.z !== was) this.carry(d.last); } }
   }
 
   // ---------- Pantalla ----------

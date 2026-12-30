@@ -321,3 +321,5 @@ Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El deta
 - **El ruido de la lámina sale de una textura.** Calcularlo punto a punto era lo más caro de la escena: la casa se pinta ahora en 78 ms y no en 96 (Chromium sin tarjeta gráfica; solo sirve para comparar). El prado sube de 50 a 57 porque ahora tiene árboles y agua vivos.
 - **La hora de la luz es la del reloj del móvil**; los momentos del día los sigue poniendo el motor. `Stage.setHour` solo funde uno con otro.
 - **El jardín de la Pradera del Rocío sigue siendo la lámina V5 de Codex**: no hay lámina V6 de huerto y no se inventa una.
+- **Al decorar manda lo que se ve en la pantalla** (`Decor.foot`). La planta y el sitio salen de dónde apoya la pieza en el dibujo; fuera del suelo, del borde que se vea más cerca del dedo. Calcularlo con el rayo y un rectángulo mandaba las piezas a la otra punta de la casa.
+- **Coger un mueble no acerca la vista** en las casas dibujadas: hay que ver a dónde se lleva.

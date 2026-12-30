@@ -116,6 +116,7 @@ Armario, escuela, generaciones y ampliación de contenido. Del mundo explorable 
 | Tanda 1 de muebles de cuatro caras: 20 piezas, capas delanteras, arrimar a los muros y lector por datos para las siguientes | hecho; probado en Swift (321 pruebas), en Chromium (caras, muros de la planta baja, criatura dentro, partidas anteriores) y en WebKitGTK 2.52.6 (24 vistas y la criatura durmiendo en tres camas). Los muros del altillo, solo en Swift. **Sin probar en Safari de iOS** |
 | Cosecha sin acumular, tiendas siempre abiertas, noche en los interiores y salas sin desenfoque | hecho; probado en Swift y en Chromium. **Sin probar en un iPhone real** |
 | Pradera del Rocío: paisaje continuo, prado V6, capas vivas, agua, mariposas, luciérnagas y luz por hora | hecho; probado en Chromium (`llegada.js`, `reanudar.js`, `antigua.js`, `heredada.js` y `vuelta.js`, más casa, prado y plaza de día y de noche) y en WebKitGTK 2.52.6. **Sin probar en Safari de iPhone: los 60 fotogramas por segundo no están medidos** |
+| Decorar: cada pieza queda donde se suelta, en las dos plantas y en los muros | hecho; probado arrastrando con el ratón en Chromium (`decorar.js`: ocho casas, partidas antiguas, 390×844, 320×568, 844×390 y 1280×800) y en WebKitGTK 2.52.6. **Sin probar en un iPhone real** |
 | V6 en los otros siete biomas y cuatro caras en el resto del catálogo | pendiente del visto bueno de Jaime al piloto y de los dibujos de Codex |
 
 ## Siguiente tarea

@@ -1,5 +1,13 @@
 # Cambios
 
+## 0.7.1: decorar pone cada cosa donde se suelta (30-12-2026)
+
+- **La casa se ve entera con el mueble en la mano.** Antes la vista se acercaba al cogerlo y medio suelo y el altillo quedaban fuera de la pantalla. Quien quiera acercarse, pellizca.
+- **Cada pieza va a donde señala el dedo.** Junto a las paredes, en la entrada o en el fondo del altillo saltaba a una esquina lejana. Donde no hay suelo dibujado se queda en el borde más cercano, y si el sitio está ocupado, en el hueco libre más próximo. Se ve mientras se lleva y al soltar no se mueve.
+- **Lo mismo en los muros**: reloj, cuadros y ventanas van al hueco de pared más cercano, no siempre al mismo muro.
+- Lo que se pone encima de un mueble (lámparas, jarrones) ya no desaparece al girarlo.
+- Prueba nueva: `decorar.js` lleva una pieza con el dedo a 42 puntos de la casa. `heredada.js` solo miraba tres esquinas y por eso no lo vio.
+
 ## 0.7.0: la Pradera del Rocío tiene vida propia (30-12-2026)
 
 Solo este bioma: los otros siete siguen como estaban.
