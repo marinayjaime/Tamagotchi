@@ -49,6 +49,37 @@ def terrain(home, town, full=None):
     # El agua de la hoja se funde con la de más abajo, y la de la izquierda con la que viene.
     im = q.im; b = blur(im, 2); sea = (b[..., 2] > b[..., 0] + .03) & (b @ GREY < .68) & pool; near = np.minimum(np.abs(rows - H + 8), 60).astype(np.float32); near = np.where((X > -8) & (X < 440), near, 60); side_ = np.where((Y[:, None] > 1350) & (Y[:, None] < H), np.minimum(np.abs(X[None] - 4), 60), 60); k = smooth(34, 6, np.minimum(near, side_)) * nd.gaussian_filter(nd.binary_erosion(sea, iterations=2).astype(np.float32), 1.5); im += (water - im) * k[..., None]
     return np.clip(im, 0, 1), field, best, pool
+def hem(im, town):
+    """El canto de abajo de la hoja, donde el arroyo cambiaba de color de golpe y se quedaban cortadas una piedra y una mata."""
+    ox, oy = PAD[:2]; Y = oy + H; out = im.copy(); x0, x1, deep = ox - 40, ox + 400, 110
+    wet = lambda p: (p[..., 2] > p[..., 0] - .01) & (p[..., 1] > p[..., 0] - .005)
+    # Bajo los juncos y los nenúfares quedaba una mancha verde: ahí también hay agua.
+    left = 90; pond = np.s_[Y - 190:Y, ox - left:ox + 200]; shape = [(left - 34, 1398), (left + 52, 1398), (left + 96, 1432), (left + 176, 1496), (left + 186, 1580), (left - 34, 1580)]
+    k = nd.gaussian_filter(poly(shape, (H + 60, W)).astype(np.float32), 9)[H - 190:H, :left + 200, None]; out[pond] += (im[Y:Y + 190, ox - left:ox + 200][::-1] - out[pond]) * k
+    # Y el canto izquierdo de la hoja, por encima del parche: mismo color a los dos lados.
+    b = blur(out, 2.5); rows = np.arange(Y - 200, Y); a, c = b[rows, ox - 12:ox - 4].mean(1), b[rows, ox + 5:ox + 13].mean(1); sure = (wet(a) & wet(c)).astype(np.float32); step = np.dstack([nd.gaussian_filter1d((c - a)[:, i] * sure, 5) / np.maximum(nd.gaussian_filter1d(sure, 5), .02) for i in range(3)])[0] * smooth(.05, .6, nd.gaussian_filter1d(sure, 5))[:, None]
+    side = np.s_[Y - 200:Y, ox - 110:ox]; pool = nd.gaussian_filter(nd.binary_opening(wet(b[side]), iterations=2).astype(np.float32), 1.2); out[side] += step[:, None] * (pool * smooth(-110, 0, np.arange(-110, 0)))[..., None]
+    band = np.s_[Y - 200:Y, ox - 8:ox + 8]; calm = nd.gaussian_filter(out, (5, 7, 0))[band]; k = nd.gaussian_filter(nd.binary_erosion(wet(blur(out, 2.5)[band]), iterations=1).astype(np.float32), 1.5) * np.sin(np.linspace(0, np.pi, 16)); out[band] += (calm - out[band]) * k[..., None]; b = blur(out, 2.5)
+    # El agua: el color de arriba entra en la de abajo y se va perdiendo.
+    over, under = b[Y - 14:Y - 3, x0:x1].mean(0), b[Y + 5:Y + 26, x0:x1].mean(0); sure = (wet(over) & wet(under)).astype(np.float32); step = np.dstack([nd.gaussian_filter1d((over - under)[:, i] * sure, 14) / np.maximum(nd.gaussian_filter1d(sure, 14), .02) for i in range(3)])[0] * smooth(.05, .6, nd.gaussian_filter1d(sure, 14))[:, None]
+    below = np.s_[Y - 1:Y + deep, x0:x1]; pool = nd.gaussian_filter(nd.binary_opening(wet(b[below]), iterations=2).astype(np.float32), 1.2); fall = 1 - smooth(0, deep, np.arange(-1, deep)); out[below] += step[None] * (pool * fall[:, None])[..., None]
+    # Las vetas y los reflejos no acaban a la vez: una franja se deshace en la otra.
+    band = np.s_[Y - 9:Y + 9, x0:x1]; calm = nd.gaussian_filter(out, (5, 9, 0))[band]; grain = (im - blur(im, 2))[Y + 30:Y + 48, x0:x1]; k = nd.gaussian_filter(nd.binary_erosion(wet(b[band]), iterations=1).astype(np.float32), 1.5) * np.sin(np.linspace(0, np.pi, 18))[:, None]; out[band] += (calm + grain * .8 - out[band]) * k[..., None]
+    # Donde el agua de la plaza acababa en escalones, una orilla de color que se deshace.
+    for line in ([(434, 1584), (426, 1596), (416, 1606), (414, 1618), (405, 1628), (400, 1642), (394, 1656), (392, 1670)], [(842, 1692), (832, 1708), (824, 1722), (815, 1733), (800, 1744), (787, 1752), (783, 1766), (772, 1780)]):
+        near = np.ones(FULL, bool)
+        for (xa, ya), (xb, yb) in zip(line, line[1:]):
+            for t in np.linspace(0, 1, 24): near[round(ya + (yb - ya) * t), round(xa + (xb - xa) * t)] = False
+        ys, xs = zip(*[(y, x) for x, y in line]); box = np.s_[min(ys) - 40:max(ys) + 40, min(xs) - 40:max(xs) + 40]; far = nd.distance_transform_edt(near[box]); here = out[box]; sure = nd.binary_erosion(wet(blur(out, 1.5)[box]), iterations=2).astype(np.float32); soft = nd.gaussian_filter(here * sure[..., None], (8, 12, 0)) / np.maximum(nd.gaussian_filter(sure, (8, 12)), .02)[..., None]
+        here += (soft - here) * (smooth(19, 5, far) * nd.gaussian_filter(sure, 1.2))[..., None]
+    # Y la piedra que quedaba a medio dibujar, cambiada por una entera de la misma lámina.
+    yy, xx = np.mgrid[-24:25, -46:47]; m = smooth(1, .8, np.hypot(xx / 45, yy / 23))[..., None]; src = im[1632 - 24:1632 + 25, 822 - 46:822 + 47]; to = np.s_[1580 - 24:1580 + 25, 442 - 46:442 + 47]; edge = lambda a: np.median(a[[6, 7, 41, 42]][:, 30:62].reshape(-1, 3), 0); out[to] += (src + (edge(out[to]) - edge(src)) * .7 - out[to]) * m
+    # La piedra de la plaza, con el hombro que le faltaba.
+    rock = [(449, 1137), (453, 1132), (458, 1128.6), (468, 1123.6), (480, 1118.4), (489.6, 1116.4), (484, 1121), (478, 1127), (474, 1132), (470, 1137)]; m = nd.gaussian_filter(poly(rock, (H, W)).astype(np.float32), .7)[1110:1137, 440:495, None]; at_ = np.s_[oy + 1510:oy + 1537, ox + 380:ox + 435]; out[at_] += (town[1110:1137, 440:495] - out[at_]) * np.clip(m * 1.3, 0, 1)
+    # Una mata de hierba de la propia lámina, donde la otra acababa a cuchillo.
+    tuft = im[1738:1766, 1106:1180]; base = blur(im, 9)[1738:1766, 1106:1180]; h, w = tuft.shape[:2]; yy, xx = np.mgrid[0:h, 0:w]; m = smooth(1, .72, np.hypot((xx - w / 2) / (w / 2), (yy - h / 2) / (h / 2)))[..., None]
+    for x, y in ((1146, Y - 20), (1182, Y - 15)): spot = np.s_[y:y + h, x:x + w]; out[spot] += (blur(im, 9)[Y + 16:Y + 17, x:x + w] + (tuft - base) - out[spot]) * m
+    return np.clip(out, 0, 1)
 if __name__ == '__main__':
     import sys, os; from PIL import Image; ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '../../NIDOV6/assets/world/'); load = lambda n: np.asarray(Image.open(ROOT + n + '.webp').convert('RGB'), np.float32) / 255
     im = terrain(load('dew-home'), load('dew-village'))[0]; Image.fromarray((im * 255).astype(np.uint8)).save(sys.argv[1])

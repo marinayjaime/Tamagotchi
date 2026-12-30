@@ -190,7 +190,7 @@ export class House {
       else { const long = Math.abs(info.w - info.d) > 3, k = long ? .62 : .5, W = w * (long ? .60 : .52), D = h * (long ? .62 : .5) * .55 / this.near.y, f = this.fore, r = this.right, p = (a, b) => V(at.x + r.x * a - f.x * b, y, at.z + r.z * a - f.z * b); void k; c = [p(-W, D), p(W, D), p(W, -D), p(-W, -D)]; }
       ground.quad(c, q, { flip, tint: sketch ? [1, 1, 1, .55] : tint }); this.boxes.set(item.id, { rug: this.rect(item), y: up, depth: -1e3 + up, top: V(at.x, up + .05, at.z) }); return;
     }
-    let P = V(at.x, at.y + lift, at.z), plane, flip = !faced && this.flipped(at.turn), b0; const [gu, gv] = one.ground ?? [.5, 0];
+    let P = V(at.x, at.y + lift, at.z), plane, tilt = 0, flip = !faced && this.flipped(at.turn), b0; const [gu, gv] = one.ground ?? [.5, 0];
     if (info.slot === 'top') {
       if (sketch) return; const host = this.plan.items.find(o => o.id === item.host), base = host && this.boxes.get(host.id), spot = art(base?.name)?.tops?.[item.spot]; if (!base?.where || !spot) return;
       P = base.where(base.flip ? 1 - spot[0] : spot[0], spot[1]).addScaledVector(this.near, .12 + (1 - spot[1]) * .1); plane = { at: P, way: base.way ?? this.fore } /* paralela a la del mueble: si no, el tablero le tapaba un trozo */; b0 = -h * .07 + (this.lifts.get(item.id) || 0);
@@ -198,31 +198,37 @@ export class House {
       const g = this.rect(item), W = g.w * U / 2, D = g.d * U / 2, front = V((this.corner > 0 ? W : -W), 0, D), edge = V((this.corner > 0 ? -W : W), 0, D), line = edge.clone().sub(V(-edge.x, 0, -D)).normalize(), way = V(-line.z, 0, line.x); if (way.dot(this.fore) < 0) way.negate();
       // La hoja va en la diagonal del hueco: así lo que está delante la tapa y lo que está detrás queda detrás, píxel a píxel.
       plane = { at: P.clone().addScaledVector(this.fore, -.12), way }; b0 = front.dot(this.up) * (faced ? .8 : (one.foot ?? .9) * Math.min(1, w / ((info.w + info.d) * U * .636) + .1));
+      if (faced && !one.level) {
+        // La cara que se ve es la que mira a la izquierda de la casa: su pie sigue esa dirección del suelo, como el muro de detrás. El dibujo no cambia, solo se inclina.
+        const along = this.foot_(item, info, at); tilt = along.dot(this.up) / along.dot(this.right); plane = { at: P.clone(), way: V(-along.z, 0, along.x).normalize() }; if (plane.way.dot(this.fore) < 0) plane.way.negate(); b0 = 0;
+      }
       // El apoyo que mide Codex es el que cae en el sitio, no el centro del recorte.
       P.addScaledVector(this.right, (.5 - gu) * w); b0 -= gv * h;
     }
-    const p = (a, b) => this.onto(P, a, b, plane), corners = [p(-w / 2, b0 + h), p(w / 2, b0 + h), p(w / 2, b0), p(-w / 2, b0)], where = (u, v) => p((u - .5) * w, b0 + v * h);
+    const p = (a, b) => this.onto(P, a, b + a * tilt, plane), corners = [p(-w / 2, b0 + h), p(w / 2, b0 + h), p(w / 2, b0), p(-w / 2, b0)], where = (u, v) => p((u - .5) * w, b0 + v * h);
     (sketch ? ground : stand).quad(corners, q, { flip, tint: sketch ? [1, 1, 1, .42] : tint, sway: one.sway || 0, phase: seed });
-    if (!sketch) this.ground_(item, info, { P, w, h, b0, q, flip, seed, sway: one.sway || 0, p, picked, base: name, up });
-    const a0 = P.dot(this.right), bb = P.dot(this.up) + b0; this.boxes.set(item.id, { l: a0 - w / 2, r: a0 + w / 2, b: bb, t: bb + h, depth: this.depth(P.x, P.z), plane: P, way: plane.way, flip, where, name, top: where(.5, 1) });
+    if (!sketch) this.ground_(item, info, { P, w, h, b0, q, flip, seed, tilt, sway: one.sway || 0, p, picked, base: name, up });
+    const a0 = P.dot(this.right), bb = P.dot(this.up) + b0; this.boxes.set(item.id, { l: a0 - w / 2, r: a0 + w / 2, b: bb, t: bb + h, tilt, depth: this.depth(P.x, P.z), plane: P, way: plane.way, flip, where, name, top: where(.5, 1) });
     if (one.glow && !sketch) this.gleam(glow, where(flip ? 1 - one.glow[0] : one.glow[0], one.glow[1]), info.lamp?.[3] || 1);
     // Dónde se apoya quien lo usa y lo que le queda por delante.
     const use = info.uses?.find(u => u.seat); if (one.seat && use && !sketch) {
       const seat = V(...this.mover(at)(...use.seat)), to = where(flip ? 1 - one.seat[0] : one.seat[0], one.seat[1]), d = to.clone().sub(seat), shift = this.right.clone().multiplyScalar(d.dot(this.right)).addScaledVector(this.up, d.dot(this.up)); this.seats.push({ at: seat, shift, id: item.id, kind, role: use.role });
-      const near = one.front && this.sprites.at(name + 'f'), front = { at: seat.clone().addScaledVector(this.fore, .8), way: this.fore }, ahead = (u, v) => this.onto(P, (u - .5) * w, b0 + v * h, front);
+      const near = one.front && this.sprites.at(name + 'f'), front = { at: seat.clone().addScaledVector(this.fore, .8), way: this.fore }, ahead = (u, v) => this.onto(P, (u - .5) * w, b0 + v * h + (u - .5) * w * tilt, front);
       // Lo que Codex dibuja por delante de quien lo usa; si no hay capa, el trozo del propio dibujo.
       if (near) stand.quad([ahead(0, 1), ahead(1, 1), ahead(1, 0), ahead(0, 0)], near, { tint }); else for (const shape of one.rim ?? []) stand.piece(shape, q, ahead, { flip, tint });
     }
   }
+  /** Hacia dónde corre el pie de la cara que se ve. */
+  foot_() { return V(0, 0, 1); }
   /** Lo que un mueble deja en el suelo: su silueta para la sombra y una mancha por pata. Lo que va encima de otro la deja en su tablero. */
-  ground_(item, info, { P, w, h, b0, q, flip, seed, sway, p, picked, base = item.kind, up = 0 }) {
+  ground_(item, info, { P, w, h, b0, q, flip, seed, tilt = 0, sway, p, picked, base = item.kind, up = 0 }) {
     const to = up > .5 ? this.loft_ : this;
     if (info.slot === 'top') { const c = p(0, h * .07 + b0).addScaledVector(this.near, -.045), rx = w * .46, ry = Math.max(.02, w * .13); const e = (a, b) => c.clone().addScaledVector(this.right, a * rx).addScaledVector(this.up, b * ry); this.rests.quad([e(-1, 1), e(1, 1), e(1, -1), e(-1, -1)], { u0: 0, u1: 1, v0: 1, v1: 0 }); return; }
     if (picked || (this.lifts.get(item.id) || 0) > .02) return; const prints = this.soil?.kit.feet?.muebles[base] ?? [[.5, .05, .34]], floor = (a, b) => { const t = p(a, b); return t.addScaledVector(this.near, (up - t.y) / this.near.y); };
-    let low = 0, sum = 0, l = 9, r = -9, back = 9, front = -9; for (const [u, v, half] of prints) { const at = floor(((flip ? 1 - u : u) - .5) * w, b0 + v * h), x = at.dot(this.right), z = this.depth(at.x, at.z), a = Math.max(.03, half * w); to.soles.push([x, z, a, Math.max(.03, Math.min(.16, a * .5))]); low += v * half; sum += half; l = Math.min(l, x - a); r = Math.max(r, x + a); back = Math.min(back, z); front = Math.max(front, z); }
+    let low = 0, sum = 0, l = Infinity, r = -Infinity, back = Infinity, front = -Infinity; for (const [u, v, half] of prints) { const at = floor(((flip ? 1 - u : u) - .5) * w, b0 + v * h), x = at.dot(this.right), z = this.depth(at.x, at.z), a = Math.max(.03, half * w); to.soles.push([x, z, a, Math.max(.03, Math.min(.16, a * .5))]); low += v * half; sum += half; l = Math.min(l, x - a); r = Math.max(r, x + a); back = Math.min(back, z); front = Math.max(front, z); }
     const D = Math.min(info.w, info.d) * U, deep = Math.max(D * .42, (front - back) / 2 + .06); to.bodies.push([(l + r) / 2, front - deep * .86, (r - l) / 2 + .05, deep]);
     // La silueta se pone de pie sobre la línea de las patas; lo que baja de ahí queda ya en el suelo.
-    const v0 = Math.min(.4, low / sum), line = floor(0, b0 + v0 * h), y = b => (b - v0) * h / this.up.y, at = (a, b) => line.clone().addScaledVector(this.right, a * w).setY(up + y(b)), cut = { ...q, v1: q.v1 + (q.v0 - q.v1) * v0 };
+    const v0 = Math.min(.4, low / sum), line = floor(0, b0 + v0 * h), y = b => (b - v0) * h / this.up.y, at = (a, b) => (tilt ? floor(a * w, b0 + v0 * h) : line.clone().addScaledVector(this.right, a * w)).setY(up + y(b)), cut = { ...q, v1: q.v1 + (q.v0 - q.v1) * v0 };
     to.falls.quad([at(-.5, 1), at(.5, 1), at(.5, v0), at(-.5, v0)], cut, { flip, sway, phase: seed });
   }
   gleam(bag, at, power) { const r = .55 + .42 * power, a = this.right.clone().multiplyScalar(r), b = this.up.clone().multiplyScalar(r); bag.quad([at.clone().sub(a).add(b), at.clone().add(a).add(b), at.clone().add(a).sub(b), at.clone().sub(a).sub(b)], { u0: 0, u1: 1, v0: 1, v1: 0 }, { tint: [1, 1, 1, .16 + .10 * power] }); }
@@ -282,7 +288,7 @@ export class House {
       const info = this.info[item.kind], box = this.boxes.get(item.id); if (!info || !box || only && !only(info, item)) continue; let on = false;
       if (box.rug) { const k = ((box.y || 0) - ray.origin.y) / ray.direction.y, x = ray.origin.x + ray.direction.x * k, z = ray.origin.z + ray.direction.z * k, q = box.rug; on = x > q.x * U && x < (q.x + q.w) * U && z > q.z * U && z < (q.z + q.d) * U; }
       else {
-        at.copy(ray.origin).addScaledVector(ray.direction, (box.plane.clone().sub(ray.origin)).dot(this.near) / ray.direction.dot(this.near)); const a = at.dot(this.right), b = at.dot(this.up), pad = info.slot === 'top' ? .10 : .03, wide = Math.max(pad, (finger - box.r + box.l) / 2), tall = Math.max(pad, (finger - box.t + box.b) / 2); if (a < box.l - wide || a > box.r + wide || b < box.b - tall || b > box.t + tall) continue;
+        at.copy(ray.origin).addScaledVector(ray.direction, (box.plane.clone().sub(ray.origin)).dot(this.near) / ray.direction.dot(this.near)); const a = at.dot(this.right), b = at.dot(this.up) - (box.tilt || 0) * (at.dot(this.right) - (box.l + box.r) / 2), pad = info.slot === 'top' ? .10 : .03, wide = Math.max(pad, (finger - box.r + box.l) / 2), tall = Math.max(pad, (finger - box.t + box.b) / 2); if (a < box.l - wide || a > box.r + wide || b < box.b - tall || b > box.t + tall) continue;
         const u = (a - box.l) / (box.r - box.l), v = (b - box.b) / (box.t - box.b); on = finger > 0 || box.rect || info.slot === 'top' || this.sprites.solid(box.name, box.flip ? 1 - u : u, v);
       }
       const near = box.depth + (info.slot === 'top' ? .4 : 0); if (on && (!best || near > best.near)) best = { id: item.id, near };

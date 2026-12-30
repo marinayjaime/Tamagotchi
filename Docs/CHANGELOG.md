@@ -1,5 +1,14 @@
 # Cambios
 
+## 0.7.2: los muebles siguen las paredes de la casa V6 (30-12-2026)
+
+- **Cómoda, camas y las demás piezas de cuatro caras se inclinan con la pared.** Estaban dibujadas en horizontal dentro de una casa en diagonal y parecían pegatinas. El dibujo es el mismo; solo cambia la inclinación, también en su sombra, en lo que lleva encima y en quien se sienta.
+- **La barandilla del altillo y la escalera se han vuelto a recortar**, listón a listón y al doble de definición. La cama asomaba con escalones y rebordes naranjas.
+- El suelo del altillo tapa lo que hay debajo: un armario alto ya no asoma por arriba. Las alfombras del altillo quedan detrás de la barandilla.
+- La mancha de contacto llega hasta el fondo de la casa. Los muebles de las paredes de atrás parecían flotar.
+- **El arroyo ya no tiene el corte horizontal** a la izquierda de la casa, ni la piedra y la mata partidas.
+- Las rachas de viento no pasan por dentro de la casa: parecían arañazos en el suelo.
+
 ## 0.7.1: decorar pone cada cosa donde se suelta (30-12-2026)
 
 - **La casa se ve entera con el mueble en la mano.** Antes la vista se acercaba al cogerlo y medio suelo y el altillo quedaban fuera de la pantalla. Quien quiera acercarse, pellizca.

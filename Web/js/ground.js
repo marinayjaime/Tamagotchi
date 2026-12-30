@@ -27,9 +27,9 @@ export class GroundKit {
   }
   /** Se deja de usar el motor y se vuelve al dibujo de antes. */
   fail(error) { if (this.ok === false) return; console.error(error); this.ok = false; for (const ground of this.grounds) ground.retreat(); }
-  /** Una capa: en gris y sin suavizar, que cada valor es una distancia. */
+  /** Una capa, sin suavizar, que cada valor es una distancia. Rojo: dónde cae sombra. Verde: qué tapa lo de detrás. Casi siempre son iguales. */
   layer(name) {
-    if (!this.maps.has(name)) this.maps.set(name, new THREE.TextureLoader().loadAsync(`../Art/paper/${name}.webp`).then(map => { map.format = THREE.RedFormat; map.colorSpace = THREE.NoColorSpace; map.generateMipmaps = false; map.minFilter = map.magFilter = THREE.NearestFilter; map.unpackAlignment = 1; map.needsUpdate = true; return map; }).catch(error => { this.maps.delete(name); throw error; }));
+    if (!this.maps.has(name)) this.maps.set(name, new THREE.TextureLoader().loadAsync(`../Art/paper/${name}.webp`).then(map => { map.format = THREE.RGFormat; map.colorSpace = THREE.NoColorSpace; map.generateMipmaps = false; map.minFilter = map.magFilter = THREE.NearestFilter; map.unpackAlignment = 1; map.needsUpdate = true; return map; }).catch(error => { this.maps.delete(name); throw error; }));
     return this.maps.get(name);
   }
   forget(keep) { for (const [name, task] of this.maps) if (!keep.includes(name)) { this.maps.delete(name); task.then(map => map.dispose()).catch(() => {}); } }
@@ -81,7 +81,7 @@ const LEVEL_VERTEX = 'uniform vec4 uFit; uniform vec2 uTilt; uniform vec2 uSize;
 /** Lo pintado de pie en la lámina, puesto a su distancia. No se ve: solo tapa lo que tiene detrás. */
 const DEPTH_VERTEX = 'uniform float uFlip; varying vec2 vAt; varying vec3 vEye; void main() { vAt = vec2(uFlip > .5 ? 1. - uv.x : uv.x, uv.y); vEye = (modelViewMatrix * vec4(position, 1.)).xyz; gl_Position = projectionMatrix * vec4(vEye, 1.); }';
 const DEPTH = `uniform sampler2D uLayer; uniform float uMirror; uniform vec4 uPin; uniform vec2 uTilt; uniform mat4 projectionMatrix; varying vec2 vAt; varying vec3 vEye;
-  void main() { if (min(vAt.x, vAt.y) < 0. || max(vAt.x, vAt.y) > 1.) discard; float v = floor(texture2D(uLayer, vec2(uMirror > .5 ? 1. - vAt.x : vAt.x, vAt.y)).r * 255. + .5); if (v < .5 || v > 254.5) discard;
+  void main() { if (min(vAt.x, vAt.y) < 0. || max(vAt.x, vAt.y) > 1.) discard; float v = floor(texture2D(uLayer, vec2(uMirror > .5 ? 1. - vAt.x : vAt.x, vAt.y)).g * 255. + .5); if (v < .5 || v > 254.5) discard;
     float foot = (v - 1.) / 253. * uPin.w * uPin.y, y = (1. - vAt.y) * uPin.y, deep = (foot - uPin.x) / uPin.z / uTilt.y * uTilt.x + max(0., foot - y) / uPin.z / uTilt.x * uTilt.y;
     vec4 p = projectionMatrix * vec4(vEye.xy, vEye.z + deep, 1.); gl_FragDepth = clamp(p.z / p.w * .5 + .5, 0., 1.); gl_FragColor = vec4(0.); }`;
 /** Las matas y los árboles pintados en el prado también echan sombra. */
@@ -112,7 +112,7 @@ export class Ground {
     if (plate) {
       const layer = { value: null }, mirror = { value: spec.mirror ? 1 : 0 }, flip = plate.material.uniforms.uFlip; floor.layer = layer;
       floor.sheet = add(new THREE.Mesh(plate.mesh.geometry, underfoot(new THREE.ShaderMaterial({ defines: { PLATE: 1 }, uniforms: { ...this.shared, uLayer: layer, uMirror: mirror, uFlip: flip }, vertexShader: PLATE_VERTEX, fragmentShader: LAY, depthTest: false, toneMapped: false })))); floor.sheet.renderOrder = -8;
-      floor.peg = { value: new THREE.Vector4() }; floor.relief = add(new THREE.Mesh(plate.mesh.geometry, new THREE.ShaderMaterial({ uniforms: { uLayer: layer, uMirror: mirror, uFlip: flip, uPin: floor.peg, uTilt: { value: new THREE.Vector2(Math.cos(spec.pitch ?? PITCH), Math.sin(spec.pitch ?? PITCH)) } }, vertexShader: DEPTH_VERTEX, fragmentShader: DEPTH, colorWrite: false, toneMapped: false }))); floor.relief.renderOrder = -7;
+      floor.peg = { value: new THREE.Vector4() }; floor.relief = add(new THREE.Mesh(plate.mesh.geometry, new THREE.ShaderMaterial({ uniforms: { uLayer: layer, uMirror: mirror, uFlip: flip, uPin: floor.peg, uTilt: { value: new THREE.Vector2(Math.cos(spec.pitch ?? PITCH), Math.sin(spec.pitch ?? PITCH)) } }, vertexShader: DEPTH_VERTEX, fragmentShader: DEPTH, colorWrite: false, toneMapped: false }))); floor.relief.renderOrder = -9.5;
       if (spec.casts?.length) floor.pieces = this.painted(floor);
     } else for (const level of spec.levels ?? [spec.level ?? 0]) {
       const at = spec.scene, uniforms = { ...this.shared }; if (at) Object.assign(uniforms, { uMap: { value: at.map }, uFit: { value: at.fit }, uTilt: { value: at.tilt }, uSize: { value: at.size } }); else Object.assign(uniforms, { uFit: { value: new THREE.Vector4(0, 0, 1, 0) }, uTilt: { value: new THREE.Vector2(COS, SIN) }, uSize: { value: new THREE.Vector2(1, 1) } });

@@ -21,6 +21,8 @@ const MOTES = { spring: 'petals', autumn: 'leaves' };
 
 /** Fuera de casa, el tiempo cae alrededor de lo que se mira: x, z y si se está fuera. */
 const OUT = { value: new THREE.Vector3() };
+/** La casa se ve abierta: lo que pasa por delante de ella, tal como se mira, no se dibuja. */
+const BEFORE = `float before(vec3 p) { if (uOut.z > .5) return 1.; vec3 d = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]); float k = 1.; for (int i = 0; i < 3; i++) { vec3 g = p + d * ((float(i) * 1.25 - p.y) / max(d.y, .1)); k *= 1. - step(abs(g.x), uHome.x + .35) * step(uHome.y - .35, g.z) * step(g.z, uHome.z + .35); } return k; }`;
 /** Lo que cae: `count` piezas repartidas por el jardín, que se saltan la casa para que no llueva dentro. */
 function falling(count, uniforms, own, vertex, fragment, order = 7) {
   const g = new THREE.InstancedBufferGeometry(), seeds = new Float32Array(count * 4);
@@ -30,8 +32,7 @@ function falling(count, uniforms, own, vertex, fragment, order = 7) {
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uTime: uniforms.uTime, uHome: uniforms.uHome, uOn: { value: 0 }, uSlant: { value: 0 }, uShine: { value: new THREE.Color(1, 1, 1) }, uOut: OUT, ...own }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
     vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec4 uHome; uniform float uOn; uniform float uSlant; uniform vec3 uOut; varying vec2 vQ; varying float vK; varying float vS;
       float open(vec2 p) { return uOut.z > .5 ? 1. : 1. - step(abs(p.x), uHome.x + .5) * step(uHome.y - .3, p.y) * step(p.y, uHome.z + .1); }
-      // La casa se ve abierta: lo que cae por delante de ella, tal como se mira, no se dibuja.
-      float before(vec3 p) { if (uOut.z > .5) return 1.; vec3 d = vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]); float k = 1.; for (int i = 0; i < 3; i++) { vec3 g = p + d * ((float(i) * 1.25 - p.y) / max(d.y, .1)); k *= 1. - step(abs(g.x), uHome.x + .35) * step(uHome.y - .35, g.z) * step(g.z, uHome.z + .35); } return k; }
+      ${BEFORE}
       void main() { vQ = position.xy; vS = seed.w; ${vertex} }`,
     fragmentShader: `varying vec2 vQ; varying float vK; varying float vS; uniform vec3 uShine; ${fragment}` }));
   mesh.frustumCulled = false; mesh.renderOrder = order; mesh.visible = false; mesh.count_ = count;
@@ -65,12 +66,12 @@ function buildGusts(uniforms) {
   g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); g.setIndex(index);
   g.setAttribute('seed', new THREE.InstancedBufferAttribute(new Float32Array(Array.from({ length: count }, (_, i) => [(i * .618) % 1, (i * .755) % 1, (i * .381 + .2) % 1, (i * .57) % 1]).flat()), 4)); g.instanceCount = count;
   const mesh = new THREE.Mesh(g, new THREE.ShaderMaterial({ uniforms: { uTime: uniforms.uTime, uHome: uniforms.uHome, uOut: OUT, uOn: { value: 0 }, uShine: { value: new THREE.Color(1, 1, 1) } }, transparent: true, depthWrite: false, toneMapped: false, side: THREE.DoubleSide,
-    vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec4 uHome; uniform vec3 uOut; varying vec2 vQ; varying float vT;
+    vertexShader: `attribute vec4 seed; uniform float uTime; uniform vec4 uHome; uniform vec3 uOut; varying vec2 vQ; varying float vT; varying float vK; ${BEFORE}
       vec3 path(float u) { float k = u * 9. - 4.5, y = 1.1 + 1.5 * seed.y + .18 * sin(k * 1.1 + seed.x * 9.), z = mix(uHome.z + .7, 6.8, seed.z) + .4 * sin(k * .5 + seed.w * 6.); if (uOut.z > .5) z = uOut.y + mix(-3.5, 4., seed.z); vec3 p = vec3(uOut.x * uOut.z + k + (seed.x - .5) * 5., y, z);
         float c = smoothstep(.52, .60, u) * smoothstep(.86, .78, u), a = (u - .52) / .34 * 6.283; if (u > .52 && u < .86) { p.x += -(u - .52) * 9. * .8 + sin(a) * mix(.36, .2, uOut.z); p.y += (1. - cos(a)) * mix(.36, .2, uOut.z); } else if (u >= .86) p.x -= .34 * 9. * .8; return p; }
-      void main() { float u = position.x; vec4 a = viewMatrix * vec4(path(u), 1.), b = viewMatrix * vec4(path(u + .01), 1.); vec2 d = normalize(b.xy - a.xy + vec2(1e-5)); vQ = position.xy; float cycle = 5.5 + 2. * seed.w; vT = fract(uTime / cycle + seed.x) * 2.4 - .3;
+      void main() { float u = position.x; vec4 a = viewMatrix * vec4(path(u), 1.), b = viewMatrix * vec4(path(u + .01), 1.); vec2 d = normalize(b.xy - a.xy + vec2(1e-5)); vQ = position.xy; vK = before(path(u)); float cycle = 5.5 + 2. * seed.w; vT = fract(uTime / cycle + seed.x) * 2.4 - .3;
         a.xy += vec2(-d.y, d.x) * position.y * mix(.012, .007, uOut.z); gl_Position = projectionMatrix * a; }`,
-    fragmentShader: `varying vec2 vQ; varying float vT; uniform float uOn; uniform vec3 uShine; void main() { float a = smoothstep(vT - .34, vT - .1, vQ.x) * smoothstep(vT + .02, vT - .03, vQ.x) * (1. - vQ.y * vQ.y) * .42 * uOn; if (a < .01) discard; gl_FragColor = vec4(vec3(1., .99, .95) * uShine, a * uShine.r); }` }));
+    fragmentShader: `varying vec2 vQ; varying float vT; varying float vK; uniform float uOn; uniform vec3 uShine; void main() { float a = smoothstep(vT - .34, vT - .1, vQ.x) * smoothstep(vT + .02, vT - .03, vQ.x) * (1. - vQ.y * vQ.y) * .42 * uOn * vK; if (a < .01) discard; gl_FragColor = vec4(vec3(1., .99, .95) * uShine, a * uShine.r); }` }));
   mesh.frustumCulled = false; mesh.renderOrder = 7; mesh.visible = false; return mesh;
 }
 /** Arco de siete tonos pastel que nace detrás de la casa. */
