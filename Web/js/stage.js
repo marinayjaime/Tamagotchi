@@ -13,7 +13,7 @@ import { portray, useFaces } from './sprites.js';
 import { Sky } from './sky.js';
 import { paint, washed, FOV, HALF } from './paint.js';
 import { edgeTone, tall } from './screen.js';
-import { Paper, Page, YAW, PITCH, shadeFloor } from './paper.js';
+import { Paper, Page, YAW, PITCH, shadeFloor, air } from './paper.js';
 import { tickCards, card, outside } from './cards.js';
 import { Ground, GroundKit } from './ground.js';
 
@@ -36,6 +36,13 @@ export const LIGHTS = {
   dusk: { sun: [11, 9.5, 8], light: '#ffd2ac', shade: '#b98fa6', cosy: '#dcb692', haze: ['#e08a78', .7], lamp: .75, glow: 1.0, pane: '#9a86c2', low: '#ffad78' },
   night: { sun: [6, 14, 8], light: '#9498d4', shade: '#7377b8', cosy: '#a87f5c', haze: ['#2a3266', .96], lamp: 1.5, glow: 1.5, pane: '#27306a', low: '#5a5fa0' },
 };
+/** El cielo de las láminas que lo tienen aparte: arriba, en el horizonte, cuánto tapa al pintado y cuánto es de noche. De día manda el que pintó Codex. */
+const SKIES = { dawn: ['#8fadd6', '#ffd3b2', .78, .10], day: ['#8fb8d6', '#dcecf2', 0, 0], dusk: ['#7078b6', '#ffb18a', .86, .24], night: ['#141b42', '#4c5793', .97, 1] };
+/** La luz no cambia de golpe: va de un momento al siguiente con el reloj (minutos desde medianoche). Los momentos son los del motor (`DayPhase`). */
+const CLOCK = [[0, 'night'], [335, 'night'], [385, 'dawn'], [455, 'dawn'], [545, 'day'], [1075, 'day'], [1160, 'dusk'], [1235, 'dusk'], [1320, 'night'], [1440, 'night']];
+const momentOf = m => m >= 360 && m < 510 ? 'dawn' : m >= 510 && m < 1140 ? 'day' : m >= 1140 && m < 1290 ? 'dusk' : 'night';
+/** Entre qué dos momentos se está y cuánto se ha pasado al segundo. */
+const between = (minutes, phase) => { if (minutes === null || momentOf(minutes) !== phase) return [phase, phase, 0]; const i = Math.max(1, CLOCK.findIndex(([at]) => at > minutes)), [a, from] = CLOCK[i - 1], [b, to] = CLOCK[i]; const k = (minutes - a) / (b - a); return [from, to, k * k * (3 - 2 * k)]; };
 const CARING = new Set(['Eat', 'Drink', 'Bathe', 'Birth', 'Evolve']);
 const MOODS = { hungry: ['sad', 'small'], thirsty: ['sad', 'small'], exhausted: ['half', 'small'], dirty: ['open', 'wavy'], needsToilet: ['wide', 'wavy'], sad: ['sad', 'sad'], lonely: ['sad', 'small'], bored: ['half', 'flat'], uncomfortable: ['sad', 'flat'], happy: ['open', 'open'], radiant: ['sparkle', 'open'] };
 
@@ -75,7 +82,8 @@ export class Stage {
     this.fx.onCue = name => this.onCue?.(name);
     this.yard = new Yard(this.scene, this.uniforms, this.fx);
     this.sky = new Sky(this.scene, this.uniforms, this.fx);
-    this.house = new House(this.uniforms); this.scene.add(this.house.root); this.fx.physics.view = this.house; this.paper = new Paper(this.scene, this.uniforms); this.house.onDress = (floor, paper) => this.paper.dress(floor, paper).catch(error => console.error(error)); this.local = new RoomPlate(); this.scene.add(this.local.mesh); this.shadow = shadeFloor(this.house.uniforms.uNook.value); this.scene.add(this.shadow);
+    this.house = new House(this.uniforms); this.scene.add(this.house.root); this.fx.physics.view = this.house; this.paper = new Paper(this.scene, this.uniforms); this.paper.warm = plate => { const { uMap, uLife } = plate.material.uniforms; for (const map of [uMap.value, uLife?.value]) if (map) this.renderer.initTexture(map); this.renderer.compileAsync(plate.mesh, this.camera, this.scene).catch(() => {}); };      // con tiempo, para que pasar la hoja no dé un tirón
+    this.house.onDress = (floor, paper) => this.paper.dress(floor, paper).catch(error => console.error(error)); this.local = new RoomPlate(); this.scene.add(this.local.mesh); this.shadow = shadeFloor(this.house.uniforms.uNook.value); this.scene.add(this.shadow);
     // El suelo: una sola luz para las sombras de todo, y lo que queda delante de qué.
     this.soil = new GroundKit(); this.ground = this.yard.ground = this.house.soil = new Ground(this.scene, this.soil, () => this.sense()); this.ground.house = this.house; this.ground.onRetreat = () => { this.paper.layered = this.fx.grounded = false; if (this.house.plan) this.house.shade(); }; this.stepIn(this.ground, this.petHolder, {}); this.stepIn(this.ground, this.guest.petHolder, { feet: () => this.guest.record?.soles, kind: () => this.guest.record?.look, strength: 1 }); this.renderer.debug.onShaderError = (gl, program, vertex, fragment) => { console.error('sombreador', gl.getProgramInfoLog(program), gl.getShaderInfoLog(vertex), gl.getShaderInfoLog(fragment)); this.soil.fail(new Error('un dibujo no se ha podido preparar')); };
     this.loader = new GLTFLoader();
@@ -395,15 +403,20 @@ export class Stage {
   setMood(mood) { this.mood = MOODS[mood] || null; }
   /** `own`: lo pide el cine. Lo que pida el juego mientras tanto se guarda para después. */
   setLighting(phase, lampOn, own = false) { if (this.cine && !own) { this.asked = [phase, lampOn]; return; } if (!own) this.asked = null; if (this.lighting.phase === phase && this.lighting.lampOn === lampOn) return; this.lighting = { phase, lampOn }; this.applyLighting(); this.applyMotes(); }
+  /** Qué hora es, en minutos desde medianoche: la luz va cambiando con ella. */
+  setHour(minutes) { const m = Math.round(minutes); if (m === this.minutes) return; this.minutes = m; this.applyLighting(); }
   /** Tinte de luz del bioma (data/biomes.json). */
   setTint(tint, accent) { this.tint = tint || [1, 1, 1]; this.accent = accent || this.accent; this.applyLighting(); }
 
   /** Calcula la luz que toca; `glide` va hacia ella poco a poco, salvo la primera vez. */
   applyLighting(now = false) {
-    const { phase, lampOn } = this.lighting, look = LIGHTS[phase] || LIGHTS.day, color = value => new THREE.Color(value), tint = c => { c.r *= this.tint[0]; c.g *= this.tint[1]; c.b *= this.tint[2]; return c; };
-    this.goal = { light: tint(color(look.light)), shade: tint(color(look.shade)), back: washed(tint(color(this.world?.info.lawn || '#93c15a')), color(look.light)),
-      sun: new THREE.Vector3(...look.sun), cosy: color(look.cosy), lamp: look.lamp * (lampOn ? 1 : .18), glow: look.glow * (lampOn ? 1 : .45), pane: color(look.pane), low: color(look.low) };
+    const { phase, lampOn } = this.lighting, [from, to, k] = between(this.minutes ?? null, LIGHTS[phase] ? phase : 'day'), a = LIGHTS[from], b = LIGHTS[to], num = key => a[key] + (b[key] - a[key]) * k, color = key => new THREE.Color(a[key]).lerp(new THREE.Color(b[key]), k), tint = c => { c.r *= this.tint[0]; c.g *= this.tint[1]; c.b *= this.tint[2]; return c; };
+    this.goal = { light: tint(color('light')), shade: tint(color('shade')), back: washed(tint(new THREE.Color(this.world?.info.lawn || '#93c15a')), color('light')),
+      sun: new THREE.Vector3(...a.sun).lerp(new THREE.Vector3(...b.sun), k), cosy: color('cosy'), lamp: num('lamp') * (lampOn ? 1 : .18), glow: num('glow') * (lampOn ? 1 : .45), pane: color('pane'), low: color('low') };
     this.sky.shine(this.goal, phase); edgeTone('#' + this.goal.back.getHexString());
+    // El cielo aparte: el de la hora, cubierto si hace malo.
+    const [p, q] = [SKIES[from], SKIES[to]], sky = i => new THREE.Color(p[i]).lerp(new THREE.Color(q[i]), k), night = p[3] + (q[3] - p[3]) * k, grey = this.sky.report ? this.sky.look.haze[1] * (.45 + .55 * this.sky.report.strength) : 0, haze = new THREE.Color(this.sky.look.haze[0]).multiplyScalar(1 - .82 * night);
+    Object.assign(this.goal, { skyTop: sky(0).lerp(haze, grey * .8), skyLow: sky(1).lerp(haze, grey), skyMix: Math.max(p[2] + (q[2] - p[2]) * k, grey), night });
     if (now) this.glide(1);
   }
   glide(k) {
@@ -411,7 +424,7 @@ export class Stage {
     paint.uLight.value.lerp(g.light, k); paint.uShade.value.lerp(g.shade, k); paint.uCosy.value.lerp(g.cosy, k);
     this.scene.background.lerp((this.far_ ??= new THREE.Color()).copy(g.back).lerp(washed((this.white ??= new THREE.Color()).set('#eef3f8'), g.light), u.uSnow.value * .96), k); u.uSky.value.copy(this.scene.background).convertLinearToSRGB();
     if (this.key.position.distanceToSquared(g.sun) > .0004) this.key.position.lerp(g.sun, k);
-    near(paint.uLampOn, 'value', g.lamp); near(u.uLamp, 'value', g.lamp); near(u.uGlow, 'value', g.glow); u.uPane.value.lerp(g.pane, k); u.uPaneLow.value.lerp(g.low, k);
+    air.uSkyTop.value.lerp(g.skyTop, k); air.uSkyLow.value.lerp(g.skyLow, k); near(air.uSkyMix, 'value', g.skyMix); near(air.uNight, 'value', g.night); near(paint.uLampOn, 'value', g.lamp); near(u.uLamp, 'value', g.lamp); near(u.uGlow, 'value', g.glow); u.uPane.value.lerp(g.pane, k); u.uPaneLow.value.lerp(g.low, k);
   }
 
   // ---------- Fotograma ----------
@@ -625,7 +638,7 @@ export class Stage {
   }
   /** Se toca el paisaje: si es un árbol o agua de la lámina, responde. Devuelve qué era. */
   stir(clientX, clientY) {
-    if (this.place !== 'home' || this.local.room || this.decor) return null; const ray = this.ray(clientX, clientY).clone(), what = this.paper.touch(ray); if (!what) return null;
+    if (this.place === 'garden' || this.local.room || this.decor) return null; const ray = this.ray(clientX, clientY).clone(), what = this.paper.touch(ray); if (!what) return null;
     if (what === 'tree' && !this.fx.still) this.fx.shed(this.paper.felt, this.house.right); return what;
   }
   /** Dónde está un mueble, para dibujar algo encima. */

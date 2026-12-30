@@ -114,6 +114,7 @@ def main():
     if 'jardines' in want: [keep('capa_garden_' + b, garden(b)) for b in STANDS]
     [keep('capa_home_' + b, house(b)) for b in HOMES if 'casas' in want or 'casa:' + b in want]
     for b in FROM:
-        if 'prados' in want or 'prado:' + b in want: im, casts = field(b); keep('capa_prado_' + b, im); book['prados'][b] = casts
+        if b != 'dewmeadow' and ('prados' in want or 'prado:' + b in want):      # el de la Pradera del Rocío, en `rocio_prado.py`
+            im, casts = field(b); keep('capa_prado_' + b, im); book['prados'][b] = casts
     json.dump(book, open(path, 'w'), separators=(',', ':')); print(done)
 if __name__ == '__main__': main()

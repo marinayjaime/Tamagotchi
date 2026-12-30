@@ -2,6 +2,7 @@
 // Su relieve no se ve: solo dice qué queda delante de qué, para que la criatura pase por detrás de un árbol pintado. Cada punto del relieve lleva encima el píxel que le toca.
 import * as THREE from '../vendor/three.module.min.js';
 import { Plate, FRAGMENT, sheet, glows } from './paper.js';
+import { openVivo } from './vivo.js';
 import { card, known, materialOf, sheetOf } from './cards.js';
 
 const VERTEX = `uniform vec4 uFit; uniform vec2 uTilt; uniform vec2 uSize; uniform float uSpan; varying vec2 vAt; varying vec2 vReal; varying float vUp;
@@ -25,17 +26,17 @@ export async function dressScene(gltf, id, uniforms, inside = false) {
     `posts`: puestos (`me`, la criatura; `by`, quien está a su lado). `things`: donde aparece lo que se recoge. */
 export const SHEETS = {
   market: {
-    name: 'dewmeadow_plaza', unit: 104, pitch: .37, pin: [512, 800], sky: '#a9cde2', crowns: [[205, 40, 250, 130], [60, 770, 120, 130], [768, 215, 92, 72], [950, 1120, 100, 100], [935, 130, 120, 75]],
+    name: 'dewmeadow_plaza', unit: 104, pitch: .37, pin: [512, 800], sky: '#a9cde2', alive: 'plaza',
     lamps: [[267, 384, 1.1], [868, 472, .95]],
     posts: [{ me: [395, 800], by: [560, 760] }, { me: [250, 545], by: [395, 760] }, { me: [712, 985], by: [545, 830] }], things: [[250, 800], [690, 735], [650, 1180], [560, 1330]]
   }
 };
-export async function dressSheet({ name, unit, pitch, pin, sky, crowns, lamps }, uniforms) {
-  const [map, life] = await Promise.all([sheet(`../Art/paper/scene_${name}.webp`), sheet(`../Art/paper/vida_${name}.webp`)]), { width, height } = map.image, place = new THREE.Group(), back = new Plate(-20, uniforms, { alive: true }), box = [-pin[0] / unit, (width - pin[0]) / unit, (pin[1] - height) / unit, pin[1] / unit];
-  back.show(map); back.pin(pin, new THREE.Vector3(), unit, 0, false, pitch); back.enliven(life, crowns); place.add(back.mesh); place.back = back;
+export async function dressSheet({ name, unit, pitch, pin, sky, alive, lamps }, uniforms) {
+  const [map, life, about] = await Promise.all([sheet(`../Art/paper/scene_${name}.webp`), sheet(`../Art/paper/vida_${name}.webp`), openVivo()]), { width, height } = map.image, place = new THREE.Group(), back = new Plate(-20, uniforms, { alive: true }), box = [-pin[0] / unit, (width - pin[0]) / unit, (pin[1] - height) / unit, pin[1] / unit];
+  back.show(map); back.pin(pin, new THREE.Vector3(), unit, 0, false, pitch); back.enliven(life, about, alive); place.add(back.mesh); place.back = back;
   place.userData = { plate: { unit, pitch, box, size: [width, height] }, sky, wide: width / unit, anchors: {}, sites: {}, lamps: [] }; place.sheet = { map, size: new THREE.Vector2(width, height), fit: new THREE.Vector4(...pin, unit, 0), tilt: new THREE.Vector2(Math.cos(pitch), Math.sin(pitch)) };
   const lit = glows(lamps.map(([x, y, r]) => [x - pin[0], pin[1] - y, 0, r * unit]), uniforms); lit.material.uniforms.uK.value = 1.5; lit.scale.setScalar(1 / unit); lit.rotation.copy(back.mesh.rotation); lit.renderOrder = -6; place.add(lit);
-  place.dispose = () => { back.mesh.geometry.dispose(); back.material.dispose(); lit.geometry.dispose(); lit.material.dispose(); }; return place;
+  place.dispose = () => { back.grove?.dispose(); back.mesh.geometry.dispose(); back.material.dispose(); lit.geometry.dispose(); lit.material.dispose(); }; return place;
 }
 /** El punto del suelo que cae en ese píxel de una lámina suelta. */
 const onSheet = ({ unit, pitch, pin }, [px, py]) => [(px - pin[0]) / unit, (py - pin[1]) / unit / Math.sin(pitch)];

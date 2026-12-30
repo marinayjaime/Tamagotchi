@@ -141,7 +141,7 @@ function atmosphere() {
   // La llegada ocurre al amanecer, sea la hora que sea fuera.
   const phase = arriving() ? (['home', 'welcome'].includes(state.cozy.intro) ? 'dawn' : 'day') : state.phase;
   stage.setTint(look.tint, look.accent); stage.setMood(state.snapshot?.mood); stage.setSky(arriving() ? { ...state.sky, kind: 'clear' } : state.sky, where); stage.setMotes(look.motes);
-  document.documentElement.dataset.sky = phase;
+  document.documentElement.dataset.sky = phase; const now = new Date(Date.now() + (state.clockOffset || 0) * 1000); stage.setHour(now.getHours() * 60 + now.getMinutes());
   stage.setLighting(phase, state.save.home.lampOn || !HERE.includes(view)); sound.setSky(stage.world && !arriving() ? state.sky : null); sound.setBiome(look, phase === 'night' || phase === 'dusk', where);
 }
 

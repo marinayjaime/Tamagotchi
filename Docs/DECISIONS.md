@@ -317,3 +317,7 @@ Jaime: «simulador de vida cozy, contemplativo y de progresión lenta». El deta
 - **La capa `-front` va por delante de la criatura y el mueble por detrás.** Dentro de un mueble no se dibuja lo que lleve en la mano.
 - **Los retratos se hacen siempre con la misma medida.** Los hechos dentro de la casa V6 heredaban el estirado de su cámara y la cara salía baja.
 - **Se publica siempre en la dirección principal y nunca más en `/nuevo/`** (Jaime). La carpeta se queda como estaba en la 0.5.0; no se borra porque alguien pudo añadirla a su pantalla de inicio y ahí tendría su partida.
+- **Lo que se mueve está recortado, no deformado** (`Web/js/vivo.js`, `ArtStudio/paper/vivo.py`). Todas las piezas de una lámina se dibujan de una vez y las mueve la tarjeta gráfica; el fondo de debajo está repuesto. Antes ondulaba la lámina entera y parecía de gelatina.
+- **El ruido de la lámina sale de una textura.** Calcularlo punto a punto era lo más caro de la escena: la casa se pinta ahora en 78 ms y no en 96 (Chromium sin tarjeta gráfica; solo sirve para comparar). El prado sube de 50 a 57 porque ahora tiene árboles y agua vivos.
+- **La hora de la luz es la del reloj del móvil**; los momentos del día los sigue poniendo el motor. `Stage.setHour` solo funde uno con otro.
+- **El jardín de la Pradera del Rocío sigue siendo la lámina V5 de Codex**: no hay lámina V6 de huerto y no se inventa una.

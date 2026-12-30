@@ -1,5 +1,16 @@
 # Cambios
 
+## 0.7.0: la Pradera del Rocío tiene vida propia (30-12-2026)
+
+Solo este bioma: los otros siete siguen como estaban.
+
+- **Un solo paisaje.** El camino, el arroyo, los montes y los árboles que rodean la casa siguen enteros hasta los bordes. El prado se rehace con las mismas piezas V6; el anterior era un collage de otra época.
+- **Cada cosa se mueve por su cuenta.** Unas 680 piezas sueltas (racimos de hojas, setos, flores, juncos, nenúfares y nubes) giran de su rama o se doblan desde la raíz. Ninguna lámina se deforma entera.
+- **Al tocar un árbol** se agita ese árbol, primero cerca del dedo, y vuelve a su sitio. Los setos, las flores y el agua también responden.
+- **El agua corre**, brilla a ratos y lame la orilla.
+- **Mariposas de día, luciérnagas de noche y hojas que bajan por el agua.** Con lluvia o nieve cuajada no salen los bichos.
+- **La luz sigue el reloj** sin saltos entre amanecer, día, atardecer y noche, con su cielo, sus estrellas y sus ventanas.
+
 ## 0.6.0: muebles de cuatro caras, tanda 1 (29-12-2026)
 
 Primera tanda del catálogo cardinal de Codex (`NIDOV6/furniture/`, commit `7bd386b`): 20 muebles, 80 vistas y 12 capas delanteras.
