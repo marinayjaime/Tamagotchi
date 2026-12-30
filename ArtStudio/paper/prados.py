@@ -77,7 +77,7 @@ def dress(name):
 if __name__ == '__main__':
     from multiprocessing import Pool
     from themes import T
-    names = [a for a in sys.argv[1:] if a[0] != '-'] or list(T)
+    names = [a for a in sys.argv[1:] if a[0] != '-'] or [b for b in T if b != 'dewmeadow']      # ese prado es de `rocio_prado.py`
     if '--solo-lamina' not in sys.argv:
         with Pool(int(os.environ.get('MANOS', 3))) as pool: [None for _ in pool.imap_unordered(one, [(n, i) for n in names for i in range(len(plan(n)))])]
     for n in names: save(dress(n), f'{ART}paper/prado_{n}.webp', (2048, 2560), 80); print(n, os.path.getsize(f'{ART}paper/prado_{n}.webp') // 1024, 'KB', flush=True)
